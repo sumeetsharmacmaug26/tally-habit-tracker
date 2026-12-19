@@ -287,6 +287,26 @@ dialog::backdrop{background:rgb(8 10 16/.55)}
 
 .card{position:relative}.imgbtn{position:absolute;right:12px;top:12px}.card h3{padding-right:40px}.sync[data-s=expired]::before{background:var(--warn)}.sync[data-s=expired],.sync[data-s=error]{cursor:pointer}
 
+.phbig{display:block;width:100%;border-radius:14px;overflow:hidden;background:var(--surface2);aspect-ratio:16/9;max-height:380px;padding:0;position:relative}
+.phbig img{width:100%;height:100%;object-fit:cover;display:block}
+.phempty{display:grid;justify-items:center;gap:6px;width:100%;padding:34px 12px;border:2px dashed var(--line);border-radius:14px;color:var(--ink2)}
+.phempty:hover{border-color:var(--accent);color:var(--ink)}
+[data-drop].over{outline:2px dashed var(--accent);outline-offset:3px}
+.flash{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.flash figure{margin:0;width:96px;flex:none}
+.flash img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:var(--surface2);display:block}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface2);padding:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:20px 8px 6px;color:#fff;font:600 12px var(--mono);background:linear-gradient(transparent,rgb(0 0 0/.65));text-align:left}
+.lb img{max-width:100%;max-height:58vh;display:block;margin:0 auto;border-radius:12px;background:var(--surface2)}
+.jph{width:84px;height:84px;object-fit:cover;border-radius:10px;margin-top:6px;cursor:pointer;background:var(--surface2);display:block}
+.cal button.day.hasph{border-color:transparent}
+.cal button.day.hasph .n,.cal button.day.hasph .r{color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75)}
+
+.cal button.day.hasph{box-shadow:0 1px 4px rgb(0 0 0/.18)}
+.cal button.day.hasph .n,.cal button.day.hasph .r{font-weight:700}
+
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
 </head>
@@ -304,6 +324,7 @@ dialog::backdrop{background:rgb(8 10 16/.55)}
 <div id="toasts" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<input type="file" id="phfile" accept="image/*" hidden>
 <dialog id="dlg"></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='chart.umd.min.js';document.head.appendChild(s)"></script>
@@ -394,7 +415,7 @@ function normalize(raw) {
   st.unlocked = st.unlocked || {}; st.tomb = st.tomb || {};
   const habits = Array.isArray(r.habits) ? r.habits.map(normHabit) : [];
   const journal = {};
-  Object.entries(r.journal || {}).forEach(([d, e]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e) journal[d] = { mood: clamp(parseInt(e.mood) || 0, 0, 5), text: String(e.text || ''), u: e.u || 0, sample: !!e.sample }; });
+  Object.entries(r.journal || {}).forEach(([d, e]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e) journal[d] = { mood: clamp(parseInt(e.mood) || 0, 0, 5), text: String(e.text || ''), photo: Number(e.photo) || 0, u: e.u || 0, sample: !!e.sample }; });
   return { habits, journal, settings: st };
 }
 
@@ -496,7 +517,7 @@ function agg() {
     const xp = done * 10 + perfect * 25;
     const level = Math.floor(Math.sqrt(xp / 150)) + 1;
     const lo = Math.pow(level - 1, 2) * 150, hi = Math.pow(level, 2) * 150;
-    return { done, perfect, activeDays, best, cur, xp, level, lo, hi, journal: Object.values(S.journal).filter(e => e.text || e.mood).length, habits: S.habits.length, dayBest: dayStreak().best };
+    return { done, perfect, activeDays, best, cur, xp, level, lo, hi, journal: Object.values(S.journal).filter(e => e.text || e.mood).length, photos: Object.values(S.journal).filter(e => e.photo).length, habits: S.habits.length, dayBest: dayStreak().best };
   });
 }
 const LEVEL_NAMES = ['Seedling', 'Sprout', 'Sapling', 'Grower', 'Steady', 'Regular', 'Dedicated', 'Relentless', 'Veteran', 'Master', 'Legend'];
@@ -518,6 +539,8 @@ const ACH = (() => {
     a.push({ id: 'journal' + n, title: t, desc: `Log ${n} mood or journal ${n === 1 ? 'entry' : 'entries'}`, max: n, cur: g => g.journal }));
   [[5, 'Level 5'], [10, 'Level 10']].forEach(([n, t]) =>
     a.push({ id: 'level' + n, title: t, desc: `Reach level ${n}`, max: n, cur: g => g.level }));
+  [[1, 'First snapshot'], [10, 'Photo diary'], [50, 'Photo album']].forEach(([n, t]) =>
+    a.push({ id: 'photos' + n, title: t, desc: `Add ${n} ${n === 1 ? 'photo of the day' : 'daily photos'}`, max: n, cur: g => g.photos }));
   return a;
 })();
 function achState() { const g = agg(); return ACH.map(a => { const c = a.cur(g); return { ...a, now: Math.min(c, a.max), got: c >= a.max }; }); }
@@ -762,11 +785,13 @@ const IC = {
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  photos: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
   keys: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'
 };
 const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['calendar', 'Calendar'], ['insights', 'Insights'], ['journal', 'Journal'], ['awards', 'Awards'], ['prefs', 'Settings']];
+const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['calendar', 'Calendar'], ['photos', 'Photos'], ['insights', 'Insights'], ['journal', 'Journal'], ['awards', 'Awards'], ['prefs', 'Settings']];
 const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), calHabit: 'all', hmHabit: 'all', range: 90, insHabit: 'all', hq: '', hcat: 'all', hsort: 'manual', harch: false, jq: '', jmood: 0, menu: null, booted: false };
 let CH = [];
 const destroyCharts = () => { CH.forEach(c => { try { c.destroy(); } catch (e) { /* gone */ } }); CH = []; };
@@ -841,11 +866,11 @@ function render() {
   const g = agg();
   $('#lvl').innerHTML = `<div class="row"><b>Level ${g.level}</b><span class="muted">${levelName(g.level)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((g.xp - g.lo) / (g.hi - g.lo) * 100)}"><i style="width:${(g.xp - g.lo) / (g.hi - g.lo) * 100}%"></i></div><div class="row muted"><span class="mono">${g.xp} XP</span><span class="mono">next ${g.hi}</span></div>`;
   const main = $('#main');
-  const fn = { today: viewToday, habits: viewHabits, calendar: viewCalendar, insights: viewInsights, journal: viewJournal, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
+  const fn = { today: viewToday, habits: viewHabits, calendar: viewCalendar, photos: viewPhotos, insights: viewInsights, journal: viewJournal, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
   main.innerHTML = fn();
   if (UI.view === 'insights') drawInsights();
   if (UI.view === 'journal') drawJournal();
-  applyTheme();
+  applyTheme(); hydratePhotos();
   try { window.claude?.hot?.snapshot(() => ({ view: UI.view, sel: UI.sel })); } catch (e) { /* ignore */ }
 }
 function applyTheme() { const t = S.settings.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
@@ -900,8 +925,8 @@ function archiveHabit(id, on) {
   h.end = on ? addDays(todayStr(), -1) : null; if (on && h.end < h.start) h.end = h.start; touchH(h); commit(); toast(on ? `Archived ${h.name}.` : `${h.name} is active again.`, on ? 'Undo' : null, () => archiveHabit(id, false));
 }
 function saveJournal(d, patch, quiet) {
-  const e = S.journal[d] || { mood: 0, text: '', u: 0 }; Object.assign(e, patch); delete e.sample;
-  if (!e.mood && !e.text.trim()) { delete S.journal[d]; tombstone('j-' + d); } else { S.journal[d] = e; touchJ(d); delete S.settings.tomb['j-' + d]; }
+  const e = S.journal[d] || { mood: 0, text: '', photo: 0, u: 0 }; Object.assign(e, patch); delete e.sample;
+  if (!e.mood && !e.text.trim() && !e.photo) { if (S.journal[d]) { delete S.journal[d]; tombstone('j-' + d); } } else { S.journal[d] = e; touchJ(d); delete S.settings.tomb['j-' + d]; }
   commit({ quiet });
 }
 
@@ -958,6 +983,7 @@ function viewToday() {
   ${empty}${groups}
   ${S.habits.length && !listed.length ? `<div class="empty" style="margin-top:14px">Nothing is scheduled for ${esc(fmtShort(d))}. Enjoy the break, or log a bonus habit below.</div>` : ''}
   ${bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
+  ${fut ? '' : photoCard(d)}
   ${fut ? '' : `<div class="card" style="margin-top:22px"><h3>How was ${isT ? 'today' : esc(fmtShort(d))}?</h3><p class="sub">Mood and a line or two feed the Journal and the mood chart.</p>
    <div class="moodrow" role="group" aria-label="Mood">${MOODS.map((m, i) => `<button type="button" data-act="mood" data-m="${i + 1}" aria-pressed="${j.mood === i + 1}">${m}</button>`).join('')}</div>
    <div style="height:12px"></div><textarea id="jnote" placeholder="What went well? What got in the way?" aria-label="Day note">${esc(j.text)}</textarea>
@@ -1110,7 +1136,7 @@ function viewCalendar() {
     const d = `${Y}-${pad(M)}-${pad(n)}`, info = dayInfo(hs, d), fut = d > t;
     if (!fut && info.s) { days++; schedN += info.s; doneN += info.dn; if (info.dn) active++; if (info.dn === info.s) perfect++; if (!best || info.pct > best.pct) best = { d, pct: info.pct }; }
     const bg = info.s && !fut ? `background:color-mix(in srgb,var(--h3) ${Math.round((info.p || 0) * 70)}%,var(--surface))` : '';
-    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''}" style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}" data-tip="${esc(info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d))}"><span class="n">${n}</span><span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span></button>`;
+    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''} ${S.journal[d] && S.journal[d].photo ? 'hasph' : ''}" ${S.journal[d] && S.journal[d].photo ? `data-ph="${d}"` : ''} style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}" data-tip="${esc(info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d))}"><span class="n">${n}</span><span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span></button>`;
   }
   const head = Array.from({ length: 7 }, (_, i) => `<div class="dh">${DOW3[(S.settings.weekStart + i) % 7]}</div>`).join('');
   const prev = new Date(Y, M - 2, 1), next = new Date(Y, M, 1);
@@ -1260,14 +1286,14 @@ function drawInsights() {
 
 /* ---------- journal ---------- */
 function viewJournal() {
-  const dates = new Set(Object.keys(S.journal)); S.habits.forEach(h => Object.keys(h.notes).forEach(d => dates.add(d)));
+  const dates = new Set(Object.keys(S.journal).filter(d => S.journal[d].mood || S.journal[d].text || S.journal[d].photo)); S.habits.forEach(h => Object.keys(h.notes).forEach(d => dates.add(d)));
   const q = UI.jq.trim().toLowerCase();
   let list = [...dates].sort().reverse().map(d => {
     const e = S.journal[d] || { mood: 0, text: '' }; const hn = S.habits.filter(h => h.notes[d]).map(h => ({ h, n: h.notes[d] }));
     return { d, e, hn };
   }).filter(x => (!UI.jmood || x.e.mood === UI.jmood) && (!q || x.e.text.toLowerCase().includes(q) || x.hn.some(y => y.n.toLowerCase().includes(q) || y.h.name.toLowerCase().includes(q))));
   const total = Object.values(S.journal).filter(e => e.mood).length;
-  const rows = list.slice(0, 150).map(x => `<div class="entry"><span class="dt">${esc(fmtShort(x.d))}<br><small>${parse(x.d).getFullYear()}</small></span><div>${x.e.mood ? `<span class="mdot"><span class="dot" style="--hc:${['var(--bad)', 'var(--warn)', 'var(--ink3)', 'var(--c3)', 'var(--good)'][x.e.mood - 1]}"></span>${moodName(x.e.mood)}</span>` : ''}${x.e.text ? `<p>${esc(x.e.text)}</p>` : ''}${x.hn.map(y => `<p class="muted" style="font-size:13px">${esc(y.h.icon)} <b>${esc(y.h.name)}</b>: ${esc(y.n)}</p>`).join('')}</div><button class="btn sm" type="button" data-act="caldate" data-d="${x.d}">${ico('edit', 'sm')}Open</button></div>`).join('');
+  const rows = list.slice(0, 150).map(x => `<div class="entry"><span class="dt">${esc(fmtShort(x.d))}<br><small>${parse(x.d).getFullYear()}</small></span><div>${x.e.mood ? `<span class="mdot"><span class="dot" style="--hc:${['var(--bad)', 'var(--warn)', 'var(--ink3)', 'var(--c3)', 'var(--good)'][x.e.mood - 1]}"></span>${moodName(x.e.mood)}</span>` : ''}${x.e.text ? `<p>${esc(x.e.text)}</p>` : ''}${x.e.photo ? `<button type="button" data-act="photo" data-d="${x.d}" style="display:block;padding:0" aria-label="Open photo"><img class="jph" data-ph="${x.d}" alt=""></button>` : ''}${x.hn.map(y => `<p class="muted" style="font-size:13px">${esc(y.h.icon)} <b>${esc(y.h.name)}</b>: ${esc(y.n)}</p>`).join('')}</div><button class="btn sm" type="button" data-act="caldate" data-d="${x.d}">${ico('edit', 'sm')}Open</button></div>`).join('');
   return `<div class="pagehead"><div><h1>Journal</h1><p>${plural(total, 'mood entry', 'mood entries')} · ${plural(dates.size, 'day')} with notes.</p></div><div class="tools"><button class="btn primary" type="button" data-act="caldate" data-d="${todayStr()}">${ico('plus', 'sm')}Write today</button></div></div>
   <div class="card" style="margin-bottom:16px">${imgBtn('chartimg','c-jmood','Mood trend')}<h3>Mood trend</h3><p class="sub">Last 60 days. Gaps are days without an entry.</p><div class="chartbox short"><canvas id="c-jmood" role="img" aria-label="Mood over the last 60 days"></canvas></div></div>
   <div class="card"><div class="tools" style="margin-bottom:8px"><input type="search" id="jq" placeholder="Search notes" value="${esc(UI.jq)}" style="max-width:260px" aria-label="Search notes"><div class="seg" role="group" aria-label="Mood filter"><button type="button" data-act="jmood" data-v="0" aria-pressed="${UI.jmood === 0}">All</button>${MOODS.map((m, i) => `<button type="button" data-act="jmood" data-v="${i + 1}" aria-pressed="${UI.jmood === i + 1}">${m}</button>`).join('')}</div></div>
@@ -1310,7 +1336,7 @@ function viewPrefs() {
     <div style="height:14px"></div>
     ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Tally.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
     <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>
-  ${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">7</span></span></div></div>
+  ${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">8</span></span></div></div>
   <div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div></div>`;
 }
 async function saveFile(name, text) {
@@ -1460,9 +1486,11 @@ async function driveSync() {
       if (changed) { memo.clear(); lsSave(); }
     }
     if (needPush) await driveUpload(id);
+    let gotPhotos = false;
+    if (PH.dirty || changed || !PH.synced) { try { gotPhotos = await photoSync(); PH.dirty = false; PH.synced = true; } catch (pe) { if (pe && pe.auth) throw pe; DRIVE.photoErr = pe && pe.message; } }
     DRIVE.pending = false; if (!PERSIST.db) dirty.clear();
     DRIVE.last = Date.now(); DRIVE.err = ''; setStatus('synced');
-    if (changed) { checkAch(); softRender(); }
+    if (changed || gotPhotos) { checkAch(); softRender(); }
   } catch (e) {
     if (e && e.auth) setStatus('expired'); else { DRIVE.err = (e && e.message) || 'Unknown error'; setStatus('error'); }
   } finally {
@@ -1531,13 +1559,17 @@ const imgBtn = (kind, id, title) => `<button class="iconbtn imgbtn" type="button
 async function deliverImage(canvas, name) {
   const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
   if (!blob) { toast('Could not create the image.'); return; }
+  return deliverBlob(blob, name);
+}
+async function deliverBlob(blob, name) {
+  const type = blob.type || 'image/png';
   if (IS_ARTIFACT) {
     try { const dl = await claude.use('downloads'); if (dl) { await dl.save({ filename: name, data: blob }); toast('Image saved.'); return; } }
     catch (e) { if (e && e.code === 'declined') return; }
   }
-  const file = new File([blob], name, { type: 'image/png' });
+  const file = new File([blob], name, { type });
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Tally progress' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: 'Tally' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Image saved to your downloads.'); }
   catch (e) { toast('Saving images is not available here.'); }
@@ -1611,6 +1643,167 @@ function shareCard() { deliverImage(progressCard(), `tally-progress-${todayStr()
 </script>
 <script>
 'use strict';
+/* ============ Tally photos: one photo per day, stored in this browser (IndexedDB), synced through Drive ============ */
+
+const PH = { ok: true, urls: new Map(), dirty: false, synced: false, lb: null, dbp: null };
+
+/* ---------- IndexedDB ---------- */
+function phDB() {
+  if (!PH.dbp) PH.dbp = new Promise((res, rej) => {
+    try { const r = indexedDB.open('tally-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'd' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  }).catch(() => { PH.ok = false; return null; });
+  return PH.dbp;
+}
+async function phReq(mode, fn) {
+  const db = await phDB(); if (!db) return null;
+  return new Promise((res, rej) => { const tx = db.transaction('p', mode); const r = fn(tx.objectStore('p')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
+}
+const pGet = d => phReq('readonly', s => s.get(d));
+const pPut = o => phReq('readwrite', s => s.put(o));
+const pDel = d => phReq('readwrite', s => s.delete(d));
+
+/* ---------- image processing ---------- */
+async function decodeImage(file) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { /* fall back */ } }
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That file is not an image the browser can open.')); i.src = u; });
+}
+function scaleBlob(src, max, q) {
+  const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight, k = Math.min(1, max / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', q));
+}
+async function storePhoto(d, full) {
+  const bm = await decodeImage(full), thumb = await scaleBlob(bm, 420, .8), ts = Date.now();
+  await pPut({ d, ts, full, thumb }); return ts;
+}
+async function addPhoto(file, d) {
+  if (!PH.ok) { toast('Photos need browser storage, which is not available here.'); return; }
+  if (!file || !/^image\//.test(file.type || 'image/')) { toast('Choose an image file.'); return; }
+  if (d > todayStr()) { toast('You can add a photo once the day arrives.'); return; }
+  try {
+    const bm = await decodeImage(file), full = await scaleBlob(bm, 1280, .82), thumb = await scaleBlob(bm, 420, .8), ts = Date.now();
+    await pPut({ d, ts, full, thumb });
+    PH.dirty = true; PH.urls.clear();
+    saveJournal(d, { photo: ts });
+    toast(d === todayStr() ? 'Photo of the day added.' : `Photo added to ${fmtShort(d)}.`);
+    if ($('#dlg').open && PH.lb) openPhoto(d);
+  } catch (e) { toast(e && e.message ? e.message : 'Could not add that photo.'); }
+}
+async function removePhoto(d) {
+  const ok = await confirmDlg('Remove this photo?', `The photo for ${fmtShort(d)} will be deleted from this device and from Drive if you sync. Your note and mood stay.`, 'Remove', true);
+  if (!ok) return;
+  try { await pDel(d); } catch (e) { /* ignore */ }
+  PH.dirty = true; PH.urls.clear(); if ($('#dlg').open && PH.lb) closeDialog();
+  saveJournal(d, { photo: 0 }); toast('Photo removed.');
+}
+async function savePhotoFile(d) {
+  const r = await pGet(d); if (!r) { toast('That photo is not on this device yet.'); return; }
+  deliverBlob(r.full, `tally-photo-${d}.jpg`);
+}
+
+/* ---------- show photos ---------- */
+async function hydratePhotos() {
+  const els = $$('[data-ph]'); if (!els.length) return;
+  const recs = new Map();
+  for (const el of els) {
+    const d = el.dataset.ph, full = el.dataset.size === 'full';
+    if (!recs.has(d)) { try { recs.set(d, await pGet(d)); } catch (e) { recs.set(d, null); } }
+    const rec = recs.get(d); if (!rec) { el.classList.add('phmiss'); continue; }
+    const key = `${d}:${full ? 'f' : 't'}:${rec.ts}`; let url = PH.urls.get(key);
+    if (!url) { url = URL.createObjectURL(full ? rec.full : rec.thumb); PH.urls.set(key, url); }
+    if (el.tagName === 'IMG') el.src = url; else { el.style.backgroundImage = `linear-gradient(rgb(0 0 0/.22),transparent 38%,transparent 58%,rgb(0 0 0/.5)),url(${url})`; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; }
+  }
+}
+const photoDates = () => Object.keys(S.journal).filter(d => S.journal[d].photo).sort().reverse();
+function photoStreak() {
+  const t = todayStr(); let d = S.journal[t] && S.journal[t].photo ? t : addDays(t, -1), cur = 0;
+  while (S.journal[d] && S.journal[d].photo) { cur++; d = addDays(d, -1); }
+  let best = 0, run = 0, prev = null;
+  [...photoDates()].reverse().forEach(x => { run = prev && addDays(prev, 1) === x ? run + 1 : 1; prev = x; best = Math.max(best, run); });
+  return { cur, best };
+}
+function flashbacks(d) {
+  const items = [[7, 'A week ago'], [30, '30 days ago'], [90, '3 months ago'], [365, 'A year ago']].filter(([n]) => { const x = addDays(d, -n); return S.journal[x] && S.journal[x].photo; });
+  if (!items.length) return '';
+  return `<div class="flash" aria-label="Photos from earlier">${items.map(([n, l]) => `<figure><button type="button" data-act="photo" data-d="${addDays(d, -n)}" style="display:block;padding:0"><img data-ph="${addDays(d, -n)}" alt="${l}"></button><figcaption class="muted" style="font-size:12px;margin-top:3px">${l}</figcaption></figure>`).join('')}</div>`;
+}
+function photoCard(d) {
+  if (!PH.ok) return '';
+  const e = S.journal[d], has = !!(e && e.photo), isT = d === todayStr();
+  return `<div class="card" data-drop="${d}" style="margin-top:22px"><div class="pagehead" style="margin-bottom:12px"><div><h3>Photo of the day</h3><p class="sub" style="margin:0">${has ? 'One picture to remember this day by.' : isT ? 'Add one picture from today. Drop a file here or tap the button.' : `Add a picture for ${esc(fmtShort(d))}.`}</p></div>
+    <div class="tools">${has ? `<button class="btn sm" type="button" data-act="addphoto" data-d="${d}">${ico('camera', 'sm')}Replace</button><button class="btn sm" type="button" data-act="savephoto" data-d="${d}">${ico('download', 'sm')}Save</button><button class="btn sm ghost" type="button" data-act="delphoto" data-d="${d}">${ico('trash', 'sm')}Remove</button>` : ''}</div></div>
+    ${has ? `<button class="phbig" type="button" data-act="photo" data-d="${d}" aria-label="Open photo"><img data-ph="${d}" data-size="full" alt="Photo for ${esc(fmtShort(d))}"></button>` : `<button class="phempty" type="button" data-act="addphoto" data-d="${d}">${ico('camera')}<b>Add a photo</b><small>Take one or choose from your gallery</small></button>`}
+    ${flashbacks(d)}</div>`;
+}
+
+/* ---------- gallery ---------- */
+function viewPhotos() {
+  if (!PH.ok) return `<div class="pagehead"><div><h1>Photos</h1></div></div><div class="empty">Photos need browser storage, which is not available in this view. Open Tally in a regular browser tab.</div>`;
+  const ds = photoDates(), ps = photoStreak(), t = todayStr(), has = S.journal[t] && S.journal[t].photo;
+  let html = '', month = '';
+  ds.forEach(d => {
+    const m = d.slice(0, 7); if (m !== month) { if (month) html += '</div>'; month = m; html += `<div class="group">${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}</div><div class="pgrid">`; }
+    const e = S.journal[d];
+    html += `<button class="ph" type="button" data-act="photo" data-d="${d}" aria-label="Photo from ${esc(fmtLong(d))}"><img data-ph="${d}" alt=""><span class="cap">${esc(fmtShort(d))}${e.mood ? ' · ' + moodName(e.mood) : ''}</span></button>`;
+  });
+  if (month) html += '</div>';
+  return `<div class="pagehead"><div><h1>Photos</h1><p>One picture a day, kept next to your habits.</p></div><div class="tools"><button class="btn primary" type="button" data-act="addphoto" data-d="${t}">${ico('camera', 'sm')}${has ? "Replace today's photo" : "Add today's photo"}</button></div></div>
+  <div class="grid g3" style="margin-bottom:18px"><div class="tile"><span class="k">Photos</span><span class="v">${ds.length}</span><span class="d">days with a picture</span></div><div class="tile"><span class="k">Photo streak</span><span class="v">${ps.cur}</span><span class="d">days in a row · best ${ps.best}</span></div><div class="tile"><span class="k">Latest</span><span class="v" style="font-size:22px">${ds[0] ? esc(fmtShort(ds[0])) : '–'}</span><span class="d">${has ? 'Today is done' : 'Nothing for today yet'}</span></div></div>
+  ${ds.length ? html : `<div class="empty"><h3 style="margin-bottom:6px">No photos yet</h3><p>Add one picture a day: a view, your meal, your workspace. Over time it becomes a visual diary.</p><button class="btn primary" type="button" data-act="addphoto" data-d="${t}">${ico('camera', 'sm')}Add today's photo</button></div>`}
+  <p class="muted" style="margin-top:18px;font-size:13px">Photos are resized to save space and stored in this browser. ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'They also sync through your Google Drive.' : 'Connect Google Drive in Settings to share them across devices.'} JSON backups do not include photos.</p>`;
+}
+function openPhoto(d) {
+  const list = photoDates().reverse(), i = list.indexOf(d); if (i < 0) return;
+  PH.lb = d; const e = S.journal[d], prev = list[i - 1], next = list[i + 1];
+  openDialog(`<div class="dlg lb"><header><h2>${esc(fmtLong(d))}</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header>
+  <div class="body"><img data-ph="${d}" data-size="full" alt="Photo from ${esc(fmtLong(d))}">${e.mood ? `<span class="mdot">${esc(moodName(e.mood))}</span>` : ''}${e.text ? `<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.text)}</p>` : ''}<div class="muted" style="font-size:13px">${DOW3[dowOf(d)]} · photo ${i + 1} of ${list.length}</div></div>
+  <footer><button class="btn ghost danger" type="button" data-act="delphoto" data-d="${d}">${ico('trash', 'sm')}Remove</button><span class="sp"></span>
+   <button class="btn" type="button" data-act="photo" data-d="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Older photo">${ico('left', 'sm')}</button><button class="btn" type="button" data-act="photo" data-d="${next || ''}" ${next ? '' : 'disabled'} aria-label="Newer photo">${ico('right', 'sm')}</button>
+   <button class="btn" type="button" data-act="addphoto" data-d="${d}">${ico('camera', 'sm')}Replace</button><button class="btn" type="button" data-act="savephoto" data-d="${d}">${ico('download', 'sm')}Save</button><button class="btn primary" type="button" data-act="caldate" data-d="${d}">Open day</button></footer></div>`, true, () => { PH.lb = null; });
+  hydratePhotos();
+}
+
+/* ---------- Drive sync for photos (standalone page) ---------- */
+const photoName = (d, ts) => `tally-photo-${d}-${ts}.jpg`;
+async function photoSync() {
+  if (!PH.ok) return false;
+  const remote = new Map(); let page = '', got = false;
+  do {
+    const q = encodeURIComponent("name contains 'tally-photo-' and trashed=false");
+    const j = await (await gfetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=nextPageToken,files(id,name)&pageSize=1000${page ? '&pageToken=' + encodeURIComponent(page) : ''}`)).json();
+    (j.files || []).forEach(f => remote.set(f.name, f.id)); page = j.nextPageToken || '';
+  } while (page);
+  for (const [d, e] of Object.entries(S.journal)) {
+    const ts = e.photo || 0, rec = await pGet(d);
+    if (ts > 0) {
+      if (rec && rec.ts === ts) {
+        if (!remote.has(photoName(d, ts))) {
+          const b = 'tallyp' + Date.now().toString(36);
+          const head = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: photoName(d, ts), parents: ['appDataFolder'], mimeType: 'image/jpeg' })}\r\n--${b}\r\nContent-Type: image/jpeg\r\n\r\n`;
+          const r = await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: new Blob([head, rec.full, `\r\n--${b}--`]) });
+          remote.set(photoName(d, ts), (await r.json()).id);
+        }
+      } else if (remote.has(photoName(d, ts))) {
+        const blob = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${remote.get(photoName(d, ts))}?alt=media`)).blob();
+        await storePhoto(d, new Blob([blob], { type: 'image/jpeg' })).then(async nts => { const r = await pGet(d); if (r) { r.ts = ts; await pPut(r); } }); got = true;
+      }
+    } else if (rec) { await pDel(d); got = true; }
+  }
+  /* remote files whose day no longer has that photo (removed, replaced, or the whole entry was deleted) */
+  for (const [n, id] of [...remote]) {
+    const m = /^tally-photo-(\d{4}-\d{2}-\d{2})-(\d+)\.jpg$/.exec(n); if (!m) continue;
+    const cur = S.journal[m[1]] && S.journal[m[1]].photo;
+    if (!cur || Number(m[2]) < cur) { try { await gfetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: 'DELETE' }); } catch (e) { if (e && e.auth) throw e; } remote.delete(n); }
+  }
+  if (got) PH.urls.clear();
+  return got;
+}
+
+</script>
+<script>
+'use strict';
 /* ============ Tally app: events, shortcuts, boot ============ */
 
 function handleFA(el) {
@@ -1663,6 +1856,10 @@ document.addEventListener('click', async e => {
     case 'theme': S.settings.theme = v; touchS(); commit({ noAch: true }); break;
     case 'export': openExport(v); break;
     case 'import': openImport(); break;
+    case 'addphoto': UI.phDate = d || todayStr(); { const f = $('#phfile'); if (f) f.click(); } break;
+    case 'photo': if (d) openPhoto(d); break;
+    case 'savephoto': savePhotoFile(d); break;
+    case 'delphoto': removePhoto(d); break;
     case 'chartimg': chartImage(id, a.dataset.t); break;
     case 'svgimg': svgImage(a, a.dataset.t); break;
     case 'sharecard': shareCard(); break;
@@ -1718,6 +1915,7 @@ document.addEventListener('change', e => {
     case 'hsort': UI.hsort = t.value; render(); break;
     case 'calhab': UI.calHabit = t.value; render(); break;
     case 'inshab': UI.insHabit = t.value; render(); break;
+    case 'phfile': { const f = t.files && t.files[0]; t.value = ''; if (f) addPhoto(f, UI.phDate || todayStr()); break; }
     case 'g-client': driveSaveCfg(Object.assign(driveCfg(), { clientId: t.value.trim() })); toast('Client ID saved.'); break;
     case 'p-week': S.settings.weekStart = Number(t.value); touchS(); commit(); break;
     case 'p-goal': S.settings.goal = Number(t.value); touchS(); commit(); break;
@@ -1739,7 +1937,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight' && UI.view === 'today') { UI.sel = addDays(UI.sel, 1); render(); }
   else if (e.key === 't' || e.key === 'T') { UI.sel = todayStr(); go('today'); }
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openHabitForm(); }
-  else if (/^[1-7]$/.test(e.key)) go(VIEWS[Number(e.key) - 1][0]);
+  else if (/^[1-8]$/.test(e.key)) go(VIEWS[Number(e.key) - 1][0]);
 });
 
 /* live timers + midnight rollover */
@@ -1772,6 +1970,11 @@ window.addEventListener('beforeunload', () => { flushJournal(); lsSave(); });
   driveResume();
   UI.booted = true;
 })();
+
+/* drag and drop a photo onto the photo card */
+['dragover', 'dragenter'].forEach(ev => document.addEventListener(ev, e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (z && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); z.classList.add('over'); } }));
+document.addEventListener('dragleave', e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (z) z.classList.remove('over'); });
+document.addEventListener('drop', e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (!z) return; e.preventDefault(); z.classList.remove('over'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) addPhoto(f, z.dataset.drop); });
 
 </script>
 </body>
