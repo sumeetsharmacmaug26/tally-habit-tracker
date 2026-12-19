@@ -436,6 +436,45 @@ dialog::backdrop{background:rgb(8 10 16/.55)}
 .sev button{padding:6px 4px;min-width:0;font-size:12.5px}
 .hnote{max-width:100%;width:100%}
 .hrow>*{min-width:0}
+/* calories */
+.fchip{padding:4px 4px 4px 12px;gap:6px;flex-wrap:wrap}
+.fchip .fn{font-weight:600}
+.fchip small{color:var(--ink2);font:600 12px var(--mono)}
+.fchip .fx{width:24px;height:24px;border-radius:50%;font-size:17px;line-height:1;color:var(--ink2)}
+.fqty{display:inline-flex;align-items:center;gap:0;border-radius:999px;background:var(--surface);padding:0 2px}
+.fqty button{width:22px;height:22px;border-radius:50%;font-size:15px;line-height:1;color:var(--ink2)}
+.fqty b{font:700 12px var(--mono);min-width:30px;text-align:center}
+.fnocal{font-size:12px;font-weight:700;color:var(--accent);padding:1px 8px;border-radius:999px;border:1px dashed var(--accent)}
+.kbar{display:grid;gap:6px;margin:6px 0 14px;padding:12px 14px;border-radius:12px;background:var(--surface2)}
+.ktot{font-size:15px}.ktot b{font:700 26px var(--mono)}
+.kprog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.kprog i{display:block;height:100%;background:var(--good);border-radius:4px}
+.kprog i.over{background:var(--warn)}
+.kmac{font-size:12.5px}
+.fsug{display:grid;gap:4px;margin-top:8px}
+.fsug:empty{display:none}
+.sug{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:9px 12px;border-radius:10px;background:var(--surface2)}
+.sug:hover,.sug:focus-visible{background:var(--accent-soft)}
+.sug .sn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug small{color:var(--ink2);font-size:12.5px;white-space:nowrap}
+.sug.new{grid-template-columns:auto 1fr;color:var(--accent);background:transparent;border:1px dashed var(--accent)}
+em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:4px}
+.vt{display:inline-block;width:12px;height:12px;border:1.5px solid;border-radius:3px;position:relative;flex:none}
+.vt::after{content:"";position:absolute;inset:2px;border-radius:50%;background:currentColor}
+.vt.t-V{color:#1a9a4a}.vt.t-E{color:#d99a00}.vt.t-N{color:#d33}.vt.t-x{color:var(--ink3)}
+.frow select{width:auto;min-width:72px}
+.notice{margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);font-size:13.5px}
+.goalbox{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.goalbox input{width:90px}
+.frowh,.frowt{grid-template-columns:minmax(0,1fr) 50px 50px 64px 64px 36px}
+.ktable{display:grid}
+.krowh,.krow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) 56px 44px 44px 44px 36px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
+.krowh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.krow .num,.krowh .num{text-align:right}
+.kname{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.kname b{font-weight:600}
+.kserv{font-size:13px}
+@media (max-width:860px){.frowh,.frowt{grid-template-columns:minmax(0,1fr) 40px 40px 54px 54px 32px}.krowh,.krow{grid-template-columns:minmax(0,1fr) 52px 36px 36px 36px 32px}.krowh span:nth-child(2),.krow .kserv{display:none}}
 
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
@@ -522,7 +561,7 @@ const LINES = [
 
 /* ---------- state ---------- */
 const DEFAULT_SETTINGS = () => ({ weekStart: 1, theme: 'auto', goal: 80, name: '', confetti: true, unlocked: {}, tomb: {}, timer: null, sampleLoaded: false, u: 0 });
-let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], settings: DEFAULT_SETTINGS() };
+let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], cfood: [], settings: DEFAULT_SETTINGS() };
 const memo = new Map();
 const memoed = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get(k); };
 
@@ -551,10 +590,15 @@ function normFood(raw) {
   const out = {};
   Object.entries(raw || {}).forEach(([d, e]) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !e) return;
-    const items = (Array.isArray(e.items) ? e.items : []).map(it => ({ id: String((it && it.id) || uid()), slot: FOOD_SLOTS.includes(it && it.slot) ? it.slot : 'other', name: String((it && it.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60) })).filter(it => it.name);
+    const items = (Array.isArray(e.items) ? e.items : []).map(it => ({ id: String((it && it.id) || uid()), slot: FOOD_SLOTS.includes(it && it.slot) ? it.slot : 'other', name: String((it && it.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60), q: Math.min(20, Math.max(.25, Number(it && it.q) || 1)) })).filter(it => it.name);
     if (items.length) out[d] = { items, u: e.u || 0, sample: !!e.sample };
   });
   return out;
+}
+function normCfood(x) {
+  const n = v => { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : 0; };
+  const name = String((x && x.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return { id: String((x && x.id) || name.toLowerCase()), name, serving: String((x && x.serving) || '1 serving').slice(0, 40), kcal: n(x && x.kcal), p: n(x && x.p), c: n(x && x.c), f: n(x && x.f), t: ['V', 'E', 'N'].includes(x && x.t) ? x.t : 'V', u: (x && x.u) || 0 };
 }
 function normCond(c) {
   const o = Object.assign({ id: uid(), name: 'Condition', kind: 'symptom', icon: '🩺', color: 8, diagnosed: '', note: '', log: {}, order: 0, end: '', u: 0, sample: false }, c || {});
@@ -574,7 +618,8 @@ function normalize(raw) {
   Object.entries(r.journal || {}).forEach(([d, e]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e) journal[d] = { mood: clamp(parseInt(e.mood) || 0, 0, 5), text: String(e.text || ''), photo: Number(e.photo) || 0, title: String(e.title || '').replace(/\s+/g, ' ').trim().slice(0, 80), u: e.u || 0, sample: !!e.sample }; });
   const metrics = Array.isArray(r.metrics) ? r.metrics.map(normMetric) : [];
   const food = normFood(r.food), cond = Array.isArray(r.cond) ? r.cond.map(normCond) : [];
-  return { habits, journal, metrics, food, cond, settings: st };
+  const cfood = Array.isArray(r.cfood) ? r.cfood.map(normCfood).filter(x => x.name && x.kcal > 0) : [];
+  return { habits, journal, metrics, food, cond, cfood, settings: st };
 }
 
 /* ---------- per-habit primitives ---------- */
@@ -730,6 +775,7 @@ function docFor(k) {
   if (k.startsWith('j-')) { const e = S.journal[k.slice(2)]; return e ? { _k: k, ...clone(e) } : null; }
   if (k.startsWith('m-')) { const m = S.metrics.find(x => x.id === k.slice(2)); return m ? { _k: k, ...clone(m) } : null; }
   if (k.startsWith('f-')) { const f = S.food[k.slice(2)]; return f ? { _k: k, ...clone(f) } : null; }
+  if (k.startsWith('k-')) { const x = (S.cfood || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   if (k.startsWith('c-')) { const x = (S.cond || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   return null;
 }
@@ -751,17 +797,18 @@ async function flush() {
 const touchH = h => { h.u = Date.now(); dirty.add('h-' + h.id); };
 const touchJ = d => { if (S.journal[d]) { S.journal[d].u = Date.now(); dirty.add('j-' + d); } };
 const touchF = d => { if (S.food[d]) { S.food[d].u = Date.now(); dirty.add('f-' + d); } };
+const touchK = x => { x.u = Date.now(); dirty.add('k-' + x.id); };
 const touchC = c => { c.u = Date.now(); dirty.add('c-' + c.id); };
 const touchM = m => { m.u = Date.now(); dirty.add('m-' + m.id); };
 const touchS = () => { S.settings.u = Date.now(); dirty.add('settings'); };
 function tombstone(k) { S.settings.tomb[k] = Date.now(); touchS(); dirty.add(k); }
 
 function mergeRemote(docs) {
-  const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {} };
+  const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {}, k: {} };
   for (const d of docs) {
     const k = d && d._k; if (!k) continue;
     const { _k, ...rest } = d;
-    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest;
+    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest; else if (k.startsWith('k-')) rem.k[k.slice(2)] = rest;
   }
   const tomb = Object.assign({}, rem.settings && rem.settings.tomb, S.settings.tomb);
   if (rem.settings) {
@@ -816,6 +863,16 @@ function mergeRemote(docs) {
   }
   S.cond.forEach(x => { if (!cseen.has(x.id)) dirty.add('c-' + x.id); });
   S.cond = S.cond.filter(x => !((tomb['c-' + x.id] || 0) > (x.u || 0)));
+  if (!S.cfood) S.cfood = [];
+  const kseen = new Set();
+  for (const id in rem.k) {
+    const r = normCfood(rem.k[id]); kseen.add(id); if (!r.name || !r.kcal) continue;
+    if ((tomb['k-' + id] || 0) > (r.u || 0)) { dirty.add('k-' + id); continue; }
+    const i = S.cfood.findIndex(x => x.id === id);
+    if (i < 0) S.cfood.push(r); else if ((r.u || 0) > (S.cfood[i].u || 0)) S.cfood[i] = r; else if ((r.u || 0) < (S.cfood[i].u || 0)) dirty.add('k-' + id);
+  }
+  S.cfood.forEach(x => { if (!kseen.has(x.id)) dirty.add('k-' + x.id); });
+  S.cfood = S.cfood.filter(x => !((tomb['k-' + x.id] || 0) > (x.u || 0)));
   S.habits = S.habits.filter(h => !((tomb['h-' + h.id] || 0) > (h.u || 0)));
   Object.keys(S.journal).forEach(d => { if ((tomb['j-' + d] || 0) > (S.journal[d].u || 0)) delete S.journal[d]; });
 }
@@ -838,7 +895,7 @@ async function initDb() {
     } else if (!S.habits.length && !S.settings.sampleLoaded) {
       seedDemo();
     } else {
-      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); (S.metrics || []).forEach(m => dirty.add('m-' + m.id)); Object.keys(S.food || {}).forEach(d => dirty.add('f-' + d)); (S.cond || []).forEach(x => dirty.add('c-' + x.id)); dirty.add('settings');
+      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); (S.metrics || []).forEach(m => dirty.add('m-' + m.id)); Object.keys(S.food || {}).forEach(d => dirty.add('f-' + d)); (S.cond || []).forEach(x => dirty.add('c-' + x.id)); (S.cfood || []).forEach(x => dirty.add('k-' + x.id)); dirty.add('settings');
     }
     lsSave(); setStatus('syncing'); await flush();
   } catch (e) {
@@ -942,8 +999,8 @@ function exportMetricsCSV() {
   return rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n');
 }
 function exportFoodCSV() {
-  const rows = [['date', 'meal', 'food']];
-  Object.keys(S.food || {}).sort().forEach(d => S.food[d].items.forEach(it => rows.push([d, it.slot, it.name])));
+  const rows = [['date', 'meal', 'food', 'quantity', 'kcal', 'protein_g', 'carbs_g', 'fat_g']];
+  Object.keys(S.food || {}).sort().forEach(d => S.food[d].items.forEach(it => { const x = itemCal(it); rows.push([d, it.slot, it.name, it.q || 1, x ? Math.round(x.kcal) : '', x ? Math.round(x.p * 10) / 10 : '', x ? Math.round(x.c * 10) / 10 : '', x ? Math.round(x.f * 10) / 10 : '']); }));
   return rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n');
 }
 function exportHealthCSV() {
@@ -970,11 +1027,12 @@ function importData(text, mode) {
   const incoming = normalize(j.data || j);
   if (!incoming.habits.length && !Object.keys(incoming.journal).length && !incoming.metrics.length && !Object.keys(incoming.food).length && !incoming.cond.length) throw new Error('That file has no habits or journal entries.');
   if (mode === 'replace') {
-    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d)); (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id));
+    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d)); (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id));
     const keep = S.settings.tomb;
     S = incoming; S.settings.tomb = Object.assign({}, keep, S.settings.tomb);
-    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); }); S.metrics.forEach(m => { delete S.settings.tomb['m-' + m.id]; touchM(m); }); Object.keys(S.food).forEach(d => { delete S.settings.tomb['f-' + d]; touchF(d); }); S.cond.forEach(x => { delete S.settings.tomb['c-' + x.id]; touchC(x); });
+    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); }); S.metrics.forEach(m => { delete S.settings.tomb['m-' + m.id]; touchM(m); }); Object.keys(S.food).forEach(d => { delete S.settings.tomb['f-' + d]; touchF(d); }); S.cond.forEach(x => { delete S.settings.tomb['c-' + x.id]; touchC(x); }); S.cfood.forEach(x => { delete S.settings.tomb['k-' + x.id]; touchK(x); });
   } else {
+    incoming.cfood.forEach(x => { const i = S.cfood.findIndex(y => y.id === x.id); if (i < 0) S.cfood.push(x); else if ((x.u || 0) > (S.cfood[i].u || 0)) S.cfood[i] = x; touchK(S.cfood.find(y => y.id === x.id)); });
     Object.entries(incoming.food).forEach(([d, f]) => { if (!S.food[d] || (f.u || 0) > (S.food[d].u || 0)) { S.food[d] = f; touchF(d); } });
     incoming.cond.forEach(x => { const i = S.cond.findIndex(y => y.id === x.id); if (i < 0) S.cond.push(x); else if ((x.u || 0) > (S.cond[i].u || 0)) S.cond[i] = x; touchC(S.cond.find(y => y.id === x.id)); });
     incoming.metrics.forEach(m => { const i = S.metrics.findIndex(x => x.id === m.id); if (i < 0) S.metrics.push(m); else if ((m.u || 0) > (S.metrics[i].u || 0)) S.metrics[i] = m; touchM(S.metrics.find(x => x.id === m.id)); });
@@ -1690,7 +1748,7 @@ async function findFile() {
   DRIVE.fileId = f ? f.id : null; driveSaveCfg(Object.assign(driveCfg(), { fileId: DRIVE.fileId }));
   return DRIVE.fileId;
 }
-const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal, metrics: S.metrics, food: S.food, cond: S.cond });
+const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal, metrics: S.metrics, food: S.food, cond: S.cond, cfood: S.cfood });
 function payloadDocs(j) {
   const out = [];
   if (j.settings) out.push(Object.assign({ _k: 'settings' }, j.settings));
@@ -1699,6 +1757,7 @@ function payloadDocs(j) {
   (j.metrics || []).forEach(m => out.push(Object.assign({ _k: 'm-' + m.id }, m)));
   Object.entries(j.food || {}).forEach(([d, f]) => out.push(Object.assign({ _k: 'f-' + d }, f)));
   (j.cond || []).forEach(x => out.push(Object.assign({ _k: 'c-' + x.id }, x)));
+  (j.cfood || []).forEach(x => out.push(Object.assign({ _k: 'k-' + x.id }, x)));
   return out;
 }
 async function driveUpload(id) {
@@ -2507,14 +2566,6 @@ function defSlot(d) {
   const h = new Date().getHours();
   return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 19 ? 'snack' : 'dinner';
 }
-function addFood(name, slot, d) {
-  name = String(name).replace(/\s+/g, ' ').trim().slice(0, 60); if (!name) return false;
-  const lib = foodLib().get(fkey(name));
-  name = lib ? lib.name : name.charAt(0).toUpperCase() + name.slice(1);
-  const e = S.food[d] || (S.food[d] = { items: [], u: 0, sample: false });
-  if (e.items.some(i => i.slot === slot && fkey(i.name) === fkey(name))) { toast(`${name} is already in ${slotName(slot).toLowerCase()}.`); return false; }
-  e.items.push({ id: uid(), slot, name }); e.sample = false; touchF(d); commit({ noAch: true }); return true;
-}
 function delFood(d, id) {
   const e = S.food[d]; if (!e) return;
   e.items = e.items.filter(i => i.id !== id);
@@ -2525,74 +2576,13 @@ function copyYesterday(d, slot) {
   const y = S.food[addDays(d, -1)]; if (!y) return;
   const its = y.items.filter(i => i.slot === slot); if (!its.length) return;
   const e = S.food[d] || (S.food[d] = { items: [], u: 0, sample: false });
-  its.forEach(i => { if (!e.items.some(x => x.slot === slot && fkey(x.name) === fkey(i.name))) e.items.push({ id: uid(), slot, name: i.name }); });
+  its.forEach(i => { if (!e.items.some(x => x.slot === slot && fkey(x.name) === fkey(i.name))) e.items.push({ id: uid(), slot, name: i.name, q: i.q || 1 }); });
   e.sample = false; touchF(d); commit({ noAch: true });
 }
 
-function foodCard(d) {
-  const slot = UI.fslot || defSlot(d), items = (S.food[d] || { items: [] }).items, lib = foodLib();
-  const tabs = FSLOTS.map(([k, n]) => { const c = items.filter(i => i.slot === k).length; return `<button type="button" data-la="fslot" data-v="${k}" aria-pressed="${slot === k}" role="tab">${n}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`; }).join('');
-  const here = items.filter(i => i.slot === slot), have = new Set(here.map(i => fkey(i.name)));
-  const quick = [...lib.values()].filter(f => f.slots[slot] && !have.has(f.key)).sort((a, b) => b.slots[slot] - a.slots[slot] || b.n - a.n).slice(0, 8);
-  const y = S.food[addDays(d, -1)], yIt = y ? y.items.filter(i => i.slot === slot) : [];
-  const canCopy = !here.length && yIt.length;
-  const opts = [...lib.values()].sort((a, b) => (b.slots[slot] || 0) - (a.slots[slot] || 0) || b.n - a.n).slice(0, 200).map(f => `<option value="${esc(f.name)}"></option>`).join('');
-  return `<div class="card" style="margin-top:22px"><div class="tools" style="justify-content:space-between;margin-bottom:2px"><h3>What did you eat?</h3><button class="btn sm" type="button" data-act="nav" data-v="food">${ico('food', 'sm')}Food stats</button></div>
-  <p class="sub">${items.length ? plural(items.length, 'item') + ' logged ' + (d === todayStr() ? 'today' : 'this day') + '.' : 'Pick a meal and add what you had. Foods you type once are remembered.'}</p>
-  <div class="seg ftabs" role="tablist" aria-label="Meal">${tabs}</div>
-  <div class="fchips" style="margin-top:12px">${here.length ? here.map(i => `<span class="fchip"><span>${esc(i.name)}</span><button type="button" data-la="fdel" data-d="${d}" data-id="${i.id}" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('') : `<span class="muted" style="font-size:13.5px">Nothing in ${esc(slotName(slot).toLowerCase())} yet.</span>`}</div>
-  <form id="fform" class="frow" autocomplete="off" data-d="${d}"><input id="f-in" list="f-dl" placeholder="Add a food, for example Poha" maxlength="60" aria-label="Food name" enterkeyhint="done"><button class="btn primary" type="submit">${ico('plus', 'sm')}Add</button></form><datalist id="f-dl">${opts}</datalist>
-  ${quick.length || canCopy ? `<div class="fquick"><span class="muted" style="font-size:12.5px">Quick add:</span>${canCopy ? `<button class="btn sm" type="button" data-la="fcopy" data-d="${d}">Same as yesterday</button>` : ''}${quick.map(f => `<button class="btn sm" type="button" data-la="fquick" data-d="${d}" data-n="${esc(f.name)}">${esc(f.name)}</button>`).join('')}</div>` : ''}</div>`;
-}
 
 /* ---------- food page ---------- */
 function foodRange() { const t = todayStr(); if (UI.frange === 'all') { const ds = Object.keys(S.food).sort(); return [ds[0] || addDays(t, -29), t]; } return [addDays(t, -(UI.frange - 1)), t]; }
-function foodStats() {
-  const [from, to] = foodRange(), by = new Map(), slots = {}; let items = 0, days = 0;
-  Object.keys(S.food).forEach(d => {
-    if (d < from || d > to) return; days++;
-    S.food[d].items.forEach(it => { items++; const k = fkey(it.name); let e = by.get(k); if (!e) { e = { key: k, name: it.name, n: 0, days: new Set(), last: '' }; by.set(k, e); } e.n++; e.days.add(d); if (d > e.last) e.last = d; slots[it.slot] = (slots[it.slot] || 0) + 1; });
-  });
-  const lib = foodLib(); by.forEach(e => { const l = lib.get(e.key); if (l) e.name = l.name; });
-  return { from, to, by, slots, items, days };
-}
-function viewFood() {
-  const st = foodStats(), list = [...st.by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
-  const range = [[30, '30 days'], [90, '90 days'], [365, '1 year'], ['all', 'All']].map(([k, n]) => `<button type="button" data-la="frange" data-v="${k}" aria-pressed="${String(UI.frange) === String(k)}">${n}</button>`).join('');
-  const head = `<div class="pagehead"><div><h1>Food</h1><p>Everything you ate, counted. Log meals on the Today screen.</p></div><div class="tools"><div class="seg" role="group" aria-label="Range">${range}</div></div></div>`;
-  if (!Object.keys(S.food).length) return head + `<div class="empty"><h3 style="margin-bottom:6px">No meals logged yet</h3><p>Open Today, pick a meal and add what you ate. Next time, your foods are one tap away.</p><div class="tools" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" data-act="caldate" data-d="${todayStr()}">Log a meal</button></div></div>`;
-  if (!UI.fsel || !st.by.has(UI.fsel)) UI.fsel = list.length ? list[0].key : '';
-  const sel = st.by.get(UI.fsel), q = (UI.fq || '').trim().toLowerCase();
-  const rows = list.filter(f => !q || f.name.toLowerCase().includes(q)).slice(0, 120);
-  const top = list[0];
-  const selSlots = sel ? (() => { const l = foodLib().get(sel.key); return l ? Object.entries(l.slots).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${slotName(k).toLowerCase()} ${n}`).join(', ') : ''; })() : '';
-  return head + `<div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">
-   <div class="tile"><span class="k">Items logged</span><span class="v">${st.items}</span><span class="d">${plural(st.days, 'day')} with meals</span></div>
-   <div class="tile"><span class="k">Different foods</span><span class="v">${list.length}</span><span class="d">in this period</span></div>
-   <div class="tile"><span class="k">Most eaten</span><span class="v" style="font-size:20px;line-height:1.3">${top ? esc(top.name) : '–'}</span><span class="d">${top ? plural(top.n, 'time') : ''}</span></div>
-   <div class="tile"><span class="k">Per logged day</span><span class="v">${st.days ? (st.items / st.days).toFixed(1) : '0'}</span><span class="d">items on average</span></div></div>
-  <div class="grid g2" style="margin-bottom:16px;align-items:stretch">
-   <div class="card">${imgBtn('chartimg', 'c-ftop', 'Most eaten foods')}<h3>Most eaten</h3><p class="sub">Top foods in this period.</p><div class="chartbox"><canvas id="c-ftop" role="img" aria-label="Most eaten foods"></canvas></div></div>
-   <div class="card">${imgBtn('chartimg', 'c-fslot', 'Items by meal')}<h3>By meal</h3><p class="sub">How many items you logged for each meal.</p><div class="chartbox"><canvas id="c-fslot" role="img" aria-label="Items by meal"></canvas></div></div></div>
-  ${sel ? `<div class="card" style="margin-bottom:16px">${imgBtn('chartimg', 'c-fsel', sel.name + ' per week')}<h3>${esc(sel.name)} per week</h3><p class="sub">Eaten ${plural(sel.n, 'time')} on ${plural(sel.days.size, 'day')}${selSlots ? ' · ' + esc(selSlots) : ''} · last on ${esc(fmtShort(sel.last))}. Pick another food from the list below.</p><div class="chartbox short"><canvas id="c-fsel" role="img" aria-label="${esc(sel.name)} eaten per week"></canvas></div></div>` : ''}
-  <div class="card"><div class="tools" style="margin-bottom:8px;justify-content:space-between"><input type="search" id="fq" placeholder="Search foods" value="${esc(UI.fq || '')}" style="max-width:260px" aria-label="Search foods"><button class="btn sm" type="button" data-la="fcsv">${ico('download', 'sm')}Food CSV</button></div>
-  <div class="ftable" role="table" aria-label="Foods"><div class="frowh" role="row"><span>Food</span><span class="num">Times</span><span class="num">Days</span><span>Last</span><span></span></div>
-  ${rows.map(f => `<div class="frowt${f.key === UI.fsel ? ' on' : ''}" role="row"><button type="button" class="fname" data-la="fpick" data-k="${esc(f.key)}">${esc(f.name)}</button><span class="num mono">${f.n}</span><span class="num mono">${f.days.size}</span><span class="muted">${esc(fmtShort(f.last))}</span><span class="tools"><button class="iconbtn" type="button" data-la="frename" data-k="${esc(f.key)}" aria-label="Rename ${esc(f.name)}" title="Rename or merge">${ico('edit', 'sm')}</button></span></div>`).join('') || '<div class="empty">No foods match.</div>'}</div></div>`;
-}
-function drawFood() {
-  if (typeof Chart === 'undefined' || !$('#c-ftop')) return;
-  const st = foodStats(), list = [...st.by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)), col = cssv('--c2');
-  const topl = list.slice(0, 10);
-  mk('c-ftop', { type: 'bar', data: { labels: topl.map(f => f.name), datasets: [{ data: topl.map(f => f.n), backgroundColor: topl.map(f => f.key === UI.fsel ? cssv('--accent') : col), borderRadius: 4, maxBarThickness: 22 }] }, options: chartBase({ indexAxis: 'y', interaction: { mode: 'nearest', intersect: true }, onClick: (e, els) => { if (els.length) { UI.fsel = topl[els[0].index].key; render(); } }, scales: { x: { grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } }, y: { grid: { display: false }, border: { display: false } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { label: x => ` ${plural(x.parsed.x, 'time')}` } } } }) });
-  mk('c-fslot', { type: 'bar', data: { labels: FSLOTS.map(s => s[1]), datasets: [{ data: FSLOTS.map(s => st.slots[s[0]] || 0), backgroundColor: FSLOTS.map((_, i) => cssv('--c' + (i + 1))), borderRadius: 6, maxBarThickness: 44 }] }, options: chartBase({ scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }) });
-  const sel = st.by.get(UI.fsel);
-  if (sel && $('#c-fsel')) {
-    const weeks = [], counts = []; let w = weekStartOf(st.from); const end = weekStartOf(st.to);
-    const idx = {}; for (; w <= end; w = addDays(w, 7)) { idx[w] = weeks.length; weeks.push(fmtShort(w)); counts.push(0); }
-    Object.keys(S.food).forEach(d => { if (d < st.from || d > st.to) return; const c = S.food[d].items.filter(i => fkey(i.name) === sel.key).length; if (c) counts[idx[weekStartOf(d)]] += c; });
-    mk('c-fsel', { type: 'bar', data: { labels: weeks, datasets: [{ data: counts, backgroundColor: cssv('--accent'), borderRadius: 4, maxBarThickness: 26 }] }, options: chartBase({ scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { beginAtZero: true, grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { title: x => 'Week of ' + x[0].label, label: x => ` ${plural(x.parsed.y, 'time')}` } } } }) });
-  }
-}
 function openFoodRename(key) {
   const e = foodLib().get(key); if (!e) return;
   openDialog(`<form id="frform" data-k="${esc(key)}" class="dlg"><header><h2>Rename food</h2></header><div class="body"><p class="sub">Used ${plural(e.n, 'time')}. If the new name already exists, the two are merged into one.</p><div class="f"><label for="fr-name">Name</label><input id="fr-name" value="${esc(e.name)}" maxlength="60" required></div></div><footer><span class="sp"></span><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="submit">Save</button></footer></form>`);
@@ -2824,7 +2814,7 @@ function yearsRange() {
 function dayChips(d) {
   const out = [], st = dayStat(d);
   if (st.s) out.push(`${ico('check', 'sm')}${st.dn} of ${st.s} habits`);
-  const fi = (S.food[d] || { items: [] }).items; if (fi.length) out.push(`${ico('food', 'sm')}${plural(fi.length, 'food item')}`);
+  const fi = (S.food[d] || { items: [] }).items; if (fi.length) { const dc = dayCal(d); out.push(`${ico('food', 'sm')}${plural(fi.length, 'food item')}${dc.kcal ? ' · ' + kc(dc.kcal) + ' kcal' : ''}`); }
   (S.cond || []).forEach(c => { const l = c.log[d]; if (l && l.s > 0) out.push(`${esc(c.icon)} ${esc(c.name)}: ${SEVN[l.s].toLowerCase()}`); });
   (S.metrics || []).forEach(m => { if (m.log[d] != null) out.push(`${esc(m.icon)} ${esc(m.name)} ${esc(fmtMv(m, m.log[d]))}`); });
   return out.map(x => `<span class="dchip">${x}</span>`).join('');
@@ -2920,8 +2910,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('submit', async e => {
   const f = e.target;
-  if (f.id === 'fform') { const inp = $('#f-in'); if (inp && inp.value.trim()) { if (addFood(inp.value, UI.fslot || defSlot(f.dataset.d), f.dataset.d)) focusSoon('#f-in'); } }
-  else if (f.id === 'frform') renameFood(f.dataset.k, $('#fr-name').value);
+  if (f.id === 'frform') renameFood(f.dataset.k, $('#fr-name').value);
   else if (f.id === 'cform') saveCondForm();
   else if (f.id === 'lkform') doUnlock();
   else if (f.id === 'lkset') {
@@ -2955,6 +2944,541 @@ document.addEventListener('input', e => {
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { LK.last = Date.now(); }, true));
 document.addEventListener('visibilitychange', () => { const c = lockCfg(); if (document.visibilityState === 'hidden' && c && c.auto === 'leave' && LK.open) lockNow(true); });
 setInterval(() => { const c = lockCfg(); if (!c || !LK.open || !/^\d+$/.test(c.auto)) return; if (Date.now() - LK.last > Number(c.auto) * 60000) lockNow(true); }, 15000);
+
+</script>
+<script>
+/* fooddb.js: starter table of common Indian foods.
+   Values are typical estimates per the serving shown (home cooking and restaurant portions).
+   They are NOT lab data. Edit any row in the app to use your own numbers.
+   Format: name | aliases (comma separated) | serving | kcal | protein g | carbs g | fat g | V veg, E egg, N non-veg | category */
+const FDB_RAW = `
+Poha|pohe,flattened rice,kanda poha|1 plate (200 g)|270|5|45|8|V|Breakfast
+Upma|rava upma,suji upma,semolina|1 plate (200 g)|250|6|38|8|V|Breakfast
+Idli|steamed rice cake|1 piece (40 g)|58|2|12|0.4|V|South Indian
+Plain dosa|dosa,sada dosa|1 piece (100 g)|170|4|29|4|V|South Indian
+Masala dosa|potato dosa|1 piece (170 g)|330|7|46|13|V|South Indian
+Rava dosa|sooji dosa|1 piece (100 g)|190|4|28|7|V|South Indian
+Set dosa|neer dosa|1 piece (60 g)|110|2|20|2|V|South Indian
+Uttapam|oothappam|1 piece (120 g)|190|5|30|5|V|South Indian
+Pesarattu|green moong dosa|1 piece (100 g)|140|6|20|4|V|South Indian
+Medu vada|urad vada,vada|1 piece (50 g)|135|4|12|8|V|South Indian
+Sambar|sambhar|1 katori (150 ml)|85|4|11|2.5|V|South Indian
+Rasam|saaru|1 katori (150 ml)|45|2|7|1|V|South Indian
+Coconut chutney|chutney|2 tbsp (30 g)|55|1|3|4.5|V|South Indian
+Appam|hoppers|1 piece (60 g)|120|2|22|2|V|South Indian
+Puttu|steamed rice flour|1 cup (100 g)|160|3|33|1.5|V|South Indian
+Curd rice|thayir sadam,dahi chawal|1 katori (200 g)|210|6|32|6|V|South Indian
+Lemon rice|chitranna|1 katori (180 g)|240|4|40|7|V|South Indian
+Tamarind rice|puliyogare,pulihora|1 katori (180 g)|260|4|42|8|V|South Indian
+Bisi bele bath|bisibelebath|1 katori (200 g)|260|8|40|7|V|South Indian
+Ven pongal|pongal|1 katori (200 g)|240|7|36|7|V|South Indian
+Dhokla|khaman|2 pieces (80 g)|150|5|24|4|V|Breakfast
+Khandvi||5 rolls (60 g)|110|4|14|4|V|Breakfast
+Thepla||1 piece (40 g)|120|3|16|5|V|Breakfast
+Besan chilla|besan cheela,gram flour pancake|1 piece (80 g)|130|6|14|5|V|Breakfast
+Moong dal chilla|moong cheela|1 piece (80 g)|120|7|15|3|V|Breakfast
+Oats|oats porridge,oatmeal|1 bowl (250 ml, with milk)|190|7|32|4|V|Breakfast
+Daliya|broken wheat porridge,dalia|1 bowl (200 g)|180|6|33|3|V|Breakfast
+Cornflakes with milk|cereal|1 bowl|220|7|40|4|V|Breakfast
+Bread slice white|white bread,bread|1 slice (28 g)|75|2.5|14|1|V|Breakfast
+Brown bread|whole wheat bread|1 slice (28 g)|70|3|12|1|V|Breakfast
+Butter toast|toast|1 slice|110|2.5|14|5|V|Breakfast
+Bread omelette||2 slices + 2 eggs|330|16|28|17|E|Breakfast
+Veg sandwich|sandwich|1 sandwich|250|7|36|8|V|Breakfast
+Grilled cheese sandwich|cheese sandwich|1 sandwich|350|13|34|18|V|Breakfast
+Plain paratha|paratha|1 piece (60 g)|200|4|28|8|V|Breakfast
+Aloo paratha||1 piece (100 g)|280|6|40|11|V|Breakfast
+Gobi paratha|gobhi paratha|1 piece (100 g)|260|6|36|10|V|Breakfast
+Paneer paratha||1 piece (100 g)|310|11|34|14|V|Breakfast
+Poori|puri|1 piece (30 g)|120|2|14|6.5|V|Breakfast
+Aloo poori|poori bhaji|1 plate (2 poori + sabzi)|400|8|50|19|V|Breakfast
+Chole bhature|chhole bhature|1 plate (2 bhature + chole)|650|18|80|28|V|Street food
+Misal pav||1 plate|450|15|60|16|V|Street food
+Vada pav|wada pav|1 piece|290|6|38|12|V|Street food
+Pav bhaji||1 plate (2 pav)|520|12|70|22|V|Street food
+Pav|ladi pav|1 piece (35 g)|110|3|20|2|V|Street food
+Bhel puri|bhel|1 plate (150 g)|250|6|40|8|V|Street food
+Pani puri|golgappa,puchka|6 pieces|180|3|26|8|V|Street food
+Sev puri||6 pieces|270|5|32|14|V|Street food
+Dahi puri||6 pieces|280|6|33|14|V|Street food
+Papdi chaat|chaat|1 plate|300|7|36|14|V|Street food
+Dahi vada|dahi bhalla|2 pieces|220|7|24|10|V|Street food
+Aloo tikki||1 piece (60 g)|150|3|20|7|V|Street food
+Samosa||1 piece (80 g)|260|4|25|16|V|Snacks
+Kachori||1 piece (70 g)|230|5|25|12|V|Snacks
+Pakora|bhajiya,pakoda,bhajji|5 pieces (75 g)|200|5|18|12|V|Snacks
+Onion bhaji|kanda bhaji|5 pieces (75 g)|210|4|20|13|V|Snacks
+Mixture|namkeen,chivda|1 handful (30 g)|160|4|15|9|V|Snacks
+Papad roasted|papadum|1 piece|35|3|5|0.3|V|Snacks
+Papad fried||1 piece|80|3|6|5|V|Snacks
+Roasted chana|bhuna chana|1 handful (30 g)|110|6|18|2|V|Snacks
+Makhana roasted|fox nut,lotus seeds|1 cup (30 g)|105|3|22|0.5|V|Snacks
+Peanuts roasted|moongfali|1 handful (30 g)|170|7|5|14|V|Snacks
+Sprouts|moong sprouts,sprout salad|1 katori (100 g)|110|8|18|1|V|Snacks
+Marie biscuit|biscuit|1 piece (7 g)|30|0.6|5|0.8|V|Snacks
+Parle-G|glucose biscuit|1 piece (5 g)|22|0.4|3.8|0.6|V|Snacks
+Digestive biscuit||1 piece (15 g)|70|1|10|3|V|Snacks
+Cake slice|cake|1 slice (80 g)|250|3|36|11|V|Snacks
+Dark chocolate||1 square (10 g)|55|0.8|4|4|V|Snacks
+Chikki|peanut chikki|1 piece (25 g)|120|3|15|6|V|Snacks
+Tea and biscuits||1 cup + 2 biscuits|150|3|20|6|V|Snacks
+Fruit|fruit bowl,mixed fruit|1 bowl (150 g)|90|1|22|0.4|V|Fruits
+Soup and salad||1 bowl + plate|150|6|20|5|V|Snacks
+Roti|chapati,phulka,fulka|1 piece (35 g)|110|3.2|18|2.5|V|Rice & breads
+Tandoori roti||1 piece (50 g)|120|4|24|1|V|Rice & breads
+Naan||1 piece (90 g)|260|8|45|5|V|Rice & breads
+Butter naan||1 piece (100 g)|320|8|46|11|V|Rice & breads
+Garlic naan||1 piece (100 g)|300|8|46|9|V|Rice & breads
+Kulcha|amritsari kulcha|1 piece (90 g)|280|7|44|8|V|Rice & breads
+Rumali roti||1 piece (40 g)|110|3|22|1|V|Rice & breads
+Bajra roti|pearl millet roti|1 piece (50 g)|130|3.5|24|2|V|Rice & breads
+Jowar roti|bhakri,sorghum roti|1 piece (50 g)|120|3|25|1|V|Rice & breads
+Ragi roti|nachni roti,ragi mudde|1 piece (50 g)|120|3|24|1|V|Rice & breads
+Makki di roti|makki roti|1 piece (60 g)|170|3.5|30|4|V|Rice & breads
+Missi roti||1 piece (50 g)|140|5|20|4|V|Rice & breads
+Steamed rice|rice,chawal,white rice,plain rice|1 katori (150 g cooked)|195|4|43|0.4|V|Rice & breads
+Brown rice||1 katori (150 g cooked)|165|4|35|1.4|V|Rice & breads
+Jeera rice|cumin rice|1 katori (150 g)|230|4|40|6|V|Rice & breads
+Veg pulao|pulav,pulao|1 katori (180 g)|240|5|40|7|V|Rice & breads
+Khichdi|dal khichdi,moong dal khichdi|1 katori (200 g)|230|8|38|5|V|Rice & breads
+Veg biryani|vegetable biryani|1 plate (250 g)|380|8|58|13|V|Rice & breads
+Chicken biryani||1 plate (300 g)|520|26|60|19|N|Non-veg
+Mutton biryani||1 plate (300 g)|620|28|58|30|N|Non-veg
+Egg biryani||1 plate (300 g)|480|17|60|18|E|Rice & breads
+Veg fried rice|fried rice|1 plate (250 g)|380|8|58|13|V|Restaurant
+Dal rice||1 plate (rice + dal)|380|13|65|6|V|Rice & breads
+Roti sabzi||2 roti + 1 katori sabzi|390|10|46|17|V|Rice & breads
+Rajma chawal||1 plate|480|16|75|12|V|Rice & breads
+Chole rice|chana chawal|1 plate|500|16|78|13|V|Rice & breads
+Chicken curry rice||1 plate|520|28|62|17|N|Non-veg
+Dal tadka|dal fry|1 katori (150 g)|180|9|22|6|V|Dal & legumes
+Toor dal|arhar dal,tuvar dal,yellow dal,dal|1 katori (150 g)|150|8|22|3|V|Dal & legumes
+Moong dal|green gram dal|1 katori (150 g)|140|9|20|3|V|Dal & legumes
+Masoor dal|red lentil dal|1 katori (150 g)|140|9|20|2.5|V|Dal & legumes
+Chana dal||1 katori (150 g)|190|10|27|5|V|Dal & legumes
+Urad dal|black gram dal|1 katori (150 g)|180|10|24|5|V|Dal & legumes
+Dal makhani|black dal|1 katori (150 g)|250|9|22|14|V|Dal & legumes
+Rajma|kidney beans curry|1 katori (150 g)|210|9|30|6|V|Dal & legumes
+Chole|chana masala,chickpea curry|1 katori (150 g)|240|10|32|8|V|Dal & legumes
+Lobia|black eyed peas|1 katori (150 g)|190|10|28|4|V|Dal & legumes
+Kadhi pakora|punjabi kadhi|1 katori (150 g)|220|7|18|13|V|Dal & legumes
+Gujarati kadhi|kadhi|1 katori (150 g)|110|3|12|5|V|Dal & legumes
+Aloo gobi|aloo gobhi|1 katori (150 g)|170|4|18|9|V|Veg curries
+Aloo jeera|jeera aloo|1 katori (150 g)|180|3|24|8|V|Veg curries
+Aloo matar||1 katori (150 g)|190|5|22|9|V|Veg curries
+Aloo sabzi|potato curry|1 katori (150 g)|170|3|23|8|V|Veg curries
+Bhindi masala|bhindi fry,okra curry|1 katori (120 g)|130|3|10|9|V|Veg curries
+Baingan bharta|brinjal bharta|1 katori (150 g)|140|3|12|9|V|Veg curries
+Palak sabzi|saag,spinach curry|1 katori (150 g)|110|4|7|8|V|Veg curries
+Sarson ka saag||1 katori (150 g)|140|5|9|9|V|Veg curries
+Mix veg|mixed vegetable,sabzi|1 katori (150 g)|160|4|14|10|V|Veg curries
+Lauki sabzi|bottle gourd curry,doodhi|1 katori (150 g)|90|2|9|5|V|Veg curries
+Tinda sabzi||1 katori (150 g)|100|2|10|6|V|Veg curries
+Karela sabzi|bitter gourd fry|1 katori (120 g)|110|3|8|7|V|Veg curries
+Cabbage sabzi|patta gobhi|1 katori (150 g)|100|3|9|6|V|Veg curries
+Gobi matar|||130|4|13|7|V|Veg curries
+Matar mushroom|mushroom masala|1 katori (150 g)|160|5|12|10|V|Veg curries
+Veg korma|navratan korma|1 katori (150 g)|230|5|16|16|V|Veg curries
+Malai kofta|kofta curry|1 katori (150 g)|320|7|20|24|V|Veg curries
+Pumpkin sabzi|kaddu|1 katori (150 g)|90|2|11|4|V|Veg curries
+Paneer|cottage cheese|50 g|135|9|1|10|V|Paneer & dairy
+Paneer butter masala|paneer makhani,paneer curry|1 katori (150 g)|340|12|12|26|V|Paneer & dairy
+Palak paneer||1 katori (150 g)|260|12|10|19|V|Paneer & dairy
+Kadai paneer|kadhai paneer|1 katori (150 g)|290|12|12|22|V|Paneer & dairy
+Matar paneer||1 katori (150 g)|270|12|14|18|V|Paneer & dairy
+Shahi paneer||1 katori (150 g)|330|12|13|26|V|Paneer & dairy
+Paneer tikka||4 pieces (100 g)|260|16|6|19|V|Paneer & dairy
+Paneer bhurji||1 katori (120 g)|270|14|6|21|V|Paneer & dairy
+Curd|dahi,yogurt|1 katori (100 g)|65|3.5|5|3.5|V|Paneer & dairy
+Raita|boondi raita,cucumber raita|1 katori (100 g)|90|3|8|4.5|V|Paneer & dairy
+Lassi sweet|lassi|1 glass (250 ml)|220|6|35|6|V|Drinks
+Chaas|buttermilk,mattha|1 glass (250 ml)|40|2|3.5|1.5|V|Drinks
+Milk full cream|milk,doodh|1 glass (250 ml)|165|8|12|9|V|Drinks
+Milk toned|toned milk|1 glass (250 ml)|130|8|12|5|V|Drinks
+Cheese slice|cheese|1 slice (20 g)|60|4|1|5|V|Paneer & dairy
+Ghee||1 tsp (5 g)|45|0|0|5|V|Basics
+Butter||1 tsp (5 g)|36|0|0|4|V|Basics
+Cooking oil|oil|1 tsp (5 ml)|40|0|0|4.5|V|Basics
+Sugar||1 tsp (5 g)|20|0|5|0|V|Basics
+Jaggery|gur|10 g|38|0|9.5|0|V|Basics
+Honey||1 tsp (7 g)|21|0|5.5|0|V|Basics
+Pickle|achar|1 tsp (10 g)|20|0|1|2|V|Basics
+Chicken curry||1 katori (150 g)|250|22|7|15|N|Non-veg
+Butter chicken|murgh makhani|1 katori (150 g)|340|24|10|23|N|Non-veg
+Chicken tikka||4 pieces (120 g)|220|28|4|10|N|Non-veg
+Tandoori chicken||2 pieces (150 g)|290|34|4|15|N|Non-veg
+Chicken 65||1 plate (150 g)|350|24|12|23|N|Non-veg
+Chicken fry|fried chicken|2 pieces (150 g)|380|28|10|25|N|Non-veg
+Grilled chicken breast|chicken breast|100 g|165|31|0|3.6|N|Non-veg
+Chicken seekh kebab|seekh kebab|3 pieces (100 g)|220|20|4|14|N|Non-veg
+Mutton curry|mutton rogan josh,rogan josh|1 katori (150 g)|310|22|6|22|N|Non-veg
+Keema|mutton keema,keema masala|1 katori (150 g)|320|22|6|23|N|Non-veg
+Fish curry|machli curry|1 katori (150 g)|200|20|6|11|N|Non-veg
+Fish fry|tawa fish|1 piece (100 g)|230|20|6|14|N|Non-veg
+Prawn curry|shrimp curry|1 katori (150 g)|190|20|6|10|N|Non-veg
+Egg boiled|boiled egg,anda|1 egg (50 g)|75|6.3|0.6|5|E|Eggs
+Egg omelette|omelette|2 eggs|200|13|2|15|E|Eggs
+Egg curry|anda curry|2 eggs + gravy|280|15|8|21|E|Eggs
+Egg bhurji|anda bhurji,scrambled eggs|2 eggs|230|14|3|17|E|Eggs
+Egg fried|fried egg|1 egg|90|6|0.5|7|E|Eggs
+Banana|kela|1 medium (118 g)|105|1.3|27|0.4|V|Fruits
+Apple|seb|1 medium (180 g)|95|0.5|25|0.3|V|Fruits
+Mango|aam|1 cup (165 g)|100|1.4|25|0.6|V|Fruits
+Orange|santra|1 medium (130 g)|62|1.2|15|0.2|V|Fruits
+Papaya|papita|1 cup (150 g)|65|0.7|16|0.4|V|Fruits
+Watermelon|tarbooz|1 cup (150 g)|45|0.9|11|0.2|V|Fruits
+Muskmelon|kharbuja|1 cup (160 g)|55|1.3|13|0.3|V|Fruits
+Grapes|angoor|1 cup (150 g)|100|1|26|0.2|V|Fruits
+Guava|amrud|1 medium (100 g)|68|2.6|14|1|V|Fruits
+Pomegranate|anar|1/2 cup (87 g)|72|1.5|16|1|V|Fruits
+Pineapple|ananas|1 cup (165 g)|82|0.9|22|0.2|V|Fruits
+Chikoo|sapota|1 medium (100 g)|83|0.4|20|1.1|V|Fruits
+Pear|nashpati|1 medium (180 g)|100|0.6|27|0.2|V|Fruits
+Strawberries||1 cup (150 g)|50|1|12|0.5|V|Fruits
+Coconut fresh|nariyal|1 piece (30 g)|105|1|5|10|V|Fruits
+Dates|khajoor|1 piece (8 g)|23|0.2|6|0|V|Fruits
+Almonds|badam|10 pieces (12 g)|70|2.5|2.5|6|V|Dry fruits
+Cashews|kaju|10 pieces (15 g)|90|3|5|7|V|Dry fruits
+Walnuts|akhrot|4 halves (10 g)|65|1.5|1.4|6.5|V|Dry fruits
+Raisins|kishmish|1 tbsp (10 g)|30|0.3|8|0|V|Dry fruits
+Peanut butter||1 tbsp (16 g)|95|4|3|8|V|Dry fruits
+Chai|tea,masala chai,milk tea|1 cup (150 ml, with sugar)|90|2.5|12|3.5|V|Drinks
+Chai without sugar|black tea,green tea|1 cup (150 ml)|55|2.5|4|3|V|Drinks
+Black coffee||1 cup|5|0.3|0|0|V|Drinks
+Coffee|milk coffee,filter coffee|1 cup (150 ml, milk and sugar)|80|2.5|11|3|V|Drinks
+Cold coffee||1 glass (250 ml)|220|6|30|8|V|Drinks
+Coconut water|nariyal pani|1 glass (250 ml)|45|1.7|9|0.5|V|Drinks
+Sugarcane juice|ganne ka ras|1 glass (250 ml)|180|0|45|0|V|Drinks
+Orange juice|fruit juice|1 glass (250 ml)|110|1.7|26|0.5|V|Drinks
+Mango shake|mango lassi|1 glass (250 ml)|280|7|48|7|V|Drinks
+Banana shake|banana milkshake|1 glass (250 ml)|240|7|40|6|V|Drinks
+Nimbu pani|lemonade,lemon water|1 glass (250 ml)|60|0|15|0|V|Drinks
+Jaljeera||1 glass (250 ml)|30|0|7|0|V|Drinks
+Badam milk||1 glass (250 ml)|220|8|28|8|V|Drinks
+Malt drink in milk|horlicks,bournvita|1 glass (250 ml)|200|8|30|5|V|Drinks
+Cola|soft drink,pepsi,coke|1 can (300 ml)|126|0|32|0|V|Drinks
+Jalebi||2 pieces (50 g)|220|1.5|38|7|V|Sweets
+Gulab jamun||1 piece (50 g)|150|2|22|6|V|Sweets
+Rasgulla|rosogolla|1 piece (50 g)|120|3|25|1|V|Sweets
+Rasmalai||1 piece (70 g)|180|5|20|9|V|Sweets
+Kaju katli|kaju barfi|1 piece (20 g)|100|2|12|5|V|Sweets
+Besan laddu||1 piece (40 g)|190|4|22|10|V|Sweets
+Motichoor laddu|laddu|1 piece (40 g)|180|3|25|8|V|Sweets
+Barfi|milk barfi|1 piece (30 g)|130|3|17|5.5|V|Sweets
+Peda||1 piece (25 g)|90|2|14|3|V|Sweets
+Soan papdi||1 piece (25 g)|110|1.5|15|5|V|Sweets
+Gajar halwa|carrot halwa|1 katori (100 g)|250|4|30|13|V|Sweets
+Suji halwa|sheera,rava halwa|1 katori (100 g)|270|3|35|13|V|Sweets
+Kheer|payasam,rice pudding|1 katori (150 g)|220|6|32|7|V|Sweets
+Ice cream|vanilla ice cream|1 scoop (70 g)|140|2.5|16|7|V|Sweets
+Kulfi||1 piece (80 g)|180|4|20|9|V|Sweets
+Maggi noodles|instant noodles,noodles|1 pack (70 g)|310|7|42|13|V|Restaurant
+Veg momos|momos|6 pieces|210|7|36|4|V|Restaurant
+Chicken momos||6 pieces|250|14|30|8|N|Restaurant
+Veg chowmein|chowmein,hakka noodles|1 plate (250 g)|400|9|60|14|V|Restaurant
+Veg manchurian dry|gobi manchurian,manchurian|1 plate (150 g)|330|6|30|20|V|Restaurant
+Spring roll|veg spring roll|1 piece (60 g)|150|3|18|7|V|Restaurant
+Pasta|white sauce pasta|1 plate (250 g)|420|12|58|16|V|Restaurant
+Pizza slice|pizza,margherita pizza|1 slice (100 g)|270|11|33|10|V|Restaurant
+Veg burger|burger,aloo tikki burger|1 burger|400|10|50|18|V|Restaurant
+Chicken burger||1 burger|450|22|42|21|N|Restaurant
+French fries|fries|1 medium (110 g)|365|4|48|17|V|Restaurant
+Veg frankie|kathi roll,veg roll,wrap|1 roll|330|8|42|14|V|Restaurant
+Chicken roll|egg roll,chicken kathi roll|1 roll|450|20|45|20|N|Restaurant
+Chicken shawarma|shawarma|1 wrap|450|25|40|20|N|Restaurant
+Potato boiled|aloo,potato|100 g|87|2|20|0.1|V|Vegetables
+Sweet potato|shakarkandi|100 g|90|2|21|0.1|V|Vegetables
+Onion|pyaz|100 g|40|1.1|9|0.1|V|Vegetables
+Tomato|tamatar|100 g|18|0.9|3.9|0.2|V|Vegetables
+Cucumber|kheera|100 g|15|0.7|3.6|0.1|V|Vegetables
+Carrot|gajar|100 g|41|0.9|10|0.2|V|Vegetables
+Beetroot|chukandar|100 g|43|1.6|10|0.2|V|Vegetables
+Spinach|palak|100 g|23|2.9|3.6|0.4|V|Vegetables
+Cauliflower|gobhi,phool gobi|100 g|25|1.9|5|0.3|V|Vegetables
+Cabbage|patta gobi|100 g|25|1.3|5.8|0.1|V|Vegetables
+Broccoli||100 g|34|2.8|7|0.4|V|Vegetables
+Brinjal|baingan,eggplant|100 g|25|1|6|0.2|V|Vegetables
+Okra|bhindi,lady finger|100 g|33|1.9|7|0.2|V|Vegetables
+Bottle gourd|lauki,doodhi|100 g|14|0.6|3.4|0.1|V|Vegetables
+Bitter gourd|karela|100 g|17|1|3.7|0.2|V|Vegetables
+Pumpkin|kaddu|100 g|26|1|6.5|0.1|V|Vegetables
+Green peas|matar|100 g|81|5.4|14|0.4|V|Vegetables
+Capsicum|shimla mirch,bell pepper|100 g|20|0.9|4.6|0.2|V|Vegetables
+Mushroom||100 g|22|3.1|3.3|0.3|V|Vegetables
+French beans|beans,farasbi|100 g|31|1.8|7|0.2|V|Vegetables
+Radish|mooli|100 g|16|0.7|3.4|0.1|V|Vegetables
+Drumstick|moringa,sahjan|100 g|37|2.1|8.5|0.2|V|Vegetables
+Sweet corn boiled|corn,bhutta|100 g|96|3.4|21|1.5|V|Vegetables
+Salad|cucumber onion tomato salad|1 plate (150 g)|40|1.5|8|0.3|V|Vegetables
+`;
+
+</script>
+<script>
+/* cal.js: calories for the food log. Uses fooddb.js (starter table) plus the user's own foods (S.cfood). */
+
+/* ---------- table ---------- */
+const FDB = [], FDB_MAP = new Map();
+FDB_RAW.trim().split('\n').forEach(l => {
+  const a = l.split('|'); if (a.length < 9) return;
+  const e = { name: a[0], al: a[1] ? a[1].split(',').map(s => s.trim()).filter(Boolean) : [], serving: a[2] || '1 serving', kcal: +a[3], p: +a[4], c: +a[5], f: +a[6], t: a[7], cat: a[8], src: 'db' };
+  e.id = fkey(e.name); FDB.push(e);
+  [e.name].concat(e.al).forEach(n => { const k = fkey(n); if (!FDB_MAP.has(k)) FDB_MAP.set(k, e); });
+});
+const FCATS = ['Breakfast', 'South Indian', 'Rice & breads', 'Dal & legumes', 'Veg curries', 'Paneer & dairy', 'Non-veg', 'Eggs', 'Snacks', 'Street food', 'Sweets', 'Drinks', 'Fruits', 'Dry fruits', 'Vegetables', 'Restaurant', 'Basics'];
+const TLAB = { V: 'Veg', E: 'Egg', N: 'Non-veg' };
+const kc = n => Math.round(n).toLocaleString('en-IN');
+const g1 = n => (Math.round(n * 10) / 10).toString();
+let CFM = { s: '', m: new Map() };
+function cfMap() {
+  const a = S.cfood || [], s = a.length + ':' + a.reduce((m, x) => Math.max(m, x.u || 0), 0);
+  if (CFM.s !== s) CFM = { s, m: new Map(a.map(x => [x.id, x])) };
+  return CFM.m;
+}
+function calInfo(name) {
+  const k = fkey(name), cm = cfMap();
+  let c = cm.get(k); if (c) return Object.assign({ src: 'mine', cat: (FDB_MAP.get(k) || {}).cat || 'My foods' }, c);
+  const d = FDB_MAP.get(k);
+  if (d) { c = cm.get(d.id); return c ? Object.assign({ src: 'mine', cat: d.cat }, c) : d; }
+  return null;
+}
+function itemCal(it) {
+  const i = calInfo(it.name); if (!i) return null;
+  const q = it.q || 1; return { kcal: i.kcal * q, p: i.p * q, c: i.c * q, f: i.f * q, info: i };
+}
+function dayCal(d) {
+  const r = { kcal: 0, p: 0, c: 0, f: 0, missing: 0, bySlot: {}, items: 0 };
+  ((S.food[d] || {}).items || []).forEach(it => {
+    r.items++; const x = itemCal(it); if (!x) { r.missing++; return; }
+    r.kcal += x.kcal; r.p += x.p; r.c += x.c; r.f += x.f; r.bySlot[it.slot] = (r.bySlot[it.slot] || 0) + x.kcal;
+  });
+  return r;
+}
+
+/* ---------- similar food suggestions ---------- */
+function lev(a, b) {
+  if (a === b) return 0; const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 3;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const normQ = s => fkey(s).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function scoreName(nk, q, qt) {
+  if (nk === q) return 1000;
+  let s = 0; if (nk.startsWith(q)) s = 600 - (nk.length - q.length); else if (nk.includes(q)) s = 350;
+  const nt = nk.split(' '); let tot = 0, hit = 0;
+  qt.forEach(t => {
+    let b = 0;
+    nt.forEach(w => { if (w.startsWith(t)) b = Math.max(b, 120); else if (t.length >= 3 && w.includes(t)) b = Math.max(b, 50); else if (t.length >= 4 && w.length >= 4 && lev(t, w) <= 1) b = Math.max(b, 80); else if (t.length >= 5 && w.length >= 5 && lev(t, w) <= 2) b = Math.max(b, 55); });
+    if (b) hit++; tot += b;
+  });
+  if (hit < qt.length) tot *= .35;
+  return Math.max(s, tot) - nk.length * 0.3;
+}
+function foodSuggest(raw, lim) {
+  const q = normQ(raw); if (!q) return [];
+  const qt = q.split(' '), cm = cfMap(), out = new Map();
+  const consider = (id, names, obj, boost) => { let b = 0; names.forEach(n => { b = Math.max(b, scoreName(normQ(n), q, qt)); }); b += boost; if (b >= 45 && (!out.has(id) || out.get(id).score < b)) out.set(id, Object.assign({ score: b }, obj)); };
+  FDB.forEach(e => { const m = cm.get(e.id); const info = m ? Object.assign({ src: 'mine' }, m) : e; consider(e.id, [e.name].concat(e.al), { name: info.name, serving: info.serving, kcal: info.kcal, t: info.t, src: info.src }, m ? 20 : 0); });
+  cm.forEach((x, id) => { if (!FDB_MAP.has(id)) consider(id, [x.name], { name: x.name, serving: x.serving, kcal: x.kcal, t: x.t, src: 'mine' }, 25); });
+  foodLib().forEach((l, id) => { if (!calInfo(l.name)) consider('s:' + id, [l.name], { name: l.name, serving: '', kcal: null, t: '', src: 'seen' }, 10); });
+  return [...out.values()].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, lim || 6);
+}
+function sugHtml(raw) {
+  const v = raw.replace(/\s+/g, ' ').trim(); if (!v) return '';
+  const list = foodSuggest(v, 6), exact = !!calInfo(v);
+  return list.map(s => `<button type="button" class="sug" data-la="fsug" data-n="${esc(s.name)}"><i class="vt t-${s.t || 'x'}" title="${esc(TLAB[s.t] || '')}"></i><span class="sn">${esc(s.name)}${s.src === 'mine' ? ' <em>mine</em>' : ''}</span><small>${s.kcal ? esc(s.serving) + ' · ' + kc(s.kcal) + ' kcal' : 'no calories yet'}</small></button>`).join('')
+    + (exact ? '' : `<button type="button" class="sug new" data-la="fnew" data-n="${esc(v)}">${ico('plus', 'sm')}<span class="sn">Add "${esc(v)}" with my own calories</span></button>`);
+}
+
+/* ---------- adding ---------- */
+function addFood(name, slot, d, q) {
+  name = String(name).replace(/\s+/g, ' ').trim().slice(0, 60); if (!name) return false;
+  q = Number(q != null ? q : UI.fqty) || 1;
+  const info = calInfo(name), lib = foodLib().get(fkey(name));
+  name = info && info.name ? info.name : lib ? lib.name : name.charAt(0).toUpperCase() + name.slice(1);
+  const e = S.food[d] || (S.food[d] = { items: [], u: 0, sample: false });
+  const ex = e.items.find(i => i.slot === slot && fkey(i.name) === fkey(name));
+  if (ex) { ex.q = Math.min(20, (ex.q || 1) + q); toast(`${name}: now x${g1(ex.q)}.`); } else e.items.push({ id: uid(), slot, name, q });
+  e.sample = false; UI.fqty = 1; touchF(d); commit({ noAch: true }); return true;
+}
+function setQty(d, id, delta) {
+  const it = ((S.food[d] || {}).items || []).find(i => i.id === id); if (!it) return;
+  it.q = Math.min(20, Math.max(.5, Math.round(((it.q || 1) + delta) * 100) / 100)); touchF(d); commit({ noAch: true });
+}
+const DEFQ = { breakfast: ['Poha', 'Idli', 'Plain dosa', 'Upma', 'Aloo paratha', 'Oats', 'Bread omelette', 'Chai'], lunch: ['Roti', 'Steamed rice', 'Toor dal', 'Dal tadka', 'Mix veg', 'Paneer butter masala', 'Curd', 'Salad'], snack: ['Chai', 'Samosa', 'Banana', 'Apple', 'Roasted chana', 'Marie biscuit', 'Bhel puri', 'Coffee'], dinner: ['Roti', 'Dal tadka', 'Khichdi', 'Mix veg', 'Steamed rice', 'Paneer bhurji', 'Raita', 'Milk full cream'], other: ['Banana', 'Apple', 'Almonds', 'Milk full cream', 'Ice cream', 'Gulab jamun', 'Nimbu pani', 'Coconut water'] };
+
+function foodCard(d) {
+  const slot = UI.fslot || defSlot(d), items = (S.food[d] || { items: [] }).items, lib = foodLib(), dc = dayCal(d), goal = Number(S.settings.kcalGoal) || 0;
+  const tabs = FSLOTS.map(([k, n]) => { const c = items.filter(i => i.slot === k).length; return `<button type="button" data-la="fslot" data-v="${k}" aria-pressed="${slot === k}" role="tab">${n}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`; }).join('');
+  const here = items.filter(i => i.slot === slot), have = new Set(here.map(i => fkey(i.name)));
+  let quick = [...lib.values()].filter(f => f.slots[slot] && !have.has(f.key)).sort((a, b) => b.slots[slot] - a.slots[slot] || b.n - a.n).map(f => f.name);
+  (DEFQ[slot] || []).forEach(n => { if (!have.has(fkey(n)) && !quick.some(x => fkey(x) === fkey(n))) quick.push(n); });
+  quick = quick.slice(0, 8);
+  const y = S.food[addDays(d, -1)], yIt = y ? y.items.filter(i => i.slot === slot) : [], canCopy = !here.length && yIt.length;
+  const slotK = here.reduce((s, i) => { const x = itemCal(i); return s + (x ? x.kcal : 0); }, 0);
+  const pct = goal ? Math.min(100, dc.kcal / goal * 100) : 0;
+  const chip = i => { const x = itemCal(i), q = i.q || 1; return `<span class="fchip"><span class="fn">${esc(i.name)}</span>${x ? `<small>${kc(x.kcal)} kcal</small>` : `<button type="button" class="fnocal" data-la="fsetcal" data-n="${esc(i.name)}">add kcal</button>`}<span class="fqty"><button type="button" data-la="fq" data-d="${d}" data-id="${i.id}" data-v="-0.5" aria-label="Less ${esc(i.name)}">−</button><b>${g1(q)}×</b><button type="button" data-la="fq" data-d="${d}" data-id="${i.id}" data-v="0.5" aria-label="More ${esc(i.name)}">+</button></span><button type="button" class="fx" data-la="fdel" data-d="${d}" data-id="${i.id}" aria-label="Remove ${esc(i.name)}">×</button></span>`; };
+  return `<div class="card" style="margin-top:22px"><div class="tools" style="justify-content:space-between;margin-bottom:2px"><h3>What did you eat?</h3><button class="btn sm" type="button" data-act="nav" data-v="food">${ico('food', 'sm')}Food stats</button></div>
+  <div class="kbar"><div class="ktot"><b>${kc(dc.kcal)}</b> kcal${goal ? ` <span class="muted">of ${kc(goal)}</span>` : ''}</div>${goal ? `<div class="kprog" role="img" aria-label="${Math.round(pct)}% of daily target"><i class="${dc.kcal > goal ? 'over' : ''}" style="width:${pct}%"></i></div>` : ''}
+   <div class="kmac muted">Protein ${g1(dc.p)} g · Carbs ${g1(dc.c)} g · Fat ${g1(dc.f)} g${dc.missing ? ` · <button type="button" class="linkbtn" data-la="fmissing" data-d="${d}">${plural(dc.missing, 'item')} without calories</button>` : ''}</div></div>
+  <div class="seg ftabs" role="tablist" aria-label="Meal">${tabs}</div>
+  <p class="sub" style="margin:10px 0 6px">${esc(slotName(slot))}${here.length ? ` · ${kc(slotK)} kcal` : ''}</p>
+  <div class="fchips">${here.length ? here.map(chip).join('') : `<span class="muted" style="font-size:13.5px">Nothing in ${esc(slotName(slot).toLowerCase())} yet.</span>`}</div>
+  <form id="fform" class="frow" autocomplete="off" data-d="${d}"><input id="f-in" placeholder="Type a food, for example poha" maxlength="60" aria-label="Food name" enterkeyhint="done" autocomplete="off" aria-controls="f-sug"><select id="f-qty" aria-label="Quantity" title="Quantity">${[.5, 1, 1.5, 2, 3, 4].map(n => `<option value="${n}" ${(Number(UI.fqty) || 1) === n ? 'selected' : ''}>${n}×</option>`).join('')}</select><button class="btn primary" type="submit">${ico('plus', 'sm')}Add</button></form>
+  <div id="f-sug" class="fsug" role="listbox" aria-label="Matching foods"></div>
+  <div class="fquick"><span class="muted" style="font-size:12.5px">Quick add:</span>${canCopy ? `<button class="btn sm" type="button" data-la="fcopy" data-d="${d}">Same as yesterday</button>` : ''}${quick.map(n => { const i = calInfo(n); return `<button class="btn sm" type="button" data-la="fquick" data-d="${d}" data-n="${esc(n)}">${esc(n)}${i ? ` <small>${kc(i.kcal)}</small>` : ''}</button>`; }).join('')}</div></div>`;
+}
+
+/* ---------- own foods form ---------- */
+let CX = null;
+function openCfForm(o) {
+  o = o || {}; const base = o.name ? calInfo(o.name) : null, mine = base && base.src === 'mine';
+  CX = { t: (base && base.t) || 'V', add: o.add || null, edit: !!o.edit };
+  const sug = !o.edit && o.name ? foodSuggest(o.name, 3).filter(s => s.kcal) : [];
+  openDialog(`<form id="cfform" class="dlg"><header><h2>${o.edit ? 'Edit food' : 'Add calories'}</h2></header><div class="body">
+  ${o.edit ? '' : `<p class="sub" style="margin-top:0">${esc(o.name || 'This food')} is not in the table yet. Enter what you know. It is saved, so next time it is one tap.</p>`}
+  ${sug.length ? `<div class="f"><label>Did you mean</label><div class="fsug" style="margin-top:4px">${sug.map(s => `<button type="button" class="sug" data-la="fsug" data-n="${esc(s.name)}"><i class="vt t-${s.t}"></i><span class="sn">${esc(s.name)}</span><small>${esc(s.serving)} · ${kc(s.kcal)} kcal</small></button>`).join('')}</div></div>` : ''}
+  <div class="f"><label for="cf-name">Food name</label><input id="cf-name" value="${esc(base ? base.name : o.name || '')}" maxlength="60" required ${o.edit ? 'readonly' : ''}></div>
+  <div class="grid g2"><div class="f"><label for="cf-serv">Per serving</label><input id="cf-serv" value="${esc(base ? base.serving : '1 serving')}" maxlength="40" placeholder="1 katori, 1 piece"></div><div class="f"><label for="cf-kcal">Calories (kcal)</label><input id="cf-kcal" type="number" inputmode="decimal" min="0" step="any" value="${base ? base.kcal : ''}" ${base ? '' : 'required'}></div></div>
+  <div class="grid g3" style="grid-template-columns:repeat(3,1fr);gap:10px"><div class="f"><label for="cf-p">Protein g</label><input id="cf-p" type="number" inputmode="decimal" min="0" step="any" value="${base ? base.p : ''}"></div><div class="f"><label for="cf-c">Carbs g</label><input id="cf-c" type="number" inputmode="decimal" min="0" step="any" value="${base ? base.c : ''}"></div><div class="f"><label for="cf-f">Fat g</label><input id="cf-f" type="number" inputmode="decimal" min="0" step="any" value="${base ? base.f : ''}"></div></div>
+  <div class="f">${sectionLabel('Type')}<div class="rad" id="cf-t" style="margin-top:6px">${[['V', 'Veg'], ['E', 'Egg'], ['N', 'Non-veg']].map(([k, n]) => `<button type="button" data-la="cft" data-v="${k}" aria-pressed="${CX.t === k}">${n}</button>`).join('')}</div></div>
+  <p class="lkerr" id="cf-err" role="alert"></p></div>
+  <footer>${mine ? `<button class="btn danger" type="button" data-la="cfdel" data-n="${esc(base.name)}">${FDB_MAP.has(fkey(base.name)) ? 'Reset to table' : 'Delete'}</button>` : ''}${o.add && !o.edit ? `<button class="btn" type="button" data-la="cfskip">Add without calories</button>` : ''}<span class="sp"></span><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="submit">${o.add ? 'Save and add' : 'Save'}</button></footer></form>`);
+  focusSoon(o.edit || (o.name && !base) ? '#cf-kcal' : '#cf-name');
+}
+function saveCf() {
+  const name = $('#cf-name').value.replace(/\s+/g, ' ').trim(), n = id => Number($('#' + id).value) || 0, er = $('#cf-err');
+  let kcal = n('cf-kcal'); const p = n('cf-p'), c = n('cf-c'), f = n('cf-f');
+  if (!kcal && (p || c || f)) kcal = Math.round(4 * p + 4 * c + 9 * f);
+  if (!name) { er.textContent = 'Enter a name.'; return; }
+  if (!(kcal > 0)) { er.textContent = 'Enter the calories, or protein, carbs and fat so I can work them out.'; return; }
+  const x = normCfood({ id: fkey(name), name: name.charAt(0).toUpperCase() + name.slice(1), serving: $('#cf-serv').value.trim() || '1 serving', kcal, p, c, f, t: CX.t });
+  const i = S.cfood.findIndex(y => y.id === x.id); if (i < 0) S.cfood.push(x); else S.cfood[i] = x; touchK(S.cfood.find(y => y.id === x.id));
+  const add = CX.add; closeDialog();
+  if (add) addFood(x.name, add.slot, add.d, add.q); else { commit({ noAch: true }); toast('Saved.'); }
+}
+
+/* ---------- food page ---------- */
+function foodStats() {
+  const [from, to] = foodRange(), by = new Map(), slots = {}, slotK = {}, days = []; let items = 0, p = 0, c = 0, f = 0, kcal = 0, kd = 0;
+  Object.keys(S.food).sort().forEach(d => {
+    if (d < from || d > to) return; const dc = dayCal(d); days.push({ d, dc });
+    if (dc.kcal > 0) { kd++; kcal += dc.kcal; p += dc.p; c += dc.c; f += dc.f; }
+    S.food[d].items.forEach(it => {
+      items++; const k = fkey(it.name); let e = by.get(k); if (!e) { e = { key: k, name: it.name, n: 0, days: new Set(), last: '', kcal: 0, has: false }; by.set(k, e); }
+      e.n += 1; e.days.add(d); if (d > e.last) e.last = d; const x = itemCal(it); if (x) { e.kcal += x.kcal; e.has = true; slotK[it.slot] = (slotK[it.slot] || 0) + x.kcal; }
+      slots[it.slot] = (slots[it.slot] || 0) + 1;
+    });
+  });
+  const lib = foodLib(); by.forEach(e => { const l = lib.get(e.key); if (l) e.name = l.name; });
+  return { from, to, by, slots, slotK, items, days: days.length, dayList: days, p, c, f, kcal, kd, avg: kd ? kcal / kd : 0 };
+}
+function viewFood() {
+  const st = foodStats(), list = [...st.by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)), tab = UI.ftab || 'stats', goal = Number(S.settings.kcalGoal) || 0;
+  const range = [[30, '30 days'], [90, '90 days'], [365, '1 year'], ['all', 'All']].map(([k, n]) => `<button type="button" data-la="frange" data-v="${k}" aria-pressed="${String(UI.frange) === String(k)}">${n}</button>`).join('');
+  const tabs = `<div class="seg" role="tablist" aria-label="Food view">${[['stats', 'My food'], ['db', 'Food table']].map(([k, n]) => `<button type="button" role="tab" data-la="ftab" data-v="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}</div>`;
+  const head = `<div class="pagehead"><div><h1>Food</h1><p>What you ate, with calories. Log meals on the Today screen.</p></div><div class="tools">${tabs}${tab === 'stats' ? `<div class="seg" role="group" aria-label="Range">${range}</div>` : ''}</div></div>`;
+  if (tab === 'db') return head + viewFoodDb();
+  if (!Object.keys(S.food).length) return head + `<div class="empty"><h3 style="margin-bottom:6px">No meals logged yet</h3><p>Open Today, pick a meal and add what you ate. Calories add up automatically.</p><div class="tools" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" data-act="caldate" data-d="${todayStr()}">Log a meal</button><button class="btn" type="button" data-la="ftab" data-v="db">Browse the food table</button></div></div>`;
+  if (!UI.fsel || !st.by.has(UI.fsel)) UI.fsel = list.length ? list[0].key : '';
+  const sel = st.by.get(UI.fsel), q = (UI.fq || '').trim().toLowerCase(), rows = list.filter(f => !q || f.name.toLowerCase().includes(q)).slice(0, 120), top = list[0];
+  const nocal = list.filter(f => !f.has);
+  const selSlots = sel ? (() => { const l = foodLib().get(sel.key); return l ? Object.entries(l.slots).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${slotName(k).toLowerCase()} ${n}`).join(', ') : ''; })() : '';
+  const si = sel ? calInfo(sel.name) : null;
+  return head + `<div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">
+   <div class="tile"><span class="k">Average per day</span><span class="v">${st.kd ? kc(st.avg) : '–'}<small style="font-size:13px"> kcal</small></span><span class="d">${goal ? 'target ' + kc(goal) + ' kcal' : plural(st.kd, 'day') + ' with calories'}</span></div>
+   <div class="tile"><span class="k">Items logged</span><span class="v">${st.items}</span><span class="d">${plural(st.days, 'day')} with meals</span></div>
+   <div class="tile"><span class="k">Different foods</span><span class="v">${list.length}</span><span class="d">in this period</span></div>
+   <div class="tile"><span class="k">Most eaten</span><span class="v" style="font-size:20px;line-height:1.3">${top ? esc(top.name) : '–'}</span><span class="d">${top ? plural(top.n, 'time') : ''}</span></div></div>
+  ${nocal.length ? `<div class="notice">${plural(nocal.length, 'food')} without calories (${esc(nocal.slice(0, 4).map(f => f.name).join(', '))}${nocal.length > 4 ? '…' : ''}). Tap <b>add kcal</b> in the list below to include them in totals.</div>` : ''}
+  <div class="card" style="margin-bottom:16px"><div class="tools" style="justify-content:space-between"><div><h3>Calories per day</h3><p class="sub" style="margin:2px 0 0">By meal${goal ? ', with your target as a line' : ''}. Showing up to the last 120 days.</p></div><label class="goalbox">Daily target <input id="kgoal" type="number" min="0" max="10000" step="50" value="${goal || ''}" placeholder="2000" aria-label="Daily calorie target"> kcal</label></div><div class="chartbox"><canvas id="c-fkcal" role="img" aria-label="Calories per day"></canvas></div></div>
+  <div class="grid g2" style="margin-bottom:16px;align-items:stretch">
+   <div class="card">${imgBtn('chartimg', 'c-ftop', 'Most eaten foods')}<h3>Most eaten</h3><p class="sub">Times eaten in this period. Tap a bar to pick the food.</p><div class="chartbox"><canvas id="c-ftop" role="img" aria-label="Most eaten foods"></canvas></div></div>
+   <div class="card">${imgBtn('chartimg', 'c-fslot', 'Calories by meal')}<h3>Calories by meal</h3><p class="sub">Total kcal for each meal in this period.</p><div class="chartbox"><canvas id="c-fslot" role="img" aria-label="Calories by meal"></canvas></div></div>
+   <div class="card">${imgBtn('chartimg', 'c-fmac', 'Where calories come from')}<h3>Where calories come from</h3><p class="sub">Share of energy from protein, carbs and fat.</p><div class="chartbox"><canvas id="c-fmac" role="img" aria-label="Macro split"></canvas></div></div>
+   <div class="card">${imgBtn('chartimg', 'c-fkt', 'Foods by total calories')}<h3>Biggest calorie sources</h3><p class="sub">Total kcal from each food in this period.</p><div class="chartbox"><canvas id="c-fkt" role="img" aria-label="Foods by total calories"></canvas></div></div></div>
+  ${sel ? `<div class="card" style="margin-bottom:16px">${imgBtn('chartimg', 'c-fsel', sel.name + ' per week')}<h3>${esc(sel.name)} per week</h3><p class="sub">Eaten ${plural(sel.n, 'time')} on ${plural(sel.days.size, 'day')}${selSlots ? ' · ' + esc(selSlots) : ''} · last on ${esc(fmtShort(sel.last))}${si ? ` · ${esc(si.serving)} = ${kc(si.kcal)} kcal, protein ${g1(si.p)} g, carbs ${g1(si.c)} g, fat ${g1(si.f)} g` : ''}.</p><div class="chartbox short"><canvas id="c-fsel" role="img" aria-label="${esc(sel.name)} eaten per week"></canvas></div></div>` : ''}
+  <div class="card"><div class="tools" style="margin-bottom:8px;justify-content:space-between"><input type="search" id="fq" placeholder="Search foods" value="${esc(UI.fq || '')}" style="max-width:260px" aria-label="Search foods"><button class="btn sm" type="button" data-la="fcsv">${ico('download', 'sm')}Food CSV</button></div>
+  <div class="ftable" role="table" aria-label="Foods"><div class="frowh" role="row"><span>Food</span><span class="num">Times</span><span class="num">Days</span><span class="num">kcal</span><span>Last</span><span></span></div>
+  ${rows.map(f => `<div class="frowt${f.key === UI.fsel ? ' on' : ''}" role="row"><button type="button" class="fname" data-la="fpick" data-k="${esc(f.key)}">${esc(f.name)}</button><span class="num mono">${f.n}</span><span class="num mono">${f.days.size}</span><span class="num mono">${f.has ? kc(f.kcal) : `<button type="button" class="fnocal" data-la="fsetcal" data-n="${esc(f.name)}">add</button>`}</span><span class="muted">${esc(fmtShort(f.last))}</span><span class="tools"><button class="iconbtn" type="button" data-la="frename" data-k="${esc(f.key)}" aria-label="Rename ${esc(f.name)}" title="Rename or merge">${ico('edit', 'sm')}</button></span></div>`).join('') || '<div class="empty">No foods match.</div>'}</div></div>
+  <p class="muted" style="font-size:12.5px;margin-top:10px">Calories are estimates from a starter table of typical portions, not lab values. Edit any food in the Food table tab to use your own numbers.</p>`;
+}
+function viewFoodDb() {
+  const cm = cfMap(), all = FDB.map(e => cm.get(e.id) ? Object.assign({}, cm.get(e.id), { src: 'mine', cat: e.cat, al: e.al }) : e);
+  cm.forEach((x, id) => { if (!FDB_MAP.has(id)) all.push(Object.assign({ src: 'mine', cat: 'My foods', al: [] }, x)); });
+  const q = normQ(UI.kq || ''), cat = UI.kcat || 'all', tp = UI.kt || 'all';
+  let rows = all.filter(e => (cat === 'all' || e.cat === cat) && (tp === 'all' || e.t === tp) && (!q || scoreName(normQ(e.name), q, q.split(' ')) >= 45 || e.al.some(a => normQ(a).includes(q))));
+  if (q) rows.sort((a, b) => scoreName(normQ(b.name), q, q.split(' ')) - scoreName(normQ(a.name), q, q.split(' '))); else rows.sort((a, b) => a.name.localeCompare(b.name));
+  const total = rows.length; rows = rows.slice(0, 250);
+  const cats = ['all'].concat(FCATS, ['My foods']);
+  return `<div class="card"><div class="tools" style="margin-bottom:10px;justify-content:space-between"><div class="tools"><input type="search" id="kq" placeholder="Search the table" value="${esc(UI.kq || '')}" style="max-width:220px" aria-label="Search the food table"><select id="kcat" aria-label="Category" style="width:auto">${cats.map(c => `<option value="${esc(c)}" ${cat === c ? 'selected' : ''}>${c === 'all' ? 'All categories' : esc(c)}</option>`).join('')}</select><select id="kt" aria-label="Type" style="width:auto">${[['all', 'Veg and non-veg'], ['V', 'Veg only'], ['E', 'Egg'], ['N', 'Non-veg']].map(([k, n]) => `<option value="${k}" ${tp === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn primary" type="button" data-la="knew">${ico('plus', 'sm')}Add my own food</button></div>
+  <p class="sub" style="margin-top:0">${plural(total, 'food')}${total > 250 ? ', showing the first 250' : ''}. Values are typical estimates per serving. Tap the pencil to change them to your own.</p>
+  <div class="ktable" role="table" aria-label="Food table"><div class="krowh" role="row"><span>Food</span><span>Serving</span><span class="num">kcal</span><span class="num">P</span><span class="num">C</span><span class="num">F</span><span></span></div>
+  ${rows.map(e => `<div class="krow" role="row"><span class="kname"><i class="vt t-${e.t}" title="${esc(TLAB[e.t] || '')}"></i><b>${esc(e.name)}</b>${e.src === 'mine' ? ' <em>mine</em>' : ''}<small class="muted"> ${esc(e.cat)}</small></span><span class="muted kserv">${esc(e.serving)}</span><span class="num mono">${kc(e.kcal)}</span><span class="num mono">${g1(e.p)}</span><span class="num mono">${g1(e.c)}</span><span class="num mono">${g1(e.f)}</span><span class="tools"><button class="iconbtn" type="button" data-la="kedit" data-n="${esc(e.name)}" aria-label="Edit ${esc(e.name)}">${ico('edit', 'sm')}</button></span></div>`).join('') || '<div class="empty">Nothing matches. Add it as your own food.</div>'}</div>
+  <p class="muted" style="font-size:12.5px;margin:10px 0 0">P, C and F are protein, carbs and fat in grams. Veg, egg and non-veg are marked with a dot: green, amber, red.</p></div>`;
+}
+function drawFood() {
+  if (typeof Chart === 'undefined' || !$('#c-ftop')) return;
+  const st = foodStats(), goal = Number(S.settings.kcalGoal) || 0, list = [...st.by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)), col = cssv('--c2');
+  const days = st.dayList.slice(-120);
+  const dl = [], map = {}; const from = days.length ? days[0].d : st.from;
+  eachDay(from > st.from ? from : st.from, st.to, d => { map[d] = dl.length; dl.push(d); });
+  const dd = dl.slice(-120);
+  mk('c-fkcal', { type: 'bar', data: { labels: dd.map(d => fmtShort(d)), datasets: FSLOTS.map(([k, n], i) => ({ type: 'bar', label: n, data: dd.map(d => Math.round(((S.food[d] ? dayCal(d).bySlot[k] : 0) || 0))), backgroundColor: cssv('--c' + (i + 1)), stack: 's', borderRadius: 0, maxBarThickness: 22 })).concat(goal ? [{ type: 'line', label: 'Target', data: dd.map(() => goal), borderColor: cssv('--ink'), borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false }] : []) }, options: chartBase({ scales: { x: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { stacked: true, beginAtZero: true, grid: gridOpt(), border: { display: false } } }, plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } }, tooltip: { ...chartBase().plugins.tooltip, mode: 'index', intersect: false, callbacks: { label: x => ` ${x.dataset.label}: ${kc(x.parsed.y)} kcal` } } } }) });
+  const topl = list.slice(0, 10);
+  mk('c-ftop', { type: 'bar', data: { labels: topl.map(f => f.name), datasets: [{ data: topl.map(f => f.n), backgroundColor: topl.map(f => f.key === UI.fsel ? cssv('--accent') : col), borderRadius: 4, maxBarThickness: 22 }] }, options: chartBase({ indexAxis: 'y', interaction: { mode: 'nearest', intersect: true }, onClick: (e, els) => { if (els.length) { UI.fsel = topl[els[0].index].key; render(); } }, scales: { x: { grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } }, y: { grid: { display: false }, border: { display: false } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { label: x => ` ${plural(x.parsed.x, 'time')}` } } } }) });
+  mk('c-fslot', { type: 'bar', data: { labels: FSLOTS.map(s => s[1]), datasets: [{ data: FSLOTS.map(s => Math.round(st.slotK[s[0]] || 0)), backgroundColor: FSLOTS.map((_, i) => cssv('--c' + (i + 1))), borderRadius: 6, maxBarThickness: 44 }] }, options: chartBase({ scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, grid: gridOpt(), border: { display: false } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { label: x => ` ${kc(x.parsed.y)} kcal` } } } }) });
+  const e4 = [st.p * 4, st.c * 4, st.f * 9];
+  mk('c-fmac', { type: 'doughnut', data: { labels: ['Protein', 'Carbs', 'Fat'], datasets: [{ data: e4.map(Math.round), backgroundColor: [cssv('--c3'), cssv('--c2'), cssv('--c5')], borderWidth: 2, borderColor: cssv('--surface') }] }, options: chartBase({ cutout: '62%', plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { label: x => { const t = e4.reduce((a, b) => a + b, 0) || 1; return ` ${x.label}: ${Math.round(x.parsed / t * 100)}% (${kc(x.parsed)} kcal)`; } } } } }) });
+  const kt = list.filter(f => f.has).sort((a, b) => b.kcal - a.kcal).slice(0, 10);
+  mk('c-fkt', { type: 'bar', data: { labels: kt.map(f => f.name), datasets: [{ data: kt.map(f => Math.round(f.kcal)), backgroundColor: cssv('--c4'), borderRadius: 4, maxBarThickness: 22 }] }, options: chartBase({ indexAxis: 'y', scales: { x: { grid: gridOpt(), border: { display: false } }, y: { grid: { display: false }, border: { display: false } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { label: x => ` ${kc(x.parsed.x)} kcal` } } } }) });
+  const sel = st.by.get(UI.fsel);
+  if (sel && $('#c-fsel')) {
+    const weeks = [], counts = [], idx = {};
+    for (let w = weekStartOf(st.from); w <= weekStartOf(st.to); w = addDays(w, 7)) { idx[w] = weeks.length; weeks.push(fmtShort(w)); counts.push(0); }
+    Object.keys(S.food).forEach(d => { if (d < st.from || d > st.to) return; const c = S.food[d].items.filter(i => fkey(i.name) === sel.key).length; if (c) counts[idx[weekStartOf(d)]] += c; });
+    mk('c-fsel', { type: 'bar', data: { labels: weeks, datasets: [{ data: counts, backgroundColor: cssv('--accent'), borderRadius: 4, maxBarThickness: 26 }] }, options: chartBase({ scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { beginAtZero: true, grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { title: x => 'Week of ' + x[0].label, label: x => ` ${plural(x.parsed.y, 'time')}` } } } }) });
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest && e.target.closest('[data-la]'); if (!el) return;
+  const la = el.dataset.la, d = el.dataset.d;
+  const fd = () => { const f = $('#fform'); return f ? f.dataset.d : UI.sel; };
+  switch (la) {
+    case 'fsug': { const dlg = el.closest('dialog'); if (dlg) closeDialog(); addFood(el.dataset.n, UI.fslot || defSlot(fd()), fd(), Number($('#f-qty') ? $('#f-qty').value : UI.fqty) || 1); focusSoon('#f-in'); break; }
+    case 'fnew': openCfForm({ name: el.dataset.n, add: { d: fd(), slot: UI.fslot || defSlot(fd()), q: Number($('#f-qty') ? $('#f-qty').value : 1) || 1 } }); break;
+    case 'fsetcal': openCfForm({ name: el.dataset.n }); break;
+    case 'fmissing': { const it = ((S.food[d] || {}).items || []).find(i => !calInfo(i.name)); if (it) openCfForm({ name: it.name }); break; }
+    case 'fq': setQty(d, el.dataset.id, Number(el.dataset.v)); break;
+    case 'cft': CX.t = el.dataset.v; $$('#cf-t button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === CX.t))); break;
+    case 'cfskip': { const add = CX.add, name = $('#cf-name').value; closeDialog(); if (add) addFood(name, add.slot, add.d, add.q); break; }
+    case 'cfdel': { const id = fkey(el.dataset.n), x = S.cfood.find(y => y.id === id); if (x) { tombstone('k-' + id); S.cfood = S.cfood.filter(y => y.id !== id); closeDialog(); commit({ noAch: true }); toast('Done.'); } break; }
+    case 'ftab': UI.ftab = el.dataset.v; render(); break;
+    case 'knew': openCfForm({}); break;
+    case 'kedit': openCfForm({ name: el.dataset.n, edit: true }); break;
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (f.id === 'fform') {
+    const inp = $('#f-in'), v = inp ? inp.value.replace(/\s+/g, ' ').trim() : ''; if (!v) return;
+    const qty = Number($('#f-qty').value) || 1, slot = UI.fslot || defSlot(f.dataset.d);
+    if (calInfo(v)) { UI.fqty = qty; addFood(v, slot, f.dataset.d, qty); focusSoon('#f-in'); } else openCfForm({ name: v, add: { d: f.dataset.d, slot, q: qty } });
+  } else if (f.id === 'cfform') saveCf();
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'f-in') { const s = $('#f-sug'); if (s) s.innerHTML = sugHtml(t.value); }
+  else if (t.id === 'kq') { UI.kq = t.value; const p = t.selectionStart; render(); const n = $('#kq'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) { /* ignore */ } } }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'f-qty') UI.fqty = Number(t.value) || 1;
+  else if (t.id === 'kcat') { UI.kcat = t.value; render(); } else if (t.id === 'kt') { UI.kt = t.value; render(); }
+  else if (t.id === 'kgoal') { S.settings.kcalGoal = Math.min(10000, Math.max(0, Math.round(Number(t.value) || 0))); touchS(); commit({ noAch: true }); }
+});
 
 </script>
 <script>
@@ -3030,7 +3554,7 @@ document.addEventListener('click', async e => {
     case 'reset': {
       if (await confirmDlg('Erase everything?', 'All habits, logs and journal entries will be deleted. Export a backup first if you might want them back.', 'Erase everything', true)) {
         S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(k => tombstone('j-' + k));
-        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
+        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.cfood = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
       }
       break;
     }
