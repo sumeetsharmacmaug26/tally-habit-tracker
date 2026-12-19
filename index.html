@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tally habit tracker</title>
 <meta name="claude:search" content="A full habit tracker with daily check-ins, counts and timers, streaks, a year heatmap, monthly calendar, charts, mood journal, achievements and data export. Looks like a clean dashboard with a left rail and a big progress ring. Similar to Loop Habit Tracker, Streaks or Habitica.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3345e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tally">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -85,7 +93,7 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%;margin:0
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface2);gap:2px}
 .seg button{padding:6px 12px;border-radius:8px;font-weight:600;font-size:13px;color:var(--ink2)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
-input[type=text],input[type=number],input[type=date],select,textarea,input[type=search]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:38px}
+input:not([type]),input[type=password],input[type=text],input[type=number],input[type=date],select,textarea,input[type=search]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:38px}
 textarea{resize:vertical;min-height:84px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 label.f{display:grid;gap:6px;font-weight:600;font-size:13px;color:var(--ink2)}
@@ -307,6 +315,128 @@ dialog::backdrop{background:rgb(8 10 16/.55)}
 .cal button.day.hasph{box-shadow:0 1px 4px rgb(0 0 0/.18)}
 .cal button.day.hasph .n,.cal button.day.hasph .r{font-weight:700}
 
+/* measurements */
+.mentry{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.mfield{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--hc);border-radius:12px;background:var(--surface);font-weight:600;font-size:14px}
+.mfield .mi{display:flex;align-items:baseline;gap:8px}
+.mfield input{font:700 22px var(--mono);border:0;background:transparent;padding:2px 0;min-width:0;width:100%;border-radius:0;box-shadow:none}
+.mfield input:focus{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mfield small{color:var(--ink2);font-weight:500}
+.mcard .tile{border-left:0}
+/* report */
+.paper{max-width:860px;margin:0 auto;padding:36px 40px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 18px rgb(0 0 0/.08);color-scheme:light;display:grid;gap:22px;font-size:14px}
+.paper h2{font-size:26px;margin:2px 0 4px}.paper h3{font-size:15px;margin:0 0 8px;padding:0}
+.paper p{margin:0}
+.rhead{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.rhead p{color:var(--ink2);font-size:13px}.rbrand{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.rgen{font-size:12px;color:var(--ink3);text-align:right}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rk{display:grid;gap:1px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.rk span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}.rk b{font:700 22px var(--mono)}.rk small{color:var(--ink2);font-size:12px}
+.rtable{width:100%;border-collapse:collapse}
+.rtable th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--ink)}
+.rtable td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rtable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rbar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}.rbar i{display:block;height:100%;border-radius:99px}
+.rtable small{color:var(--ink2);font-size:11px}
+.rmetrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rm{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.rm small{color:var(--ink2);font-size:12px}
+.rmood{display:flex;gap:14px;align-items:flex-end;margin-bottom:10px}.rmood div{display:grid;justify-items:center;gap:2px;min-width:44px}.rmood i{width:28px;background:var(--accent);border-radius:4px 4px 0 0}.rmood small{font-size:11px;color:var(--ink2)}
+.rnote{padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.rnote .mono{color:var(--ink2);margin-right:6px}
+.rphotos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.rphotos figure{margin:0}.rphotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:var(--surface2)}.rphotos figcaption{font-size:10.5px;color:var(--ink2);text-align:center;margin-top:2px}
+.rfoot{font-size:11px;color:var(--ink3);text-align:center;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:700px){.paper{padding:20px 16px}.rgrid{grid-template-columns:repeat(2,1fr)}.rmetrics{grid-template-columns:1fr}.rphotos{grid-template-columns:repeat(3,1fr)}.rhead{flex-direction:column}.rgen{text-align:left}}
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rail,.reportctl,#toasts,.banner,#confetti,dialog{display:none!important}
+  .app{display:block!important}
+  main{padding:0!important;margin:0!important;max-width:none!important}
+  .paper{border:0!important;box-shadow:none!important;padding:0!important;max-width:none!important;border-radius:0!important}
+  .paper section{break-inside:avoid}
+  .rtable tr{break-inside:avoid}
+}
+
+.picks.swatches button[aria-pressed=true]{background:var(--hc)}
+
+/* ---- food, health, diary, lock ---- */
+.ftabs{display:flex;flex-wrap:wrap;max-width:100%}
+.ftabs button{flex:1 1 auto}
+.cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--accent);color:#fff;font:700 11px var(--mono)}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;min-height:34px;align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:2px;padding:5px 4px 5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--ink);font-weight:600;font-size:14px}
+.fchip button{width:24px;height:24px;border-radius:50%;font-size:17px;line-height:1;color:var(--ink2)}
+.fchip button:hover{background:var(--surface2);color:var(--ink)}
+.frow{display:flex;gap:8px;margin-top:12px}
+.frow input{flex:1;min-width:0}
+.fquick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.ftable{display:grid;gap:0}
+.frowh,.frowt{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 72px 40px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
+.frowh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.frowt.on{background:var(--accent-soft);border-radius:8px}
+.frowt .num,.frowh .num{text-align:right}
+.fname{text-align:left;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
+.fname:hover{color:var(--accent);text-decoration:underline}
+.hrow{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.hname{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface2);color:var(--ink2)}
+.sev{display:flex;flex-wrap:wrap;max-width:100%}
+.sev button{flex:1 1 auto}
+.sev button[aria-pressed=true].sv0{background:var(--surface);color:var(--ink)}
+.sev button[aria-pressed=true].sv1{background:color-mix(in srgb,var(--hc) 35%,var(--surface));color:var(--ink)}
+.sev button[aria-pressed=true].sv2{background:color-mix(in srgb,var(--hc) 65%,var(--surface));color:var(--ink)}
+.sev button[aria-pressed=true].sv3{background:var(--hc);color:#fff}
+.hnote{max-width:420px}
+.hcard .strip{padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.stripx{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--ink2);margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.hcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:16px}
+.hcols h4{margin:0 0 6px;font-size:14px}
+.ep{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.ep .muted{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sevtag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface2)}
+.sevtag.s3{background:var(--bad);color:#fff}.sevtag.s2{background:var(--warn);color:#2b2100}
+.pat{margin:6px 0;font-size:13.5px;line-height:1.45}
+.diarygrid{display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:16px;align-items:start}
+.dctl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.dsel{display:flex;gap:4px;flex:1;justify-content:center;min-width:0}
+.dsel select{width:auto;min-width:0;padding:6px 4px;font-size:13.5px;flex:0 1 auto}.dsel #d-year{min-width:74px}.dsel #d-day{min-width:56px}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.mcal .mh{font:700 11px var(--mono);color:var(--ink3);padding:4px 0}
+.mc{position:relative;aspect-ratio:1;border-radius:10px;font:600 13px var(--mono);color:var(--ink2);display:grid;place-items:center}
+.mc:hover{background:var(--surface2);color:var(--ink)}
+.mc.today{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+.mc.has::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.mc.sel{background:var(--accent);color:#fff}
+.mc.sel.has::after{background:#fff}
+.dotkey{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}
+.dtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:12px 0 0}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--surface2);font-size:12.5px;color:var(--ink2)}
+.jtitle{display:block;font-size:15px;margin-bottom:2px}
+.tgroup{margin-top:14px}
+.tletter{margin:0 0 4px;padding-bottom:4px;border-bottom:2px solid var(--accent);display:inline-block;font:700 15px var(--mono);color:var(--accent);min-width:28px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tdates{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lockcard{max-width:420px;margin:30px auto}
+.lockform{display:grid;gap:10px;justify-items:center;text-align:center}
+.lockform input{max-width:200px;text-align:center;font:600 22px var(--mono);letter-spacing:.3em}
+.lockico{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.lockico .ico{width:26px;height:26px}
+.lkerr{min-height:18px;margin:0;color:var(--bad);font-size:13px}
+.linkbtn{color:var(--ink2);font-size:13px;text-decoration:underline}
+.lockmini{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:12px;background:var(--surface2);color:var(--ink2);flex-wrap:wrap}
+.lockmini span{flex:1}
+@media (max-width:860px){.diarygrid{grid-template-columns:1fr}.frowh,.frowt{grid-template-columns:minmax(0,1fr) 44px 44px 64px 36px}.entry{grid-template-columns:70px 1fr}.entry .btn{display:none}}
+@media print{.hcard,.diarygrid{display:none}}
+.sev{flex-wrap:nowrap;width:100%;max-width:460px}
+.sev button{padding:6px 4px;min-width:0;font-size:12.5px}
+.hnote{max-width:100%;width:100%}
+.hrow>*{min-width:0}
+
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
 </head>
@@ -327,7 +457,7 @@ dialog::backdrop{background:rgb(8 10 16/.55)}
 <input type="file" id="phfile" accept="image/*" hidden>
 <dialog id="dlg"></dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='chart.umd.min.js';document.head.appendChild(s)"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 'use strict';
 /* ============ Tally core: helpers, data model, stats, persistence ============ */
@@ -392,7 +522,7 @@ const LINES = [
 
 /* ---------- state ---------- */
 const DEFAULT_SETTINGS = () => ({ weekStart: 1, theme: 'auto', goal: 80, name: '', confetti: true, unlocked: {}, tomb: {}, timer: null, sampleLoaded: false, u: 0 });
-let S = { habits: [], journal: {}, settings: DEFAULT_SETTINGS() };
+let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], settings: DEFAULT_SETTINGS() };
 const memo = new Map();
 const memoed = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get(k); };
 
@@ -409,14 +539,42 @@ function normHabit(h) {
   if (o.type === 'check') o.target = 1;
   return o;
 }
+function normMetric(m) {
+  const o = Object.assign({ id: uid(), name: 'Measurement', icon: '😴', color: 1, unit: '', goal: null, goalDir: '', kind: 'avg', log: {}, order: 0, u: 0, sample: false }, m || {});
+  o.log = {}; Object.entries((m && m.log) || {}).forEach(([d, v]) => { v = Number(v); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isFinite(v)) o.log[d] = v; });
+  o.color = clamp(parseInt(o.color) || 1, 1, 8); o.goal = o.goal === null || o.goal === '' || !isFinite(Number(o.goal)) ? null : Number(o.goal);
+  o.goalDir = ['min', 'max'].includes(o.goalDir) && o.goal !== null ? o.goalDir : ''; o.kind = o.kind === 'sum' ? 'sum' : 'avg'; o.name = String(o.name || 'Measurement').slice(0, 40); o.unit = String(o.unit || '').slice(0, 16);
+  return o;
+}
+const FOOD_SLOTS = ['breakfast', 'lunch', 'snack', 'dinner', 'other'];
+function normFood(raw) {
+  const out = {};
+  Object.entries(raw || {}).forEach(([d, e]) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !e) return;
+    const items = (Array.isArray(e.items) ? e.items : []).map(it => ({ id: String((it && it.id) || uid()), slot: FOOD_SLOTS.includes(it && it.slot) ? it.slot : 'other', name: String((it && it.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60) })).filter(it => it.name);
+    if (items.length) out[d] = { items, u: e.u || 0, sample: !!e.sample };
+  });
+  return out;
+}
+function normCond(c) {
+  const o = Object.assign({ id: uid(), name: 'Condition', kind: 'symptom', icon: '🩺', color: 8, diagnosed: '', note: '', log: {}, order: 0, end: '', u: 0, sample: false }, c || {});
+  o.log = {};
+  Object.entries((c && c.log) || {}).forEach(([d, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v && typeof v === 'object') o.log[d] = { s: clamp(parseInt(v.s) || 0, 0, 3), n: String(v.n || '').slice(0, 200) }; });
+  o.kind = o.kind === 'diagnosis' ? 'diagnosis' : 'symptom'; o.color = clamp(parseInt(o.color) || 8, 1, 8);
+  o.name = String(o.name || 'Condition').slice(0, 50); o.note = String(o.note || '').slice(0, 600);
+  o.diagnosed = /^\d{4}-\d{2}-\d{2}$/.test(o.diagnosed) ? o.diagnosed : ''; o.end = /^\d{4}-\d{2}-\d{2}$/.test(o.end) ? o.end : '';
+  return o;
+}
 function normalize(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const st = Object.assign(DEFAULT_SETTINGS(), r.settings || {});
   st.unlocked = st.unlocked || {}; st.tomb = st.tomb || {};
   const habits = Array.isArray(r.habits) ? r.habits.map(normHabit) : [];
   const journal = {};
-  Object.entries(r.journal || {}).forEach(([d, e]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e) journal[d] = { mood: clamp(parseInt(e.mood) || 0, 0, 5), text: String(e.text || ''), photo: Number(e.photo) || 0, u: e.u || 0, sample: !!e.sample }; });
-  return { habits, journal, settings: st };
+  Object.entries(r.journal || {}).forEach(([d, e]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e) journal[d] = { mood: clamp(parseInt(e.mood) || 0, 0, 5), text: String(e.text || ''), photo: Number(e.photo) || 0, title: String(e.title || '').replace(/\s+/g, ' ').trim().slice(0, 80), u: e.u || 0, sample: !!e.sample }; });
+  const metrics = Array.isArray(r.metrics) ? r.metrics.map(normMetric) : [];
+  const food = normFood(r.food), cond = Array.isArray(r.cond) ? r.cond.map(normCond) : [];
+  return { habits, journal, metrics, food, cond, settings: st };
 }
 
 /* ---------- per-habit primitives ---------- */
@@ -517,7 +675,7 @@ function agg() {
     const xp = done * 10 + perfect * 25;
     const level = Math.floor(Math.sqrt(xp / 150)) + 1;
     const lo = Math.pow(level - 1, 2) * 150, hi = Math.pow(level, 2) * 150;
-    return { done, perfect, activeDays, best, cur, xp, level, lo, hi, journal: Object.values(S.journal).filter(e => e.text || e.mood).length, photos: Object.values(S.journal).filter(e => e.photo).length, habits: S.habits.length, dayBest: dayStreak().best };
+    return { done, perfect, activeDays, best, cur, xp, level, lo, hi, journal: Object.values(S.journal).filter(e => e.text || e.mood).length, photos: Object.values(S.journal).filter(e => e.photo).length, measures: (S.metrics || []).reduce((n, m) => n + Object.keys(m.log).length, 0), habits: S.habits.length, dayBest: dayStreak().best };
   });
 }
 const LEVEL_NAMES = ['Seedling', 'Sprout', 'Sapling', 'Grower', 'Steady', 'Regular', 'Dedicated', 'Relentless', 'Veteran', 'Master', 'Legend'];
@@ -541,6 +699,8 @@ const ACH = (() => {
     a.push({ id: 'level' + n, title: t, desc: `Reach level ${n}`, max: n, cur: g => g.level }));
   [[1, 'First snapshot'], [10, 'Photo diary'], [50, 'Photo album']].forEach(([n, t]) =>
     a.push({ id: 'photos' + n, title: t, desc: `Add ${n} ${n === 1 ? 'photo of the day' : 'daily photos'}`, max: n, cur: g => g.photos }));
+  [[1, 'First measurement'], [30, 'Measured 30 times'], [100, 'Measured 100 times']].forEach(([n, t]) =>
+    a.push({ id: 'meas' + n, title: t, desc: `Log ${n} ${n === 1 ? 'measurement' : 'measurement entries'}`, max: n, cur: g => g.measures }));
   return a;
 })();
 function achState() { const g = agg(); return ACH.map(a => { const c = a.cur(g); return { ...a, now: Math.min(c, a.max), got: c >= a.max }; }); }
@@ -568,6 +728,9 @@ function docFor(k) {
   if (k === 'settings') return { _k: k, ...clone(S.settings) };
   if (k.startsWith('h-')) { const h = S.habits.find(x => x.id === k.slice(2)); return h ? { _k: k, ...clone(h) } : null; }
   if (k.startsWith('j-')) { const e = S.journal[k.slice(2)]; return e ? { _k: k, ...clone(e) } : null; }
+  if (k.startsWith('m-')) { const m = S.metrics.find(x => x.id === k.slice(2)); return m ? { _k: k, ...clone(m) } : null; }
+  if (k.startsWith('f-')) { const f = S.food[k.slice(2)]; return f ? { _k: k, ...clone(f) } : null; }
+  if (k.startsWith('c-')) { const x = (S.cond || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   return null;
 }
 async function flush() {
@@ -587,15 +750,18 @@ async function flush() {
 }
 const touchH = h => { h.u = Date.now(); dirty.add('h-' + h.id); };
 const touchJ = d => { if (S.journal[d]) { S.journal[d].u = Date.now(); dirty.add('j-' + d); } };
+const touchF = d => { if (S.food[d]) { S.food[d].u = Date.now(); dirty.add('f-' + d); } };
+const touchC = c => { c.u = Date.now(); dirty.add('c-' + c.id); };
+const touchM = m => { m.u = Date.now(); dirty.add('m-' + m.id); };
 const touchS = () => { S.settings.u = Date.now(); dirty.add('settings'); };
 function tombstone(k) { S.settings.tomb[k] = Date.now(); touchS(); dirty.add(k); }
 
 function mergeRemote(docs) {
-  const rem = { settings: null, h: {}, j: {} };
+  const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {} };
   for (const d of docs) {
     const k = d && d._k; if (!k) continue;
     const { _k, ...rest } = d;
-    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest;
+    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest;
   }
   const tomb = Object.assign({}, rem.settings && rem.settings.tomb, S.settings.tomb);
   if (rem.settings) {
@@ -621,6 +787,35 @@ function mergeRemote(docs) {
     else if ((rem.j[d].u || 0) < (l.u || 0)) dirty.add('j-' + d);
   }
   Object.keys(S.journal).forEach(d => { if (!jseen.has(d)) dirty.add('j-' + d); });
+  if (!S.metrics) S.metrics = [];
+  const mseen = new Set();
+  for (const id in rem.m) {
+    const r = normMetric(rem.m[id]); mseen.add(id);
+    if ((tomb['m-' + id] || 0) > (r.u || 0)) { dirty.add('m-' + id); continue; }
+    const i = S.metrics.findIndex(x => x.id === id);
+    if (i < 0) S.metrics.push(r); else if ((r.u || 0) > (S.metrics[i].u || 0)) S.metrics[i] = r; else if ((r.u || 0) < (S.metrics[i].u || 0)) dirty.add('m-' + id);
+  }
+  S.metrics.forEach(m => { if (!mseen.has(m.id)) dirty.add('m-' + m.id); });
+  S.metrics = S.metrics.filter(m => !((tomb['m-' + m.id] || 0) > (m.u || 0)));
+  if (!S.food) S.food = {}; if (!S.cond) S.cond = [];
+  const fseen = new Set();
+  for (const d in rem.f) {
+    fseen.add(d);
+    if ((tomb['f-' + d] || 0) > (rem.f[d].u || 0)) { dirty.add('f-' + d); continue; }
+    const r = normFood({ [d]: rem.f[d] })[d], l = S.food[d];
+    if (r && (!l || (rem.f[d].u || 0) > (l.u || 0))) S.food[d] = r; else if (l && (rem.f[d].u || 0) < (l.u || 0)) dirty.add('f-' + d);
+  }
+  Object.keys(S.food).forEach(d => { if (!fseen.has(d)) dirty.add('f-' + d); });
+  Object.keys(S.food).forEach(d => { if ((tomb['f-' + d] || 0) > (S.food[d].u || 0)) delete S.food[d]; });
+  const cseen = new Set();
+  for (const id in rem.c) {
+    const r = normCond(rem.c[id]); cseen.add(id);
+    if ((tomb['c-' + id] || 0) > (r.u || 0)) { dirty.add('c-' + id); continue; }
+    const i = S.cond.findIndex(x => x.id === id);
+    if (i < 0) S.cond.push(r); else if ((r.u || 0) > (S.cond[i].u || 0)) S.cond[i] = r; else if ((r.u || 0) < (S.cond[i].u || 0)) dirty.add('c-' + id);
+  }
+  S.cond.forEach(x => { if (!cseen.has(x.id)) dirty.add('c-' + x.id); });
+  S.cond = S.cond.filter(x => !((tomb['c-' + x.id] || 0) > (x.u || 0)));
   S.habits = S.habits.filter(h => !((tomb['h-' + h.id] || 0) > (h.u || 0)));
   Object.keys(S.journal).forEach(d => { if ((tomb['j-' + d] || 0) > (S.journal[d].u || 0)) delete S.journal[d]; });
 }
@@ -643,7 +838,7 @@ async function initDb() {
     } else if (!S.habits.length && !S.settings.sampleLoaded) {
       seedDemo();
     } else {
-      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); dirty.add('settings');
+      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); (S.metrics || []).forEach(m => dirty.add('m-' + m.id)); Object.keys(S.food || {}).forEach(d => dirty.add('f-' + d)); (S.cond || []).forEach(x => dirty.add('c-' + x.id)); dirty.add('settings');
     }
     lsSave(); setStatus('syncing'); await flush();
   } catch (e) {
@@ -706,18 +901,56 @@ function seedDemo() {
   }
   hs[1].notes[addDays(t, -3)] = 'Hit ten glasses after the hike.';
   hs[2].notes[addDays(t, -9)] = 'Finished a chapter on habit loops.';
-  S.habits = hs; S.journal = jr; S.settings.sampleLoaded = true; touchS();
+  const mm = (o, fn) => { const m = normMetric(Object.assign({ sample: true, u: Date.now() }, o)); for (let i = 0; i < N; i++) { const d = addDays(start, i); if (d === t || R() < .06) continue; m.log[d] = fn(i, d); } return m; };
+  const metrics = [
+    mm({ name: 'Sleep', icon: '😴', color: 7, unit: 'h', goal: 7.5, goalDir: 'min', kind: 'avg' }, (i, d) => Math.round(clamp(6.6 + 0.5 * Math.sin(i / 5) + ([0, 6].includes(dowOf(d)) ? .7 : 0) + (R() - .5) * 1.4, 4.5, 9.5) * 10) / 10),
+    mm({ name: 'Weight', icon: '⚖️', color: 2, unit: 'kg', kind: 'avg' }, i => Math.round((74.5 - i * .028 + (R() - .5) * .7) * 10) / 10),
+    mm({ name: 'Steps', icon: '👟', color: 3, unit: 'steps', goal: 8000, goalDir: 'min', kind: 'sum' }, () => Math.round((5200 + R() * 6200) / 50) * 50)
+  ];
+  metrics.forEach((m, i) => { m.order = i; });
+  const TT = ['Good routine', 'Slow day', 'Study session', 'Family time', 'Fresh start', 'Back on track', 'Long day'];
+  Object.keys(jr).forEach(d => { if (jr[d].text && R() < .6) jr[d].title = TT[Math.floor(R() * TT.length)]; });
+  const FD = { breakfast: ['Poha', 'Idli', 'Upma', 'Oats', 'Dosa', 'Paratha', 'Bread omelette'], lunch: ['Dal rice', 'Roti sabzi', 'Rajma chawal', 'Khichdi', 'Chicken curry rice'], snack: ['Tea and biscuits', 'Fruit', 'Samosa', 'Sprouts', 'Coffee'], dinner: ['Roti sabzi', 'Dal khichdi', 'Paneer curry', 'Soup and salad', 'Pasta'], other: ['Ice cream', 'Banana', 'Chai'] };
+  const pick = a => a[Math.floor(R() * R() * a.length)], food = {};
+  for (let i = N - 45; i < N; i++) {
+    const d = addDays(start, i); if (d > t || R() < .08) continue;
+    const items = []; ['breakfast', 'lunch', 'snack', 'dinner'].forEach(sl => { if (R() < .9) items.push({ id: uid(), slot: sl, name: pick(FD[sl]) }); }); if (R() < .25) items.push({ id: uid(), slot: 'other', name: pick(FD.other) });
+    food[d] = { items, u: Date.now(), sample: true };
+  }
+  const hd = normCond({ name: 'Headache', kind: 'symptom', icon: '🤕', color: 8, sample: true, u: Date.now(), note: 'Sample entries. Add your own condition and clear this one.' });
+  for (let i = N - 70; i < N; i++) { const d = addDays(start, i); if (d > t || R() < .2) continue; const sl = (metrics[0].log[d] || 7), p = sl < 6.2 ? .55 : .12; if (R() < p) hd.log[d] = { s: 1 + Math.floor(R() * 3), n: R() < .4 ? 'Short sleep, screen time' : '' }; else hd.log[d] = { s: 0, n: '' }; }
+  S.food = food; S.cond = [hd]; Object.keys(food).forEach(d => dirty.add('f-' + d)); dirty.add('c-' + hd.id);
+  S.habits = hs; S.journal = jr; S.metrics = metrics; S.settings.sampleLoaded = true; touchS();
+  metrics.forEach(m => dirty.add('m-' + m.id));
   hs.forEach(h => dirty.add('h-' + h.id)); Object.keys(jr).forEach(d => dirty.add('j-' + d));
   memo.clear();
 }
 function clearSample() {
   S.habits.filter(h => h.sample).forEach(h => tombstone('h-' + h.id));
   S.habits = S.habits.filter(h => !h.sample);
+  (S.metrics || []).filter(m => m.sample).forEach(m => tombstone('m-' + m.id)); S.metrics = (S.metrics || []).filter(m => !m.sample);
   Object.keys(S.journal).forEach(d => { if (S.journal[d].sample) { tombstone('j-' + d); delete S.journal[d]; } });
+  Object.keys(S.food || {}).forEach(d => { if (S.food[d].sample) { tombstone('f-' + d); delete S.food[d]; } });
+  (S.cond || []).filter(x => x.sample).forEach(x => tombstone('c-' + x.id)); S.cond = (S.cond || []).filter(x => !x.sample);
   touchS();
 }
 
 /* ---------- export / import ---------- */
+function exportMetricsCSV() {
+  const rows = [['date', 'measurement', 'value', 'unit']];
+  (S.metrics || []).forEach(m => Object.keys(m.log).sort().forEach(d => rows.push([d, m.name, m.log[d], m.unit])));
+  return rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n');
+}
+function exportFoodCSV() {
+  const rows = [['date', 'meal', 'food']];
+  Object.keys(S.food || {}).sort().forEach(d => S.food[d].items.forEach(it => rows.push([d, it.slot, it.name])));
+  return rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n');
+}
+function exportHealthCSV() {
+  const rows = [['date', 'condition', 'severity', 'note']], nm = ['none', 'mild', 'moderate', 'severe'];
+  (S.cond || []).forEach(c => Object.keys(c.log).sort().forEach(d => rows.push([d, c.name, nm[c.log[d].s], c.log[d].n])));
+  return rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n');
+}
 function exportJSON() { return JSON.stringify({ app: 'tally', version: 1, exported: new Date().toISOString(), data: S }, null, 2); }
 function exportCSV() {
   const rows = [['date', 'habit', 'category', 'type', 'target', 'unit', 'value', 'status']];
@@ -735,17 +968,21 @@ function exportCSV() {
 function importData(text, mode) {
   const j = JSON.parse(text);
   const incoming = normalize(j.data || j);
-  if (!incoming.habits.length && !Object.keys(incoming.journal).length) throw new Error('That file has no habits or journal entries.');
+  if (!incoming.habits.length && !Object.keys(incoming.journal).length && !incoming.metrics.length && !Object.keys(incoming.food).length && !incoming.cond.length) throw new Error('That file has no habits or journal entries.');
   if (mode === 'replace') {
-    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d));
+    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d)); (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id));
     const keep = S.settings.tomb;
     S = incoming; S.settings.tomb = Object.assign({}, keep, S.settings.tomb);
-    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); });
+    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); }); S.metrics.forEach(m => { delete S.settings.tomb['m-' + m.id]; touchM(m); }); Object.keys(S.food).forEach(d => { delete S.settings.tomb['f-' + d]; touchF(d); }); S.cond.forEach(x => { delete S.settings.tomb['c-' + x.id]; touchC(x); });
   } else {
+    Object.entries(incoming.food).forEach(([d, f]) => { if (!S.food[d] || (f.u || 0) > (S.food[d].u || 0)) { S.food[d] = f; touchF(d); } });
+    incoming.cond.forEach(x => { const i = S.cond.findIndex(y => y.id === x.id); if (i < 0) S.cond.push(x); else if ((x.u || 0) > (S.cond[i].u || 0)) S.cond[i] = x; touchC(S.cond.find(y => y.id === x.id)); });
+    incoming.metrics.forEach(m => { const i = S.metrics.findIndex(x => x.id === m.id); if (i < 0) S.metrics.push(m); else if ((m.u || 0) > (S.metrics[i].u || 0)) S.metrics[i] = m; touchM(S.metrics.find(x => x.id === m.id)); });
     incoming.habits.forEach(h => { const i = S.habits.findIndex(x => x.id === h.id); if (i < 0) S.habits.push(h); else if ((h.u || 0) > (S.habits[i].u || 0)) S.habits[i] = h; touchH(S.habits.find(x => x.id === h.id)); });
     Object.entries(incoming.journal).forEach(([d, e]) => { if (!S.journal[d] || (e.u || 0) > (S.journal[d].u || 0)) { S.journal[d] = e; touchJ(d); } });
   }
   touchS(); memo.clear();
+  if (Array.isArray(j.photos) && typeof importPhotos === 'function') importPhotos(j.photos);
 }
 
 </script>
@@ -788,11 +1025,18 @@ const IC = {
   camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   photos: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
+  metrics: '<path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/>',
+  report: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5M9 12h7M9 16h7"/>',
+  print: '<path d="M7 9V4h10v5M7 17H5v-7h14v7h-2M7 14h10v6H7z"/>',
+  food: '<path d="M7 3v8a2 2 0 002 2v8M11 3v8a2 2 0 01-2 2M9 3v6M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/>',
+  health: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.2 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7 12h3l1.5-2.5 2 4.5 1.5-2H17"/>',
+  diary: '<path d="M6 3.5h11a1.5 1.5 0 011.5 1.5v14A1.5 1.5 0 0117 20.5H6z"/><path d="M6 3.5v17M9.5 8h6M9.5 11.5h6M9.5 15h3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>',
   keys: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'
 };
 const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['calendar', 'Calendar'], ['photos', 'Photos'], ['insights', 'Insights'], ['journal', 'Journal'], ['awards', 'Awards'], ['prefs', 'Settings']];
-const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), calHabit: 'all', hmHabit: 'all', range: 90, insHabit: 'all', hq: '', hcat: 'all', hsort: 'manual', harch: false, jq: '', jmood: 0, menu: null, booted: false };
+const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['diary', 'Diary'], ['photos', 'Photos'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
+const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), calHabit: 'all', hmHabit: 'all', range: 90, insHabit: 'all', hq: '', hcat: 'all', hsort: 'manual', harch: false, jq: '', jmood: 0, frange: 90, hrange: 90, fsel: '', fq: '', dtab: 'entries', dtq: '', dsel: '', dedit: false, menu: null, booted: false };
 let CH = [];
 const destroyCharts = () => { CH.forEach(c => { try { c.destroy(); } catch (e) { /* gone */ } }); CH = []; };
 const hv = h => `var(--c${h.color})`;
@@ -866,10 +1110,15 @@ function render() {
   const g = agg();
   $('#lvl').innerHTML = `<div class="row"><b>Level ${g.level}</b><span class="muted">${levelName(g.level)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((g.xp - g.lo) / (g.hi - g.lo) * 100)}"><i style="width:${(g.xp - g.lo) / (g.hi - g.lo) * 100}%"></i></div><div class="row muted"><span class="mono">${g.xp} XP</span><span class="mono">next ${g.hi}</span></div>`;
   const main = $('#main');
-  const fn = { today: viewToday, habits: viewHabits, calendar: viewCalendar, photos: viewPhotos, insights: viewInsights, journal: viewJournal, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
-  main.innerHTML = fn();
+  const fn = { today: viewToday, habits: viewHabits, food: viewFood, health: viewHealth, calendar: viewCalendar, photos: viewPhotos, metrics: viewMetrics, report: viewReport, insights: viewInsights, journal: viewJournal, diary: viewDiary, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
+  const gated = (UI.view === 'journal' || UI.view === 'diary') && jLocked();
+  main.innerHTML = gated ? lockScreen() : fn();
   if (UI.view === 'insights') drawInsights();
-  if (UI.view === 'journal') drawJournal();
+  if (UI.view === 'metrics') drawMetrics();
+  if (UI.view === 'journal' && !gated) drawJournal();
+  if (UI.view === 'food') drawFood();
+  if (UI.view === 'health') drawHealth();
+  if (gated) { const i = $('#lk-pin'); if (i && !i.disabled) setTimeout(() => i.focus(), 30); }
   applyTheme(); hydratePhotos();
   try { window.claude?.hot?.snapshot(() => ({ view: UI.view, sel: UI.sel })); } catch (e) { /* ignore */ }
 }
@@ -925,8 +1174,9 @@ function archiveHabit(id, on) {
   h.end = on ? addDays(todayStr(), -1) : null; if (on && h.end < h.start) h.end = h.start; touchH(h); commit(); toast(on ? `Archived ${h.name}.` : `${h.name} is active again.`, on ? 'Undo' : null, () => archiveHabit(id, false));
 }
 function saveJournal(d, patch, quiet) {
-  const e = S.journal[d] || { mood: 0, text: '', photo: 0, u: 0 }; Object.assign(e, patch); delete e.sample;
-  if (!e.mood && !e.text.trim() && !e.photo) { if (S.journal[d]) { delete S.journal[d]; tombstone('j-' + d); } } else { S.journal[d] = e; touchJ(d); delete S.settings.tomb['j-' + d]; }
+  const e = S.journal[d] || { mood: 0, text: '', photo: 0, title: '', u: 0 }; Object.assign(e, patch); delete e.sample;
+  e.title = String(e.title || '').replace(/\s+/g, ' ').trim().slice(0, 80); e.text = e.text || '';
+  if (!e.mood && !e.text.trim() && !e.photo && !e.title) { if (S.journal[d]) { delete S.journal[d]; tombstone('j-' + d); } } else { S.journal[d] = e; touchJ(d); delete S.settings.tomb['j-' + d]; }
   commit({ quiet });
 }
 
@@ -968,7 +1218,7 @@ function viewToday() {
   const empty = !S.habits.length ? `<div class="empty"><h3 style="margin-bottom:6px">Nothing to track yet</h3><p>Add your first habit, or start from a template.</p><button class="btn primary" type="button" data-act="new">${ico('plus', 'sm')}Add a habit</button></div><div class="group">Templates</div>${tmplGrid()}` : '';
   const sample = S.habits.some(h => h.sample) ? `<div class="banner"><span>You are looking at sample data so every chart has something to show. Check things off to try it, then clear it when you are ready.</span><button class="btn sm" type="button" data-act="clearsample">Clear sample data</button></div>` : '';
   const pctN = st.s ? Math.round((st.ppct || 0) * 100) : 0;
-  return `${sample}
+  return `${sample}${backupBanner()}
   <div class="pagehead"><div class="datenav"><h2>${isT ? greeting() : esc(fmtLong(d))}</h2></div>
     <div class="tools"><button class="iconbtn" type="button" data-act="prevday" aria-label="Previous day">${ico('left')}</button><input type="date" id="datepick" value="${d}" max="${addDays(t, 60)}" aria-label="Pick a date" style="width:auto"><button class="iconbtn" type="button" data-act="nextday" aria-label="Next day">${ico('right')}</button>${isT ? '' : `<button class="btn sm" type="button" data-act="seldate" data-d="${t}">Back to today</button>`}<button class="btn" type="button" data-act="sharecard">${ico('image', 'sm')}Progress card</button><button class="btn primary" type="button" data-act="new">${ico('plus', 'sm')}New habit</button></div></div>
   <div class="todayhead"><div class="ringwrap">${ringSVG(st.ppct || 0)}<div class="mid"><b class="num">${st.s ? `${st.dn}/${st.s}` : '0'}</b><span>${st.s ? (st.dn === st.s ? 'all done' : pctN + '% complete') : 'nothing due'}</span></div></div>
@@ -983,11 +1233,9 @@ function viewToday() {
   ${empty}${groups}
   ${S.habits.length && !listed.length ? `<div class="empty" style="margin-top:14px">Nothing is scheduled for ${esc(fmtShort(d))}. Enjoy the break, or log a bonus habit below.</div>` : ''}
   ${bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
+  ${fut ? '' : foodCard(d)}${fut ? '' : healthCard(d)}
   ${fut ? '' : photoCard(d)}
-  ${fut ? '' : `<div class="card" style="margin-top:22px"><h3>How was ${isT ? 'today' : esc(fmtShort(d))}?</h3><p class="sub">Mood and a line or two feed the Journal and the mood chart.</p>
-   <div class="moodrow" role="group" aria-label="Mood">${MOODS.map((m, i) => `<button type="button" data-act="mood" data-m="${i + 1}" aria-pressed="${j.mood === i + 1}">${m}</button>`).join('')}</div>
-   <div style="height:12px"></div><textarea id="jnote" placeholder="What went well? What got in the way?" aria-label="Day note">${esc(j.text)}</textarea>
-   <div class="tools" style="margin-top:8px"><span class="muted" style="font-size:13px">Prompts:</span>${['What went well', 'What got in the way', 'One change for tomorrow'].map(p => `<button class="btn sm" type="button" data-act="prompt" data-p="${p}">${p}</button>`).join('')}</div></div>`}
+  ${fut ? '' : journalCard(d, j, isT)}
   <p class="quote" style="margin-top:26px">${LINES[Math.abs(daysBetween('2026-01-01', t)) % LINES.length]}</p>`;
 }
 function tmplGrid() { return `<div class="tmpl">${TEMPLATES.map((t, i) => `<button type="button" data-act="tmpl" data-i="${i}" style="--hc:var(--c${t.color})"><span class="em">${t.icon}</span><span><b>${esc(t.name)}</b><br><small class="muted">${t.type === 'check' ? (t.mode === 'weekly' ? t.perWeek + '× a week' : t.mode === 'days' ? 'Selected days' : 'Daily check') : `${t.target} ${t.unit}`}</small></span></button>`).join('')}</div>`; }
@@ -1286,14 +1534,14 @@ function drawInsights() {
 
 /* ---------- journal ---------- */
 function viewJournal() {
-  const dates = new Set(Object.keys(S.journal).filter(d => S.journal[d].mood || S.journal[d].text || S.journal[d].photo)); S.habits.forEach(h => Object.keys(h.notes).forEach(d => dates.add(d)));
+  const dates = new Set(Object.keys(S.journal).filter(d => S.journal[d].mood || S.journal[d].text || S.journal[d].photo || S.journal[d].title)); S.habits.forEach(h => Object.keys(h.notes).forEach(d => dates.add(d)));
   const q = UI.jq.trim().toLowerCase();
   let list = [...dates].sort().reverse().map(d => {
     const e = S.journal[d] || { mood: 0, text: '' }; const hn = S.habits.filter(h => h.notes[d]).map(h => ({ h, n: h.notes[d] }));
     return { d, e, hn };
-  }).filter(x => (!UI.jmood || x.e.mood === UI.jmood) && (!q || x.e.text.toLowerCase().includes(q) || x.hn.some(y => y.n.toLowerCase().includes(q) || y.h.name.toLowerCase().includes(q))));
+  }).filter(x => (!UI.jmood || x.e.mood === UI.jmood) && (!q || x.e.text.toLowerCase().includes(q) || (x.e.title || '').toLowerCase().includes(q) || x.hn.some(y => y.n.toLowerCase().includes(q) || y.h.name.toLowerCase().includes(q))));
   const total = Object.values(S.journal).filter(e => e.mood).length;
-  const rows = list.slice(0, 150).map(x => `<div class="entry"><span class="dt">${esc(fmtShort(x.d))}<br><small>${parse(x.d).getFullYear()}</small></span><div>${x.e.mood ? `<span class="mdot"><span class="dot" style="--hc:${['var(--bad)', 'var(--warn)', 'var(--ink3)', 'var(--c3)', 'var(--good)'][x.e.mood - 1]}"></span>${moodName(x.e.mood)}</span>` : ''}${x.e.text ? `<p>${esc(x.e.text)}</p>` : ''}${x.e.photo ? `<button type="button" data-act="photo" data-d="${x.d}" style="display:block;padding:0" aria-label="Open photo"><img class="jph" data-ph="${x.d}" alt=""></button>` : ''}${x.hn.map(y => `<p class="muted" style="font-size:13px">${esc(y.h.icon)} <b>${esc(y.h.name)}</b>: ${esc(y.n)}</p>`).join('')}</div><button class="btn sm" type="button" data-act="caldate" data-d="${x.d}">${ico('edit', 'sm')}Open</button></div>`).join('');
+  const rows = list.slice(0, 150).map(x => `<div class="entry"><span class="dt">${esc(fmtShort(x.d))}<br><small>${parse(x.d).getFullYear()}</small></span><div>${x.e.title ? `<b class="jtitle">${esc(x.e.title)}</b>` : ''}${x.e.mood ? `<span class="mdot"><span class="dot" style="--hc:${['var(--bad)', 'var(--warn)', 'var(--ink3)', 'var(--c3)', 'var(--good)'][x.e.mood - 1]}"></span>${moodName(x.e.mood)}</span>` : ''}${x.e.text ? `<p>${esc(x.e.text)}</p>` : ''}${x.e.photo ? `<button type="button" data-act="photo" data-d="${x.d}" style="display:block;padding:0" aria-label="Open photo"><img class="jph" data-ph="${x.d}" alt=""></button>` : ''}${x.hn.map(y => `<p class="muted" style="font-size:13px">${esc(y.h.icon)} <b>${esc(y.h.name)}</b>: ${esc(y.n)}</p>`).join('')}</div><button class="btn sm" type="button" data-act="caldate" data-d="${x.d}">${ico('edit', 'sm')}Open</button></div>`).join('');
   return `<div class="pagehead"><div><h1>Journal</h1><p>${plural(total, 'mood entry', 'mood entries')} · ${plural(dates.size, 'day')} with notes.</p></div><div class="tools"><button class="btn primary" type="button" data-act="caldate" data-d="${todayStr()}">${ico('plus', 'sm')}Write today</button></div></div>
   <div class="card" style="margin-bottom:16px">${imgBtn('chartimg','c-jmood','Mood trend')}<h3>Mood trend</h3><p class="sub">Last 60 days. Gaps are days without an entry.</p><div class="chartbox short"><canvas id="c-jmood" role="img" aria-label="Mood over the last 60 days"></canvas></div></div>
   <div class="card"><div class="tools" style="margin-bottom:8px"><input type="search" id="jq" placeholder="Search notes" value="${esc(UI.jq)}" style="max-width:260px" aria-label="Search notes"><div class="seg" role="group" aria-label="Mood filter"><button type="button" data-act="jmood" data-v="0" aria-pressed="${UI.jmood === 0}">All</button>${MOODS.map((m, i) => `<button type="button" data-act="jmood" data-v="${i + 1}" aria-pressed="${UI.jmood === i + 1}">${m}</button>`).join('')}</div></div>
@@ -1336,7 +1584,7 @@ function viewPrefs() {
     <div style="height:14px"></div>
     ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Tally.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
     <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>
-  ${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">8</span></span></div></div>
+  ${backupCard()}${lockCard()}${installCard()}${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>
   <div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div></div>`;
 }
 async function saveFile(name, text) {
@@ -1442,12 +1690,15 @@ async function findFile() {
   DRIVE.fileId = f ? f.id : null; driveSaveCfg(Object.assign(driveCfg(), { fileId: DRIVE.fileId }));
   return DRIVE.fileId;
 }
-const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal });
+const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal, metrics: S.metrics, food: S.food, cond: S.cond });
 function payloadDocs(j) {
   const out = [];
   if (j.settings) out.push(Object.assign({ _k: 'settings' }, j.settings));
   (j.habits || []).forEach(h => out.push(Object.assign({ _k: 'h-' + h.id }, h)));
   Object.entries(j.journal || {}).forEach(([d, e]) => out.push(Object.assign({ _k: 'j-' + d }, e)));
+  (j.metrics || []).forEach(m => out.push(Object.assign({ _k: 'm-' + m.id }, m)));
+  Object.entries(j.food || {}).forEach(([d, f]) => out.push(Object.assign({ _k: 'f-' + d }, f)));
+  (j.cond || []).forEach(x => out.push(Object.assign({ _k: 'c-' + x.id }, x)));
   return out;
 }
 async function driveUpload(id) {
@@ -1489,7 +1740,7 @@ async function driveSync() {
     let gotPhotos = false;
     if (PH.dirty || changed || !PH.synced) { try { gotPhotos = await photoSync(); PH.dirty = false; PH.synced = true; } catch (pe) { if (pe && pe.auth) throw pe; DRIVE.photoErr = pe && pe.message; } }
     DRIVE.pending = false; if (!PERSIST.db) dirty.clear();
-    DRIVE.last = Date.now(); DRIVE.err = ''; setStatus('synced');
+    DRIVE.last = Date.now(); if (typeof bkNoteDrive === 'function') bkNoteDrive(); DRIVE.err = ''; setStatus('synced');
     if (changed || gotPhotos) { checkAch(); softRender(); }
   } catch (e) {
     if (e && e.auth) setStatus('expired'); else { DRIVE.err = (e && e.message) || 'Unknown error'; setStatus('error'); }
@@ -1749,7 +2000,7 @@ function viewPhotos() {
     html += `<button class="ph" type="button" data-act="photo" data-d="${d}" aria-label="Photo from ${esc(fmtLong(d))}"><img data-ph="${d}" alt=""><span class="cap">${esc(fmtShort(d))}${e.mood ? ' · ' + moodName(e.mood) : ''}</span></button>`;
   });
   if (month) html += '</div>';
-  return `<div class="pagehead"><div><h1>Photos</h1><p>One picture a day, kept next to your habits.</p></div><div class="tools"><button class="btn primary" type="button" data-act="addphoto" data-d="${t}">${ico('camera', 'sm')}${has ? "Replace today's photo" : "Add today's photo"}</button></div></div>
+  return `<div class="pagehead"><div><h1>Photos</h1><p>One picture a day, kept next to your habits.</p></div><div class="tools">${ds.length > 1 ? `<button class="btn" type="button" data-ma="tlopen">${ico('play', 'sm')}Timelapse</button>` : ''}<button class="btn primary" type="button" data-act="addphoto" data-d="${t}">${ico('camera', 'sm')}${has ? "Replace today's photo" : "Add today's photo"}</button></div></div>
   <div class="grid g3" style="margin-bottom:18px"><div class="tile"><span class="k">Photos</span><span class="v">${ds.length}</span><span class="d">days with a picture</span></div><div class="tile"><span class="k">Photo streak</span><span class="v">${ps.cur}</span><span class="d">days in a row · best ${ps.best}</span></div><div class="tile"><span class="k">Latest</span><span class="v" style="font-size:22px">${ds[0] ? esc(fmtShort(ds[0])) : '–'}</span><span class="d">${has ? 'Today is done' : 'Nothing for today yet'}</span></div></div>
   ${ds.length ? html : `<div class="empty"><h3 style="margin-bottom:6px">No photos yet</h3><p>Add one picture a day: a view, your meal, your workspace. Over time it becomes a visual diary.</p><button class="btn primary" type="button" data-act="addphoto" data-d="${t}">${ico('camera', 'sm')}Add today's photo</button></div>`}
   <p class="muted" style="margin-top:18px;font-size:13px">Photos are resized to save space and stored in this browser. ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'They also sync through your Google Drive.' : 'Connect Google Drive in Settings to share them across devices.'} JSON backups do not include photos.</p>`;
@@ -1758,7 +2009,7 @@ function openPhoto(d) {
   const list = photoDates().reverse(), i = list.indexOf(d); if (i < 0) return;
   PH.lb = d; const e = S.journal[d], prev = list[i - 1], next = list[i + 1];
   openDialog(`<div class="dlg lb"><header><h2>${esc(fmtLong(d))}</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header>
-  <div class="body"><img data-ph="${d}" data-size="full" alt="Photo from ${esc(fmtLong(d))}">${e.mood ? `<span class="mdot">${esc(moodName(e.mood))}</span>` : ''}${e.text ? `<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.text)}</p>` : ''}<div class="muted" style="font-size:13px">${DOW3[dowOf(d)]} · photo ${i + 1} of ${list.length}</div></div>
+  <div class="body"><img data-ph="${d}" data-size="full" alt="Photo from ${esc(fmtLong(d))}">${e.mood ? `<span class="mdot">${esc(moodName(e.mood))}</span>` : ''}${e.text && !jLocked() ? `<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.text)}</p>` : ''}<div class="muted" style="font-size:13px">${DOW3[dowOf(d)]} · photo ${i + 1} of ${list.length}</div></div>
   <footer><button class="btn ghost danger" type="button" data-act="delphoto" data-d="${d}">${ico('trash', 'sm')}Remove</button><span class="sp"></span>
    <button class="btn" type="button" data-act="photo" data-d="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Older photo">${ico('left', 'sm')}</button><button class="btn" type="button" data-act="photo" data-d="${next || ''}" ${next ? '' : 'disabled'} aria-label="Newer photo">${ico('right', 'sm')}</button>
    <button class="btn" type="button" data-act="addphoto" data-d="${d}">${ico('camera', 'sm')}Replace</button><button class="btn" type="button" data-act="savephoto" data-d="${d}">${ico('download', 'sm')}Save</button><button class="btn primary" type="button" data-act="caldate" data-d="${d}">Open day</button></footer></div>`, true, () => { PH.lb = null; });
@@ -1800,6 +2051,910 @@ async function photoSync() {
   if (got) PH.urls.clear();
   return got;
 }
+
+</script>
+<script>
+'use strict';
+/* ============ Tally extras 2: measurements, timelapse, backups, printable report, install ============ */
+
+/* ---------- small helpers ---------- */
+const fnum = (v, max) => (v == null || !isFinite(v) ? '–' : (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: max == null ? (Math.abs(v) >= 100 ? 0 : 2) : max }));
+const mUnit = m => (m.unit ? ' ' + m.unit : '');
+const sortedMetrics = () => [...(S.metrics || [])].sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name));
+const sectionLabel = t => `<span style="font-weight:600;font-size:13px;color:var(--ink2)">${t}</span>`;
+const MTEMPLATES = [
+  { name: 'Sleep', icon: '😴', unit: 'h', goal: 7.5, goalDir: 'min', kind: 'avg', color: 7 },
+  { name: 'Weight', icon: '⚖️', unit: 'kg', goal: null, goalDir: '', kind: 'avg', color: 2 },
+  { name: 'Steps', icon: '👟', unit: 'steps', goal: 8000, goalDir: 'min', kind: 'sum', color: 3 },
+  { name: 'Screen time', icon: '📱', unit: 'h', goal: 3, goalDir: 'max', kind: 'sum', color: 8 },
+  { name: 'Spending', icon: '💸', unit: '₹', goal: null, goalDir: '', kind: 'sum', color: 4 },
+  { name: 'Resting heart rate', icon: '❤️', unit: 'bpm', goal: null, goalDir: '', kind: 'avg', color: 8 },
+  { name: 'Calories', icon: '🔥', unit: 'kcal', goal: null, goalDir: '', kind: 'sum', color: 2 }
+];
+const MEMOJI = ['😴', '⚖️', '👟', '📱', '💸', '❤️', '🔥', '🌡️', '💧', '🩸', '🧠', '⏱️', '📏', '🏃', '🚶', '☕', '🍽️', '📖', '💻', '🎯', '⚡', '🌙'];
+
+/* ---------- measurements: data ---------- */
+function mRange() { const t = todayStr(); return UI.mrange === 'all' ? null : { from: addDays(t, -(Number(UI.mrange || 30) - 1)), to: t }; }
+function mValues(m, from, to) { return Object.keys(m.log).filter(d => (!from || d >= from) && (!to || d <= to)).sort().map(d => ({ d, v: m.log[d] })); }
+function mStat(m) {
+  const t = todayStr(), r = mRange(), all = mValues(m), inr = mValues(m, r ? r.from : null, t), w7 = mValues(m, addDays(t, -6), t);
+  const avg = a => (a.length ? a.reduce((s, x) => s + x.v, 0) / a.length : null), sum = a => a.reduce((s, x) => s + x.v, 0);
+  const goalMet = m.goal === null || !m.goalDir ? null : inr.filter(x => (m.goalDir === 'min' ? x.v >= m.goal : x.v <= m.goal)).length;
+  return {
+    latest: all.length ? all[all.length - 1] : null, n: inr.length, avg7: avg(w7), avgR: avg(inr), sumR: sum(inr),
+    min: inr.length ? Math.min(...inr.map(x => x.v)) : null, max: inr.length ? Math.max(...inr.map(x => x.v)) : null,
+    change: inr.length > 1 ? inr[inr.length - 1].v - inr[0].v : null, goalMet, inr
+  };
+}
+function metricInsight(m) {
+  /* compare habit completion on days above vs at-or-below that month's middle value, so slow trends (weight, fitness) do not fake a link */
+  const byMonth = {};
+  Object.keys(m.log).filter(d => d <= todayStr() && dayStat(d).s > 0 && dayStat(d).pct != null).forEach(d => { (byMonth[d.slice(0, 7)] = byMonth[d.slice(0, 7)] || []).push(d); });
+  const hi = [], lo = [];
+  Object.values(byMonth).forEach(ds => {
+    if (ds.length < 8) return; const vs = ds.map(d => m.log[d]).sort((x, y) => x - y), med = vs[Math.floor(vs.length / 2)];
+    ds.forEach(d => { if (m.log[d] > med) hi.push(dayStat(d).pct); else if (m.log[d] < med) lo.push(dayStat(d).pct); });
+  });
+  if (hi.length < 10 || lo.length < 10) return '';
+  const a = hi.reduce((x, y) => x + y, 0) / hi.length, b = lo.reduce((x, y) => x + y, 0) / lo.length;
+  if (Math.abs(a - b) < .07) return '';
+  return `Within each month, you finish ${pctTxt(a)} of your habits on days your ${m.name.toLowerCase()} is above its usual level, versus ${pctTxt(b)} on days it is below. This shows a pattern, not a cause.`;
+}
+function setMetric(m, d, raw) {
+  if (d > todayStr()) { toast('You can log a day once it arrives.'); return; }
+  const t = String(raw).trim().replace(',', '.');
+  if (t === '') delete m.log[d];
+  else { const v = Number(t); if (!isFinite(v)) { toast('Enter a number.'); return; } m.log[d] = Math.round(v * 1000) / 1000; }
+  touchM(m); commit({ noAch: false });
+}
+
+/* ---------- measurements: view ---------- */
+function viewMetrics() {
+  UI.mrange = UI.mrange || 30; const d = UI.sel, t = todayStr(), ms = sortedMetrics();
+  const range = [[30, '30 days'], [90, '90 days'], [365, '1 year'], ['all', 'All']].map(([k, n]) => `<button type="button" data-ma="mrange" data-v="${k}" aria-pressed="${String(UI.mrange) === String(k)}">${n}</button>`).join('');
+  const head = `<div class="pagehead"><div><h1>Measurements</h1><p>Numbers that are not habits: sleep, weight, steps, spending, anything you want to watch over time.</p></div><div class="tools">${ms.length ? `<div class="seg" role="group" aria-label="Range">${range}</div>` : ''}<button class="btn primary" type="button" data-ma="mnew">${ico('plus', 'sm')}New measurement</button></div></div>`;
+  if (!ms.length) {
+    return head + `<div class="empty"><h3 style="margin-bottom:6px">Nothing measured yet</h3><p>Start with one of these, or make your own.</p><div class="tools" style="justify-content:center;margin-top:12px">${MTEMPLATES.map((x, i) => `<button class="btn" type="button" data-ma="mtmpl" data-i="${i}"><span aria-hidden="true">${x.icon}</span>${esc(x.name)}</button>`).join('')}</div></div>`;
+  }
+  const entry = `<div class="card" style="margin-bottom:18px"><div class="pagehead" style="margin-bottom:6px"><div><h3>Log for ${esc(d === t ? 'today' : fmtFull(d))}</h3><p class="sub" style="margin:0">Type a number and press Enter or tap away. Leave it empty to clear.</p></div>
+    <div class="tools"><button class="iconbtn" type="button" data-ma="mday" data-v="-1" aria-label="Previous day">${ico('left')}</button><input type="date" id="m-date" value="${d}" max="${t}" aria-label="Date" style="width:auto"><button class="iconbtn" type="button" data-ma="mday" data-v="1" aria-label="Next day">${ico('right')}</button></div></div>
+    <div class="mentry">${ms.map(m => `<label class="mfield" style="--hc:var(--c${m.color})"><span><span aria-hidden="true">${esc(m.icon)}</span> ${esc(m.name)}</span><span class="mi"><input type="text" inputmode="decimal" data-mid="${m.id}" value="${m.log[d] != null ? m.log[d] : ''}" placeholder="–" aria-label="${esc(m.name)} on ${d}"><small>${esc(m.unit)}</small></span></label>`).join('')}</div></div>`;
+  const cards = ms.map(m => {
+    const s = mStat(m), L = s.latest, gm = s.goalMet;
+    const tiles = [
+      ['Latest', L ? fnum(L.v) : '–', L ? `${esc(m.unit)} · ${esc(fmtShort(L.d))}` : 'no entries'],
+      [m.kind === 'sum' ? 'Daily avg (7d)' : '7-day avg', fnum(s.avg7), esc(m.unit) || '&nbsp;'],
+      [m.kind === 'sum' ? 'Total' : 'Average', fnum(m.kind === 'sum' ? s.sumR : s.avgR), `${esc(m.unit)} · ${plural(s.n, 'entry', 'entries')}`.replace(/^ · /, '')],
+      gm != null ? ['Goal met', `${gm}/${s.n}`, `${m.goalDir === 'min' ? 'at least' : 'at most'} ${fnum(m.goal)} ${esc(m.unit)}`] : ['Range', s.n ? `${fnum(s.min)}–${fnum(s.max)}` : '–', esc(m.unit) || '&nbsp;']
+    ].map(([k, v, dd]) => `<div class="tile"><span class="k">${k}</span><span class="v" style="font-size:22px">${v}</span><span class="d">${dd}</span></div>`).join('');
+    const ins = metricInsight(m);
+    return `<div class="card mcard" style="--hc:var(--c${m.color});margin-bottom:18px"><div class="pagehead" style="margin-bottom:12px"><div><h3><span aria-hidden="true">${esc(m.icon)}</span> ${esc(m.name)}</h3><p class="sub" style="margin:0">${m.kind === 'sum' ? 'Added up per week' : 'Averaged per week'}${m.goal !== null && m.goalDir ? ` · goal ${m.goalDir === 'min' ? 'at least' : 'at most'} ${fnum(m.goal)}${mUnit(m)}` : ''}</p></div>
+      <div class="tools"><button class="btn sm" type="button" data-ma="medit" data-id="${m.id}">${ico('edit', 'sm')}Edit</button></div></div>
+      <div class="grid g4" style="margin-bottom:12px">${tiles}</div>
+      ${s.n ? `<div class="chartbox short"><canvas id="mc-${m.id}" role="img" aria-label="${esc(m.name)} over time"></canvas></div>` : '<p class="muted" style="margin:6px 0 0">No entries in this range. Log a value above.</p>'}
+      ${ins ? `<p class="muted" style="margin:12px 0 0;font-size:13.5px">${ico('spark', 'sm')} ${esc(ins)}</p>` : ''}</div>`;
+  }).join('');
+  return head + entry + cards;
+}
+function drawMetrics() {
+  if (typeof Chart === 'undefined') { $$('.chartbox').forEach(b => { b.innerHTML = '<div class="empty">Charts could not load. Check your connection and reload.</div>'; }); return; }
+  const r = mRange(), t = todayStr();
+  sortedMetrics().forEach(m => {
+    const el = document.getElementById('mc-' + m.id); if (!el) return;
+    const vals = mValues(m, r ? r.from : null, t); if (!vals.length) return;
+    const from = r ? r.from : vals[0].d, labels = [], data = [], hc = cssv('--c' + m.color);
+    eachDay(from, t, d => { labels.push(fmtShort(d)); data.push(m.log[d] != null ? m.log[d] : null); });
+    const goalSet = m.goal !== null && m.goalDir ? [{ type: 'line', label: 'Goal', data: labels.map(() => m.goal), borderColor: cssv('--ink3'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, fill: false }] : [];
+    const main = m.kind === 'sum'
+      ? { type: 'bar', label: m.name, data, backgroundColor: data.map(v => (m.goal !== null && m.goalDir && (m.goalDir === 'min' ? v >= m.goal : v <= m.goal) ? hc : alpha(hc, .5))), borderRadius: 3, maxBarThickness: 18 }
+      : { type: 'line', label: m.name, data, borderColor: hc, backgroundColor: alpha(hc, .12), borderWidth: 2.5, pointRadius: data.filter(v => v != null).length > 60 ? 0 : 3, pointHoverRadius: 6, pointBackgroundColor: hc, tension: .25, spanGaps: true, fill: true };
+    const base = chartBase();
+    const c = new Chart(el, { type: m.kind === 'sum' ? 'bar' : 'line', data: { labels, datasets: [main, ...goalSet] }, options: chartBase({ interaction: { mode: 'index', intersect: false }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 }, border: { display: false } }, y: { beginAtZero: m.kind === 'sum', grid: gridOpt(), border: { display: false }, ticks: { maxTicksLimit: 5 } } }, plugins: { legend: { display: false }, tooltip: { ...base.plugins.tooltip, callbacks: { label: x => ` ${x.dataset.label}: ${fnum(x.parsed.y)}${mUnit(m)}` } } } }) });
+    CH.push(c);
+  });
+}
+let MF = null;
+function openMetricForm(id, tmpl) {
+  const ex = id ? S.metrics.find(m => m.id === id) : null;
+  const b = ex ? clone(ex) : normMetric(Object.assign({ order: S.metrics.length ? Math.max(...S.metrics.map(x => x.order)) + 1 : 0 }, tmpl || {}));
+  MF = { id: ex ? ex.id : null, icon: b.icon, color: b.color, dir: b.goalDir, kind: b.kind };
+  openDialog(`<form class="dlg" id="mform" novalidate><header><h2>${ex ? 'Edit measurement' : 'New measurement'}</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
+    <label class="f">Name<input type="text" id="m-name" maxlength="40" value="${esc(ex || tmpl ? b.name : '')}" placeholder="e.g. Sleep" autocomplete="off"></label>
+    <div class="f">${sectionLabel('Icon')}<div class="picks" id="m-icons" style="margin-top:6px">${MEMOJI.map(e => `<button type="button" data-ma="micon" data-v="${e}" aria-pressed="${MF.icon === e}">${e}</button>`).join('')}</div></div>
+    <div class="f">${sectionLabel('Color')}<div class="picks swatches" id="m-colors" style="margin-top:6px">${[1, 2, 3, 4, 5, 6, 7, 8].map(c => `<button type="button" style="--hc:var(--c${c})" data-ma="mcolor" data-v="${c}" aria-pressed="${MF.color === c}" aria-label="Color ${c}"></button>`).join('')}</div></div>
+    <div class="f2"><label class="f">Unit<input type="text" id="m-unit" maxlength="16" value="${esc(b.unit)}" placeholder="h, kg, steps…"></label>
+      <div class="f">${sectionLabel('Weekly summary')}<div class="rad" id="m-kind" style="margin-top:6px">${[['avg', 'Average'], ['sum', 'Total']].map(([k, n]) => `<button type="button" data-ma="mkind" data-v="${k}" aria-pressed="${MF.kind === k}">${n}</button>`).join('')}</div></div></div>
+    <div class="f">${sectionLabel('Goal (optional)')}<div class="rad" id="m-dir" style="margin-top:6px">${[['', 'No goal'], ['min', 'At least'], ['max', 'At most']].map(([k, n]) => `<button type="button" data-ma="mdir" data-v="${k}" aria-pressed="${MF.dir === k}">${n}</button>`).join('')}</div></div>
+    <label class="f" id="m-goalw">Goal value<input type="text" inputmode="decimal" id="m-goal" value="${b.goal === null ? '' : b.goal}" placeholder="e.g. 7.5"></label>
+    <div class="err" id="m-err" role="alert"></div></div>
+    <footer>${ex ? `<button class="btn danger" type="button" data-ma="mdel" data-id="${ex.id}">${ico('trash', 'sm')}Delete</button>` : ''}<span class="sp"></span><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="submit">${ex ? 'Save changes' : 'Add measurement'}</button></footer></form>`);
+  mFormVis(); setTimeout(() => { const n = $('#m-name'); if (n && !ex && !tmpl) n.focus(); }, 30);
+}
+const mFormVis = () => { const g = $('#m-goalw'); if (g) g.style.display = MF.dir ? '' : 'none'; };
+function saveMetricForm() {
+  const name = $('#m-name').value.trim(), err = $('#m-err');
+  if (!name) { err.textContent = 'Give the measurement a name.'; $('#m-name').focus(); return; }
+  let goal = null;
+  if (MF.dir) { goal = Number($('#m-goal').value.trim().replace(',', '.')); if (!isFinite(goal) || $('#m-goal').value.trim() === '') { err.textContent = 'Enter a goal number, or choose No goal.'; $('#m-goal').focus(); return; } }
+  const o = { name, icon: MF.icon, color: MF.color, unit: $('#m-unit').value.trim(), kind: MF.kind, goal, goalDir: MF.dir };
+  if (MF.id) { const m = S.metrics.find(x => x.id === MF.id); if (m) { Object.assign(m, o); touchM(m); } }
+  else { const m = normMetric(Object.assign({ order: S.metrics.length ? Math.max(...S.metrics.map(x => x.order)) + 1 : 0 }, o)); S.metrics.push(m); touchM(m); }
+  memo.clear(); closeDialog(); commit(); toast(MF.id ? 'Measurement updated.' : 'Measurement added.');
+}
+
+/* ---------- photo timelapse ---------- */
+const TL = { days: [], i: 0, playing: false, fps: 2, fit: 'cover', timer: null, cache: new Map(), rec: false, token: 0 };
+const TLW = 960, TLH = 720;
+async function tlBitmap(d) {
+  if (TL.cache.has(d)) return TL.cache.get(d);
+  const r = await pGet(d); if (!r) return null;
+  const bm = await decodeImage(r.full); TL.cache.set(d, bm);
+  if (TL.cache.size > 8) { const k = TL.cache.keys().next().value; const old = TL.cache.get(k); try { old.close && old.close(); } catch (e) { /* ignore */ } TL.cache.delete(k); }
+  return bm;
+}
+function tlDays(range) {
+  const t = todayStr(), all = photoDates().reverse();
+  const from = range === 'all' ? '' : range === 'year' ? t.slice(0, 4) + '-01-01' : addDays(t, -(Number(range) - 1));
+  return all.filter(d => d >= from);
+}
+async function tlDraw(i) {
+  const cv = $('#tl-cv'); if (!cv) return; const d = TL.days[i]; if (!d) return;
+  const x = cv.getContext('2d'), bm = await tlBitmap(d), tok = TL.token;
+  x.fillStyle = '#0b0d12'; x.fillRect(0, 0, TLW, TLH);
+  if (bm) {
+    const w = bm.width, h = bm.height, k = TL.fit === 'cover' ? Math.max(TLW / w, TLH / h) : Math.min(TLW / w, TLH / h);
+    x.drawImage(bm, (TLW - w * k) / 2, (TLH - h * k) / 2, w * k, h * k);
+  }
+  const g = x.createLinearGradient(0, TLH - 150, 0, TLH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = g; x.fillRect(0, TLH - 150, TLW, 150);
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+  x.font = '700 44px "Bricolage Grotesque","Segoe UI",system-ui,sans-serif'; x.fillText(fmtFull(d).replace(/^\w+, /, ''), 36, TLH - 56);
+  x.font = '500 22px "JetBrains Mono",ui-monospace,monospace'; x.globalAlpha = .85;
+  const st = dayStat(d), e = S.journal[d] || {}; const bits = [`${i + 1} / ${TL.days.length}`]; if (st.s) bits.push(`${Math.round((st.pct || 0) * 100)}% of habits`); if (e.mood) bits.push(moodName(e.mood));
+  x.fillText(bits.join('  ·  '), 38, TLH - 20); x.globalAlpha = 1;
+  if (st.s) { x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(36, TLH - 150 + 4, TLW - 72, 6); x.fillStyle = '#fff'; x.fillRect(36, TLH - 150 + 4, (TLW - 72) * (st.pct || 0), 6); }
+  const sl = $('#tl-seek'); if (sl && tok === TL.token) { sl.value = i; }
+  const lab = $('#tl-pos'); if (lab) lab.textContent = `${fmtShort(d)} · ${i + 1} of ${TL.days.length}`;
+}
+function tlStop() { TL.playing = false; clearTimeout(TL.timer); const b = $('#tl-play'); if (b) b.innerHTML = `${ico('play', 'sm')}Play`; }
+function tlPlay() {
+  if (TL.playing) { tlStop(); return; }
+  if (TL.i >= TL.days.length - 1) TL.i = 0;
+  TL.playing = true; const b = $('#tl-play'); if (b) b.innerHTML = `${ico('stop', 'sm')}Pause`;
+  (async function step() {
+    if (!TL.playing) return;
+    const t0 = performance.now(); await tlDraw(TL.i);
+    if (TL.i >= TL.days.length - 1) { tlStop(); return; }
+    TL.i++; TL.timer = setTimeout(step, Math.max(0, 1000 / TL.fps - (performance.now() - t0)));
+  })();
+}
+function openTimelapse(range) {
+  range = range || TL.range || 'all'; TL.range = range; TL.days = tlDays(range); TL.i = 0; tlStop(); TL.token++;
+  if (TL.days.length < 2) { toast('Add at least two photos to play a timelapse.'); return; }
+  openDialog(`<div class="dlg lb"><header><h2>Photo timelapse</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
+    <canvas id="tl-cv" width="${TLW}" height="${TLH}" style="width:auto;max-width:100%;max-height:48vh;aspect-ratio:4/3;margin:0 auto;border-radius:12px;background:#0b0d12;display:block" role="img" aria-label="Photo timelapse"></canvas>
+    <input type="range" id="tl-seek" min="0" max="${TL.days.length - 1}" value="0" aria-label="Position" style="width:100%">
+    <div class="tools" style="justify-content:space-between"><div class="tools"><button class="btn primary" type="button" id="tl-play" data-ma="tlplay">${ico('play', 'sm')}Play</button><span class="mono muted" id="tl-pos" style="font-size:13px"></span></div>
+    <div class="tools"><label class="muted" style="font-size:13px">Range <select id="tl-range" style="width:auto">${[['all', 'All photos'], ['year', 'This year'], ['90', 'Last 90 days'], ['30', 'Last 30 days']].map(([k, n]) => `<option value="${k}" ${String(range) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="muted" style="font-size:13px">Speed <select id="tl-fps" style="width:auto">${[[1, 'Slow'], [2, 'Normal'], [4, 'Fast'], [8, 'Very fast']].map(([k, n]) => `<option value="${k}" ${TL.fps === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="muted" style="font-size:13px">Fit <select id="tl-fit" style="width:auto"><option value="cover" ${TL.fit === 'cover' ? 'selected' : ''}>Fill</option><option value="contain" ${TL.fit === 'contain' ? 'selected' : ''}>Whole photo</option></select></label></div></div>
+    <div class="err" id="tl-msg" role="status" style="color:var(--ink2)"></div></div>
+    <footer><span class="sp"></span><button class="btn" type="button" data-fa="close">Close</button><button class="btn primary" type="button" id="tl-save" data-ma="tlsave">${ico('download', 'sm')}Save as video</button></footer></div>`, true, () => { tlStop(); TL.rec = false; TL.token++; TL.cache.forEach(b => { try { b.close && b.close(); } catch (e) { /* ignore */ } }); TL.cache.clear(); });
+  tlDraw(0);
+}
+async function tlSave() {
+  if (TL.rec) return;
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast('Your browser cannot record video. Try Chrome or Edge on a computer.'); return; }
+  const mime = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)); if (!mime) { toast('Your browser cannot record video.'); return; }
+  tlStop(); TL.rec = true; const cv = $('#tl-cv'), msg = $('#tl-msg'), btn = $('#tl-save'); if (btn) btn.disabled = true;
+  try {
+    const stream = cv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3.5e6 }), chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise(res => { rec.onstop = res; }); rec.start(250);
+    for (let i = 0; i < TL.days.length && TL.rec; i++) {
+      await tlDraw(i); if (msg) msg.textContent = `Recording ${i + 1} of ${TL.days.length}…`;
+      await sleep(1000 / TL.fps);
+    }
+    await sleep(400); rec.stop(); await done; stream.getTracks().forEach(t => t.stop());
+    if (!TL.rec) { if (msg) msg.textContent = ''; return; }
+    const blob = new Blob(chunks, { type: mime.split(';')[0] });
+    await deliverBlob(blob, `tally-timelapse-${todayStr()}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
+    if (msg) msg.textContent = 'Video saved.';
+  } catch (e) { if (msg) msg.textContent = 'Could not create the video.'; toast('Could not create the video.'); }
+  TL.rec = false; if (btn) btn.disabled = false;
+}
+
+/* ---------- backups ---------- */
+const BK_KEY = 'tally.backup';
+const bkCfg = () => { let c = {}; try { c = JSON.parse(localStorage.getItem(BK_KEY) || '{}'); } catch (e) { /* ignore */ } if (!c.seen) { c.seen = Date.now(); bkSave(c); } return Object.assign({ every: 14, last: 0, driveLast: 0, snooze: 0 }, c); };
+const bkSave = c => { try { localStorage.setItem(BK_KEY, JSON.stringify(c)); } catch (e) { /* storage unavailable */ } };
+function bkNoteDrive() { const c = bkCfg(); c.driveLast = Date.now(); bkSave(c); }
+function bkDue() {
+  const c = bkCfg(); if (!c.every || !(S.habits.length || (S.metrics || []).length || Object.keys(S.journal).length) || S.habits.every(h => h.sample)) return null;
+  const ref = Math.max(c.last, c.driveLast, c.seen || 0), age = (Date.now() - ref) / 864e5;
+  return age >= c.every && Date.now() > c.snooze ? Math.floor(age) : null;
+}
+function backupBanner() {
+  const n = bkDue(); if (n === null) return '';
+  const c = bkCfg(), since = Math.max(c.last, c.driveLast);
+  return `<div class="banner" role="note"><span><b>Time for a backup.</b> ${since ? `Your last backup or Drive sync was ${n} days ago.` : `You have not backed up yet.`} A backup file keeps your habits, measurements and photos safe if this browser is ever cleared.</span><span class="tools"><button class="btn sm primary" type="button" data-ma="bkopen">${ico('download', 'sm')}Back up now</button><button class="btn sm" type="button" data-ma="bksnooze">Remind me in 3 days</button></span></div>`;
+}
+async function photoBackupList() {
+  const out = [];
+  for (const d of photoDates()) { const r = await pGet(d); if (!r) continue; const url = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(r.full); }); out.push({ d, ts: r.ts, img: url }); }
+  return out;
+}
+function openBackup() {
+  const np = PH.ok ? photoDates().length : 0;
+  openDialog(`<div class="dlg"><header><h2>Back up Tally</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
+    <p class="muted" style="margin:0">This saves one file with your habits, logs, journal and measurements. Keep it somewhere safe, like Google Drive or your email. Import it later from Settings.</p>
+    ${np ? `<label class="srow" style="cursor:pointer"><div><b>Include photos</b><small>${plural(np, 'photo')}. The file gets larger, roughly ${Math.max(1, Math.round(np * .15))} MB.</small></div><input type="checkbox" id="bk-photos" checked style="width:22px;height:22px"></label>` : ''}
+    <div class="err" id="bk-msg" role="status" style="color:var(--ink2)"></div></div>
+    <footer><span class="sp"></span><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="button" id="bk-go" data-ma="bkgo">${ico('download', 'sm')}Save backup file</button></footer></div>`);
+}
+async function runBackup() {
+  const btn = $('#bk-go'), msg = $('#bk-msg'); if (btn) btn.disabled = true;
+  try {
+    const inc = $('#bk-photos') ? $('#bk-photos').checked : false; if (msg) msg.textContent = inc ? 'Collecting photos…' : '';
+    const payload = { app: 'tally', version: 2, exported: new Date().toISOString(), data: S }; if (inc) payload.photos = await photoBackupList();
+    const ok = await saveFile(`tally-backup-${todayStr()}${inc ? '-with-photos' : ''}.json`, JSON.stringify(payload));
+    if (ok) { const c = bkCfg(); c.last = Date.now(); c.snooze = 0; bkSave(c); closeDialog(); render(); }
+  } catch (e) { toast('Could not create the backup.'); }
+  if (btn) btn.disabled = false;
+}
+async function importPhotos(list) {
+  if (!PH.ok || !Array.isArray(list)) return; let n = 0;
+  for (const p of list) {
+    try {
+      if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(p.d) || typeof p.img !== 'string' || !p.img.startsWith('data:image/')) continue;
+      const e = S.journal[p.d]; if (!e || e.photo !== p.ts) continue;
+      const full = await (await fetch(p.img)).blob(), bm = await decodeImage(full), thumb = await scaleBlob(bm, 420, .8);
+      await pPut({ d: p.d, ts: p.ts, full, thumb }); n++;
+    } catch (e) { /* skip a bad photo */ }
+  }
+  if (n) { PH.urls.clear(); PH.dirty = true; if (typeof driveSoon === 'function' && typeof DRIVE !== 'undefined' && DRIVE.on) { DRIVE.pending = true; driveSoon(); } render(); toast(`Restored ${plural(n, 'photo')}.`); }
+}
+function backupCard() {
+  const c = bkCfg(), last = Math.max(c.last, c.driveLast);
+  const lastTxt = c.last ? `Last backup file: ${new Date(c.last).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.` : 'No backup file saved yet.';
+  const dr = typeof DRIVE !== 'undefined' && DRIVE.on;
+  return `<div class="card"><h3>Backups</h3><p class="sub">${esc(lastTxt)} ${dr ? 'Google Drive sync counts as a backup too.' : ''}</p>
+    <div class="srow"><div><b>Remind me</b><small>A banner appears on Today when a backup is due.</small></div><select id="bk-every" style="width:150px" aria-label="Backup reminder">${[[0, 'Never'], [7, 'Every week'], [14, 'Every 2 weeks'], [30, 'Every month']].map(([k, n]) => `<option value="${k}" ${c.every === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="tools" style="margin-top:12px"><button class="btn primary" type="button" data-ma="bkopen">${ico('download', 'sm')}Back up now</button><button class="btn" type="button" data-ma="mcsv">${ico('download', 'sm')}Measurements CSV</button><button class="btn" type="button" data-la="fcsv">${ico('download', 'sm')}Food CSV</button><button class="btn" type="button" data-la="hcsv">${ico('download', 'sm')}Health CSV</button></div></div>`;
+}
+
+/* ---------- printable report ---------- */
+const RP = { preset: 'month', from: '', to: '', sec: { summary: true, chart: true, habits: true, heat: true, metrics: true, mood: true, photos: true } };
+function rpRange() {
+  const t = todayStr(), y = Number(t.slice(0, 4)), mo = Number(t.slice(5, 7));
+  switch (RP.preset) {
+    case 'week': return [weekStartOf(t), t, 'This week'];
+    case 'last7': return [addDays(t, -6), t, 'Last 7 days'];
+    case 'last30': return [addDays(t, -29), t, 'Last 30 days'];
+    case 'lastmonth': { const f = fmt(new Date(y, mo - 2, 1)), e = fmt(new Date(y, mo - 1, 0)); return [f, e, MONTHS[new Date(y, mo - 2, 1).getMonth()] + ' ' + new Date(y, mo - 2, 1).getFullYear()]; }
+    case 'year': return [`${y}-01-01`, t, String(y) + ' so far'];
+    case 'custom': { let f = RP.from || addDays(t, -29), e = RP.to || t; if (f > e) [f, e] = [e, f]; if (e > t) e = t; return [f, e, 'Custom range']; }
+    default: return [`${t.slice(0, 7)}-01`, t, MONTHS[mo - 1] + ' ' + y];
+  }
+}
+const lightVars = '--surface:#fff;--surface2:#eceef4;--line:#dde0e9;--ink:#13151c;--ink2:#586072;--ink3:#8b93a5;--accent:#3345e6;--accent-soft:#e6e9fd;--good:#17803d;--warn:#b86e00;--bad:#c93a38;--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;--h0:#e4e7ee;--h1:#b6d5f8;--h2:#6aabf1;--h3:#2370cd;--h4:#0e3d7e';
+function rpBars(from, to) {
+  const days = []; eachDay(from, to, d => days.push(d));
+  const weekly = days.length > 70; let items = [];
+  if (weekly) { for (let w = weekStartOf(from); w <= to; w = addDays(w, 7)) { const a = w < from ? from : w, e = addDays(w, 6) > to ? to : addDays(w, 6), r = rateRange(S.habits, a, e); items.push({ l: a, v: r.rate }); } }
+  else items = days.map(d => { const s = dayStat(d); return { l: d, v: s.s ? s.pct : null }; });
+  const W = 720, H = 150, L = 34, B = 20, T = 8, iw = (W - L) / items.length, bw = Math.max(2, Math.min(22, iw - 3)), goal = S.settings.goal / 100;
+  const y = v => T + (H - T - B) * (1 - v);
+  let g = [0, .5, 1].map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--ink3)">${v * 100}%</text>`).join('');
+  g += `<line x1="${L}" x2="${W}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--ink3)" stroke-dasharray="4 4"/>`;
+  items.forEach((it, i) => { if (it.v == null) return; const h = Math.max(1.5, (H - T - B) * it.v); g += `<rect x="${(L + i * iw + (iw - bw) / 2).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${it.v >= goal ? 'var(--accent)' : 'var(--h2)'}"/>`; });
+  const tick = [0, Math.floor((items.length - 1) / 2), items.length - 1].filter((v, i, a) => a.indexOf(v) === i);
+  tick.forEach(i => { g += `<text x="${(L + i * iw + iw / 2).toFixed(1)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === items.length - 1 ? 'end' : 'middle'}" font-size="10" fill="var(--ink3)">${esc(fmtShort(items[i].l))}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Completion over time">${g}</svg><div class="muted" style="font-size:12px">${weekly ? 'Each bar is one week.' : 'Each bar is one day.'} Dark bars reached your ${S.settings.goal}% daily goal.</div>`;
+}
+function rpHeat(from, to) {
+  const start = weekStartOf(from), cols = Math.floor(daysBetween(start, to) / 7) + 1, c = 15, W = cols * c + 26, H = 7 * c + 4, order = Array.from({ length: 7 }, (_, i) => (S.settings.weekStart + i) % 7);
+  let s = order.map((dw, r) => (r % 2 === 0 ? `<text x="0" y="${r * c + 11}" font-size="9" fill="var(--ink3)">${DOW3[dw].slice(0, 2)}</text>` : '')).join('');
+  for (let k = 0; k < cols; k++) for (let r = 0; r < 7; r++) { const d = addDays(start, k * 7 + r); if (d < from || d > to) continue; const st = dayStat(d); s += `<rect x="${26 + k * c}" y="${r * c}" width="${c - 3}" height="${c - 3}" rx="3" fill="${st.s ? lvlColor(st.pct) : 'var(--h0)'}" opacity="${st.s ? 1 : .55}"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" width="${Math.min(W, 700)}" role="img" aria-label="Daily completion grid">${s}</svg>`;
+}
+function rpSpark(m, from, to) {
+  const vals = mValues(m, from, to); if (vals.length < 2) return '';
+  const W = 200, H = 46, mn = Math.min(...vals.map(x => x.v), m.goal != null && m.goalDir ? m.goal : Infinity), mx = Math.max(...vals.map(x => x.v), m.goal != null && m.goalDir ? m.goal : -Infinity), span = mx - mn || 1, n = daysBetween(from, to) || 1;
+  const px = d => 3 + (W - 6) * daysBetween(from, d) / n, py = v => H - 4 - (H - 8) * (v - mn) / span;
+  const pts = vals.map(x => `${px(x.d).toFixed(1)},${py(x.v).toFixed(1)}`).join(' '), last = vals[vals.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.name)} trend">${m.goal != null && m.goalDir ? `<line x1="0" x2="${W}" y1="${py(m.goal).toFixed(1)}" y2="${py(m.goal).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 3"/>` : ''}<polyline points="${pts}" fill="none" stroke="var(--c${m.color})" stroke-width="2" stroke-linejoin="round"/><circle cx="${px(last.d).toFixed(1)}" cy="${py(last.v).toFixed(1)}" r="3" fill="var(--c${m.color})"/></svg>`;
+}
+function viewReport() {
+  const [from, to, label] = rpRange(), t = todayStr(), n = daysBetween(from, to) + 1, name = S.settings.name;
+  const presets = [['week', 'This week'], ['last7', 'Last 7 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['last30', 'Last 30 days'], ['year', 'This year'], ['custom', 'Custom']];
+  const secs = [['summary', 'Summary'], ['chart', 'Completion chart'], ['habits', 'Habit table'], ['heat', 'Day grid'], ['metrics', 'Measurements'], ['mood', 'Mood and journal'], ['photos', 'Photos']];
+  const ctl = `<div class="pagehead reportctl"><div><h1>Report</h1><p>A clean summary you can print or save as a PDF. Pick a period and what to include.</p></div><div class="tools"><button class="btn primary" type="button" data-ma="rpprint">${ico('print', 'sm')}Print or save as PDF</button></div></div>
+  <div class="card reportctl" style="margin-bottom:18px"><div class="tools" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Period" style="flex-wrap:wrap">${presets.map(([k, nm]) => `<button type="button" data-ma="rppreset" data-v="${k}" aria-pressed="${RP.preset === k}">${nm}</button>`).join('')}</div>
+  ${RP.preset === 'custom' ? `<input type="date" id="rp-from" value="${from}" max="${t}" aria-label="From" style="width:auto"><span class="muted">to</span><input type="date" id="rp-to" value="${to}" max="${t}" aria-label="To" style="width:auto">` : ''}</div>
+  <div class="tools">${secs.map(([k, nm]) => `<label style="display:inline-flex;gap:6px;align-items:center;font-size:13.5px;cursor:pointer"><input type="checkbox" data-rpsec="${k}" ${RP.sec[k] ? 'checked' : ''} style="width:16px;height:16px"> ${nm}</label>`).join('')}</div>
+  <p class="muted" style="margin:10px 0 0;font-size:13px">In the print window choose <b>Save as PDF</b> as the destination. Turn off "Headers and footers" for the cleanest page.</p></div>`;
+  const habits = S.habits.filter(h => h.start <= to), rr = rateRange(habits, from, to);
+  let perfect = 0, active = 0; eachDay(from, to, d => { const s = dayStat(d); if (s.s && s.dn === s.s) perfect++; if (habits.some(h => h.log[d] > 0)) active++; });
+  const moods = Object.entries(S.journal).filter(([d, e]) => d >= from && d <= to && e.mood), mavg = moods.length ? moods.reduce((s, [, e]) => s + e.mood, 0) / moods.length : null;
+  const best = habits.filter(h => !h.end).map(h => [h, streakOf(h)]).sort((a, b) => b[1].cur - a[1].cur)[0];
+  const kp = (k, v, d) => `<div class="rk"><span>${k}</span><b>${v}</b><small>${d}</small></div>`;
+  let body = `<header class="rhead"><div><div class="rbrand">Tally</div><h2>${name ? esc(name) + '\u2019s progress report' : 'Progress report'}</h2><p>${esc(label)} · ${esc(fmtFull(from))} to ${esc(fmtFull(to))} · ${plural(n, 'day')}</p></div><div class="rgen">Generated ${esc(fmtFull(t))}</div></header>`;
+  if (RP.sec.summary) body += `<section><div class="rgrid">${kp('Completion', pctTxt(rr.rate), `${rr.dn} of ${rr.s} scheduled`)}${kp('Perfect days', perfect, `of ${plural(n, 'day')}`)}${kp('Active days', active, `at least one check-in`)}${kp('Best streak now', best ? best[1].cur + (best[1].unit === 'wk' ? 'w' : 'd') : '–', best ? esc(best[0].name) : '')}${kp('Average mood', mavg ? mavg.toFixed(1) + ' / 5' : '–', moods.length ? plural(moods.length, 'entry', 'entries') : 'no entries')}${kp('Photos', photoDates().filter(d => d >= from && d <= to).length, 'photos of the day')}</div></section>`;
+  if (RP.sec.chart) body += `<section><h3>Completion over time</h3>${rpBars(from, to)}</section>`;
+  if (RP.sec.habits) {
+    const rows = habits.map(h => ({ h, r: habitRate(h, from, to), tot: (() => { let s = 0; eachDay(from < h.start ? h.start : from, to, d => { s += val(h, d); }); return s; })() })).filter(x => x.r.s > 0 || x.tot > 0).sort((a, b) => (b.r.rate ?? -1) - (a.r.rate ?? -1));
+    body += `<section><h3>Habits</h3>${rows.length ? `<table class="rtable"><thead><tr><th>Habit</th><th>Schedule</th><th class="num">Done</th><th style="width:26%">Completion</th><th class="num">Streak</th><th class="num">Total</th></tr></thead><tbody>${rows.map(({ h, r, tot }) => { const st = streakOf(h); return `<tr><td><span aria-hidden="true">${esc(h.icon)}</span> ${esc(h.name)}</td><td>${esc(schedText(h))}</td><td class="num">${r.dn}/${r.s}</td><td><div class="rbar"><i style="width:${Math.round((r.rate || 0) * 100)}%;background:var(--c${h.color})"></i></div><small>${pctTxt(r.rate)}</small></td><td class="num">${st.cur}${st.unit === 'wk' ? 'w' : 'd'}</td><td class="num">${h.type === 'check' ? '–' : fnum(tot) + ' ' + esc(unitTxt(h))}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No habits were scheduled in this period.</p>'}</section>`;
+  }
+  if (RP.sec.heat) body += `<section><h3>Day by day</h3>${rpHeat(from, to)}<div class="muted" style="font-size:12px;margin-top:4px">Darker means a higher share of habits completed that day.</div></section>`;
+  if (RP.sec.metrics) {
+    const ms = sortedMetrics().filter(m => mValues(m, from, to).length);
+    if (ms.length) body += `<section><h3>Measurements</h3><div class="rmetrics">${ms.map(m => { const v = mValues(m, from, to), a = v.reduce((s, x) => s + x.v, 0) / v.length, tot = v.reduce((s, x) => s + x.v, 0), ch = v.length > 1 ? v[v.length - 1].v - v[0].v : null; return `<div class="rm"><b>${esc(m.icon)} ${esc(m.name)}</b>${rpSpark(m, from, to)}<small>${m.kind === 'sum' ? `Total ${fnum(tot)}${mUnit(m)} · avg ${fnum(a)}/day` : `Avg ${fnum(a)}${mUnit(m)}`} · ${fnum(Math.min(...v.map(x => x.v)))}–${fnum(Math.max(...v.map(x => x.v)))}${ch != null && m.kind === 'avg' ? ` · change ${ch > 0 ? '+' : ''}${fnum(ch)}` : ''} · ${plural(v.length, 'entry', 'entries')}</small></div>`; }).join('')}</div></section>`;
+  }
+  if (RP.sec.mood) {
+    const cnt = [0, 0, 0, 0, 0]; moods.forEach(([, e]) => { cnt[e.mood - 1]++; }); const mx = Math.max(1, ...cnt);
+    const notes = jLocked() ? [] : Object.entries(S.journal).filter(([d, e]) => d >= from && d <= to && e.text && e.text.trim()).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6);
+    if (moods.length || notes.length) body += `<section><h3>Mood and journal</h3>${moods.length ? `<div class="rmood">${MOODS.map((nm, i) => `<div><i style="height:${Math.max(3, cnt[i] / mx * 44)}px"></i><b>${cnt[i]}</b><small>${nm}</small></div>`).join('')}</div>` : ''}${notes.map(([d, e]) => `<p class="rnote"><span class="mono">${esc(fmtShort(d))}</span> ${esc(e.text.trim().slice(0, 180))}${e.text.trim().length > 180 ? '…' : ''}</p>`).join('')}</section>`;
+  }
+  if (RP.sec.photos && PH.ok) {
+    const ds = photoDates().filter(d => d >= from && d <= to).reverse(), pick = ds.length <= 12 ? ds : Array.from({ length: 12 }, (_, i) => ds[Math.round(i * (ds.length - 1) / 11)]);
+    if (pick.length) body += `<section><h3>Photos</h3><div class="rphotos">${pick.map(d => `<figure><img data-ph="${d}" alt=""><figcaption>${esc(fmtShort(d))}</figcaption></figure>`).join('')}</div></section>`;
+  }
+  body += `<footer class="rfoot">Made with Tally · ${esc(label)}</footer>`;
+  return ctl + `<article class="paper" style="${lightVars}">${body}</article>`;
+}
+
+/* ---------- install as an app ---------- */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (UI.view === 'prefs') render(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; toast('Tally is installed.'); if (UI.view === 'prefs') render(); });
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function installCard() {
+  if (IS_ARTIFACT) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let body;
+  if (isStandalone()) body = '<p class="sub" style="margin:0">Tally is running as an installed app.</p>';
+  else if (location.protocol === 'file:') body = '<p class="sub" style="margin:0">Installing needs the page to be hosted online, for example on GitHub Pages. Opened from a file it works as a normal web page.</p>';
+  else if (deferredInstall) body = `<p class="sub">Add Tally to your home screen or desktop. It opens in its own window and works offline.</p><button class="btn primary" type="button" data-ma="install">${ico('download', 'sm')}Install Tally</button>`;
+  else if (ios) body = '<p class="sub" style="margin:0">On iPhone or iPad, open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p>';
+  else body = '<p class="sub" style="margin:0">Use your browser menu: <b>Install app</b> or <b>Add to Home screen</b> in Chrome and Edge. If you do not see it, reload once so the offline files can finish loading.</p>';
+  return `<div class="card"><h3>Install as an app</h3>${body}</div>`;
+}
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !IS_ARTIFACT) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* hosting without sw.js is fine */ }); });
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-ma]'); if (!el) return;
+  const a = el.dataset.ma, v = el.dataset.v, id = el.dataset.id;
+  switch (a) {
+    case 'mnew': openMetricForm(); break;
+    case 'mtmpl': openMetricForm(null, MTEMPLATES[Number(el.dataset.i)]); break;
+    case 'medit': openMetricForm(id); break;
+    case 'mrange': UI.mrange = v === 'all' ? 'all' : Number(v); render(); break;
+    case 'mday': UI.sel = addDays(UI.sel, Number(v)); if (UI.sel > todayStr()) UI.sel = todayStr(); render(); break;
+    case 'micon': MF.icon = v; $$('#m-icons button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); break;
+    case 'mcolor': MF.color = Number(v); $$('#m-colors button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); break;
+    case 'mkind': MF.kind = v; $$('#m-kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); break;
+    case 'mdir': MF.dir = v; $$('#m-dir button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); mFormVis(); break;
+    case 'mdel': {
+      const m = S.metrics.find(x => x.id === id); if (!m) break;
+      if (await confirmDlg('Delete this measurement?', `${m.name} and all of its entries will be removed.`, 'Delete', true)) { tombstone('m-' + m.id); S.metrics = S.metrics.filter(x => x.id !== id); closeDialog(); commit(); toast('Measurement deleted.'); }
+      break;
+    }
+    case 'tlopen': openTimelapse(); break;
+    case 'tlplay': tlPlay(); break;
+    case 'tlsave': tlSave(); break;
+    case 'bkopen': openBackup(); break;
+    case 'bkgo': runBackup(); break;
+    case 'bksnooze': { const c = bkCfg(); c.snooze = Date.now() + 3 * 864e5; bkSave(c); render(); break; }
+    case 'mcsv': { const ok = await saveFile(`tally-measurements-${todayStr()}.csv`, exportMetricsCSV()); if (!ok) toast('Saving a file is not available here.'); break; }
+    case 'rppreset': RP.preset = v; if (v === 'custom' && !RP.from) { const [f, t] = rpRange(); RP.from = f; RP.to = t; } render(); break;
+    case 'rpprint': { try { window.print(); } catch (err) { toast('Printing is not available here. Open Tally in a normal browser tab.'); } break; }
+    case 'install': if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (err) { /* ignore */ } deferredInstall = null; render(); } break;
+  }
+});
+document.addEventListener('submit', e => { if (e.target.id === 'mform') saveMetricForm(); });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.mid) { const m = S.metrics.find(x => x.id === t.dataset.mid); if (m) setMetric(m, UI.sel, t.value); return; }
+  if (t.dataset && t.dataset.rpsec) { RP.sec[t.dataset.rpsec] = t.checked; render(); return; }
+  switch (t.id) {
+    case 'm-date': if (t.value) { UI.sel = t.value > todayStr() ? todayStr() : t.value; render(); } break;
+    case 'rp-from': RP.from = t.value; render(); break;
+    case 'rp-to': RP.to = t.value; render(); break;
+    case 'bk-every': { const c = bkCfg(); c.every = Number(t.value); c.snooze = 0; bkSave(c); toast(c.every ? 'Backup reminder set.' : 'Backup reminders are off.'); break; }
+    case 'tl-range': openTimelapse(t.value); break;
+    case 'tl-fps': TL.fps = Number(t.value); break;
+    case 'tl-fit': TL.fit = t.value; TL.cache.clear(); tlDraw(TL.i); break;
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'tl-seek') { tlStop(); TL.i = Number(e.target.value); tlDraw(TL.i); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.mid) { e.preventDefault(); e.target.blur(); } });
+window.addEventListener('beforeprint', () => { document.documentElement.classList.add('printing'); });
+window.addEventListener('afterprint', () => { document.documentElement.classList.remove('printing'); });
+
+</script>
+<script>
+/* life.js: Food, Health, Diary, Titles and the journal PIN lock */
+
+/* ================= helpers ================= */
+const FSLOTS = [['breakfast', 'Breakfast', '🍳'], ['lunch', 'Lunch', '🍛'], ['snack', 'Evening snack', '🍵'], ['dinner', 'Dinner', '🍽️'], ['other', 'Other', '🍎']];
+const slotName = k => (FSLOTS.find(s => s[0] === k) || [])[1] || k;
+const fkey = n => String(n).toLowerCase().replace(/\s+/g, ' ').trim();
+const SEVN = ['None', 'Mild', 'Moderate', 'Severe'];
+const dayCount = (a, b) => daysBetween(a, b) + 1;
+const cvar = n => `var(--c${n})`;
+const focusSoon = sel => setTimeout(() => { const el = $(sel); if (el) el.focus(); }, 30);
+const hasEntry = d => { const e = S.journal[d]; return !!(e && (e.mood || e.text || e.title || e.photo)); };
+
+/* ================= food library ================= */
+let FL = { sig: '', map: new Map() };
+function foodLib() {
+  const days = Object.keys(S.food || {});
+  let mx = 0, n = 0; days.forEach(d => { mx = Math.max(mx, S.food[d].u || 0); n += S.food[d].items.length; });
+  const sig = days.length + ':' + mx + ':' + n;
+  if (FL.sig === sig) return FL.map;
+  const m = new Map();
+  days.sort().forEach(d => S.food[d].items.forEach(it => {
+    const k = fkey(it.name); let e = m.get(k);
+    if (!e) { e = { key: k, names: {}, n: 0, last: '', first: d, slots: {}, days: new Set() }; m.set(k, e); }
+    e.names[it.name] = (e.names[it.name] || 0) + 1; e.n++; e.last = d; e.slots[it.slot] = (e.slots[it.slot] || 0) + 1; e.days.add(d);
+  }));
+  m.forEach(e => { e.name = Object.entries(e.names).sort((a, b) => b[1] - a[1])[0][0]; });
+  FL = { sig, map: m }; return m;
+}
+function defSlot(d) {
+  if (d !== todayStr()) return 'breakfast';
+  const h = new Date().getHours();
+  return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 19 ? 'snack' : 'dinner';
+}
+function addFood(name, slot, d) {
+  name = String(name).replace(/\s+/g, ' ').trim().slice(0, 60); if (!name) return false;
+  const lib = foodLib().get(fkey(name));
+  name = lib ? lib.name : name.charAt(0).toUpperCase() + name.slice(1);
+  const e = S.food[d] || (S.food[d] = { items: [], u: 0, sample: false });
+  if (e.items.some(i => i.slot === slot && fkey(i.name) === fkey(name))) { toast(`${name} is already in ${slotName(slot).toLowerCase()}.`); return false; }
+  e.items.push({ id: uid(), slot, name }); e.sample = false; touchF(d); commit({ noAch: true }); return true;
+}
+function delFood(d, id) {
+  const e = S.food[d]; if (!e) return;
+  e.items = e.items.filter(i => i.id !== id);
+  if (!e.items.length) { tombstone('f-' + d); delete S.food[d]; } else touchF(d);
+  commit({ noAch: true });
+}
+function copyYesterday(d, slot) {
+  const y = S.food[addDays(d, -1)]; if (!y) return;
+  const its = y.items.filter(i => i.slot === slot); if (!its.length) return;
+  const e = S.food[d] || (S.food[d] = { items: [], u: 0, sample: false });
+  its.forEach(i => { if (!e.items.some(x => x.slot === slot && fkey(x.name) === fkey(i.name))) e.items.push({ id: uid(), slot, name: i.name }); });
+  e.sample = false; touchF(d); commit({ noAch: true });
+}
+
+function foodCard(d) {
+  const slot = UI.fslot || defSlot(d), items = (S.food[d] || { items: [] }).items, lib = foodLib();
+  const tabs = FSLOTS.map(([k, n]) => { const c = items.filter(i => i.slot === k).length; return `<button type="button" data-la="fslot" data-v="${k}" aria-pressed="${slot === k}" role="tab">${n}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`; }).join('');
+  const here = items.filter(i => i.slot === slot), have = new Set(here.map(i => fkey(i.name)));
+  const quick = [...lib.values()].filter(f => f.slots[slot] && !have.has(f.key)).sort((a, b) => b.slots[slot] - a.slots[slot] || b.n - a.n).slice(0, 8);
+  const y = S.food[addDays(d, -1)], yIt = y ? y.items.filter(i => i.slot === slot) : [];
+  const canCopy = !here.length && yIt.length;
+  const opts = [...lib.values()].sort((a, b) => (b.slots[slot] || 0) - (a.slots[slot] || 0) || b.n - a.n).slice(0, 200).map(f => `<option value="${esc(f.name)}"></option>`).join('');
+  return `<div class="card" style="margin-top:22px"><div class="tools" style="justify-content:space-between;margin-bottom:2px"><h3>What did you eat?</h3><button class="btn sm" type="button" data-act="nav" data-v="food">${ico('food', 'sm')}Food stats</button></div>
+  <p class="sub">${items.length ? plural(items.length, 'item') + ' logged ' + (d === todayStr() ? 'today' : 'this day') + '.' : 'Pick a meal and add what you had. Foods you type once are remembered.'}</p>
+  <div class="seg ftabs" role="tablist" aria-label="Meal">${tabs}</div>
+  <div class="fchips" style="margin-top:12px">${here.length ? here.map(i => `<span class="fchip"><span>${esc(i.name)}</span><button type="button" data-la="fdel" data-d="${d}" data-id="${i.id}" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('') : `<span class="muted" style="font-size:13.5px">Nothing in ${esc(slotName(slot).toLowerCase())} yet.</span>`}</div>
+  <form id="fform" class="frow" autocomplete="off" data-d="${d}"><input id="f-in" list="f-dl" placeholder="Add a food, for example Poha" maxlength="60" aria-label="Food name" enterkeyhint="done"><button class="btn primary" type="submit">${ico('plus', 'sm')}Add</button></form><datalist id="f-dl">${opts}</datalist>
+  ${quick.length || canCopy ? `<div class="fquick"><span class="muted" style="font-size:12.5px">Quick add:</span>${canCopy ? `<button class="btn sm" type="button" data-la="fcopy" data-d="${d}">Same as yesterday</button>` : ''}${quick.map(f => `<button class="btn sm" type="button" data-la="fquick" data-d="${d}" data-n="${esc(f.name)}">${esc(f.name)}</button>`).join('')}</div>` : ''}</div>`;
+}
+
+/* ---------- food page ---------- */
+function foodRange() { const t = todayStr(); if (UI.frange === 'all') { const ds = Object.keys(S.food).sort(); return [ds[0] || addDays(t, -29), t]; } return [addDays(t, -(UI.frange - 1)), t]; }
+function foodStats() {
+  const [from, to] = foodRange(), by = new Map(), slots = {}; let items = 0, days = 0;
+  Object.keys(S.food).forEach(d => {
+    if (d < from || d > to) return; days++;
+    S.food[d].items.forEach(it => { items++; const k = fkey(it.name); let e = by.get(k); if (!e) { e = { key: k, name: it.name, n: 0, days: new Set(), last: '' }; by.set(k, e); } e.n++; e.days.add(d); if (d > e.last) e.last = d; slots[it.slot] = (slots[it.slot] || 0) + 1; });
+  });
+  const lib = foodLib(); by.forEach(e => { const l = lib.get(e.key); if (l) e.name = l.name; });
+  return { from, to, by, slots, items, days };
+}
+function viewFood() {
+  const st = foodStats(), list = [...st.by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  const range = [[30, '30 days'], [90, '90 days'], [365, '1 year'], ['all', 'All']].map(([k, n]) => `<button type="button" data-la="frange" data-v="${k}" aria-pressed="${String(UI.frange) === String(k)}">${n}</button>`).join('');
+  const head = `<div class="pagehead"><div><h1>Food</h1><p>Everything you ate, counted. Log meals on the Today screen.</p></div><div class="tools"><div class="seg" role="group" aria-label="Range">${range}</div></div></div>`;
+  if (!Object.keys(S.food).length) return head + `<div class="empty"><h3 style="margin-bottom:6px">No meals logged yet</h3><p>Open Today, pick a meal and add what you ate. Next time, your foods are one tap away.</p><div class="tools" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" data-act="caldate" data-d="${todayStr()}">Log a meal</button></div></div>`;
+  if (!UI.fsel || !st.by.has(UI.fsel)) UI.fsel = list.length ? list[0].key : '';
+  const sel = st.by.get(UI.fsel), q = (UI.fq || '').trim().toLowerCase();
+  const rows = list.filter(f => !q || f.name.toLowerCase().includes(q)).slice(0, 120);
+  const top = list[0];
+  const selSlots = sel ? (() => { const l = foodLib().get(sel.key); return l ? Object.entries(l.slots).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${slotName(k).toLowerCase()} ${n}`).join(', ') : ''; })() : '';
+  return head + `<div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">
+   <div class="tile"><span class="k">Items logged</span><span class="v">${st.items}</span><span class="d">${plural(st.days, 'day')} with meals</span></div>
+   <div class="tile"><span class="k">Different foods</span><span class="v">${list.length}</span><span class="d">in this period</span></div>
+   <div class="tile"><span class="k">Most eaten</span><span class="v" style="font-size:20px;line-height:1.3">${top ? esc(top.name) : '–'}</span><span class="d">${top ? plural(top.n, 'time') : ''}</span></div>
+   <div class="tile"><span class="k">Per logged day</span><span class="v">${st.days ? (st.items / st.days).toFixed(1) : '0'}</span><span class="d">items on average</span></div></div>
+  <div class="grid g2" style="margin-bottom:16px;align-items:stretch">
+   <div class="card">${imgBtn('chartimg', 'c-ftop', 'Most eaten foods')}<h3>Most eaten</h3><p class="sub">Top foods in this period.</p><div class="chartbox"><canvas id="c-ftop" role="img" aria-label="Most eaten foods"></canvas></div></div>
+   <div class="card">${imgBtn('chartimg', 'c-fslot', 'Items by meal')}<h3>By meal</h3><p class="sub">How many items you logged for each meal.</p><div class="chartbox"><canvas id="c-fslot" role="img" aria-label="Items by meal"></canvas></div></div></div>
+  ${sel ? `<div class="card" style="margin-bottom:16px">${imgBtn('chartimg', 'c-fsel', sel.name + ' per week')}<h3>${esc(sel.name)} per week</h3><p class="sub">Eaten ${plural(sel.n, 'time')} on ${plural(sel.days.size, 'day')}${selSlots ? ' · ' + esc(selSlots) : ''} · last on ${esc(fmtShort(sel.last))}. Pick another food from the list below.</p><div class="chartbox short"><canvas id="c-fsel" role="img" aria-label="${esc(sel.name)} eaten per week"></canvas></div></div>` : ''}
+  <div class="card"><div class="tools" style="margin-bottom:8px;justify-content:space-between"><input type="search" id="fq" placeholder="Search foods" value="${esc(UI.fq || '')}" style="max-width:260px" aria-label="Search foods"><button class="btn sm" type="button" data-la="fcsv">${ico('download', 'sm')}Food CSV</button></div>
+  <div class="ftable" role="table" aria-label="Foods"><div class="frowh" role="row"><span>Food</span><span class="num">Times</span><span class="num">Days</span><span>Last</span><span></span></div>
+  ${rows.map(f => `<div class="frowt${f.key === UI.fsel ? ' on' : ''}" role="row"><button type="button" class="fname" data-la="fpick" data-k="${esc(f.key)}">${esc(f.name)}</button><span class="num mono">${f.n}</span><span class="num mono">${f.days.size}</span><span class="muted">${esc(fmtShort(f.last))}</span><span class="tools"><button class="iconbtn" type="button" data-la="frename" data-k="${esc(f.key)}" aria-label="Rename ${esc(f.name)}" title="Rename or merge">${ico('edit', 'sm')}</button></span></div>`).join('') || '<div class="empty">No foods match.</div>'}</div></div>`;
+}
+function drawFood() {
+  if (typeof Chart === 'undefined' || !$('#c-ftop')) return;
+  const st = foodStats(), list = [...st.by.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)), col = cssv('--c2');
+  const topl = list.slice(0, 10);
+  mk('c-ftop', { type: 'bar', data: { labels: topl.map(f => f.name), datasets: [{ data: topl.map(f => f.n), backgroundColor: topl.map(f => f.key === UI.fsel ? cssv('--accent') : col), borderRadius: 4, maxBarThickness: 22 }] }, options: chartBase({ indexAxis: 'y', interaction: { mode: 'nearest', intersect: true }, onClick: (e, els) => { if (els.length) { UI.fsel = topl[els[0].index].key; render(); } }, scales: { x: { grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } }, y: { grid: { display: false }, border: { display: false } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { label: x => ` ${plural(x.parsed.x, 'time')}` } } } }) });
+  mk('c-fslot', { type: 'bar', data: { labels: FSLOTS.map(s => s[1]), datasets: [{ data: FSLOTS.map(s => st.slots[s[0]] || 0), backgroundColor: FSLOTS.map((_, i) => cssv('--c' + (i + 1))), borderRadius: 6, maxBarThickness: 44 }] }, options: chartBase({ scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }) });
+  const sel = st.by.get(UI.fsel);
+  if (sel && $('#c-fsel')) {
+    const weeks = [], counts = []; let w = weekStartOf(st.from); const end = weekStartOf(st.to);
+    const idx = {}; for (; w <= end; w = addDays(w, 7)) { idx[w] = weeks.length; weeks.push(fmtShort(w)); counts.push(0); }
+    Object.keys(S.food).forEach(d => { if (d < st.from || d > st.to) return; const c = S.food[d].items.filter(i => fkey(i.name) === sel.key).length; if (c) counts[idx[weekStartOf(d)]] += c; });
+    mk('c-fsel', { type: 'bar', data: { labels: weeks, datasets: [{ data: counts, backgroundColor: cssv('--accent'), borderRadius: 4, maxBarThickness: 26 }] }, options: chartBase({ scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { beginAtZero: true, grid: gridOpt(), border: { display: false }, ticks: { precision: 0 } } }, plugins: { legend: { display: false }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { title: x => 'Week of ' + x[0].label, label: x => ` ${plural(x.parsed.y, 'time')}` } } } }) });
+  }
+}
+function openFoodRename(key) {
+  const e = foodLib().get(key); if (!e) return;
+  openDialog(`<form id="frform" data-k="${esc(key)}" class="dlg"><header><h2>Rename food</h2></header><div class="body"><p class="sub">Used ${plural(e.n, 'time')}. If the new name already exists, the two are merged into one.</p><div class="f"><label for="fr-name">Name</label><input id="fr-name" value="${esc(e.name)}" maxlength="60" required></div></div><footer><span class="sp"></span><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="submit">Save</button></footer></form>`);
+  focusSoon('#fr-name');
+}
+function renameFood(key, nn) {
+  nn = nn.replace(/\s+/g, ' ').trim().slice(0, 60); if (!nn) return;
+  const ex = foodLib().get(fkey(nn)); if (ex && ex.key !== key) nn = ex.name;
+  Object.keys(S.food).forEach(d => {
+    const e = S.food[d]; let ch = false;
+    e.items.forEach(i => { if (fkey(i.name) === key) { i.name = nn; ch = true; } });
+    if (ch) { const seen = new Set(); e.items = e.items.filter(i => { const k = i.slot + '|' + fkey(i.name); if (seen.has(k)) return false; seen.add(k); return true; }); e.sample = false; touchF(d); }
+  });
+  UI.fsel = fkey(nn); closeDialog(); commit({ noAch: true }); toast('Renamed.');
+}
+
+/* ================= health ================= */
+const CTEMPL = [
+  { name: 'Headache', kind: 'symptom', icon: '🤕', color: 8 }, { name: 'Migraine', kind: 'diagnosis', icon: '⚡', color: 6 }, { name: 'Acid reflux', kind: 'symptom', icon: '🔥', color: 4 },
+  { name: 'Back pain', kind: 'symptom', icon: '🦴', color: 3 }, { name: 'Allergy', kind: 'symptom', icon: '🤧', color: 2 }, { name: 'Cold or flu', kind: 'symptom', icon: '🤒', color: 1 },
+  { name: 'Stomach upset', kind: 'symptom', icon: '🤢', color: 5 }, { name: 'Low energy', kind: 'symptom', icon: '🔋', color: 7 }
+];
+const CICONS = ['🤕', '⚡', '🔥', '🦴', '🤧', '🤒', '🤢', '🔋', '🩺', '💊', '🫀', '🫁', '🧠', '🦷', '👁️', '🩸', '🌡️', '😮‍💨', '🦵', '💤'];
+let CF = null;
+const sortedConds = () => [...(S.cond || [])].sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+function setSev(id, d, s) {
+  const c = S.cond.find(x => x.id === id); if (!c) return;
+  const cur = c.log[d];
+  if (cur && cur.s === s) delete c.log[d]; else c.log[d] = { s, n: cur ? cur.n : '' };
+  c.sample = false; touchC(c); commit({ noAch: true });
+}
+function healthCard(d) {
+  const cs = sortedConds().filter(c => !c.end || c.end >= d);
+  if (!cs.length) return `<div class="card" style="margin-top:22px"><div class="tools" style="justify-content:space-between"><div><h3>Health</h3><p class="sub" style="margin:2px 0 0">Track a diagnosis or a symptom such as a headache, and see when it happens.</p></div><button class="btn sm" type="button" data-act="nav" data-v="health">${ico('health', 'sm')}Set up</button></div></div>`;
+  return `<div class="card" style="margin-top:22px"><div class="tools" style="justify-content:space-between;margin-bottom:2px"><h3>Health</h3><button class="btn sm" type="button" data-act="nav" data-v="health">${ico('health', 'sm')}Health graphs</button></div><p class="sub">Tap how it was today. Tap again to clear. Leave it alone if you did not check.</p>
+  ${cs.map(c => { const l = c.log[d]; return `<div class="hrow" style="--hc:var(--c${c.color})"><div class="hname"><span aria-hidden="true">${esc(c.icon)}</span><b>${esc(c.name)}</b>${c.kind === 'diagnosis' ? '<span class="tag">Diagnosed</span>' : ''}</div>
+   <div class="seg sev" role="group" aria-label="${esc(c.name)} today">${SEVN.map((n, s) => `<button type="button" data-la="sev" data-id="${c.id}" data-d="${d}" data-v="${s}" aria-pressed="${!!l && l.s === s}" class="sv${s}">${n}</button>`).join('')}</div>
+   ${l && l.s > 0 ? `<input class="hnote" data-la-change="cnote" data-id="${c.id}" data-d="${d}" value="${esc(l.n)}" placeholder="Note (optional)" maxlength="200" aria-label="Note for ${esc(c.name)}">` : ''}</div>`; }).join('')}</div>`;
+}
+function condRange(c) {
+  const t = todayStr();
+  if (UI.hrange === 'all') { const ds = Object.keys(c.log).sort(); const f = ds[0] || addDays(t, -29); return [daysBetween(f, t) > 399 ? addDays(t, -399) : f, t]; }
+  return [addDays(t, -(UI.hrange - 1)), t];
+}
+function condStats(c, from, to) {
+  let logged = 0, aff = 0, sum = 0, mild = 0, mod = 0, sev = 0, last = '';
+  eachDay(from, to, d => { const l = c.log[d]; if (!l) return; logged++; if (l.s > 0) { aff++; sum += l.s; if (l.s === 1) mild++; else if (l.s === 2) mod++; else sev++; last = d; } });
+  const all = Object.keys(c.log).filter(d => c.log[d].s > 0).sort();
+  return { logged, aff, avg: aff ? sum / aff : 0, mild, mod, sev, last: all.length ? all[all.length - 1] : '' };
+}
+function condStrip(c, from, to) {
+  const n = dayCount(from, to), W = 10; let bars = '';
+  let i = 0;
+  eachDay(from, to, d => {
+    const l = c.log[d], x = i * W; i++;
+    const tip = `${fmtShort(d)}: ${l ? (l.s ? SEVN[l.s] + (l.n ? ' · ' + l.n : '') : 'None') : 'Not logged'}`;
+    if (l && l.s > 0) bars += `<rect x="${x}" y="${62 - [0, 20, 40, 60][l.s]}" width="8" height="${[0, 20, 40, 60][l.s]}" rx="1.5" fill="var(--c${c.color})" opacity="${[0, .4, .7, 1][l.s]}" data-tip="${esc(tip)}"/>`;
+    else if (l) bars += `<rect x="${x}" y="59" width="8" height="3" rx="1.5" fill="var(--ink3)" opacity=".55" data-tip="${esc(tip)}"/>`;
+    else bars += `<rect x="${x}" y="61" width="8" height="1.5" fill="var(--line)" data-tip="${esc(tip)}"/>`;
+  });
+  return `<svg viewBox="0 0 ${n * W} 64" preserveAspectRatio="none" style="width:100%;height:84px;display:block" role="img" aria-label="${esc(c.name)} day by day">${bars}</svg>
+  <div class="stripx"><span>${esc(fmtShort(from))}</span><span>${esc(fmtShort(addDays(from, Math.floor(n / 2))))}</span><span>${esc(fmtShort(to))}</span></div>
+  <div class="legend"><span><i style="background:var(--c${c.color});opacity:.4"></i>Mild</span><span><i style="background:var(--c${c.color});opacity:.7"></i>Moderate</span><span><i style="background:var(--c${c.color})"></i>Severe</span><span><i style="background:var(--ink3);opacity:.55;height:3px;align-self:center"></i>None</span><span><i style="background:var(--line);height:2px;align-self:center"></i>Not logged</span></div>`;
+}
+const fmtMv = (m, v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + (m.unit ? ' ' + m.unit : '');
+function condPatterns(c, from, to) {
+  const out = [], lc = c.name.toLowerCase();
+  const logged = []; eachDay(from, to, d => { if (c.log[d]) logged.push(d); });
+  if (logged.length < 12) return [`Log ${c.name.toLowerCase()} on at least 12 days to see how it lines up with your sleep, other measurements and food. ${logged.length} so far in this period.`];
+  (S.metrics || []).forEach(m => {
+    const a = [], b = []; logged.forEach(d => { const v = m.log[d]; if (v == null) return; (c.log[d].s > 0 ? a : b).push(v); });
+    if (a.length < 4 || b.length < 4) return;
+    const ma = a.reduce((x, y) => x + y, 0) / a.length, mb = b.reduce((x, y) => x + y, 0) / b.length, all = (ma * a.length + mb * b.length) / (a.length + b.length);
+    if (Math.abs(ma - mb) / Math.max(1e-9, Math.abs(all)) < .08) return;
+    out.push(`${m.name} averaged ${fmtMv(m, ma)} on ${lc} days and ${fmtMv(m, mb)} on other days (${a.length} and ${b.length} days).`);
+  });
+  const fdays = logged.filter(d => S.food[d]); const base = fdays.length ? fdays.filter(d => c.log[d].s > 0).length / fdays.length : 0;
+  if (fdays.length >= 12) {
+    const per = new Map();
+    fdays.forEach(d => { const seen = new Set(); S.food[d].items.forEach(i => { const k = fkey(i.name); if (seen.has(k)) return; seen.add(k); let e = per.get(k); if (!e) { e = { name: i.name, n: 0, hit: 0 }; per.set(k, e); } e.n++; if (c.log[d].s > 0) e.hit++; }); });
+    [...per.values()].filter(e => e.n >= 5 && e.hit / e.n - base >= .25).sort((x, y) => y.hit / y.n - x.hit / x.n).slice(0, 3).forEach(e => out.push(`${e.name}: ${Math.round(e.hit / e.n * 100)}% of the ${e.n} days you ate it were ${lc} days, against ${Math.round(base * 100)}% overall.`));
+  }
+  return out.length ? out : [`Nothing stands out against your measurements or food yet.`];
+}
+function viewHealth() {
+  const cs = sortedConds(), t = todayStr();
+  const range = [[30, '30 days'], [90, '90 days'], [365, '1 year'], ['all', 'All']].map(([k, n]) => `<button type="button" data-la="hrange" data-v="${k}" aria-pressed="${String(UI.hrange) === String(k)}">${n}</button>`).join('');
+  const head = `<div class="pagehead"><div><h1>Health</h1><p>Diagnoses and symptoms, day by day. Log them on the Today screen.</p></div><div class="tools">${cs.length ? `<div class="seg" role="group" aria-label="Range">${range}</div>` : ''}<button class="btn primary" type="button" data-la="cnew">${ico('plus', 'sm')}Add condition</button></div></div>`;
+  if (!cs.length) return head + `<div class="empty"><h3 style="margin-bottom:6px">Nothing tracked yet</h3><p>Add a diagnosis or a symptom, then tap its severity each day. The graph shows when it happened and when it did not.</p><div class="tools" style="justify-content:center;margin-top:12px">${CTEMPL.map((x, i) => `<button class="btn" type="button" data-la="ctmpl" data-i="${i}"><span aria-hidden="true">${x.icon}</span>${esc(x.name)}</button>`).join('')}</div></div>${healthNote()}`;
+  return head + cs.map(c => {
+    const [from, to] = condRange(c), st = condStats(c, from, to), since = st.last ? daysBetween(st.last, t) : null;
+    const eps = Object.keys(c.log).filter(d => c.log[d].s > 0 && d >= from).sort().reverse().slice(0, 8);
+    const pat = condPatterns(c, from, to);
+    return `<section class="card hcard" style="--hc:var(--c${c.color});margin-bottom:16px"><div class="tools" style="justify-content:space-between;margin-bottom:6px"><div class="hname" style="font-size:18px"><span aria-hidden="true">${esc(c.icon)}</span><h3 style="margin:0">${esc(c.name)}</h3><span class="tag">${c.kind === 'diagnosis' ? 'Diagnosed' + (c.diagnosed ? ' ' + esc(fmtShort(c.diagnosed)) + ', ' + c.diagnosed.slice(0, 4) : '') : 'Symptom'}</span></div><div class="tools"><button class="btn sm" type="button" data-la="cedit" data-id="${c.id}">${ico('edit', 'sm')}Edit</button></div></div>
+    ${c.note ? `<p class="sub" style="margin-top:0">${esc(c.note)}</p>` : ''}
+    <div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:10px 0 14px">
+     <div class="tile"><span class="k">Days affected</span><span class="v">${st.aff}</span><span class="d">of ${plural(st.logged, 'logged day')}</span></div>
+     <div class="tile"><span class="k">Share of days</span><span class="v">${st.logged ? Math.round(st.aff / st.logged * 100) : 0}%</span><span class="d">when you logged it</span></div>
+     <div class="tile"><span class="k">Average severity</span><span class="v">${st.aff ? SEVN[Math.round(st.avg)] : '–'}</span><span class="d">${st.aff ? `${st.mild} mild · ${st.mod} moderate · ${st.sev} severe` : 'no episodes'}</span></div>
+     <div class="tile"><span class="k">Last episode</span><span class="v" style="font-size:20px;line-height:1.3">${st.last ? esc(fmtShort(st.last)) : '–'}</span><span class="d">${since == null ? 'none logged' : since === 0 ? 'today' : plural(since, 'day') + ' ago'}</span></div></div>
+    <div id="hs-${c.id}" class="strip" data-svgwrap="1">${condStrip(c, from, to)}</div>
+    <div style="margin-top:16px"><h4 style="margin:0 0 4px;font-size:14px">Days affected per week</h4><div class="chartbox short"><canvas id="c-hw-${c.id}" role="img" aria-label="${esc(c.name)} days per week"></canvas></div></div>
+    <div class="hcols"><div><h4>Recent episodes</h4>${eps.length ? eps.map(d => `<div class="ep"><span class="mono">${esc(fmtShort(d))}</span><span class="sevtag s${c.log[d].s}">${SEVN[c.log[d].s]}</span><span class="muted">${esc(c.log[d].n)}</span><button class="iconbtn" type="button" data-act="caldate" data-d="${d}" aria-label="Open ${esc(fmtShort(d))}">${ico('right', 'sm')}</button></div>`).join('') : '<p class="muted" style="margin:6px 0 0">No episodes in this period.</p>'}</div>
+    <div><h4>Patterns</h4>${pat.map(p => `<p class="pat">${esc(p)}</p>`).join('')}<p class="muted" style="font-size:12px;margin:8px 0 0">These are overlaps in your own data, not causes.</p></div></div></section>`;
+  }).join('') + healthNote();
+}
+const healthNote = () => `<p class="muted" style="font-size:12.5px;margin-top:6px">Tally is a diary, not a doctor. It cannot diagnose anything. If symptoms are new, severe or worrying, talk to a medical professional.</p>`;
+function drawHealth() {
+  if (typeof Chart === 'undefined') return;
+  sortedConds().forEach(c => {
+    if (!$('#c-hw-' + c.id)) return;
+    const [from, to] = condRange(c), weeks = [], idx = {}, ser = [[], [], []];
+    for (let w = weekStartOf(from); w <= weekStartOf(to); w = addDays(w, 7)) { idx[w] = weeks.length; weeks.push(fmtShort(w)); ser.forEach(s => s.push(0)); }
+    eachDay(from, to, d => { const l = c.log[d]; if (l && l.s > 0) ser[l.s - 1][idx[weekStartOf(d)]]++; });
+    const col = cssv('--c' + c.color);
+    mk('c-hw-' + c.id, { type: 'bar', data: { labels: weeks, datasets: ['Mild', 'Moderate', 'Severe'].map((n, i) => ({ label: n, data: ser[i], backgroundColor: alpha(col, [.4, .7, 1][i]), borderRadius: 3, maxBarThickness: 26, stack: 's' })) }, options: chartBase({ scales: { x: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { stacked: true, beginAtZero: true, max: 7, grid: gridOpt(), border: { display: false }, ticks: { precision: 0, stepSize: 1 } } }, plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } }, tooltip: { ...chartBase().plugins.tooltip, callbacks: { title: x => 'Week of ' + x[0].label } } } }) });
+  });
+}
+function openCondForm(id, tmpl) {
+  const ex = id ? S.cond.find(x => x.id === id) : null, b = ex || tmpl || {};
+  CF = { id: ex ? ex.id : null, kind: b.kind || 'symptom', icon: b.icon || '🩺', color: b.color || 8 };
+  openDialog(`<form id="cform" class="dlg"><header><h2>${ex ? 'Edit condition' : 'Add condition'}</h2></header><div class="body">
+   <div class="f"><label for="c-name">Name</label><input id="c-name" value="${esc(b.name || '')}" maxlength="50" required placeholder="For example Headache"></div>
+   <div class="f">${sectionLabel('Type')}<div class="rad" id="c-kind" style="margin-top:6px">${[['symptom', 'Symptom'], ['diagnosis', 'Diagnosed']].map(([k, n]) => `<button type="button" data-la="ckind" data-v="${k}" aria-pressed="${CF.kind === k}">${n}</button>`).join('')}</div></div>
+   <div class="f" id="c-diagwrap" ${CF.kind === 'diagnosis' ? '' : 'hidden'}><label for="c-diag">Diagnosed on (optional)</label><input type="date" id="c-diag" value="${esc(ex ? ex.diagnosed : '')}" max="${todayStr()}"></div>
+   <div class="f">${sectionLabel('Icon')}<div class="picks" id="c-icons" style="margin-top:6px">${CICONS.map(e => `<button type="button" data-la="cicon" data-v="${e}" aria-pressed="${CF.icon === e}">${e}</button>`).join('')}</div></div>
+   <div class="f">${sectionLabel('Color')}<div class="picks swatches" id="c-colors" style="margin-top:6px">${[1, 2, 3, 4, 5, 6, 7, 8].map(c => `<button type="button" style="--hc:var(--c${c})" data-la="ccolor" data-v="${c}" aria-pressed="${CF.color === c}" aria-label="Color ${c}"></button>`).join('')}</div></div>
+   <div class="f"><label for="c-note">Note (optional)</label><textarea id="c-note" rows="2" maxlength="600" placeholder="Doctor, medicine reminders, triggers to watch">${esc(ex ? ex.note : '')}</textarea></div></div>
+   <footer>${ex ? `<button class="btn danger" type="button" data-la="cdel" data-id="${ex.id}">${ico('trash', 'sm')}Delete</button>` : ''}<span class="sp"></span><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="submit">${ex ? 'Save changes' : 'Add condition'}</button></footer></form>`);
+  focusSoon('#c-name');
+}
+function saveCondForm() {
+  const name = $('#c-name').value.replace(/\s+/g, ' ').trim(); if (!name) return;
+  const o = { name, kind: CF.kind, icon: CF.icon, color: CF.color, diagnosed: CF.kind === 'diagnosis' ? $('#c-diag').value : '', note: $('#c-note').value.trim() };
+  if (CF.id) { const c = S.cond.find(x => x.id === CF.id); if (c) { Object.assign(c, o); c.sample = false; touchC(c); } }
+  else { const c = normCond(Object.assign(o, { order: S.cond.length })); S.cond.push(c); touchC(c); }
+  closeDialog(); commit({ noAch: true }); toast('Saved.');
+}
+
+/* ================= journal PIN lock ================= */
+const LK = { open: false, last: Date.now(), fails: 0, until: 0 };
+const lockCfg = () => { try { const c = JSON.parse(localStorage.getItem('tally.lock')); return c && c.hash ? c : null; } catch (e) { return null; } };
+const lockSave = c => { try { if (c) localStorage.setItem('tally.lock', JSON.stringify(c)); else localStorage.removeItem('tally.lock'); } catch (e) { /* ignore */ } };
+const jLocked = () => !!lockCfg() && !LK.open;
+function cyrb53(s, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16); }
+async function pinHash(pin, salt) {
+  try {
+    if (window.crypto && crypto.subtle) {
+      const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 120000 }, k, 256);
+      return 'p' + [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) { /* fall through */ }
+  return 'c' + cyrb53(salt + ':' + pin) + cyrb53(pin + ':' + salt, 7);
+}
+const newSalt = () => Array.from(crypto.getRandomValues ? crypto.getRandomValues(new Uint8Array(12)) : [1, 2, 3].map(() => Math.random() * 255 | 0), x => x.toString(16).padStart(2, '0')).join('');
+const pinOk = p => /^\d{4,8}$/.test(p);
+async function checkPin(pin) {
+  const c = lockCfg(); if (!c) return true;
+  if (Date.now() < LK.until) return false;
+  const ok = (await pinHash(pin, c.salt)) === c.hash;
+  if (ok) { LK.fails = 0; return true; }
+  if (++LK.fails >= 5) { LK.fails = 0; LK.until = Date.now() + 30000; }
+  return false;
+}
+function lockNow(quiet) {
+  if (!lockCfg()) return;
+  flushJournal(); LK.open = false; closeDialog();
+  if (!quiet || ['journal', 'diary', 'today', 'prefs'].includes(UI.view)) render();
+  if (!quiet) toast('Journal locked.');
+}
+function lockForm(inDlg) {
+  const wait = Math.ceil((LK.until - Date.now()) / 1000);
+  return `<form id="lkform" class="lockform" autocomplete="off"><span class="lockico">${ico('lock')}</span><h3>Journal is locked</h3><p class="sub">Enter your PIN to read and write journal entries and the diary.</p>
+  <input id="lk-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" aria-label="PIN" autocomplete="off" ${wait > 0 ? 'disabled' : ''}>
+  <p class="lkerr" id="lk-err" role="alert">${wait > 0 ? `Too many tries. Wait ${wait} seconds.` : ''}</p>
+  <div class="tools" style="justify-content:center">${inDlg ? '<button class="btn" type="button" data-fa="close">Cancel</button>' : ''}<button class="btn primary" type="submit">${ico('unlock', 'sm')}Unlock</button></div>
+  <button class="linkbtn" type="button" data-la="lkforgot">Forgot PIN?</button></form>`;
+}
+const lockScreen = () => `<div class="pagehead"><div><h1>${UI.view === 'diary' ? 'Diary' : 'Journal'}</h1></div></div><div class="card lockcard">${lockForm(false)}</div>`;
+function openUnlock() { openDialog(`<div class="dlg"><div class="body" style="padding-top:22px">${lockForm(true)}</div></div>`); focusSoon('#lk-pin'); }
+async function doUnlock(form) {
+  const inp = $('#lk-pin'), err = $('#lk-err'); if (!inp) return;
+  const ok = await checkPin(inp.value);
+  if (ok) { LK.open = true; LK.last = Date.now(); closeDialog(); render(); return; }
+  inp.value = ''; const wait = Math.ceil((LK.until - Date.now()) / 1000);
+  err.textContent = wait > 0 ? `Too many tries. Wait ${wait} seconds.` : 'That PIN is not right.'; if (wait > 0) inp.disabled = true; else inp.focus();
+  if (wait > 0) setTimeout(() => { if ($('#lk-pin') && jLocked()) { if (UI.view === 'journal' || UI.view === 'diary') render(); else { const i = $('#lk-pin'); if (i) { i.disabled = false; $('#lk-err').textContent = ''; } } } }, wait * 1000 + 50);
+}
+function lockCard() {
+  const c = lockCfg(), au = c ? c.auto : 'leave';
+  const sel = `<div class="f"><label for="lk-auto">Lock automatically</label><select id="lk-auto">${[['leave', 'When I leave the tab or app'], ['5', 'After 5 minutes idle'], ['15', 'After 15 minutes idle'], ['never', 'Only when I tap Lock now']].map(([k, n]) => `<option value="${k}" ${au === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+  const note = `<p class="muted" style="font-size:12.5px;margin:12px 0 0">This keeps entries off the screen for anyone who picks up your phone or sits at your computer. It is not encryption: backup files and your Drive copy stay readable, and the lock is stored on this device only.</p>`;
+  if (!c) return `<div class="card" style="margin-top:16px"><h3>Journal lock</h3><p class="sub">Hide your journal and diary behind a PIN. Mood still works on Today.</p>
+   <form id="lkset" autocomplete="off"><div class="grid g2"><div class="f"><label for="lk-new">New PIN (4 to 8 digits)</label><input id="lk-new" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div><div class="f"><label for="lk-new2">Repeat PIN</label><input id="lk-new2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div></div>${sel}<p class="lkerr" id="lk-serr" role="alert"></p><div class="tools"><button class="btn primary" type="submit">${ico('lock', 'sm')}Turn on lock</button></div></form>${note}</div>`;
+  return `<div class="card" style="margin-top:16px"><h3>Journal lock</h3><p class="sub">Lock is on${LK.open ? ' and currently unlocked' : ''}.</p>${sel}<div class="tools"><button class="btn primary" type="button" data-la="locknow">${ico('lock', 'sm')}Lock now</button><button class="btn" type="button" data-la="lkchange">Change PIN</button><button class="btn" type="button" data-la="lkoff">Turn off</button></div>${note}</div>`;
+}
+function openPinDialog(mode) {
+  const chg = mode === 'change';
+  openDialog(`<form id="lkdlg" data-mode="${mode}" class="dlg" autocomplete="off"><header><h2>${chg ? 'Change PIN' : 'Turn off lock'}</h2></header><div class="body"><div class="f"><label for="lk-cur">Current PIN</label><input id="lk-cur" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+   ${chg ? `<div class="f"><label for="lk-n1">New PIN (4 to 8 digits)</label><input id="lk-n1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div><div class="f"><label for="lk-n2">Repeat new PIN</label><input id="lk-n2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>` : ''}<p class="lkerr" id="lk-derr" role="alert"></p></div>
+   <footer><span class="sp"></span><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="submit">${chg ? 'Change PIN' : 'Turn off'}</button></footer></form>`);
+  focusSoon('#lk-cur');
+}
+function journalCard(d, j, isT) {
+  const mood = `<div class="moodrow" role="group" aria-label="Mood">${MOODS.map((m, i) => `<button type="button" data-act="mood" data-v="${i + 1}" aria-pressed="${j.mood === i + 1}">${m}</button>`).join('')}</div>`;
+  const head = `<h3>How was ${isT ? 'today' : esc(fmtShort(d))}?</h3>`;
+  if (jLocked()) return `<div class="card" style="margin-top:22px">${head}<p class="sub">Mood is saved. The title and notes are locked.</p>${mood}<div class="lockmini">${ico('lock', 'sm')}<span>Your journal is locked.</span><button class="btn sm" type="button" data-la="lkask">${ico('unlock', 'sm')}Unlock</button></div></div>`;
+  const titles = [...new Map(Object.values(S.journal).filter(e => e.title).map(e => [e.title.toLowerCase(), e.title])).values()].slice(0, 150);
+  return `<div class="card" style="margin-top:22px">${head}<p class="sub">Mood, a title and a line or two feed the Journal, the Diary and the mood chart.</p>${mood}
+  <div style="height:12px"></div><input id="jtitle" list="j-tl" value="${esc(j.title || '')}" maxlength="80" placeholder="Title for the day, for example Interview day" aria-label="Title for the day" autocomplete="off"><datalist id="j-tl">${titles.map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>
+  <div style="height:8px"></div><textarea id="jnote" placeholder="What went well? What got in the way?" aria-label="Day note">${esc(j.text)}</textarea>
+  <div class="tools" style="margin-top:8px"><span class="muted" style="font-size:13px">Prompts:</span>${['What went well', 'What got in the way', 'One change for tomorrow'].map(p => `<button class="btn sm" type="button" data-act="prompt" data-p="${p}">${p}</button>`).join('')}</div></div>`;
+}
+
+/* ================= diary ================= */
+function diaryDate() { if (!UI.dsel) UI.dsel = todayStr(); return UI.dsel; }
+function miniCal(sel) {
+  const [y, m] = sel.split('-').map(Number), first = `${y}-${pad(m)}-01`, dim = new Date(y, m, 0).getDate(), ws = S.settings.weekStart, off = (dowOf(first) - ws + 7) % 7, t = todayStr();
+  let h = `<div class="mcal" role="grid" aria-label="${MONTHS[m - 1]} ${y}">` + Array.from({ length: 7 }, (_, i) => `<span class="mh" role="columnheader">${DOW3[(ws + i) % 7].charAt(0)}</span>`).join('');
+  for (let i = 0; i < off; i++) h += '<span></span>';
+  for (let i = 1; i <= dim; i++) { const d = `${y}-${pad(m)}-${pad(i)}`; h += `<button type="button" class="mc${d === sel ? ' sel' : ''}${d === t ? ' today' : ''}${hasEntry(d) ? ' has' : ''}" data-la="dsel" data-d="${d}" aria-label="${esc(fmtFull(d))}${hasEntry(d) ? ', has an entry' : ''}" aria-pressed="${d === sel}">${i}</button>`; }
+  return h + '</div>';
+}
+function yearsRange() {
+  const ys = [new Date().getFullYear() - 1, new Date().getFullYear() + 1]; Object.keys(S.journal).forEach(d => ys.push(Number(d.slice(0, 4))));
+  const a = Math.min(...ys), b = Math.max(...ys); return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+}
+function dayChips(d) {
+  const out = [], st = dayStat(d);
+  if (st.s) out.push(`${ico('check', 'sm')}${st.dn} of ${st.s} habits`);
+  const fi = (S.food[d] || { items: [] }).items; if (fi.length) out.push(`${ico('food', 'sm')}${plural(fi.length, 'food item')}`);
+  (S.cond || []).forEach(c => { const l = c.log[d]; if (l && l.s > 0) out.push(`${esc(c.icon)} ${esc(c.name)}: ${SEVN[l.s].toLowerCase()}`); });
+  (S.metrics || []).forEach(m => { if (m.log[d] != null) out.push(`${esc(m.icon)} ${esc(m.name)} ${esc(fmtMv(m, m.log[d]))}`); });
+  return out.map(x => `<span class="dchip">${x}</span>`).join('');
+}
+function diaryReader(d) {
+  const e = S.journal[d] || { mood: 0, text: '', title: '', photo: 0 }, fut = d > todayStr();
+  const hn = S.habits.filter(h => h.notes[d]).map(h => `<p class="muted" style="font-size:13.5px;margin:6px 0 0">${esc(h.icon)} <b>${esc(h.name)}</b>: ${esc(h.notes[d])}</p>`).join('');
+  if (UI.dedit && !fut) {
+    const md = UI.dmood != null ? UI.dmood : e.mood;
+    return `<div class="card diaryread"><div class="dhead"><h3>${esc(fmtFull(d))}</h3></div>
+    <div class="f"><label for="d-title">Title</label><input id="d-title" value="${esc(e.title || '')}" maxlength="80" placeholder="Title for the day" list="d-tl"></div>
+    <div class="moodrow" role="group" aria-label="Mood" style="margin:10px 0">${MOODS.map((m, i) => `<button type="button" data-la="dmood" data-v="${i + 1}" aria-pressed="${md === i + 1}">${m}</button>`).join('')}</div>
+    <textarea id="d-text" rows="9" aria-label="Entry" placeholder="Write about the day">${esc(e.text)}</textarea>
+    <div class="tools" style="margin-top:10px"><button class="btn primary" type="button" data-la="dsave">Save entry</button><button class="btn" type="button" data-la="dcancel">Cancel</button></div></div>`;
+  }
+  const has = hasEntry(d) || hn;
+  return `<div class="card diaryread"><div class="dhead"><div><h3 style="margin:0">${e.title ? esc(e.title) : esc(fmtFull(d))}</h3>${e.title ? `<p class="sub" style="margin:2px 0 0">${esc(fmtFull(d))}</p>` : ''}</div><div class="tools"><button class="btn sm" type="button" data-la="dedit" ${fut ? 'disabled' : ''}>${ico('edit', 'sm')}${hasEntry(d) ? 'Edit' : 'Write'}</button><button class="btn sm" type="button" data-act="caldate" data-d="${d}">Open on Today</button></div></div>
+  ${e.mood ? `<span class="mdot" style="margin-top:8px"><span class="dot" style="--hc:${['var(--bad)', 'var(--warn)', 'var(--ink3)', 'var(--c3)', 'var(--good)'][e.mood - 1]}"></span>${moodName(e.mood)}</span>` : ''}
+  ${e.text ? `<p class="dtext">${esc(e.text)}</p>` : ''}${e.photo ? `<button type="button" data-act="photo" data-d="${d}" style="display:block;padding:0;margin-top:10px" aria-label="Open photo"><img class="jph" data-ph="${d}" alt=""></button>` : ''}${hn}
+  ${has ? '' : `<p class="muted" style="margin:10px 0 0">${fut ? 'This day has not happened yet.' : 'Nothing written for this day.'}</p>`}
+  <div class="dchips">${dayChips(d)}</div></div>`;
+}
+function viewDiary() {
+  const tab = UI.dtab || 'entries', d = diaryDate(), tabs = `<div class="seg" role="tablist" aria-label="Diary view">${[['entries', 'Entries'], ['titles', 'Titles']].map(([k, n]) => `<button type="button" role="tab" data-la="dtab" data-v="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}</div>`;
+  const head = `<div class="pagehead"><div><h1>Diary</h1><p>Pick a day to read or write it. Titles are listed in the other tab.</p></div><div class="tools">${tabs}${lockCfg() ? `<button class="btn" type="button" data-la="locknow">${ico('lock', 'sm')}Lock</button>` : ''}</div></div>`;
+  const titlesAll = [...new Map(Object.values(S.journal).filter(e => e.title).map(e => [e.title.toLowerCase(), e.title])).values()];
+  if (tab === 'titles') return head + viewTitles();
+  const [y, m, dd] = d.split('-').map(Number), dim = new Date(y, m, 0).getDate();
+  return head + `<div class="diarygrid"><div class="card dcal"><div class="dctl"><button class="iconbtn" type="button" data-la="dmon" data-v="-1" aria-label="Previous month">${ico('left')}</button>
+   <div class="dsel"><select id="d-day" aria-label="Day">${Array.from({ length: dim }, (_, i) => `<option value="${i + 1}" ${i + 1 === dd ? 'selected' : ''}>${i + 1}</option>`).join('')}</select><select id="d-mon" aria-label="Month">${MONTHS.map((n, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="d-year" aria-label="Year">${yearsRange().map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+   <button class="iconbtn" type="button" data-la="dmon" data-v="1" aria-label="Next month">${ico('right')}</button></div>
+   ${miniCal(d)}<div class="tools" style="justify-content:space-between;margin-top:10px"><span class="muted" style="font-size:12.5px"><i class="dotkey"></i>Has an entry</span><button class="btn sm" type="button" data-la="dtoday">Today</button></div></div>
+   <div>${diaryReader(d)}</div></div><datalist id="d-tl">${titlesAll.slice(0, 150).map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>`;
+}
+function titleGroups() {
+  const m = new Map(); let untitled = 0;
+  Object.keys(S.journal).sort().forEach(d => { const e = S.journal[d]; if (!e.title) { if (e.text || e.mood) untitled++; return; } const k = e.title.toLowerCase(); let g = m.get(k); if (!g) { g = { title: e.title, dates: [] }; m.set(k, g); } g.dates.push(d); });
+  return { list: [...m.values()].sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })), untitled };
+}
+function viewTitles() {
+  const { list, untitled } = titleGroups(), q = (UI.dtq || '').trim().toLowerCase();
+  const f = list.filter(g => !q || g.title.toLowerCase().includes(q));
+  const byL = new Map(); f.forEach(g => { const c = g.title.charAt(0).toUpperCase(), L = /[A-Z]/.test(c.normalize('NFD').charAt(0)) ? c.normalize('NFD').charAt(0) : '#'; if (!byL.has(L)) byL.set(L, []); byL.get(L).push(g); });
+  const letters = [...byL.keys()].sort((a, b) => a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b));
+  return `<div class="card"><div class="tools" style="margin-bottom:10px;justify-content:space-between"><input type="search" id="dtq" placeholder="Search titles" value="${esc(UI.dtq || '')}" style="max-width:260px" aria-label="Search titles"><span class="muted" style="font-size:13px">${plural(list.length, 'title')}${untitled ? ` · ${plural(untitled, 'entry', 'entries')} without a title` : ''}</span></div>
+  ${letters.length ? letters.map(L => `<div class="tgroup"><h4 class="tletter">${esc(L)}</h4>${byL.get(L).map(g => `<div class="trow"><div><b>${esc(g.title)}</b> <span class="muted" style="font-size:12.5px">${g.dates.length > 1 ? g.dates.length + ' days' : ''}</span></div><div class="tdates">${g.dates.slice().reverse().slice(0, 6).map(d => `<button class="btn sm" type="button" data-la="dopen" data-d="${d}">${esc(fmtShort(d))}${d.slice(0, 4) !== String(new Date().getFullYear()) ? ', ' + d.slice(0, 4) : ''}</button>`).join('')}${g.dates.length > 6 ? `<span class="muted" style="font-size:12.5px">+${g.dates.length - 6} more</span>` : ''}</div></div>`).join('')}</div>`).join('') : `<div class="empty">${list.length ? 'No titles match.' : 'No titles yet. Add a title in the How was today card and it will be listed here, A to Z.'}</div>`}</div>`;
+}
+function diaryGo(d) {
+  UI.dsel = d; UI.dedit = false; UI.dmood = null; render();
+}
+
+/* ================= events ================= */
+document.addEventListener('click', async e => {
+  const el = e.target.closest && e.target.closest('[data-la]'); if (!el) return;
+  const la = el.dataset.la, v = el.dataset.v, id = el.dataset.id, d = el.dataset.d;
+  switch (la) {
+    case 'fslot': UI.fslot = v; render(); break;
+    case 'fdel': delFood(d, id); break;
+    case 'fquick': if (addFood(el.dataset.n, UI.fslot || defSlot(d), d)) focusSoon('#f-in'); break;
+    case 'fcopy': copyYesterday(d, UI.fslot || defSlot(d)); break;
+    case 'frange': UI.frange = v === 'all' ? 'all' : Number(v); render(); break;
+    case 'fpick': UI.fsel = el.dataset.k; render(); setTimeout(() => { const c = $('#c-fsel'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50); break;
+    case 'frename': openFoodRename(el.dataset.k); break;
+    case 'fcsv': { const ok = await saveFile(`tally-food-${todayStr()}.csv`, exportFoodCSV()); if (!ok) toast('Saving a file is not available here.'); break; }
+    case 'hcsv': { const ok = await saveFile(`tally-health-${todayStr()}.csv`, exportHealthCSV()); if (!ok) toast('Saving a file is not available here.'); break; }
+    case 'sev': setSev(id, d, Number(v)); break;
+    case 'hrange': UI.hrange = v === 'all' ? 'all' : Number(v); render(); break;
+    case 'cnew': openCondForm(); break;
+    case 'ctmpl': openCondForm(null, CTEMPL[Number(el.dataset.i)]); break;
+    case 'cedit': openCondForm(id); break;
+    case 'ckind': CF.kind = v; $$('#c-kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); { const w = $('#c-diagwrap'); if (w) w.hidden = v !== 'diagnosis'; } break;
+    case 'cicon': CF.icon = v; $$('#c-icons button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); break;
+    case 'ccolor': CF.color = Number(v); $$('#c-colors button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); break;
+    case 'cdel': { const c = S.cond.find(x => x.id === id); if (!c) break; if (await confirmDlg('Delete this condition?', `${c.name} and its ${plural(Object.keys(c.log).length, 'logged day')} will be removed. This cannot be undone.`, 'Delete', true)) { tombstone('c-' + c.id); S.cond = S.cond.filter(x => x.id !== id); closeDialog(); commit({ noAch: true }); toast('Condition deleted.'); } break; }
+    case 'dtab': UI.dtab = v; render(); break;
+    case 'dsel': diaryGo(d); break;
+    case 'dopen': UI.dtab = 'entries'; diaryGo(d); window.scrollTo(0, 0); break;
+    case 'dtoday': diaryGo(todayStr()); break;
+    case 'dmon': { const [y, m, dd] = diaryDate().split('-').map(Number), nd = new Date(y, m - 1 + Number(v), 1), dim = new Date(nd.getFullYear(), nd.getMonth() + 1, 0).getDate(); diaryGo(`${nd.getFullYear()}-${pad(nd.getMonth() + 1)}-${pad(Math.min(dd, dim))}`); break; }
+    case 'dedit': UI.dedit = true; UI.dmood = null; render(); focusSoon('#d-text'); break;
+    case 'dcancel': UI.dedit = false; UI.dmood = null; render(); break;
+    case 'dmood': UI.dmood = Number(v) === UI.dmood ? 0 : Number(v); $$('.diaryread .moodrow button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === UI.dmood))); break;
+    case 'dsave': { const dd = diaryDate(), patch = { title: $('#d-title').value, text: $('#d-text').value }; if (UI.dmood != null) patch.mood = UI.dmood; UI.dedit = false; UI.dmood = null; saveJournal(dd, patch); toast('Entry saved.'); break; }
+    case 'lkask': openUnlock(); break;
+    case 'locknow': lockNow(); break;
+    case 'lkchange': openPinDialog('change'); break;
+    case 'lkoff': openPinDialog('off'); break;
+    case 'lkforgot': {
+      if (await confirmDlg('Remove the lock?', 'Without the PIN the only way in is to remove the lock. Your entries are not deleted. You can turn the lock on again in Settings.', 'Remove lock', true)) { lockSave(null); LK.open = false; closeDialog(); render(); toast('Lock removed.'); }
+      break;
+    }
+  }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (f.id === 'fform') { const inp = $('#f-in'); if (inp && inp.value.trim()) { if (addFood(inp.value, UI.fslot || defSlot(f.dataset.d), f.dataset.d)) focusSoon('#f-in'); } }
+  else if (f.id === 'frform') renameFood(f.dataset.k, $('#fr-name').value);
+  else if (f.id === 'cform') saveCondForm();
+  else if (f.id === 'lkform') doUnlock();
+  else if (f.id === 'lkset') {
+    const a = $('#lk-new').value, b = $('#lk-new2').value, er = $('#lk-serr');
+    if (!pinOk(a)) { er.textContent = 'Use 4 to 8 digits.'; return; }
+    if (a !== b) { er.textContent = 'The two PINs do not match.'; return; }
+    const salt = newSalt(); lockSave({ salt, hash: await pinHash(a, salt), auto: $('#lk-auto').value }); LK.open = true; LK.last = Date.now(); render(); toast('Lock is on. It is open for now.');
+  } else if (f.id === 'lkdlg') {
+    const er = $('#lk-derr'), chg = f.dataset.mode === 'change';
+    if (!(await checkPin($('#lk-cur').value))) { const w = Math.ceil((LK.until - Date.now()) / 1000); er.textContent = w > 0 ? `Too many tries. Wait ${w} seconds.` : 'That PIN is not right.'; return; }
+    if (chg) {
+      const a = $('#lk-n1').value, b = $('#lk-n2').value;
+      if (!pinOk(a)) { er.textContent = 'Use 4 to 8 digits.'; return; } if (a !== b) { er.textContent = 'The two PINs do not match.'; return; }
+      const c = lockCfg(), salt = newSalt(); lockSave({ salt, hash: await pinHash(a, salt), auto: c.auto }); closeDialog(); toast('PIN changed.');
+    } else { lockSave(null); LK.open = false; closeDialog(); render(); toast('Lock turned off.'); }
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.laChange === 'cnote') { const c = S.cond.find(x => x.id === t.dataset.id); if (c && c.log[t.dataset.d]) { c.log[t.dataset.d].n = t.value.trim().slice(0, 200); touchC(c); commit({ quiet: true, noAch: true }); } return; }
+  if (t.id === 'd-day' || t.id === 'd-mon' || t.id === 'd-year') {
+    let y = Number($('#d-year').value), m = Number($('#d-mon').value), dd = Number($('#d-day').value); const dim = new Date(y, m, 0).getDate(); dd = Math.min(dd, dim);
+    diaryGo(`${y}-${pad(m)}-${pad(dd)}`);
+  } else if (t.id === 'lk-auto') { const c = lockCfg(); if (c) { c.auto = t.value; lockSave(c); toast('Saved.'); } }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'fq' || t.id === 'dtq') { UI[t.id] = t.value; const p = t.selectionStart; render(); const n = $('#' + t.id); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) { /* ignore */ } } }
+});
+/* auto lock */
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { LK.last = Date.now(); }, true));
+document.addEventListener('visibilitychange', () => { const c = lockCfg(); if (document.visibilityState === 'hidden' && c && c.auto === 'leave' && LK.open) lockNow(true); });
+setInterval(() => { const c = lockCfg(); if (!c || !LK.open || !/^\d+$/.test(c.auto)) return; if (Date.now() - LK.last > Number(c.auto) * 60000) lockNow(true); }, 15000);
 
 </script>
 <script>
@@ -1875,7 +3030,7 @@ document.addEventListener('click', async e => {
     case 'reset': {
       if (await confirmDlg('Erase everything?', 'All habits, logs and journal entries will be deleted. Export a backup first if you might want them back.', 'Erase everything', true)) {
         S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(k => tombstone('j-' + k));
-        S.habits = []; S.journal = {}; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
+        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
       }
       break;
     }
@@ -1893,15 +3048,16 @@ document.addEventListener('submit', e => {
 });
 
 let jTimer = null;
-function flushJournal() { if (!jTimer) return; clearTimeout(jTimer); jTimer = null; const t = $('#jnote'); if (t) saveJournal(UI.sel, { text: t.value }, true); }
+function flushJournal() { if (!jTimer) return; clearTimeout(jTimer); jTimer = null; const t = $('#jnote'), ti = $('#jtitle'); if (t) saveJournal(UI.sel, { text: t.value, title: ti ? ti.value : (S.journal[UI.sel] || {}).title || '' }, true); }
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'jnote') { clearTimeout(jTimer); jTimer = setTimeout(() => { jTimer = null; saveJournal(UI.sel, { text: t.value }, true); }, 600); }
+  if (t.id === 'jnote' || t.id === 'jtitle') { clearTimeout(jTimer); jTimer = setTimeout(() => { jTimer = null; flushJournalNow(); }, 600); }
   else if (t.id === 'hq' || t.id === 'jq') { UI[t.id] = t.value; const p = t.selectionStart; render(); const n = $('#' + t.id); if (n) { n.focus(); n.setSelectionRange(p, p); } }
   else if (t.id === 'p-name') { S.settings.name = t.value; touchS(); scheduleFlush(); }
   else if (t.id === 'p-goal') { $('#p-goalv').textContent = t.value + '%'; }
 });
-document.addEventListener('focusout', e => { if (e.target.id === 'jnote') flushJournal(); });
+function flushJournalNow() { const t = $('#jnote'), ti = $('#jtitle'); if (t) saveJournal(UI.sel, { text: t.value, title: ti ? ti.value : (S.journal[UI.sel] || {}).title || '' }, true); }
+document.addEventListener('focusout', e => { if (e.target.id === 'jnote' || e.target.id === 'jtitle') flushJournal(); });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.actChange === 'setval') {
@@ -1937,7 +3093,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight' && UI.view === 'today') { UI.sel = addDays(UI.sel, 1); render(); }
   else if (e.key === 't' || e.key === 'T') { UI.sel = todayStr(); go('today'); }
   else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openHabitForm(); }
-  else if (/^[1-8]$/.test(e.key)) go(VIEWS[Number(e.key) - 1][0]);
+  else if (/^[0-9]$/.test(e.key)) go(VIEWS[(Number(e.key) + 9) % 10][0]);
 });
 
 /* live timers + midnight rollover */
