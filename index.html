@@ -562,6 +562,44 @@ html[data-skin] :is(.rail,.card,.tile,.hrow,.hcard,.pop,.mfield,.vitem,.krow,.ba
 .vpanel .vfoot{width:100%;grid-column:1/-1;margin:0 auto}.vpanel .vhint{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vpanel{grid-template-columns:minmax(0,1fr)}.vpanel>*{min-width:0}
 html[data-skin] :is(#toasts>*,.tip){color:var(--ink);border:1px solid var(--line)}
+.phmulti{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.phmulti.n1{grid-template-columns:minmax(0,1fr)}.phmulti .phbig{width:100%;padding:0;border:0;background:none;border-radius:14px;overflow:hidden}.phmulti .phbig img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px}.phmulti.n1 .phbig img{aspect-ratio:auto;max-height:520px;object-fit:contain}
+.phmulti .phbig{aspect-ratio:auto;max-height:none}
+.vmodechip{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}.vmodechip[data-m=journal]{background:#3b6fd9;color:#fff;border-color:transparent}.vmodechip[data-m=action]{background:#8a4fd6;color:#fff;border-color:transparent}.vmodechip[data-m=meal]{background:#d9822b;color:#fff;border-color:transparent}.vmodechip[data-m]:not([data-m=""])::before{content:'● ';animation:vblink 1.2s infinite}@keyframes vblink{50%{opacity:.3}}
+
+.cal button.day{position:relative}
+.pcross{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none;color:var(--ink);opacity:.72;overflow:visible}
+.pcross path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.pcross path.s{stroke-width:1.2;opacity:.5}
+.evform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.evform input:not([type=checkbox]){flex:1 1 150px;min-width:0}
+.evul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.evli{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.evtxt{flex:1;min-width:0;display:grid}.evtxt small{overflow-wrap:anywhere}
+.evx{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);font-weight:700;font-size:13px;flex:none}
+.evleft{font-weight:600;font-size:13px;color:var(--accent);white-space:nowrap}
+.evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px}
+.evtile{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);text-align:left;cursor:pointer;color:var(--ink)}
+.evtile:hover{border-color:var(--accent)}.evtile.now{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.evnum{font-family:var(--display);font-size:30px;font-weight:700;min-width:46px;text-align:center;color:var(--accent);line-height:1}
+.evlbl{display:grid;min-width:0}.evlbl b{overflow-wrap:anywhere}.evlbl small{color:var(--ink3)}
+.evsig{margin-bottom:10px}.evsig .evrow{display:flex;gap:10px;align-items:center;margin-top:8px}.evsig .evrow>div{flex:1}
+.dchips{display:flex;gap:4px;flex:1 1 100%}.dchips label{cursor:pointer}.dchips input{position:absolute;opacity:0;pointer-events:none}
+.dchips span{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);font-weight:600;line-height:1}.dchips span small{font-size:9px;font-weight:400;color:var(--ink3)}
+.dchips input:checked+span{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent}.dchips input:checked+span small{color:inherit;opacity:.85}.dchips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+#remnow{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;display:grid;gap:8px;width:min(480px,calc(100vw - 24px))}
+.remitem{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--surface-solid,var(--surface));border:2px solid var(--accent);box-shadow:0 12px 36px rgb(0 0 0/.35);color:var(--ink);animation:remin .3s}
+.remitem b{flex:1;overflow-wrap:anywhere}@keyframes remin{from{transform:translateY(-14px);opacity:0}}
+@media print{#remnow{display:none}}
+
+.remitem{flex-wrap:wrap}.remitem .rbtns{display:flex;flex-wrap:wrap;gap:6px;width:100%;justify-content:flex-end}
+.remf{padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+
+/* form sizing: titles larger, the choices inside smaller */
+.dlg label.f,.card label.f{font-size:15px;font-weight:700;color:var(--ink)}
+.dlg .f>span:first-child{font-size:15px!important;font-weight:700!important;color:var(--ink)!important}
+.dlg input:not([type=checkbox]):not([type=radio]),.dlg select,.dlg textarea,.evform input:not([type=checkbox]),.evform select{font-size:14px;font-weight:400}
+.dlg .rad button,.dlg .dayp button{font-size:13px}
+.dlg label.f small,.dlg .muted{font-size:12.5px;font-weight:400}
+.dlg label.f .muted{font-weight:400!important}
+.dlg input[type=time],.evform input[type=time]{background:var(--surface);color:var(--ink)}
 
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
@@ -655,7 +693,7 @@ const memoed = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get
 function normHabit(h) {
   const o = Object.assign({
     id: uid(), name: 'Habit', icon: '🎯', color: 1, cat: 'Other', type: 'check', target: 1, unit: '', step: 1, tod: 'any',
-    sched: { mode: 'daily', days: [1, 2, 3, 4, 5], perWeek: 3 }, start: todayStr(), end: null, why: '', log: {}, notes: {}, order: 0, u: 0, sample: false
+    sched: { mode: 'daily', days: [1, 2, 3, 4, 5], perWeek: 3 }, start: todayStr(), end: null, why: '', log: {}, notes: {}, order: 0, u: 0, sample: false, rem: null
   }, h || {});
   o.sched = Object.assign({ mode: 'daily', days: [1, 2, 3, 4, 5], perWeek: 3 }, o.sched || {});
   o.log = o.log || {}; o.notes = o.notes || {};
@@ -706,7 +744,7 @@ function normalize(raw) {
   st.unlocked = st.unlocked || {}; st.tomb = st.tomb || {};
   const habits = Array.isArray(r.habits) ? r.habits.map(normHabit) : [];
   const journal = {};
-  Object.entries(r.journal || {}).forEach(([d, e]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e) journal[d] = { mood: clamp(parseInt(e.mood) || 0, 0, 5), text: String(e.text || ''), photo: Number(e.photo) || 0, title: String(e.title || '').replace(/\s+/g, ' ').trim().slice(0, 80), u: e.u || 0, sample: !!e.sample }; });
+  Object.entries(r.journal || {}).forEach(([d, e]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e) journal[d] = { mood: clamp(parseInt(e.mood) || 0, 0, 5), text: String(e.text || ''), photo: Number(e.photo) || 0, photo2: Number(e.photo2) || 0, photo3: Number(e.photo3) || 0, photo4: Number(e.photo4) || 0, title: String(e.title || '').replace(/\s+/g, ' ').trim().slice(0, 80), u: e.u || 0, sample: !!e.sample }; });
   const metrics = Array.isArray(r.metrics) ? r.metrics.map(normMetric) : [];
   const food = normFood(r.food), cond = Array.isArray(r.cond) ? r.cond.map(normCond) : [];
   const cfood = Array.isArray(r.cfood) ? r.cfood.map(normCfood).filter(x => x.name && x.kcal > 0) : [];
@@ -1393,6 +1431,7 @@ function viewToday() {
       <div class="tile"><span class="k">Level ${g.level}</span><span class="v">${g.xp}</span><span class="d">XP · ${g.hi - g.xp} to next</span></div>
     </div></div>
   <div class="card" style="margin-bottom:6px"><div class="weekdots" style="justify-content:space-between;flex-wrap:wrap">${week}</div></div>
+  ${countdownCard(d)}
   ${fut ? `<div class="banner">This day has not happened yet. You can still plan ahead, but logs are best saved on the day.</div>` : ''}
   ${empty}${groups}
   ${S.habits.length && !listed.length ? `<div class="empty" style="margin-top:14px">Nothing is scheduled for ${esc(fmtShort(d))}. Enjoy the break, or log a bonus habit below.</div>` : ''}
@@ -1457,6 +1496,12 @@ function openHabitForm(id, tmpl) {
     <div class="dayp" id="f-days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-fa="day" data-v="${i}" aria-pressed="${F.days.includes(i)}" aria-label="${DOW3[i]}">${DOW1[i]}</button>`).join('')}</div>
     <label class="f" id="f-weekly">Times per week<input type="number" id="f-perweek" min="1" max="7" value="${base.sched.perWeek}"></label>
     <div class="f2"><label class="f">Start date<input type="date" id="f-start" value="${base.start}"></label><label class="f" style="align-content:end"><span class="muted" style="font-weight:500">Back-dating lets you log earlier days.</span></label></div>
+    ${(() => { const r = Object.assign({ on: false, mode: 'time', time: '18:00', every: 60, from: '09:00', until: '21:00' }, base.rem || {}); return `<div class="f remf"><label class="srow" style="cursor:pointer;padding:0"><div><b>Remind me</b><small>Rings with the reminder tune and lets you mark it done. Works while Tally is open.</small></div><input type="checkbox" id="f-rem-on" ${r.on ? 'checked' : ''}></label>
+    <div id="f-rem-box" style="display:grid;gap:8px;margin-top:8px"><label class="f">How<select id="f-rem-mode"><option value="time" ${r.mode === 'time' ? 'selected' : ''}>At a specific time</option><option value="every" ${r.mode === 'every' ? 'selected' : ''}>Every few minutes</option></select></label>
+    <label class="f" id="f-rem-t">Time<input type="time" id="f-rem-time" value="${esc(r.time)}"></label>
+    <div class="f3" id="f-rem-e"><label class="f">Every (min)<input type="number" id="f-rem-every" min="1" max="720" value="${Number(r.every) || 60}"></label><label class="f">From<input type="time" id="f-rem-from" value="${esc(r.from)}"></label><label class="f">Until<input type="time" id="f-rem-until" value="${esc(r.until)}"></label></div>
+    <div class="f2"><label class="f">Tune<select id="f-rem-tune">${tuneOpts(r.tune || 'chime')}</select></label><label class="f" style="align-content:end"><button class="btn" type="button" data-pl="tunetry">Hear this tune</button></label></div>
+    <small class="muted">Only on days this habit is scheduled, and not once it is done.</small></div></div>`; })()}
     <label class="f">Why this matters (optional)<textarea id="f-why" maxlength="400" placeholder="A reason you can read on a hard day">${esc(base.why)}</textarea></label>
     <div class="err" id="f-err" role="alert"></div>
   </div>
@@ -1470,6 +1515,7 @@ function formVis() {
   $('#f-days').style.display = F.mode === 'days' ? '' : 'none';
   $('#f-weekly').style.display = F.mode === 'weekly' ? '' : 'none';
   if (F.type === 'time') { const u = $('#f-unit'); if (u && !u.value) u.placeholder = 'min'; }
+  if (typeof remFormVis === 'function') remFormVis();
 }
 function pressGroup(sel, v, key) { $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); F[key] = isNaN(v) ? v : (key === 'color' ? Number(v) : v); }
 function saveHabitForm() {
@@ -1479,7 +1525,7 @@ function saveHabitForm() {
   const target = F.type === 'check' ? 1 : Number($('#f-target').value);
   if (F.type !== 'check' && !(target > 0)) { err.textContent = 'Set a goal above zero.'; $('#f-target').focus(); return; }
   const start = $('#f-start').value || todayStr();
-  const o = { name, icon: F.icon, color: F.color, cat: $('#f-cat').value, tod: $('#f-tod').value, type: F.type, target, unit: $('#f-unit').value.trim(), step: Number($('#f-step').value) || 1, start, why: $('#f-why').value.trim(), sched: { mode: F.mode, days: F.days.length ? F.days : [1, 2, 3, 4, 5], perWeek: clamp(parseInt($('#f-perweek').value) || 3, 1, 7) } };
+  const o = { name, icon: F.icon, color: F.color, cat: $('#f-cat').value, tod: $('#f-tod').value, type: F.type, target, unit: $('#f-unit').value.trim(), step: Number($('#f-step').value) || 1, start, why: $('#f-why').value.trim(), sched: { mode: F.mode, days: F.days.length ? F.days : [1, 2, 3, 4, 5], perWeek: clamp(parseInt($('#f-perweek').value) || 3, 1, 7) } , rem: remFromForm() };
   if (F.id) {
     const h = S.habits.find(x => x.id === F.id); Object.assign(h, o); h.sample = h.sample && false; touchH(h); toast('Habit updated.');
   } else {
@@ -1548,7 +1594,7 @@ function viewCalendar() {
     const d = `${Y}-${pad(M)}-${pad(n)}`, info = dayInfo(hs, d), fut = d > t;
     if (!fut && info.s) { days++; schedN += info.s; doneN += info.dn; if (info.dn) active++; if (info.dn === info.s) perfect++; if (!best || info.pct > best.pct) best = { d, pct: info.pct }; }
     const bg = info.s && !fut ? `background:color-mix(in srgb,var(--h3) ${Math.round((info.p || 0) * 70)}%,var(--surface))` : '';
-    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''} ${S.journal[d] && S.journal[d].photo ? 'hasph' : ''}" ${S.journal[d] && S.journal[d].photo ? `data-ph="${d}"` : ''} style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}" data-tip="${esc(info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d))}"><span class="n">${n}</span><span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span></button>`;
+    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''} ${S.journal[d] && S.journal[d].photo ? 'hasph' : ''}" ${S.journal[d] && S.journal[d].photo ? `data-ph="${d}"` : ''} style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}" data-tip="${esc((evOn(d).length ? '✕ ' + evOn(d).map(e => e.title).join(', ') + '\n' : '') + (info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d)))}"><span class="n">${n}</span><span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span>${evMark(d)}</button>`;
   }
   const head = Array.from({ length: 7 }, (_, i) => `<div class="dh">${DOW3[(S.settings.weekStart + i) % 7]}</div>`).join('');
   const prev = new Date(Y, M - 2, 1), next = new Date(Y, M, 1);
@@ -1561,6 +1607,7 @@ function viewCalendar() {
     <div class="tile"><span class="k">Clean sweeps</span><span class="v">${perfect}</span><span class="d">of ${plural(days, 'tracked day')}</span></div>
     <div class="tile"><span class="k">Active days</span><span class="v">${active}</span><span class="d">at least one check-in</span></div>
     <div class="tile"><span class="k">Best day</span><span class="v">${best ? pctTxt(best.pct) : '–'}</span><span class="d">${best ? fmtShort(best.d) : 'No data yet'}</span></div></div>
+  ${eventsCard()}
   <div class="card">${imgBtn('svgimg','hm','Year at a glance')}<h3>Year at a glance</h3><p class="sub">Each square is a day. Darker means more of what was scheduled got done.</p>${heatmapSVG(hs)}</div></div>`;
 }
 
@@ -1748,7 +1795,7 @@ function viewPrefs() {
     <div style="height:14px"></div>
     ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Tally.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
     <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>
-  ${themeCard()}${backupCard()}${lockCard()}${installCard()}${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>
+  ${themeCard()}${remindCard()}${backupCard()}${lockCard()}${installCard()}${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>
   <div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div></div>`;
 }
 async function saveFile(name, text) {
@@ -2076,6 +2123,11 @@ async function phReq(mode, fn) {
   const db = await phDB(); if (!db) return null;
   return new Promise((res, rej) => { const tx = db.transaction('p', mode); const r = fn(tx.objectStore('p')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
 }
+/* up to 4 photos a day: slot 1 lives in entry.photo and IndexedDB key d, slot 2+ in entry.photoN and key d#N */
+const PMAX = 4, pf = s => s === 1 ? 'photo' : 'photo' + s, pkey = (d, s) => s === 1 ? d : d + '#' + s;
+const pparse = k => { const m = /^(\d{4}-\d{2}-\d{2})(?:#(\d))?$/.exec(k || ''); return m ? { d: m[1], s: Number(m[2] || 1) } : { d: k, s: 1 }; };
+const pslots = d => { const e = S.journal[d], o = []; if (e) for (let s = 1; s <= PMAX; s++) if (e[pf(s)]) o.push(s); return o; };
+const pgetAll = () => { const o = []; photoDates().forEach(d => pslots(d).forEach(s => o.push(pkey(d, s)))); return o; };
 const pGet = d => phReq('readonly', s => s.get(d));
 const pPut = o => phReq('readwrite', s => s.put(o));
 const pDel = d => phReq('readwrite', s => s.delete(d));
@@ -2091,33 +2143,41 @@ function scaleBlob(src, max, q) {
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height);
   return new Promise(r => c.toBlob(r, 'image/jpeg', q));
 }
-async function storePhoto(d, full) {
+async function storePhoto(key, full) {
   const bm = await decodeImage(full), thumb = await scaleBlob(bm, 420, .8), ts = Date.now();
-  await pPut({ d, ts, full, thumb }); return ts;
+  await pPut({ d: key, ts, full, thumb }); return ts;
 }
-async function addPhoto(file, d) {
+async function addPhoto(file, d, slot) {
   if (!PH.ok) { toast('Photos need browser storage, which is not available here.'); return; }
   if (!file || !/^image\//.test(file.type || 'image/')) { toast('Choose an image file.'); return; }
   if (d > todayStr()) { toast('You can add a photo once the day arrives.'); return; }
+  const n = pslots(d).length; slot = slot || n + 1;
+  if (slot > PMAX) { toast(`Up to ${PMAX} photos a day. Open one and tap Replace, or remove one first.`); return; }
   try {
     const bm = await decodeImage(file), full = await scaleBlob(bm, 1280, .82), thumb = await scaleBlob(bm, 420, .8), ts = Date.now();
-    await pPut({ d, ts, full, thumb });
+    await pPut({ d: pkey(d, slot), ts, full, thumb });
     PH.dirty = true; PH.urls.clear();
-    saveJournal(d, { photo: ts });
-    toast(d === todayStr() ? 'Photo of the day added.' : `Photo added to ${fmtShort(d)}.`);
-    if ($('#dlg').open && PH.lb) openPhoto(d);
+    saveJournal(d, { [pf(slot)]: ts });
+    toast(slot > n ? (n ? `Photo ${slot} added to ${d === todayStr() ? 'today' : fmtShort(d)}.` : (d === todayStr() ? 'Photo of the day added.' : `Photo added to ${fmtShort(d)}.`)) : 'Photo replaced.');
+    if ($('#dlg').open && PH.lb) openPhoto(pkey(d, slot));
   } catch (e) { toast(e && e.message ? e.message : 'Could not add that photo.'); }
 }
-async function removePhoto(d) {
-  const ok = await confirmDlg('Remove this photo?', `The photo for ${fmtShort(d)} will be deleted from this device and from Drive if you sync. Your note and mood stay.`, 'Remove', true);
+async function removePhoto(k) {
+  const { d, s } = pparse(k), n = pslots(d).length;
+  const ok = await confirmDlg('Remove this photo?', `This photo from ${fmtShort(d)} will be deleted from this device and from Drive if you sync. Your note and mood stay.`, 'Remove', true);
   if (!ok) return;
-  try { await pDel(d); } catch (e) { /* ignore */ }
+  const patch = {};
+  try {
+    for (let i = s; i < n; i++) { const r = await pGet(pkey(d, i + 1)); if (r) { await pPut({ d: pkey(d, i), ts: r.ts, full: r.full, thumb: r.thumb }); patch[pf(i)] = r.ts; } }
+    await pDel(pkey(d, n));
+  } catch (e) { /* ignore */ }
+  patch[pf(n)] = 0;
   PH.dirty = true; PH.urls.clear(); if ($('#dlg').open && PH.lb) closeDialog();
-  saveJournal(d, { photo: 0 }); toast('Photo removed.');
+  saveJournal(d, patch); toast('Photo removed.');
 }
-async function savePhotoFile(d) {
-  const r = await pGet(d); if (!r) { toast('That photo is not on this device yet.'); return; }
-  deliverBlob(r.full, `tally-photo-${d}.jpg`);
+async function savePhotoFile(k) {
+  const r = await pGet(k); if (!r) { toast('That photo is not on this device yet.'); return; }
+  deliverBlob(r.full, `tally-photo-${k.replace('#', '-')}.jpg`);
 }
 
 /* ---------- show photos ---------- */
@@ -2148,10 +2208,11 @@ function flashbacks(d) {
 }
 function photoCard(d) {
   if (!PH.ok) return '';
-  const e = S.journal[d], has = !!(e && e.photo), isT = d === todayStr();
-  return `<div class="card" data-drop="${d}" style="margin-top:22px"><div class="pagehead" style="margin-bottom:12px"><div><h3>Photo of the day</h3><p class="sub" style="margin:0">${has ? 'One picture to remember this day by.' : isT ? 'Add one picture from today. Drop a file here or tap the button.' : `Add a picture for ${esc(fmtShort(d))}.`}</p></div>
-    <div class="tools">${has ? `<button class="btn sm" type="button" data-act="addphoto" data-d="${d}">${ico('camera', 'sm')}Replace</button><button class="btn sm" type="button" data-act="savephoto" data-d="${d}">${ico('download', 'sm')}Save</button><button class="btn sm ghost" type="button" data-act="delphoto" data-d="${d}">${ico('trash', 'sm')}Remove</button>` : ''}</div></div>
-    ${has ? `<button class="phbig" type="button" data-act="photo" data-d="${d}" aria-label="Open photo"><img data-ph="${d}" data-size="full" alt="Photo for ${esc(fmtShort(d))}"></button>` : `<button class="phempty" type="button" data-act="addphoto" data-d="${d}">${ico('camera')}<b>Add a photo</b><small>Take one or choose from your gallery</small></button>`}
+  const sl = pslots(d), has = sl.length > 0, isT = d === todayStr();
+  const tiles = sl.map(s => `<button class="phbig" type="button" data-act="photo" data-d="${pkey(d, s)}" aria-label="Open photo ${s}"><img data-ph="${pkey(d, s)}" data-size="full" alt="Photo ${s} for ${esc(fmtShort(d))}"></button>`).join('');
+  return `<div class="card" data-drop="${d}" style="margin-top:22px"><div class="pagehead" style="margin-bottom:12px"><div><h3>Photo of the day</h3><p class="sub" style="margin:0">${has ? (sl.length > 1 ? `${sl.length} pictures to remember this day by.` : 'One picture to remember this day by. You can add more.') : isT ? 'Add a picture from today. Drop a file here or tap the button.' : `Add a picture for ${esc(fmtShort(d))}.`}</p></div>
+    <div class="tools">${has && sl.length < PMAX ? `<button class="btn sm" type="button" data-act="addphoto" data-d="${d}">${ico('camera', 'sm')}Add another</button>` : ''}</div></div>
+    ${has ? `<div class="phmulti n${sl.length}">${tiles}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Tap a photo to open it, replace it, save it or remove it. Up to ${PMAX} a day.</p>` : `<button class="phempty" type="button" data-act="addphoto" data-d="${d}">${ico('camera')}<b>Add a photo</b><small>Take one or choose from your device</small></button>`}
     ${flashbacks(d)}</div>`;
 }
 
@@ -2171,19 +2232,19 @@ function viewPhotos() {
   ${ds.length ? html : `<div class="empty"><h3 style="margin-bottom:6px">No photos yet</h3><p>Add one picture a day: a view, your meal, your workspace. Over time it becomes a visual diary.</p><button class="btn primary" type="button" data-act="addphoto" data-d="${t}">${ico('camera', 'sm')}Add today's photo</button></div>`}
   <p class="muted" style="margin-top:18px;font-size:13px">Photos are resized to save space and stored in this browser. ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'They also sync through your Google Drive.' : 'Connect Google Drive in Settings to share them across devices.'} JSON backups do not include photos.</p>`;
 }
-function openPhoto(d) {
-  const list = photoDates().reverse(), i = list.indexOf(d); if (i < 0) return;
-  PH.lb = d; const e = S.journal[d], prev = list[i - 1], next = list[i + 1];
-  openDialog(`<div class="dlg lb"><header><h2>${esc(fmtLong(d))}</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header>
-  <div class="body"><img data-ph="${d}" data-size="full" alt="Photo from ${esc(fmtLong(d))}">${e.mood ? `<span class="mdot">${esc(moodName(e.mood))}</span>` : ''}${e.text && !jLocked() ? `<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.text)}</p>` : ''}<div class="muted" style="font-size:13px">${DOW3[dowOf(d)]} · photo ${i + 1} of ${list.length}</div></div>
-  <footer><button class="btn ghost danger" type="button" data-act="delphoto" data-d="${d}">${ico('trash', 'sm')}Remove</button><span class="sp"></span>
+function openPhoto(k) {
+  const all = pgetAll().reverse(); let i = all.indexOf(k); if (i < 0) { const f = pparse(k); k = pkey(f.d, 1); i = all.indexOf(k); } if (i < 0) return;
+  const { d, s } = pparse(k), n = pslots(d).length; PH.lb = k; const e = S.journal[d], prev = all[i - 1], next = all[i + 1];
+  openDialog(`<div class="dlg lb"><header><h2>${esc(fmtLong(d))}${n > 1 ? ` <span class="muted" style="font-size:15px">· photo ${s} of ${n}</span>` : ''}</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header>
+  <div class="body"><img data-ph="${k}" data-size="full" alt="Photo from ${esc(fmtLong(d))}">${e.mood ? `<span class="mdot">${esc(moodName(e.mood))}</span>` : ''}${e.text && !jLocked() ? `<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.text)}</p>` : ''}</div>
+  <footer><button class="btn ghost danger" type="button" data-act="delphoto" data-d="${k}">${ico('trash', 'sm')}Remove</button><span class="sp"></span>
    <button class="btn" type="button" data-act="photo" data-d="${prev || ''}" ${prev ? '' : 'disabled'} aria-label="Older photo">${ico('left', 'sm')}</button><button class="btn" type="button" data-act="photo" data-d="${next || ''}" ${next ? '' : 'disabled'} aria-label="Newer photo">${ico('right', 'sm')}</button>
-   <button class="btn" type="button" data-act="addphoto" data-d="${d}">${ico('camera', 'sm')}Replace</button><button class="btn" type="button" data-act="savephoto" data-d="${d}">${ico('download', 'sm')}Save</button><button class="btn primary" type="button" data-act="caldate" data-d="${d}">Open day</button></footer></div>`, true, () => { PH.lb = null; });
+   <button class="btn" type="button" data-act="replacephoto" data-d="${k}">${ico('camera', 'sm')}Replace</button><button class="btn" type="button" data-act="savephoto" data-d="${k}">${ico('download', 'sm')}Save</button><button class="btn primary" type="button" data-act="caldate" data-d="${d}">Open day</button></footer></div>`, true);
   hydratePhotos();
 }
 
 /* ---------- Drive sync for photos (standalone page) ---------- */
-const photoName = (d, ts) => `tally-photo-${d}-${ts}.jpg`;
+const photoName = (d, ts, s = 1) => `tally-photo-${d}-${ts}${s > 1 ? '-s' + s : ''}.jpg`;
 async function photoSync() {
   if (!PH.ok) return false;
   const remote = new Map(); let page = '', got = false;
@@ -2192,26 +2253,26 @@ async function photoSync() {
     const j = await (await gfetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=nextPageToken,files(id,name)&pageSize=1000${page ? '&pageToken=' + encodeURIComponent(page) : ''}`)).json();
     (j.files || []).forEach(f => remote.set(f.name, f.id)); page = j.nextPageToken || '';
   } while (page);
-  for (const [d, e] of Object.entries(S.journal)) {
-    const ts = e.photo || 0, rec = await pGet(d);
+  for (const [d, e] of Object.entries(S.journal)) for (let s = 1; s <= PMAX; s++) {
+    const ts = e[pf(s)] || 0, key = pkey(d, s), rec = await pGet(key), nm = photoName(d, ts, s);
     if (ts > 0) {
       if (rec && rec.ts === ts) {
-        if (!remote.has(photoName(d, ts))) {
+        if (!remote.has(nm)) {
           const b = 'tallyp' + Date.now().toString(36);
-          const head = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: photoName(d, ts), parents: ['appDataFolder'], mimeType: 'image/jpeg' })}\r\n--${b}\r\nContent-Type: image/jpeg\r\n\r\n`;
+          const head = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: nm, parents: ['appDataFolder'], mimeType: 'image/jpeg' })}\r\n--${b}\r\nContent-Type: image/jpeg\r\n\r\n`;
           const r = await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: new Blob([head, rec.full, `\r\n--${b}--`]) });
-          remote.set(photoName(d, ts), (await r.json()).id);
+          remote.set(nm, (await r.json()).id);
         }
-      } else if (remote.has(photoName(d, ts))) {
-        const blob = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${remote.get(photoName(d, ts))}?alt=media`)).blob();
-        await storePhoto(d, new Blob([blob], { type: 'image/jpeg' })).then(async nts => { const r = await pGet(d); if (r) { r.ts = ts; await pPut(r); } }); got = true;
+      } else if (remote.has(nm)) {
+        const blob = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${remote.get(nm)}?alt=media`)).blob();
+        await storePhoto(key, new Blob([blob], { type: 'image/jpeg' })).then(async () => { const r = await pGet(key); if (r) { r.ts = ts; await pPut(r); } }); got = true;
       }
-    } else if (rec) { await pDel(d); got = true; }
+    } else if (rec) { await pDel(key); got = true; }
   }
   /* remote files whose day no longer has that photo (removed, replaced, or the whole entry was deleted) */
   for (const [n, id] of [...remote]) {
-    const m = /^tally-photo-(\d{4}-\d{2}-\d{2})-(\d+)\.jpg$/.exec(n); if (!m) continue;
-    const cur = S.journal[m[1]] && S.journal[m[1]].photo;
+    const m = /^tally-photo-(\d{4}-\d{2}-\d{2})-(\d+)(?:-s(\d))?\.jpg$/.exec(n); if (!m) continue;
+    const cur = S.journal[m[1]] && S.journal[m[1]][pf(Number(m[3] || 1))];
     if (!cur || Number(m[2]) < cur) { try { await gfetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: 'DELETE' }); } catch (e) { if (e && e.auth) throw e; } remote.delete(n); }
   }
   if (got) PH.urls.clear();
@@ -2446,11 +2507,11 @@ function backupBanner() {
 }
 async function photoBackupList() {
   const out = [];
-  for (const d of photoDates()) { const r = await pGet(d); if (!r) continue; const url = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(r.full); }); out.push({ d, ts: r.ts, img: url }); }
+  for (const k of pgetAll()) { const { d, s } = pparse(k); const r = await pGet(k); if (!r) continue; const url = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(r.full); }); out.push({ d, s, ts: r.ts, img: url }); }
   return out;
 }
 function openBackup() {
-  const np = PH.ok ? photoDates().length : 0;
+  const np = PH.ok ? pgetAll().length : 0;
   openDialog(`<div class="dlg"><header><h2>Back up Tally</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
     <p class="muted" style="margin:0">This saves one file with your habits, logs, journal and measurements. Keep it somewhere safe, like Google Drive or your email. Import it later from Settings.</p>
     ${np ? `<label class="srow" style="cursor:pointer"><div><b>Include photos</b><small>${plural(np, 'photo')}. The file gets larger, roughly ${Math.max(1, Math.round(np * .15))} MB.</small></div><input type="checkbox" id="bk-photos" checked style="width:22px;height:22px"></label>` : ''}
@@ -2472,9 +2533,9 @@ async function importPhotos(list) {
   for (const p of list) {
     try {
       if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(p.d) || typeof p.img !== 'string' || !p.img.startsWith('data:image/')) continue;
-      const e = S.journal[p.d]; if (!e || e.photo !== p.ts) continue;
+      const ps = Number(p.s) || 1, e = S.journal[p.d]; if (!e || e[pf(ps)] !== p.ts) continue;
       const full = await (await fetch(p.img)).blob(), bm = await decodeImage(full), thumb = await scaleBlob(bm, 420, .8);
-      await pPut({ d: p.d, ts: p.ts, full, thumb }); n++;
+      await pPut({ d: pkey(p.d, ps), ts: p.ts, full, thumb }); n++;
     } catch (e) { /* skip a bad photo */ }
   }
   if (n) { PH.urls.clear(); PH.dirty = true; if (typeof driveSoon === 'function' && typeof DRIVE !== 'undefined' && DRIVE.on) { DRIVE.pending = true; driveSoon(); } render(); toast(`Restored ${plural(n, 'photo')}.`); }
@@ -3731,7 +3792,7 @@ function voiceParse(raw, baseDate) {
   plan.jOpen = mode === 'j'; plan.tOpen = mode === 'a';
   const cleanJ = (p, i) => (i < jsegs.length - 1 || !plan.jOpen ? p.replace(/\b(?:stop|end|close|finish|finished|done|exit)\s*$/i, '').trim() : p);
   const jtext = jsegs.map(cleanJ).filter(x => x.length >= 2);
-  head = hsegs.map(h => h.replace(/(?:\b(?:start|open|begin|new|write|add|put|in|into|to|my|the|a|an)\b\s*)+$/i, '').trim()).filter(Boolean).join(', ');
+  head = hsegs.map(h => h.replace(/(?:\b(?:start|open|begin|new|write|add|put|in|into|to|my|the|a|an)\b\s*)+$/i, '').trim()).filter(Boolean).join(' | ');
   if (jtext.length) plan.journal = jtext.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join('\n');
   const tm = /\btitle(?:d)?\s*(?:is|:)?\s+(.+)$/i.exec(head);
   if (tm) { plan.title = tm[1].trim().replace(/[.,]+$/, ''); plan.title = plan.title.charAt(0).toUpperCase() + plan.title.slice(1); head = head.slice(0, tm.index); }
@@ -3777,8 +3838,12 @@ function voiceParse(raw, baseDate) {
     });
   });
   };
-  const msegs = vSplitMeals(head.toLowerCase().replace(/[.;!?\n]+/g, ',')); plan.mOpen = msegs.open;
-  msegs.forEach(sg => { if (sg.slot) vParseFoods(sg.text, sg.slot, plan); else habitText(sg.text); });
+  /* each stretch of talk between journal / action words starts fresh: a meal never carries over a journal or a task list */
+  head.split('|').forEach((piece, pi, arr) => {
+    const msegs = vSplitMeals(piece.toLowerCase().replace(/[.;!?\n]+/g, ','));
+    if (pi === arr.length - 1) { plan.mOpen = msegs.open; plan.mSlot = msegs.slot; }
+    msegs.forEach(sg => { if (sg.slot) vParseFoods(sg.text, sg.slot, plan); else habitText(sg.text); });
+  });
   plan.dateOverride = dateOverride;
   return plan;
 }
@@ -3809,7 +3874,7 @@ function vTodoDone(cl, plan) {
 
 /* ---------- meals and foods: "breakfast poha idli, lunch dal rice, stop" ---------- */
 const V_MEAL = { breakfast: 'breakfast', brunch: 'breakfast', lunch: 'lunch', snack: 'snack', snacks: 'snack', 'evening snack': 'snack', 'evening snacks': 'snack', dinner: 'dinner', supper: 'dinner', other: 'other', others: 'other' };
-const V_MEALRE = /\b(breakfast|brunch|lunch|evening snacks?|snacks?|dinner|supper|others?)\b|\b(stop|that'?s it|that is it|end of (?:breakfast|lunch|dinner|snacks?|others?))\b(?:\s+(?:listening|dictating|dictation))?/g;
+const V_MEALRE = /\b(?:(?:breakfast|brunch|lunch|evening snacks?|snacks?|dinner|supper|others?|meals?|food)\s+(?:is\s+|are\s+)?(?:over|done|finished|complete|completed|ends?|ended)|(?:end|exit|finish|close)\s+(?:of\s+)?(?:the\s+)?(?:meals?|food|breakfast|lunch|dinner|snacks?|others?)|no more (?:food|meals?)|exit)\b|\b(breakfast|brunch|lunch|evening snacks?|snacks?|dinner|supper|others?)\b|\b(stop|that'?s it|that is it|end of (?:breakfast|lunch|dinner|snacks?|others?))\b(?:\s+(?:listening|dictating|dictation))?/g;
 function vSplitMeals(t) {
   const segs = []; let mode = null, last = 0, m;
   const push = txt => { if (txt.trim()) segs.push({ slot: mode, text: txt }); };
@@ -3826,7 +3891,7 @@ function vSplitMeals(t) {
     } else { push(before); mode = null; }
   }
   push(t.slice(last));
-  segs.open = mode !== null;
+  segs.open = mode !== null; segs.slot = mode;
   return segs;
 }
 const V_FILL = new Set('had have has ate eat eaten eating i ive took a an the some of my for with plus also then in to add put morning afternoon night tonight todays like around about little bit small big plate plates bowl bowls katori katoris piece pieces cup cups glass glasses serving servings portion and'.split(' '));
@@ -4051,7 +4116,7 @@ const vDictBtn = sel => `<button class="btn sm vdict" type="button" data-vo="dic
 /* ---------- the voice console ---------- */
 let VC = { plan: null, said: '' };
 function vcHTML() {
-  return `<div class="vphead"><b>${ico('mic', 'sm')} Voice console</b><span class="muted vhint">Try: water 3 glasses. Meals: "breakfast poha idli, lunch dal rice, stop". "Journal" starts and stops a note. "Action buy milk next call mom action" adds tasks; "buy milk done" ticks one. "Apply" applies. Shortcut: V.</span><button class="iconbtn" type="button" data-vo="vclose" aria-label="Close voice console">${ico('close')}</button></div>
+  return `<div class="vphead"><b>${ico('mic', 'sm')} Voice console</b><span class="vmodechip" id="v-mode" data-m=""></span><span class="muted vhint">Try: water 3 glasses. Meals: "breakfast poha idli, lunch dal rice, stop". "Journal" starts and stops a note. "Action buy milk next call mom action" adds tasks; "buy milk done" ticks one. "Apply" applies. Shortcut: V.</span><button class="iconbtn" type="button" data-vo="vclose" aria-label="Close voice console">${ico('close')}</button></div>
   <div class="vbody"><div class="vleft"><div class="vrow"><button class="vmic" id="v-mic" type="button" data-vo="mic" aria-pressed="false" aria-label="Start listening">${ico('mic')}</button>
       <div class="vside"><select id="v-lang" aria-label="Language">${VLANGS.map(([c, n]) => `<option value="${c}"${c === VCFG.lang ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="muted" id="v-state">${SR ? 'Tap the mic and speak' : 'Voice is not supported in this browser. You can type below.'}</span></div></div>
     <textarea id="v-text" rows="6" placeholder="What you say appears here. You can also type or fix it." aria-label="What you said"></textarea></div>
@@ -4090,15 +4155,22 @@ function vcRefresh() {
   if (VC.plan && VC.said === box.value) return;
   VC.plan = plan; VC.said = box.value; vcRender();
 }
+function vcMode(p) {
+  const c = $('#v-mode'); if (!c) return;
+  const m = !p ? '' : p.jOpen ? 'journal' : p.tOpen ? 'action' : p.mOpen ? 'meal' : '';
+  c.dataset.m = m;
+  c.textContent = m === 'journal' ? 'Journal is ON · say "journal" to stop' : m === 'action' ? 'Action list is ON · say "action" to stop' : m === 'meal' ? `${slotName(p.mSlot)} is ON · say "stop" or "${slotName(p.mSlot).toLowerCase()} over"` : 'Ready · any command';
+}
 function vcRender() {
   const p = VC.plan, el = $('#v-plan'); if (!el) return;
+  vcMode(p && p.said ? p : null);
   if (!p || !p.said) { el.innerHTML = ''; vcBtn(); return; }
   const rows = p.items.map((it, i) => (it.kind === 'todo' || it.kind === 'tdone') ? `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">${ico(it.kind === 'todo' ? 'todos' : 'check', 'sm')} <b>${esc(it.text)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span></label>` : it.kind === 'food' ? `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">🍽 <b>${esc(it.name)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span><span class="vctl"><input type="number" class="vamt" data-vo="fq" data-i="${i}" value="${it.q}" step="0.5" min="0.25" max="20" aria-label="Servings of ${esc(it.name)}" title="Servings">${it.known ? '' : `<input type="number" class="vamt" data-vo="fkcal" data-i="${i}" value="${esc(it.kcalIn)}" placeholder="kcal" min="0" aria-label="Calories for ${esc(it.name)}" title="Calories for the amount shown, optional">`}</span></label>` : `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">${esc(it.h.icon)} <b>${esc(it.h.name)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span>${['add', 'sub', 'set'].includes(it.kind) ? `<input type="number" class="vamt" data-vo="amt" data-i="${i}" value="${it.amt}" step="any" min="0" aria-label="Amount for ${esc(it.h.name)}">` : ''}</label>`).join('');
   const hasJ = p.journal || p.title || p.mood;
   const jrow = hasJ ? `<label class="vitem vj"><input type="checkbox" data-vo="jchk" ${p.jOn === false ? '' : 'checked'}><span class="vname">${ico('journal', 'sm')} <b>Journal</b></span><span class="vdesc muted">${[p.mood ? 'Mood: ' + MOODS[p.mood - 1] : '', p.title ? 'Title: ' + esc(p.title) : '', p.journal ? '"' + esc(p.journal.length > 140 ? p.journal.slice(0, 140) + '...' : p.journal) + '"' : ''].filter(Boolean).join(' · ')}</span></label>` : '';
   const unk = p.unknown.length ? `<p class="muted vunk">I did not find a habit for: ${p.unknown.map(u => '"' + esc(u) + '"').join(', ')}. Check the spelling of the habit name, or edit the text above.</p>` : '';
   const when = `<p class="muted vwhen">For ${esc(fmtFull(p.date))}${p.date !== todayStr() && !p.dateOverride ? ' (the day selected on Today)' : ''}</p>`;
-  const tmode = p.tOpen ? '<p class="vjmode">Action mode is on: say a task, then "next" for the next one. Say "action" again, or "task addition completed", when you are finished. Nothing else is listened for until then.</p>' : (p.mOpen ? '<p class="vjmode">Meal mode is on: say foods, or another meal word to switch. Say "stop" to finish. Nothing else is listened for until then.</p>' : '');
+  const tmode = p.tOpen ? '<p class="vjmode">Action mode is on: say a task, then "next" for the next one. Say "action" again, or "task addition completed", when you are finished. Nothing else is listened for until then.</p>' : (p.mOpen ? '<p class="vjmode">' + esc(slotName(p.mSlot)) + ' is on: say foods, or another meal word to switch. Say "stop" or "' + esc(slotName(p.mSlot).toLowerCase()) + ' over" to finish. Nothing else is listened for until then.</p>' : '');
   const jm = tmode + (p.jOpen ? '<p class="vjmode">Journal mode is on: everything you say now goes to the journal. Only "journal" is listened for, to turn it off.</p>' : '');
   el.innerHTML = jm + ((rows || jrow) ? when + `<div class="vlist">${rows}${jrow}</div>` + unk : unk || '<p class="muted vunk">Nothing recognised yet.</p>');
   vcBtn();
@@ -4586,6 +4658,248 @@ document.addEventListener('click', e => {
 </script>
 <script>
 'use strict';
+/* ============ Tally: important dates (countdowns with a pencil cross), reminders, start-up tune ============ */
+
+/* ---------- sound ---------- */
+let AC = null;
+function acx() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch (e) { return null; } }
+function playNotes(notes, vol = 0.09, type = 'sine') {
+  const a = acx(); if (!a || a.state !== 'running') return false;
+  let t = a.currentTime + 0.02;
+  notes.forEach(([f, d]) => { if (f > 0) { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); } t += d * 0.8; });
+  return true;
+}
+const playTune = () => playNotes([[523.25, 0.28], [659.25, 0.28], [783.99, 0.28], [1046.5, 0.6]], 0.08);
+/* reminder tunes: each sounds different so you know what it is about without looking */
+const TUNES = {
+  chime: { name: 'Chime', n: [[880, 0.22], [1174.7, 0.22], [880, 0.22], [1174.7, 0.5]], v: 0.14, w: 'sine' },
+  bell: { name: 'Bell', n: [[659.25, 0.7], [523.25, 1.1]], v: 0.16, w: 'triangle' },
+  beep: { name: 'Digital beeps', n: [[1250, 0.1], [0, 0.08], [1250, 0.1], [0, 0.08], [1250, 0.1], [0, 0.08], [1250, 0.18]], v: 0.07, w: 'square' },
+  rise: { name: 'Rising notes', n: [[440, 0.18], [554.4, 0.18], [659.25, 0.18], [880, 0.18], [1108.7, 0.5]], v: 0.13, w: 'triangle' },
+  urgent: { name: 'Urgent alarm', n: [[988, 0.2], [740, 0.2], [988, 0.2], [740, 0.2], [988, 0.2], [740, 0.35]], v: 0.07, w: 'sawtooth' }
+};
+const tuneLen = id => CUST[id] ? Math.min((CUST[id].dur || 4), 12) * 1000 : TUNES[id] ? TUNES[id].n.reduce((s, x) => s + x[1] * 800, 300) : 1500;
+let CUST = {}, CA = null;
+function playCustom(id) {
+  const c = CUST[id]; if (!c) return false;
+  try { if (CA) CA.pause(); const a = new Audio(c.url); CA = a; a.play().catch(() => { /* blocked until you tap the page */ }); setTimeout(() => { if (CA === a) a.pause(); }, 12000); return true; } catch (e) { return false; }
+}
+function playTone(id) { if (CUST[id]) return playCustom(id); const x = TUNES[id] || TUNES.chime; return playNotes(x.n, x.v, x.w); }
+const playChime = () => playTone('chime');
+const tuneOpts = sel => Object.entries(TUNES).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${v.name}</option>`).join('') + Object.values(CUST).map(c => `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>My tune: ${esc(c.name)}</option>`).join('');
+const tuneName = id => CUST[id] ? 'My tune: ' + CUST[id].name : (TUNES[id] || TUNES.chime).name;
+/* your own tunes live in this browser only (IndexedDB), up to 3 files */
+const sdb = () => new Promise((res, rej) => { const r = indexedDB.open('tally-sounds', 1); r.onupgradeneeded = () => r.result.createObjectStore('s', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+function addCust(x) { CUST[x.id] = { id: x.id, name: x.name, url: URL.createObjectURL(x.blob), dur: x.dur || 0 }; }
+async function loadCust() { try { const db = await sdb(); const all = await new Promise(res => { const q = db.transaction('s').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); all.forEach(addCust); if (all.length && UI.view === 'prefs') render(); } catch (e) { /* no storage */ } }
+loadCust();
+async function saveCust(file) {
+  if (!file || !/^audio\//.test(file.type || 'audio/')) { toast('Choose an audio file (mp3, m4a, wav, ogg).'); return; }
+  if (Object.keys(CUST).length >= 3) { toast('You can keep up to 3 of your own tunes. Remove one first.'); return; }
+  if (file.size > 4 * 1024 * 1024) { toast('That file is over 4 MB. Choose a shorter clip.'); return; }
+  const url = URL.createObjectURL(file), dur = await new Promise(res => { const a = new Audio(url); a.onloadedmetadata = () => res(a.duration); a.onerror = () => res(-1); setTimeout(() => res(0), 4000); });
+  if (dur < 0) { URL.revokeObjectURL(url); toast('I could not read that audio file.'); return; }
+  const x = { id: 'c-' + uid(), name: file.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'My tune', blob: file, dur: isFinite(dur) && dur > 0 ? dur : 5 };
+  try { const db = await sdb(); await new Promise((res, rej) => { const q = db.transaction('s', 'readwrite').objectStore('s').put(x); q.onsuccess = res; q.onerror = () => rej(q.error); }); } catch (e) { URL.revokeObjectURL(url); toast('This browser would not store the file.'); return; }
+  URL.revokeObjectURL(url); addCust(x); toast('Added "' + x.name + '". Pick it in any reminder.'); render();
+}
+async function delCust(id) { try { const db = await sdb(); db.transaction('s', 'readwrite').objectStore('s').delete(id); } catch (e) { /* ignore */ } if (CUST[id]) { URL.revokeObjectURL(CUST[id].url); delete CUST[id]; } render(); }
+let TUNED = false;
+function tuneOnce() {
+  if (TUNED || S.settings.tune === false) return;
+  if (playTune()) TUNED = true;
+}
+/* try to play the welcome tune the moment the page renders. Some browsers only allow sound after a tap or key press;
+   if so, it plays on the very first one instead. */
+(function () {
+  const a = acx(); if (a) a.onstatechange = () => { if (a.state === 'running') tuneOnce(); };
+  [0, 150, 500, 1200, 2500].forEach(ms => setTimeout(tuneOnce, ms));
+  ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (!TUNED) { acx(); setTimeout(tuneOnce, 40); } }, { passive: true }));
+})();
+
+/* ---------- ringing: repeats until answered ---------- */
+let RING = false, RTM = [];
+function ringStop() { RTM.forEach(clearTimeout); RTM = []; RING = false; if (CA) CA.pause(); }
+function ringCycle() {
+  RTM.forEach(clearTimeout); RTM = [];
+  const items = [...document.querySelectorAll('#remnow .remitem')];
+  if (!items.length || S.settings.ringloop === false) { ringStop(); return; }
+  acx(); let off = 0;
+  [...new Set(items.map(i => i.dataset.tune || 'chime'))].forEach(id => { const o = off; RTM.push(setTimeout(() => playTone(id), o)); off += tuneLen(id) + 500; });
+  RTM.push(setTimeout(ringCycle, Math.max(2600, off + 700)));
+}
+function ringCheck() {
+  const on = document.querySelectorAll('#remnow .remitem').length > 0 && S.settings.ringloop !== false;
+  if (on) { RING = true; ringCycle(); } else if (RING) ringStop();
+}
+
+/* ---------- important dates ---------- */
+const evList = () => (S.settings.events || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+const evOn = d => (S.settings.events || []).filter(e => e.date === d);
+function evSave(list) { S.settings.events = list; touchS(); commit({ noAch: true }); }
+function leftTxt(date) {
+  const n = daysBetween(todayStr(), date);
+  return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 ? `${n} days left` : n === -1 ? 'Yesterday' : `${-n} days ago`;
+}
+/* a hand-drawn pencil cross over the calendar square */
+function evMark(d) {
+  if (!evOn(d).length) return '';
+  const j = (parseInt(d.slice(8), 10) * 7) % 5 - 2;
+  return `<svg class="pcross" viewBox="0 0 40 40" aria-hidden="true"><path d="M${8 + j} ${7 - j / 2} C16 15 24 25 ${33 - j} ${34 + j / 2}"/><path d="M${33 - j / 2} ${6 + j} C25 14 16 26 ${7 + j} ${33 - j}"/><path class="s" d="M${9} ${20 + j} C16 ${18 + j} 24 ${22 - j} 31 ${20}" /></svg>`;
+}
+function countdownCard(d) {
+  const t = todayStr(), on = evOn(d), up = evList().filter(e => e.date >= t).slice(0, 4);
+  if (!on.length && !up.length) return '';
+  const sig = on.length ? `<div class="evsig card"><b>${esc(fmtShort(d))} is marked</b>${on.map(e => `<div class="evrow"><span class="evx">✕</span><div><b>${esc(e.title)}</b>${e.note ? `<div class="muted">${esc(e.note)}</div>` : ''}</div><span class="evleft">${leftTxt(e.date)}</span></div>`).join('')}</div>` : '';
+  const cd = up.length ? `<div class="card evcard"><div class="tdhead"><h3>Countdown</h3><button class="btn sm" type="button" data-act="nav" data-v="calendar">Manage dates</button></div><div class="evgrid">${up.map(e => { const n = daysBetween(t, e.date); return `<button type="button" class="evtile${n === 0 ? ' now' : ''}" data-act="seldate" data-d="${e.date}"><span class="evnum">${n === 0 ? '✓' : n}</span><span class="evlbl"><b>${esc(e.title)}</b><small>${n === 0 ? 'Today' : n === 1 ? 'day left · tomorrow' : 'days left'} · ${esc(fmtShort(e.date))}</small></span></button>`; }).join('')}</div></div>` : '';
+  return `<div style="margin:14px 0">${sig}${cd}</div>`;
+}
+function eventsCard() {
+  const t = todayStr(), list = evList(), up = list.filter(e => e.date >= t), past = list.filter(e => e.date < t).reverse();
+  const row = e => `<li class="evli"><span class="evx">✕</span><div class="evtxt"><b>${esc(e.title)}</b><small class="muted">${esc(fmtFull(e.date))}${e.note ? ' · ' + esc(e.note) : ''}</small></div><span class="evleft">${leftTxt(e.date)}</span><button type="button" class="iconbtn" data-pl="evdel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ico('close', 'sm')}</button></li>`;
+  return `<div class="card" id="evcard"><div class="pagehead" style="margin-bottom:10px"><div><h3>Important dates</h3><p class="sub" style="margin:0">Something coming up, like an exam? Mark it. It gets a pencil cross on the calendar and a countdown on Today.</p></div></div>
+  <form class="evform" data-pl="evadd" autocomplete="off"><input name="title" maxlength="80" placeholder="What is it? e.g. CCEE exam" aria-label="Title" required><input type="date" name="date" value="${UI.sel > t ? UI.sel : t}" aria-label="Date" required><input name="note" maxlength="120" placeholder="Why it matters (optional)" aria-label="Note"><button class="btn primary" type="submit">Mark date</button></form>
+  ${up.length ? `<ul class="evul">${up.map(row).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No upcoming dates yet.</p>'}
+  ${past.length ? `<details class="more" style="margin-top:10px"><summary>Past dates (${past.length})</summary><ul class="evul">${past.map(row).join('')}</ul></details>` : ''}</div>`;
+}
+
+/* ---------- reminders ---------- */
+const remList = () => S.settings.rem || [];
+const TIMERS_KEY = 'tally.timers';
+const tmGet = () => { try { return JSON.parse(localStorage.getItem(TIMERS_KEY) || '[]'); } catch (e) { return []; } };
+const tmSet = l => { try { localStorage.setItem(TIMERS_KEY, JSON.stringify(l)); } catch (e) { /* ignore */ } };
+const hhmm = s => { const [h, m] = s.split(':').map(Number), ap = h >= 12 ? 'pm' : 'am'; return `${h % 12 || 12}:${pad(m)} ${ap}`; };
+const DAYS7 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function remindCard() {
+  const rem = remList(), tm = tmGet().sort((a, b) => a.at - b.at), perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const calUrl = r => { const t = todayStr().replace(/-/g, ''), [h, m] = r.time.split(':'), tot = (Number(h) * 60 + Number(m) + 10) % 1440, e = pad(Math.floor(tot / 60)) + pad(tot % 60); return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(r.title)}&dates=${t}T${h}${m}00/${t}T${e}00&recur=${encodeURIComponent('RRULE:FREQ=' + ((r.days || []).length && r.days.length < 7 ? 'WEEKLY;BYDAY=' + r.days.map(i => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][i]).join(',') : 'DAILY'))}`; };
+  const li = r => `<li class="evli"><label class="switch" title="On or off"><input type="checkbox" data-pl="remtog" data-id="${r.id}" ${r.on !== false ? 'checked' : ''}></label><div class="evtxt"><b>${esc(r.title)}</b><small class="muted">${tuneName(r.tune || 'chime')} · ${hhmm(r.time)}${r.every ? ' → ' + hhmm(r.until || '22:00') + ', every ' + r.every + ' min' : ''} · ${!(r.days || []).length || r.days.length === 7 ? 'every day' : r.days.map(i => DAYS7[i]).join(', ')}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${calUrl(r)}" title="Adds it to Google Calendar so your phone alerts you even when Tally is closed">Phone alert</a><button type="button" class="iconbtn" data-pl="remdel" data-id="${r.id}" aria-label="Delete reminder">${ico('close', 'sm')}</button></li>`;
+  return `<div class="card" id="remcard"><h3>Reminders and sound</h3>
+  <p class="sub">Reminders ring with a chime, a banner and, if you allow it, a system notification. <b>They only fire while Tally is open</b> in a browser tab or installed app, because a web page cannot wake itself when closed. For a reminder that also works when Tally is closed, tap <b>Phone alert</b> on it: that adds it to Google Calendar, which notifies you on its own.</p>
+  <div class="srow"><div><b>Notifications</b><small>${perm === 'granted' ? 'Allowed. You will see a system notification.' : perm === 'denied' ? 'Blocked in this browser. Allow notifications for this site in the address bar settings.' : perm === 'unsupported' ? 'Not supported here. The chime and banner still work.' : 'Not allowed yet. Allow them so reminders show even when you are on another tab.'}</small></div>${perm === 'default' ? '<button class="btn sm" type="button" data-pl="perm">Allow</button>' : ''}</div>
+  <label class="srow" style="cursor:pointer"><div><b>Start-up tune</b><small>A welcome tune as soon as Tally opens. If your browser blocks sound until you touch the page, it plays on your first tap or key press.</small></div><input type="checkbox" data-pl="tune" ${S.settings.tune !== false ? 'checked' : ''}></label>
+  <label class="srow" style="cursor:pointer"><div><b>Keep ringing until I answer</b><small>The reminder sound repeats until you press OK or Snooze. Turn off for a single chime.</small></div><input type="checkbox" data-pl="ringloop" ${S.settings.ringloop !== false ? 'checked' : ''}></label>
+  <div class="tools" style="margin:6px 0 12px"><button class="btn sm" type="button" data-pl="tryTune">Play tune</button><button class="btn sm" type="button" data-pl="tryChime">Play reminder sound</button></div>
+  <h4 style="margin:14px 0 6px">Reminder tunes</h4>
+  <p class="sub" style="margin:0 0 6px">Give each reminder its own tune (pick it in the reminder form) so you know what it is for by ear. Built in: ${Object.values(TUNES).map(x => x.name).join(', ')}. You can also add your own sound.</p>
+  <ul class="evul">${Object.values(CUST).map(c => `<li class="evli"><div class="evtxt"><b>${esc(c.name)}</b><small class="muted">Your tune · ${Math.round(c.dur)} s${c.dur > 12 ? ' (first 12 s play)' : ''}</small></div><button type="button" class="btn sm" data-pl="tunetry2" data-id="${c.id}">Play</button><button type="button" class="iconbtn" data-pl="tunedel" data-id="${c.id}" aria-label="Remove tune">${ico('close', 'sm')}</button></li>`).join('')}</ul>
+  <label class="btn sm" style="cursor:pointer;display:inline-flex;margin-top:6px">Add my own tune<input type="file" accept="audio/*" data-pl="tunefile" hidden></label> <small class="muted">mp3, m4a, wav or ogg, up to 4 MB, up to 3 tunes. Stored on this device only, so add it again on another device.</small>
+  <h4 style="margin:14px 0 6px">Remind me in a few minutes</h4>
+  <form class="evform" data-pl="tmadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Drink water" value="Drink water" aria-label="What to remind"><input name="min" type="number" min="1" max="720" value="3" style="width:90px" aria-label="Minutes"><span class="muted" style="align-self:center">minutes</span><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min (optional)</span><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button><button class="btn primary" type="submit">Start</button></form>
+  ${tm.length ? `<ul class="evul">${tm.map(x => `<li class="evli"><div class="evtxt"><b>${esc(x.title)}</b><small class="muted">next at ${new Date(x.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${x.every ? ' · repeats every ' + x.every + ' min' : ''}</small></div><button type="button" class="iconbtn" data-pl="tmdel" data-id="${x.id}" aria-label="Cancel">${ico('close', 'sm')}</button></li>`).join('')}</ul>` : ''}
+  <h4 style="margin:16px 0 6px">Habit reminders</h4>
+  <p class="sub" style="margin:0 0 6px">Set these inside each habit (Edit habit, Remind me). They ring with the same repeating tune and offer Mark done, Snooze, Stop sound and Stop for today.</p>
+  ${S.habits.filter(h => !h.sample).length ? `<ul class="evul">${S.habits.filter(h => !h.sample).sort((a, b) => a.order - b.order).map(h => `<li class="evli">${h.rem ? `<label class="switch" title="On or off"><input type="checkbox" data-pl="hremtog" data-id="${h.id}" ${h.rem.on ? 'checked' : ''}></label>` : '<span style="width:38px"></span>'}<div class="evtxt"><b>${esc(h.icon + ' ' + h.name)}</b><small class="muted">${h.rem ? remText(h.rem) : 'No reminder'}</small></div><button type="button" class="btn sm" data-pl="habedit" data-id="${h.id}">${h.rem ? 'Edit' : 'Add reminder'}</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Add a habit first, then give it a reminder.</p>'}
+  <h4 style="margin:16px 0 6px">Daily reminders</h4>
+  <form class="evform" data-pl="remadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Take a walk" aria-label="What to remind" required><input type="time" name="time" value="18:00" aria-label="Time" required><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min</span><span class="muted" style="align-self:center">until</span><input type="time" name="until" value="22:00" aria-label="Repeat until"><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button>
+   <div class="dchips" role="group" aria-label="Days">${DAYS7.map((n, i) => `<label><input type="checkbox" name="d${i}" checked><span>${n[0]}<small>${n.slice(1)}</small></span></label>`).join('')}</div><button class="btn primary" type="submit">Add</button></form>
+  ${rem.length ? `<ul class="evul">${rem.map(li).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No daily reminders yet.</p>'}</div>`;
+}
+
+/* ---------- habit reminders ---------- */
+function remFormVis() {
+  const on = document.getElementById('f-rem-on'); if (!on) return;
+  const box = document.getElementById('f-rem-box'), mode = document.getElementById('f-rem-mode').value;
+  box.style.display = on.checked ? 'grid' : 'none';
+  document.getElementById('f-rem-t').style.display = mode === 'time' ? '' : 'none';
+  document.getElementById('f-rem-e').style.display = mode === 'every' ? '' : 'none';
+}
+function remFromForm() {
+  const on = document.getElementById('f-rem-on'); if (!on) return null;
+  return { on: on.checked, mode: document.getElementById('f-rem-mode').value, time: document.getElementById('f-rem-time').value || '18:00', tune: document.getElementById('f-rem-tune').value || 'chime', every: Math.max(1, Math.min(720, Math.floor(Number(document.getElementById('f-rem-every').value) || 60))), from: document.getElementById('f-rem-from').value || '09:00', until: document.getElementById('f-rem-until').value || '21:00' };
+}
+document.addEventListener('change', e => { if (e.target && (e.target.id === 'f-rem-on' || e.target.id === 'f-rem-mode')) remFormVis(); });
+const remText = r => !r ? '' : r.mode === 'every' ? `every ${r.every} min, ${hhmm(r.from)} to ${hhmm(r.until)}` : `at ${hhmm(r.time)}`;
+function habitDone(h, d) { return isDone(h, d) || skipped(h, d); }
+function markHabitDone(id) {
+  const h = S.habits.find(x => x.id === id); if (!h) return; const d = todayStr(), was = dayStat(d).pct;
+  if (skipped(h, d)) delete h.log[d]; h.log[d] = tgt(h); touchH(h); afterLog(h, d, was ?? 0); toast(`${h.name} marked done.`);
+}
+function habitRemTick(now, key, mins) {
+  let changed = false;
+  S.habits.forEach(h => {
+    const r = h.rem; if (!r || !r.on || h.sample) return;
+    if (!sched(h, key) || habitDone(h, key)) { const it = document.querySelector(`#remnow .remitem[data-id="h-${h.id}"]`); if (it && habitDone(h, key)) { it.remove(); ringCheck(); } return; }
+    const fk = 'h-' + h.id + key; if (REMFIRED[fk + 'stop']) return;
+    if (r.mode === 'every') {
+      const [fh, fm] = (r.from || '09:00').split(':').map(Number), [uh, um] = (r.until || '21:00').split(':').map(Number), last = REMFIRED[fk] || 0;
+      if (mins >= fh * 60 + fm && mins <= uh * 60 + um && Date.now() - last >= (r.every || 60) * 60000 - 1000) { REMFIRED[fk] = Date.now(); changed = true; remFire(h.icon + ' ' + h.name, 'h-' + h.id, h.id, r.tune); }
+    } else { const [th, tm2] = (r.time || '18:00').split(':').map(Number), tgtm = th * 60 + tm2; if (mins >= tgtm && mins - tgtm <= 5 && !REMFIRED[fk]) { REMFIRED[fk] = 1; changed = true; remFire(h.icon + ' ' + h.name, 'h-' + h.id, h.id, r.tune); } }
+  });
+  return changed;
+}
+
+let REMFIRED = {};
+try { REMFIRED = JSON.parse(localStorage.getItem('tally.remfired') || '{}'); } catch (e) { REMFIRED = {}; }
+function remFire(title, id, hid, tune) {
+  let b = document.getElementById('remnow');
+  if (!b) { b = document.createElement('div'); b.id = 'remnow'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+  if ([...b.querySelectorAll('.remitem')].some(x => x.dataset.id === id)) return;
+  const item = document.createElement('div'); item.className = 'remitem'; item.dataset.id = id;
+  item.innerHTML = hid ? `<span class="evx">!</span><b></b><div class="rbtns"><button class="btn sm primary" type="button" data-pl="hdone">Mark done</button><button class="btn sm" type="button" data-pl="snooze">Snooze 5 min</button><button class="btn sm" type="button" data-pl="okrem">Stop sound</button><button class="btn sm" type="button" data-pl="hstop">Stop for today</button></div>` : `<span class="evx">!</span><b></b><button class="btn sm" type="button" data-pl="snooze">Snooze 5 min</button><button class="btn sm primary" type="button" data-pl="okrem">OK</button>`;
+  if (hid) item.dataset.hid = hid;
+  item.querySelector('b').textContent = title; item.dataset.title = title; item.dataset.tune = tune || 'chime'; b.appendChild(item); if (S.settings.ringloop === false) playTone(item.dataset.tune); else ringCheck();
+  try { if ('Notification' in window && Notification.permission === 'granted') { const o = { body: 'Tally reminder', tag: 'tally-' + id, icon: 'icon-192.png', requireInteraction: true }; if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, o)).catch(() => new Notification(title, o)); else new Notification(title, o); } } catch (e) { /* ignore */ }
+  const base = document.title; let n = 0; const iv = setInterval(() => { document.title = (n++ % 2 ? '' : '🔔 ') + title; if (!document.getElementById('remnow') || !document.getElementById('remnow').children.length || n > 40) { clearInterval(iv); document.title = base; } }, 900);
+}
+function remTick() {
+  const now = new Date(), key = todayStr(now), mins = now.getHours() * 60 + now.getMinutes(), dow = (now.getDay() + 6) % 7;
+  let changed = habitRemTick(now, key, mins);
+  remList().forEach(r => {
+    if (r.on === false) return; const days = r.days || []; if (days.length && days.length < 7 && !days.includes(dow)) return;
+    const [h, m] = r.time.split(':').map(Number), tgt = h * 60 + m, fk = r.id + key;
+    if (r.every) {
+      const [uh, um] = (r.until || '22:00').split(':').map(Number), end = uh * 60 + um, last = REMFIRED[fk] || 0;
+      if (mins >= tgt && mins <= end && Date.now() - last >= r.every * 60000 - 1000) { REMFIRED[fk] = Date.now(); changed = true; remFire(r.title, r.id, undefined, r.tune); }
+    } else if (mins >= tgt && mins - tgt <= 5 && !REMFIRED[fk]) { REMFIRED[fk] = 1; changed = true; remFire(r.title, r.id, undefined, r.tune); }
+  });
+  if (changed) { Object.keys(REMFIRED).forEach(k => { if (!k.includes(key)) delete REMFIRED[k]; }); try { localStorage.setItem('tally.remfired', JSON.stringify(REMFIRED)); } catch (e) { /* ignore */ } }
+  const tm = tmGet(), due = tm.filter(x => x.at <= Date.now());
+  if (due.length) {
+    tmSet(tm.filter(x => x.at > Date.now()).concat(due.filter(x => x.every).map(x => { const ev = x.every * 60000; return { ...x, at: x.at + Math.ceil((Date.now() + 1 - x.at) / ev) * ev }; })));
+    due.forEach(x => { const hh = x.hid && S.habits.find(h => h.id === x.hid); if (x.hid && (!hh || habitDone(hh, todayStr()))) return; remFire(x.title, x.id, x.hid, x.tune); }); if (UI.view === 'prefs') render();
+  }
+}
+setInterval(remTick, 5000); setTimeout(remTick, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) remTick(); });
+
+/* ---------- events ---------- */
+document.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('form[data-pl]'); if (!f) return; e.preventDefault();
+  const fd = new FormData(f), k = f.dataset.pl;
+  if (k === 'evadd') { const title = String(fd.get('title') || '').trim(), date = String(fd.get('date') || ''); if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; evSave([...(S.settings.events || []), { id: uid(), title: title.slice(0, 80), date, note: String(fd.get('note') || '').trim().slice(0, 120) }]); toast(`Marked ${fmtShort(date)}.`); }
+  else if (k === 'remadd') { const title = String(fd.get('title') || '').trim(); if (!title) return; const days = DAYS7.map((_, i) => fd.get('d' + i) ? i : -1).filter(i => i >= 0); if (!days.length) { toast('Pick at least one day.'); return; } if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => render()); S.settings.rem = [...remList(), { id: uid(), title: title.slice(0, 80), time: String(fd.get('time') || '18:00'), days: days.length === 7 ? [] : days, on: true, tune: String(fd.get('tune') || 'chime'), ...(Number(fd.get('every')) > 0 ? { every: Math.min(720, Math.floor(Number(fd.get('every')))), until: String(fd.get('until') || '22:00') } : {}) }]; touchS(); commit({ noAch: true }); acx(); }
+  else if (k === 'tmadd') { const min = Math.max(1, Math.min(720, Number(fd.get('min')) || 3)), title = String(fd.get('title') || 'Reminder').trim() || 'Reminder'; const ev = Number(fd.get('every')) > 0 ? Math.min(720, Math.floor(Number(fd.get('every')))) : 0; tmSet([...tmGet(), { id: uid(), title, tune: String(fd.get('tune') || 'chime'), at: Date.now() + min * 60000, ...(ev ? { every: ev } : {}) }]); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); acx(); toast(`I will remind you in ${min} ${min === 1 ? 'minute' : 'minutes'}${ev ? ', then every ' + ev + ' min' : ''}, while Tally is open.`); render(); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-pl]'); if (!b || b.tagName === 'FORM') return; const k = b.dataset.pl;
+  if (k === 'evdel') evSave((S.settings.events || []).filter(x => x.id !== b.dataset.id));
+  else if (k === 'remdel') { S.settings.rem = remList().filter(x => x.id !== b.dataset.id); touchS(); commit({ noAch: true }); }
+  else if (k === 'tmdel') { tmSet(tmGet().filter(x => x.id !== b.dataset.id)); render(); }
+  else if (k === 'perm') { if ('Notification' in window) Notification.requestPermission().then(() => render()); }
+  else if (k === 'tryTune') { acx(); setTimeout(() => { if (!playTune()) toast('Your browser is blocking sound. Tap anywhere on the page and try again.'); }, 60); }
+  else if (k === 'tryChime') { acx(); setTimeout(() => { if (!playChime()) toast('Your browser is blocking sound. Tap anywhere on the page and try again.'); }, 60); }
+  else if (k === 'hdone') { const it = b.closest('.remitem'); if (it) { markHabitDone(it.dataset.hid); it.remove(); ringCheck(); } }
+  else if (k === 'hstop') { const it = b.closest('.remitem'); if (it) { REMFIRED['h-' + it.dataset.hid + todayStr() + 'stop'] = 1; try { localStorage.setItem('tally.remfired', JSON.stringify(REMFIRED)); } catch (e) { /* ignore */ } it.remove(); ringCheck(); toast('No more reminders for this habit today.'); } }
+  else if (k === 'habedit') { openHabitForm(b.dataset.id); }
+  else if (k === 'tunetry') { const s = (b.closest('form') || document).querySelector('select[name=tune],#f-rem-tune'); acx(); setTimeout(() => { if (!playTone(s ? s.value : 'chime')) toast('Your browser is blocking sound. Tap anywhere on the page and try again.'); }, 60); }
+  else if (k === 'tunetry2') { acx(); setTimeout(() => playTone(b.dataset.id), 60); }
+  else if (k === 'tunedel') delCust(b.dataset.id)
+  else if (k === 'okrem') { const it = b.closest('.remitem'); if (it) it.remove(); ringCheck(); }
+  else if (k === 'snooze') { const it = b.closest('.remitem'); if (it) { tmSet([...tmGet(), { id: it.dataset.hid ? 'h-' + it.dataset.hid : uid(), hid: it.dataset.hid || undefined, tune: it.dataset.tune, title: it.dataset.title, at: Date.now() + 5 * 60000 }]); it.remove(); ringCheck(); toast('Snoozed for 5 minutes.'); } }
+});
+document.addEventListener('change', e => {
+  const b = e.target.closest && e.target.closest('[data-pl]'); if (!b) return; const k = b.dataset.pl;
+  if (k === 'hremtog') { const h = S.habits.find(x => x.id === b.dataset.id); if (h && h.rem) { h.rem.on = b.checked; touchH(h); commit({ noAch: true }); } }
+  else if (k === 'remtog') { const r = remList().find(x => x.id === b.dataset.id); if (r) { r.on = b.checked; touchS(); commit({ noAch: true }); } }
+  else if (k === 'ringloop') { S.settings.ringloop = b.checked; touchS(); commit({ noAch: true }); ringCheck(); }
+  else if (k === 'tunefile') { const f = e.target.files && e.target.files[0]; e.target.value = ''; saveCust(f); }
+  else if (k === 'tune') { S.settings.tune = b.checked; touchS(); commit({ noAch: true }); }
+});
+
+</script>
+<script>
+'use strict';
 /* ============ Tally app: events, shortcuts, boot ============ */
 
 function handleFA(el) {
@@ -4638,7 +4952,8 @@ document.addEventListener('click', async e => {
     case 'theme': S.settings.theme = v; S.settings.skin = ''; touchS(); applyTheme(); commit({ noAch: true }); break;
     case 'export': openExport(v); break;
     case 'import': openImport(); break;
-    case 'addphoto': UI.phDate = d || todayStr(); { const f = $('#phfile'); if (f) f.click(); } break;
+    case 'addphoto': UI.phDate = d || todayStr(); UI.phSlot = 0; { const f = $('#phfile'); if (f) f.click(); } break;
+    case 'replacephoto': { const q = pparse(d); UI.phDate = q.d; UI.phSlot = q.s; const f = $('#phfile'); if (f) f.click(); break; }
     case 'photo': if (d) openPhoto(d); break;
     case 'savephoto': savePhotoFile(d); break;
     case 'delphoto': removePhoto(d); break;
@@ -4698,7 +5013,7 @@ document.addEventListener('change', e => {
     case 'hsort': UI.hsort = t.value; render(); break;
     case 'calhab': UI.calHabit = t.value; render(); break;
     case 'inshab': UI.insHabit = t.value; render(); break;
-    case 'phfile': { const f = t.files && t.files[0]; t.value = ''; if (f) addPhoto(f, UI.phDate || todayStr()); break; }
+    case 'phfile': { const f = t.files && t.files[0]; t.value = ''; if (f) addPhoto(f, UI.phDate || todayStr(), UI.phSlot || 0); break; }
     case 'g-client': driveSaveCfg(Object.assign(driveCfg(), { clientId: t.value.trim() })); toast('Client ID saved.'); break;
     case 'p-week': S.settings.weekStart = Number(t.value); touchS(); commit(); break;
     case 'p-goal': S.settings.goal = Number(t.value); touchS(); commit(); break;
