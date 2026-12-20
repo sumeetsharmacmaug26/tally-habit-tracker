@@ -546,6 +546,21 @@ html[data-skin] dialog::backdrop{background:rgb(0 0 0/.45);backdrop-filter:blur(
 .vitem .vctl{grid-column:3;grid-row:1/3;display:flex;gap:6px}.vitem .vctl .vamt{width:72px}
 html[data-skin=photo] body::before{background-size:cover}
 html[data-skin] :is(.rail,.card,.tile,.hrow,.hcard,.pop,.mfield,.vitem,.krow,.banner){-webkit-backdrop-filter:blur(6px) saturate(1.15);backdrop-filter:blur(6px) saturate(1.15)}
+.tdhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tdhead h3{margin:0}
+.tdbadge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.tdbadge:hover{border-color:var(--accent);color:var(--ink)}.tdbadge b{color:var(--warn);font-weight:600}.tdbadge b.ok{color:var(--good)}
+.tdlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.tditem{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface2)}
+.tdchk{width:24px;height:24px;border-radius:8px;border:2px solid var(--ink3);background:none;color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.tditem.done .tdchk{background:var(--good);border-color:var(--good)}.tditem.done .tdtxt{text-decoration:line-through;color:var(--ink3)}
+.tdtxt{flex:1;min-width:0;overflow-wrap:anywhere}.tddel{opacity:.6}.tddel:hover{opacity:1}
+.tdadd{display:flex;gap:8px;margin-top:12px;align-items:center}.tdadd input{flex:1;min-width:0}
+.tdday{margin-bottom:16px}.tdh{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}.tdh h3{margin:0;font-size:16px}.tdh .btn{margin-left:auto}
+#wallfade{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0}
+@media print{#wallfade{display:none}}
+.vpanel .vfoot{justify-content:center!important;gap:12px}.vpanel .vfoot .btn{min-width:110px}
+.vpanel .vfoot{width:100%;grid-column:1/-1;margin:0 auto}.vpanel .vhint{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpanel{grid-template-columns:minmax(0,1fr)}.vpanel>*{min-width:0}
 
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
@@ -631,8 +646,8 @@ const LINES = [
 ];
 
 /* ---------- state ---------- */
-const DEFAULT_SETTINGS = () => ({ weekStart: 1, theme: 'auto', goal: 80, name: '', confetti: true, unlocked: {}, tomb: {}, timer: null, sampleLoaded: false, skin: '', u: 0 });
-let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], cfood: [], settings: DEFAULT_SETTINGS() };
+const DEFAULT_SETTINGS = () => ({ weekStart: 1, theme: 'auto', goal: 80, name: '', confetti: true, unlocked: {}, tomb: {}, timer: null, sampleLoaded: false, skin: 'sunset', u: 0 });
+let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], cfood: [], todos: [], settings: DEFAULT_SETTINGS() };
 const memo = new Map();
 const memoed = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get(k); };
 
@@ -680,6 +695,10 @@ function normCond(c) {
   o.diagnosed = /^\d{4}-\d{2}-\d{2}$/.test(o.diagnosed) ? o.diagnosed : ''; o.end = /^\d{4}-\d{2}-\d{2}$/.test(o.end) ? o.end : '';
   return o;
 }
+function normTodo(x) {
+  const D = /^\d{4}-\d{2}-\d{2}$/;
+  return { id: String((x && x.id) || uid()), date: D.test(x && x.date) ? x.date : todayStr(), text: String((x && x.text) || '').replace(/\s+/g, ' ').trim().slice(0, 200), done: !!(x && x.done), on: D.test(x && x.on) ? x.on : '', u: Number(x && x.u) || 0 };
+}
 function normalize(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const st = Object.assign(DEFAULT_SETTINGS(), r.settings || {});
@@ -690,7 +709,8 @@ function normalize(raw) {
   const metrics = Array.isArray(r.metrics) ? r.metrics.map(normMetric) : [];
   const food = normFood(r.food), cond = Array.isArray(r.cond) ? r.cond.map(normCond) : [];
   const cfood = Array.isArray(r.cfood) ? r.cfood.map(normCfood).filter(x => x.name && x.kcal > 0) : [];
-  return { habits, journal, metrics, food, cond, cfood, settings: st };
+  const todos = Array.isArray(r.todos) ? r.todos.map(normTodo).filter(x => x.text) : [];
+  return { habits, journal, metrics, food, cond, cfood, todos, settings: st };
 }
 
 /* ---------- per-habit primitives ---------- */
@@ -847,6 +867,7 @@ function docFor(k) {
   if (k.startsWith('m-')) { const m = S.metrics.find(x => x.id === k.slice(2)); return m ? { _k: k, ...clone(m) } : null; }
   if (k.startsWith('f-')) { const f = S.food[k.slice(2)]; return f ? { _k: k, ...clone(f) } : null; }
   if (k.startsWith('k-')) { const x = (S.cfood || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
+  if (k.startsWith('t-')) { const x = (S.todos || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   if (k.startsWith('c-')) { const x = (S.cond || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   return null;
 }
@@ -868,6 +889,7 @@ async function flush() {
 const touchH = h => { h.u = Date.now(); dirty.add('h-' + h.id); };
 const touchJ = d => { if (S.journal[d]) { S.journal[d].u = Date.now(); dirty.add('j-' + d); } };
 const touchF = d => { if (S.food[d]) { S.food[d].u = Date.now(); dirty.add('f-' + d); } };
+const touchT = x => { x.u = Date.now(); dirty.add('t-' + x.id); };
 const touchK = x => { x.u = Date.now(); dirty.add('k-' + x.id); };
 const touchC = c => { c.u = Date.now(); dirty.add('c-' + c.id); };
 const touchM = m => { m.u = Date.now(); dirty.add('m-' + m.id); };
@@ -875,11 +897,11 @@ const touchS = () => { S.settings.u = Date.now(); dirty.add('settings'); };
 function tombstone(k) { S.settings.tomb[k] = Date.now(); touchS(); dirty.add(k); }
 
 function mergeRemote(docs) {
-  const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {}, k: {} };
+  const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {}, k: {}, t: {} };
   for (const d of docs) {
     const k = d && d._k; if (!k) continue;
     const { _k, ...rest } = d;
-    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest; else if (k.startsWith('k-')) rem.k[k.slice(2)] = rest;
+    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest; else if (k.startsWith('k-')) rem.k[k.slice(2)] = rest; else if (k.startsWith('t-')) rem.t[k.slice(2)] = rest;
   }
   const tomb = Object.assign({}, rem.settings && rem.settings.tomb, S.settings.tomb);
   if (rem.settings) {
@@ -944,6 +966,16 @@ function mergeRemote(docs) {
   }
   S.cfood.forEach(x => { if (!kseen.has(x.id)) dirty.add('k-' + x.id); });
   S.cfood = S.cfood.filter(x => !((tomb['k-' + x.id] || 0) > (x.u || 0)));
+  if (!S.todos) S.todos = [];
+  const tseen = new Set();
+  for (const id in rem.t) {
+    const r = normTodo(Object.assign({ id }, rem.t[id])); tseen.add(id); if (!r.text) continue;
+    if ((tomb['t-' + id] || 0) > (r.u || 0)) { dirty.add('t-' + id); continue; }
+    const i = S.todos.findIndex(x => x.id === id);
+    if (i < 0) S.todos.push(r); else if ((r.u || 0) > (S.todos[i].u || 0)) S.todos[i] = r; else if ((r.u || 0) < (S.todos[i].u || 0)) dirty.add('t-' + id);
+  }
+  S.todos.forEach(x => { if (!tseen.has(x.id)) dirty.add('t-' + x.id); });
+  S.todos = S.todos.filter(x => !((tomb['t-' + x.id] || 0) > (x.u || 0)));
   S.habits = S.habits.filter(h => !((tomb['h-' + h.id] || 0) > (h.u || 0)));
   Object.keys(S.journal).forEach(d => { if ((tomb['j-' + d] || 0) > (S.journal[d].u || 0)) delete S.journal[d]; });
 }
@@ -966,7 +998,7 @@ async function initDb() {
     } else if (!S.habits.length && !S.settings.sampleLoaded) {
       seedDemo();
     } else {
-      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); (S.metrics || []).forEach(m => dirty.add('m-' + m.id)); Object.keys(S.food || {}).forEach(d => dirty.add('f-' + d)); (S.cond || []).forEach(x => dirty.add('c-' + x.id)); (S.cfood || []).forEach(x => dirty.add('k-' + x.id)); dirty.add('settings');
+      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); (S.metrics || []).forEach(m => dirty.add('m-' + m.id)); Object.keys(S.food || {}).forEach(d => dirty.add('f-' + d)); (S.cond || []).forEach(x => dirty.add('c-' + x.id)); (S.cfood || []).forEach(x => dirty.add('k-' + x.id)); (S.todos || []).forEach(x => dirty.add('t-' + x.id)); dirty.add('settings');
     }
     lsSave(); setStatus('syncing'); await flush();
   } catch (e) {
@@ -1098,11 +1130,12 @@ function importData(text, mode) {
   const incoming = normalize(j.data || j);
   if (!incoming.habits.length && !Object.keys(incoming.journal).length && !incoming.metrics.length && !Object.keys(incoming.food).length && !incoming.cond.length) throw new Error('That file has no habits or journal entries.');
   if (mode === 'replace') {
-    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d)); (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id));
+    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d)); (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id));
     const keep = S.settings.tomb;
     S = incoming; S.settings.tomb = Object.assign({}, keep, S.settings.tomb);
-    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); }); S.metrics.forEach(m => { delete S.settings.tomb['m-' + m.id]; touchM(m); }); Object.keys(S.food).forEach(d => { delete S.settings.tomb['f-' + d]; touchF(d); }); S.cond.forEach(x => { delete S.settings.tomb['c-' + x.id]; touchC(x); }); S.cfood.forEach(x => { delete S.settings.tomb['k-' + x.id]; touchK(x); });
+    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); }); S.metrics.forEach(m => { delete S.settings.tomb['m-' + m.id]; touchM(m); }); Object.keys(S.food).forEach(d => { delete S.settings.tomb['f-' + d]; touchF(d); }); S.cond.forEach(x => { delete S.settings.tomb['c-' + x.id]; touchC(x); }); S.cfood.forEach(x => { delete S.settings.tomb['k-' + x.id]; touchK(x); }); S.todos.forEach(x => { delete S.settings.tomb['t-' + x.id]; touchT(x); });
   } else {
+    incoming.todos.forEach(x => { const i = S.todos.findIndex(y => y.id === x.id); if (i < 0) S.todos.push(x); else if ((x.u || 0) > (S.todos[i].u || 0)) S.todos[i] = x; touchT(S.todos.find(y => y.id === x.id)); });
     incoming.cfood.forEach(x => { const i = S.cfood.findIndex(y => y.id === x.id); if (i < 0) S.cfood.push(x); else if ((x.u || 0) > (S.cfood[i].u || 0)) S.cfood[i] = x; touchK(S.cfood.find(y => y.id === x.id)); });
     Object.entries(incoming.food).forEach(([d, f]) => { if (!S.food[d] || (f.u || 0) > (S.food[d].u || 0)) { S.food[d] = f; touchF(d); } });
     incoming.cond.forEach(x => { const i = S.cond.findIndex(y => y.id === x.id); if (i < 0) S.cond.push(x); else if ((x.u || 0) > (S.cond[i].u || 0)) S.cond[i] = x; touchC(S.cond.find(y => y.id === x.id)); });
@@ -1124,6 +1157,7 @@ const IC = {
   habits: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   insights: '<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>',
+  todos: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/>',
   journal: '<path d="M6 3.5h11a2 2 0 012 2V20H8a2 2 0 01-2-2z"/><path d="M6 18a2 2 0 012-2h11M10 8h5"/>',
   awards: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>',
   prefs: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
@@ -1164,7 +1198,7 @@ const IC = {
   keys: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'
 };
 const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['diary', 'Diary'], ['photos', 'Photos'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
+const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['todos', 'To-do'], ['diary', 'Diary'], ['photos', 'Photos'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
 const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), calHabit: 'all', hmHabit: 'all', range: 90, insHabit: 'all', hq: '', hcat: 'all', hsort: 'manual', harch: false, jq: '', jmood: 0, frange: 90, hrange: 90, fsel: '', fq: '', dtab: 'entries', dtq: '', dsel: '', dedit: false, menu: null, booted: false };
 let CH = [];
 const destroyCharts = () => { CH.forEach(c => { try { c.destroy(); } catch (e) { /* gone */ } }); CH = []; };
@@ -1239,7 +1273,7 @@ function render() {
   const g = agg();
   $('#lvl').innerHTML = `<div class="row"><b>Level ${g.level}</b><span class="muted">${levelName(g.level)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((g.xp - g.lo) / (g.hi - g.lo) * 100)}"><i style="width:${(g.xp - g.lo) / (g.hi - g.lo) * 100}%"></i></div><div class="row muted"><span class="mono">${g.xp} XP</span><span class="mono">next ${g.hi}</span></div>`;
   const main = $('#main');
-  const fn = { today: viewToday, habits: viewHabits, food: viewFood, health: viewHealth, calendar: viewCalendar, photos: viewPhotos, metrics: viewMetrics, report: viewReport, insights: viewInsights, journal: viewJournal, diary: viewDiary, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
+  const fn = { today: viewToday, habits: viewHabits, food: viewFood, health: viewHealth, calendar: viewCalendar, photos: viewPhotos, metrics: viewMetrics, report: viewReport, insights: viewInsights, journal: viewJournal, todos: viewTodos, diary: viewDiary, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
   const gated = (UI.view === 'journal' || UI.view === 'diary') && jLocked();
   main.innerHTML = gated ? lockScreen() : fn();
   if (UI.view === 'insights') drawInsights();
@@ -1364,7 +1398,7 @@ function viewToday() {
   ${bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
   ${fut ? '' : foodCard(d)}${fut ? '' : healthCard(d)}
   ${fut ? '' : photoCard(d)}
-  ${fut ? '' : journalCard(d, j, isT)}
+  ${fut ? '' : journalCard(d, j, isT)}${fut ? '' : todoCard(d)}
   <p class="quote" style="margin-top:26px">${LINES[Math.abs(daysBetween('2026-01-01', t)) % LINES.length]}</p>`;
 }
 function tmplGrid() { return `<div class="tmpl">${TEMPLATES.map((t, i) => `<button type="button" data-act="tmpl" data-i="${i}" style="--hc:var(--c${t.color})"><span class="em">${t.icon}</span><span><b>${esc(t.name)}</b><br><small class="muted">${t.type === 'check' ? (t.mode === 'weekly' ? t.perWeek + '× a week' : t.mode === 'days' ? 'Selected days' : 'Daily check') : `${t.target} ${t.unit}`}</small></span></button>`).join('')}</div>`; }
@@ -1819,7 +1853,7 @@ async function findFile() {
   DRIVE.fileId = f ? f.id : null; driveSaveCfg(Object.assign(driveCfg(), { fileId: DRIVE.fileId }));
   return DRIVE.fileId;
 }
-const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal, metrics: S.metrics, food: S.food, cond: S.cond, cfood: S.cfood });
+const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal, metrics: S.metrics, food: S.food, cond: S.cond, cfood: S.cfood, todos: S.todos });
 function payloadDocs(j) {
   const out = [];
   if (j.settings) out.push(Object.assign({ _k: 'settings' }, j.settings));
@@ -1829,6 +1863,7 @@ function payloadDocs(j) {
   Object.entries(j.food || {}).forEach(([d, f]) => out.push(Object.assign({ _k: 'f-' + d }, f)));
   (j.cond || []).forEach(x => out.push(Object.assign({ _k: 'c-' + x.id }, x)));
   (j.cfood || []).forEach(x => out.push(Object.assign({ _k: 'k-' + x.id }, x)));
+  (j.todos || []).forEach(x => out.push(Object.assign({ _k: 't-' + x.id }, x)));
   return out;
 }
 async function driveUpload(id) {
@@ -2861,7 +2896,7 @@ function openPinDialog(mode) {
 function journalCard(d, j, isT) {
   const mood = `<div class="moodrow" role="group" aria-label="Mood">${MOODS.map((m, i) => `<button type="button" data-act="mood" data-v="${i + 1}" aria-pressed="${j.mood === i + 1}">${m}</button>`).join('')}</div>`;
   const head = `<h3>How was ${isT ? 'today' : esc(fmtShort(d))}?</h3>`;
-  if (jLocked()) return `<div class="card" style="margin-top:22px">${head}<p class="sub">Mood is saved. The title and notes are locked.</p>${mood}<div class="lockmini">${ico('lock', 'sm')}<span>Your journal is locked.</span><button class="btn sm" type="button" data-la="lkask">${ico('unlock', 'sm')}Unlock</button></div></div>`;
+  if (jLocked() && d !== todayStr()) return `<div class="card" style="margin-top:22px">${head}<p class="sub">Earlier days are locked. Today stays open.</p>${mood}<div class="lockmini">${ico('lock', 'sm')}<span>Your journal is locked.</span><button class="btn sm" type="button" data-la="lkask">${ico('unlock', 'sm')}Unlock</button></div></div>`;
   const titles = [...new Map(Object.values(S.journal).filter(e => e.title).map(e => [e.title.toLowerCase(), e.title])).values()].slice(0, 150);
   return `<div class="card" style="margin-top:22px">${head}<p class="sub">Mood, a title and a line or two feed the Journal, the Diary and the mood chart.</p>${mood}
   <div style="height:12px"></div><input id="jtitle" list="j-tl" value="${esc(j.title || '')}" maxlength="80" placeholder="Title for the day, for example Interview day" aria-label="Title for the day" autocomplete="off"><datalist id="j-tl">${titles.map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>
@@ -3680,21 +3715,23 @@ function voiceParse(raw, baseDate) {
   const plan = { date: baseDate, items: [], journal: '', title: '', mood: 0, unknown: [], said: String(raw || '').trim() };
   let text = plan.said.replace(/\s+/g, ' '); if (!text) return plan;
   let head = text;
-  const parts = text.split(/\b(?:dear diary|journal entry|diary entry|journal|diary)\b[\s:,\-]*(?:that\s+)?/i);
-  /* parts[0], parts[2]... are habit talk; parts[1], parts[3]... are journal text (saying "journal" again closes it) */
-  plan.jOpen = parts.length % 2 === 0;
-  const jsegs = [], hsegs = [];
-  parts.forEach((p, i) => {
-    p = p.trim();
-    if (i % 2 === 0) hsegs.push(i === 0 ? p : p);
-    else jsegs.push(p);
-  });
+  /* modes are exclusive: while "journal" or "action" is on, the only thing listened for is the word that turns it off */
+  const hsegs = [], jsegs = []; let mode = '', buf = '', last = 0, mm0;
+  const MRE = /\b(?:dear diary|journal entry|diary entry|journal|diary)\b[\s:,\-]*(?:that\s+)?|\baction\b|\btasks?(?:\s+(?:addition|additions|adding))?\s+(?:is\s+|are\s+)?(?:completed|complete|finished|done)\b/gi;
+  const closeMode = () => { if (mode === 'j') jsegs.push(buf.trim()); else if (mode === 'a') vTodoItems(buf, plan); else hsegs.push(buf.trim()); buf = ''; };
+  while ((mm0 = MRE.exec(text))) {
+    const w = mm0[0].toLowerCase(), isJ = /^(?:dear|journal|diary)/.test(w), isA = /^action/.test(w), isEnd = /^task/.test(w);
+    buf += text.slice(last, mm0.index); last = mm0.index + mm0[0].length;
+    if (mode === 'j') { if (isJ) { closeMode(); mode = ''; } else buf += mm0[0]; }
+    else if (mode === 'a') { if (isA || isEnd) { closeMode(); mode = ''; } else buf += mm0[0]; }
+    else { closeMode(); if (isJ) mode = 'j'; else if (isA) mode = 'a'; else { buf = mm0[0]; } }
+  }
+  buf += text.slice(last); closeMode();
+  plan.jOpen = mode === 'j'; plan.tOpen = mode === 'a';
   const cleanJ = (p, i) => (i < jsegs.length - 1 || !plan.jOpen ? p.replace(/\b(?:stop|end|close|finish|finished|done|exit)\s*$/i, '').trim() : p);
   const jtext = jsegs.map(cleanJ).filter(x => x.length >= 2);
-  if (jtext.length) {
-    head = hsegs.map(h => h.replace(/(?:\b(?:start|open|begin|new|write|add|put|in|into|to|my|the|a|an)\b\s*)+$/i, '').trim()).filter(Boolean).join(', ');
-    plan.journal = jtext.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join('\n');
-  }
+  head = hsegs.map(h => h.replace(/(?:\b(?:start|open|begin|new|write|add|put|in|into|to|my|the|a|an)\b\s*)+$/i, '').trim()).filter(Boolean).join(', ');
+  if (jtext.length) plan.journal = jtext.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join('\n');
   const tm = /\btitle(?:d)?\s*(?:is|:)?\s+(.+)$/i.exec(head);
   if (tm) { plan.title = tm[1].trim().replace(/[.,]+$/, ''); plan.title = plan.title.charAt(0).toUpperCase() + plan.title.slice(1); head = head.slice(0, tm.index); }
   const mm = /\b(?:mood|feeling|felt|feel|i am|i'm)\s+(?:is\s+)?(?:very\s+|really\s+|so\s+|quite\s+)?([a-z]+)/i.exec(head);
@@ -3708,6 +3745,7 @@ function voiceParse(raw, baseDate) {
   const habitText = txt => {
   const clauses = txt.replace(/[.;!?\n]+/g, ',').split(/,|\band\b|\bthen\b|\balso\b|\baur\b|&|\bplus\b/).map(s => s.trim()).filter(Boolean);
   clauses.forEach(cl => {
+    const td = vTodoDone(cl, plan); if (td) return;
     const words = cl.replace(/[^a-z0-9.\u0900-\u097f\s'-]/g, ' ').replace(/'/g, '').split(/\s+/).filter(Boolean);
     const toks = vNumberize(words);
     const meaningful = toks.some(t => typeof t === 'number' || !V_STOP.has(t));
@@ -3738,9 +3776,34 @@ function voiceParse(raw, baseDate) {
     });
   });
   };
-  vSplitMeals(head.toLowerCase().replace(/[.;!?\n]+/g, ',')).forEach(sg => { if (sg.slot) vParseFoods(sg.text, sg.slot, plan); else habitText(sg.text); });
+  const msegs = vSplitMeals(head.toLowerCase().replace(/[.;!?\n]+/g, ',')); plan.mOpen = msegs.open;
+  msegs.forEach(sg => { if (sg.slot) vParseFoods(sg.text, sg.slot, plan); else habitText(sg.text); });
   plan.dateOverride = dateOverride;
   return plan;
+}
+
+
+/* ---------- to-do: "action buy milk next call mom action" adds tasks; "sending mail done" ticks one ---------- */
+function vTodoItems(buf, plan) {
+  buf.split(/\bnext(?:\s+(?:task|one))?\b|[\n]+/i).map(s => s.replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, '').replace(/^(?:and|then|also|add|task|that|to)\s+/i, '').replace(/\s+(?:and|then)$/i, '').trim()).filter(s => s.length > 1).forEach(s => plan.items.push({ kind: 'todo', text: s.charAt(0).toUpperCase() + s.slice(1, 200), d: plan.date, on: true }));
+}
+function vTodoDone(cl, plan) {
+  const pend = (S.todos || []).filter(x => !x.done).sort((a, b) => (b.date === plan.date) - (a.date === plan.date) || b.date.localeCompare(a.date) || a.u - b.u);
+  if (!pend.length) return false;
+  let m = /^(?:please\s+)?(?:mark\s+|tick\s+|check\s+|cross\s+)?(.+?)\s+(?:as\s+|is\s+|are\s+|has been\s+|was\s+)?(?:done|completed|complete|finished|over)$/i.exec(cl) || /^(?:i\s+(?:have\s+|ve\s+)?)?(?:completed|finished|done)\s+(?:with\s+)?(?:the\s+)?(.+)$/i.exec(cl) || /^(?:mark|tick|check)\s+(.+?)\s+(?:as\s+)?(?:done|completed)\b/i.exec(cl);
+  if (!m) return false;
+  const subj = vFToks(m[1].replace(/\b(?:task|tasks|my|the|mark|as|i|have|ive)\b/gi, ' ')).filter(w => !V_FILL.has(w)); if (!subj.length) return false;
+  let best = null, bs = 0;
+  pend.forEach(x => {
+    const tt = vFToks(x.text), hit = subj.filter(w => tt.some(v => v === w || (w.length >= 5 && v.length >= 5 && lev(v, w) <= 1))).length;
+    const cov = hit / subj.length, jac = hit / Math.max(tt.length, subj.length, 1), sc = cov * 0.7 + jac * 0.3;
+    if (cov >= 0.6 && sc > bs) { best = x; bs = sc; }
+  });
+  if (!best) return false;
+  const exact = bs >= 0.99;
+  if (!exact) { const toks = vNumberize(cl.replace(/[^a-z0-9.\s'-]/gi, ' ').toLowerCase().replace(/'/g, '').split(/\s+/).filter(Boolean)); if (vFindAll(toks).length) return false; }
+  if (plan.items.some(i => i.kind === 'tdone' && i.t === best)) return true;
+  plan.items.push({ kind: 'tdone', t: best, text: best.text, d: plan.date, on: true }); return true;
 }
 
 /* ---------- meals and foods: "breakfast poha idli, lunch dal rice, stop" ---------- */
@@ -3762,6 +3825,7 @@ function vSplitMeals(t) {
     } else { push(before); mode = null; }
   }
   push(t.slice(last));
+  segs.open = mode !== null;
   return segs;
 }
 const V_FILL = new Set('had have has ate eat eaten eating i ive took a an the some of my for with plus also then in to add put morning afternoon night tonight todays like around about little bit small big plate plates bowl bowls katori katoris piece pieces cup cups glass glasses serving servings portion and'.split(' '));
@@ -3833,7 +3897,7 @@ function vAddFood(name, slot, d, q) {
   e.sample = false; touchF(d);
 }
 function vCalc(it) {
-  if (it.kind === 'food') return;
+  if (it.kind === 'food' || it.kind === 'todo' || it.kind === 'tdone') return;
   const h = it.h;
   switch (it.kind) {
     case 'check': case 'full': it.to = tgt(h); break;
@@ -3845,6 +3909,8 @@ function vCalc(it) {
   }
 }
 function vDescribe(it) {
+  if (it.kind === 'todo') return `New task for ${fmtShort(it.d)}`;
+  if (it.kind === 'tdone') return it.t.done ? 'Already done' : `Mark done (from ${fmtShort(it.t.date)})`;
   if (it.kind === 'food') { const k = vFoodKcal(it); return `${slotName(it.slot)} · x${Math.round(it.q * 100) / 100}${k != null ? ' · ' + k + ' kcal' : ' · calories needed'}${it.heard ? ' · heard "' + it.heard + '"' : ''}`; }
   const h = it.h, u = h.type === 'check' ? '' : ' ' + (h.unit || (h.type === 'time' ? 'min' : ''));
   const n = x => String(Math.round(x * 100) / 100);
@@ -3864,6 +3930,8 @@ function vDescribe(it) {
 function vApply(plan) {
   const d = plan.date; const was = dayStat(d).pct; let n = 0; const msgs = [];
   plan.items.filter(i => i.on).forEach(it => {
+    if (it.kind === 'todo') { const x = normTodo({ id: uid(), date: it.d, text: it.text }); S.todos.push(x); touchT(x); n++; return; }
+    if (it.kind === 'tdone') { if (!it.t.done) { it.t.done = true; it.t.on = todayStr(); touchT(it.t); n++; } return; }
     if (it.kind === 'food') {
       const kc = parseFloat(it.kcalIn);
       if (!calInfo(it.name) && kc > 0) { const x = normCfood({ id: fkey(it.name), name: it.name.charAt(0).toUpperCase() + it.name.slice(1), serving: '1 serving', kcal: kc / (it.q || 1), p: 0, c: 0, f: 0, t: 'V' }); const ci = S.cfood.findIndex(y => y.id === x.id); if (ci < 0) S.cfood.push(x); else S.cfood[ci] = x; touchK(S.cfood.find(y => y.id === x.id)); }
@@ -3879,7 +3947,7 @@ function vApply(plan) {
   let jmsg = '';
   const wantJ = plan.jOn !== false && (plan.journal || plan.title || plan.mood);
   if (wantJ) {
-    if (jLocked()) jmsg = ' Journal is locked, so the note was not added.';
+    if (jLocked() && d !== todayStr()) jmsg = ' Earlier days are locked, so the note was not added.';
     else {
       const e = S.journal[d] || { text: '', title: '', mood: 0 }; const patch = {};
       if (plan.journal) patch.text = (e.text ? e.text.replace(/\s*$/, '\n') : '') + plan.journal;
@@ -3982,7 +4050,7 @@ const vDictBtn = sel => `<button class="btn sm vdict" type="button" data-vo="dic
 /* ---------- the voice console ---------- */
 let VC = { plan: null, said: '' };
 function vcHTML() {
-  return `<div class="vphead"><b>${ico('mic', 'sm')} Voice console</b><span class="muted vhint">Try: water 3 glasses. Meals: "breakfast poha idli, lunch dal rice, stop". "Journal" starts and stops a note. "Apply" applies. Shortcut: V.</span><button class="iconbtn" type="button" data-vo="vclose" aria-label="Close voice console">${ico('close')}</button></div>
+  return `<div class="vphead"><b>${ico('mic', 'sm')} Voice console</b><span class="muted vhint">Try: water 3 glasses. Meals: "breakfast poha idli, lunch dal rice, stop". "Journal" starts and stops a note. "Action buy milk next call mom action" adds tasks; "buy milk done" ticks one. "Apply" applies. Shortcut: V.</span><button class="iconbtn" type="button" data-vo="vclose" aria-label="Close voice console">${ico('close')}</button></div>
   <div class="vbody"><div class="vleft"><div class="vrow"><button class="vmic" id="v-mic" type="button" data-vo="mic" aria-pressed="false" aria-label="Start listening">${ico('mic')}</button>
       <div class="vside"><select id="v-lang" aria-label="Language">${VLANGS.map(([c, n]) => `<option value="${c}"${c === VCFG.lang ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="muted" id="v-state">${SR ? 'Tap the mic and speak' : 'Voice is not supported in this browser. You can type below.'}</span></div></div>
     <textarea id="v-text" rows="6" placeholder="What you say appears here. You can also type or fix it." aria-label="What you said"></textarea></div>
@@ -4024,12 +4092,13 @@ function vcRefresh() {
 function vcRender() {
   const p = VC.plan, el = $('#v-plan'); if (!el) return;
   if (!p || !p.said) { el.innerHTML = ''; vcBtn(); return; }
-  const rows = p.items.map((it, i) => it.kind === 'food' ? `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">🍽 <b>${esc(it.name)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span><span class="vctl"><input type="number" class="vamt" data-vo="fq" data-i="${i}" value="${it.q}" step="0.5" min="0.25" max="20" aria-label="Servings of ${esc(it.name)}" title="Servings">${it.known ? '' : `<input type="number" class="vamt" data-vo="fkcal" data-i="${i}" value="${esc(it.kcalIn)}" placeholder="kcal" min="0" aria-label="Calories for ${esc(it.name)}" title="Calories for the amount shown, optional">`}</span></label>` : `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">${esc(it.h.icon)} <b>${esc(it.h.name)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span>${['add', 'sub', 'set'].includes(it.kind) ? `<input type="number" class="vamt" data-vo="amt" data-i="${i}" value="${it.amt}" step="any" min="0" aria-label="Amount for ${esc(it.h.name)}">` : ''}</label>`).join('');
+  const rows = p.items.map((it, i) => (it.kind === 'todo' || it.kind === 'tdone') ? `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">${ico(it.kind === 'todo' ? 'todos' : 'check', 'sm')} <b>${esc(it.text)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span></label>` : it.kind === 'food' ? `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">🍽 <b>${esc(it.name)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span><span class="vctl"><input type="number" class="vamt" data-vo="fq" data-i="${i}" value="${it.q}" step="0.5" min="0.25" max="20" aria-label="Servings of ${esc(it.name)}" title="Servings">${it.known ? '' : `<input type="number" class="vamt" data-vo="fkcal" data-i="${i}" value="${esc(it.kcalIn)}" placeholder="kcal" min="0" aria-label="Calories for ${esc(it.name)}" title="Calories for the amount shown, optional">`}</span></label>` : `<label class="vitem"><input type="checkbox" data-vo="chk" data-i="${i}" ${it.on ? 'checked' : ''}><span class="vname">${esc(it.h.icon)} <b>${esc(it.h.name)}</b></span><span class="vdesc muted">${esc(vDescribe(it))}</span>${['add', 'sub', 'set'].includes(it.kind) ? `<input type="number" class="vamt" data-vo="amt" data-i="${i}" value="${it.amt}" step="any" min="0" aria-label="Amount for ${esc(it.h.name)}">` : ''}</label>`).join('');
   const hasJ = p.journal || p.title || p.mood;
   const jrow = hasJ ? `<label class="vitem vj"><input type="checkbox" data-vo="jchk" ${p.jOn === false ? '' : 'checked'}><span class="vname">${ico('journal', 'sm')} <b>Journal</b></span><span class="vdesc muted">${[p.mood ? 'Mood: ' + MOODS[p.mood - 1] : '', p.title ? 'Title: ' + esc(p.title) : '', p.journal ? '"' + esc(p.journal.length > 140 ? p.journal.slice(0, 140) + '...' : p.journal) + '"' : ''].filter(Boolean).join(' · ')}</span></label>` : '';
   const unk = p.unknown.length ? `<p class="muted vunk">I did not find a habit for: ${p.unknown.map(u => '"' + esc(u) + '"').join(', ')}. Check the spelling of the habit name, or edit the text above.</p>` : '';
   const when = `<p class="muted vwhen">For ${esc(fmtFull(p.date))}${p.date !== todayStr() && !p.dateOverride ? ' (the day selected on Today)' : ''}</p>`;
-  const jm = p.jOpen ? '<p class="vjmode">Journal mode is on: everything you say now goes to the journal. Say "journal" again to stop and go back to habit commands.</p>' : '';
+  const tmode = p.tOpen ? '<p class="vjmode">Action mode is on: say a task, then "next" for the next one. Say "action" again, or "task addition completed", when you are finished. Nothing else is listened for until then.</p>' : (p.mOpen ? '<p class="vjmode">Meal mode is on: say foods, or another meal word to switch. Say "stop" to finish. Nothing else is listened for until then.</p>' : '');
+  const jm = tmode + (p.jOpen ? '<p class="vjmode">Journal mode is on: everything you say now goes to the journal. Only "journal" is listened for, to turn it off.</p>' : '');
   el.innerHTML = jm + ((rows || jrow) ? when + `<div class="vlist">${rows}${jrow}</div>` + unk : unk || '<p class="muted vunk">Nothing recognised yet.</p>');
   vcBtn();
 }
@@ -4046,7 +4115,7 @@ function vTailCommand(committed, lastFinal) {
   if (!m) { m = V_STOPC.exec(committed); kind = 'stop'; }
   if (!m) return null;
   const before = committed.slice(0, m.index).replace(/[\s,]+$/, '');
-  if (kind === 'apply' && voiceParse(before, UI.sel).jOpen && vFormat(lastFinal || '', '').toLowerCase().replace(/[^a-z ]/g, '').trim() !== m[0].toLowerCase().replace(/[^a-z ]/g, '').trim()) return null; /* inside journal mode only a lone "apply" counts */
+  { const pp = voiceParse(before, UI.sel); if (pp.jOpen || pp.tOpen || pp.mOpen) return null; } /* a mode is on: only its own closing word is listened for */
   return { kind, text: before };
 }
 function vcMic() {
@@ -4284,6 +4353,84 @@ const TART = {
   }
 };
 const tdata = svg => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+
+/* ---------- time-of-day themes: one sun that crosses the sky from left to right ---------- */
+const DKEY = [
+  [0, '#040816', '#10204a'], [5, '#1a2150', '#5d4676'], [6.5, '#4a6fb0', '#ffb27a'], [8.5, '#3b8fe0', '#bfe3f8'],
+  [12, '#2a86e0', '#a8dcf8'], [16, '#3f8fe0', '#cfe6f5'], [17.8, '#5a5aa8', '#ff9a62'], [19, '#1f2250', '#c0506a'], [20.5, '#070d24', '#1a2a55'], [24, '#040816', '#10204a']
+];
+const dHour = () => { if (window.__tallyHour != null) return +window.__tallyHour; const n = new Date(); return n.getHours() + n.getMinutes() / 60; };
+function dSky(h) { let i = 0; while (i < DKEY.length - 2 && h >= DKEY[i + 1][0]) i++; const a = DKEY[i], b = DKEY[i + 1], t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0]))); return [tmix(a[1], b[1], t), tmix(a[2], b[2], t)]; }
+const dPhase = h => h < 5 ? 'Night' : h < 7 ? 'Dawn' : h < 11.5 ? 'Morning' : h < 15.5 ? 'Afternoon' : h < 17.5 ? 'Late afternoon' : h < 19.5 ? 'Evening' : 'Night';
+function dynSkin(sk) {
+  const h = dHour(), day = h >= 6.8 && h < 17.6, [top, hor] = dSky(h), dusk = (h >= 5 && h < 6.8) || (h >= 17.6 && h < 19.5);
+  return day ? { id: sk.id, name: sk.name, mode: 'light', solid: tmix('#eaf4fb', hor, 0.25), glass: '255,255,255', ink: '#14202c', ink2: '#3f5266', ink3: '#6c8094', line: 'rgba(20,50,80,.16)', accent: '#e8832b', ink_on: '#ffffff' }
+    : { id: sk.id, name: sk.name, mode: 'dark', solid: tmix('#0a1230', top, 0.5), glass: '8,14,36', ink: '#f2f5fb', ink2: '#c3cde0', ink3: '#8d9ab5', line: 'rgba(255,255,255,.16)', accent: dusk ? '#ff9a62' : '#8fb0ff', ink_on: '#0b1020' };
+}
+function dSun(k, h) {
+  const { W, H, m, r } = k, x0 = k.X(0.08), x1 = k.X(0.92), hy = H * 0.64;
+  let o = '', isDay = h >= 6 && h <= 18, t = isDay ? (h - 6) / 12 : ((h + 6) % 24) / 12;   /* sun 6 to 18, moon 18 to 6 */
+  const sx = x0 + (x1 - x0) * t, sy = hy - Math.sin(Math.PI * t) * H * 0.5 + H * 0.02, edge = 1 - Math.sin(Math.PI * t);
+  const st = Math.max(0, Math.min(1, h < 5 ? 1 : h < 7 ? (7 - h) / 2 : h > 19 ? 1 : h > 17.5 ? (h - 17.5) / 1.5 : 0));
+  if (st > 0) o += `<g opacity="${st.toFixed(2)}">${k.stars(90, H * 0.5)}</g>`;
+  if (isDay) {
+    const col = tmix('#fff4c2', '#ff7a2f', Math.pow(edge, 1.6));
+    o += k.glow(sx, sy, m * (0.3 + edge * 0.18), col, 0.7);
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; o += `<line x1="${tf(sx + Math.cos(a) * m * 0.085)}" y1="${tf(sy + Math.sin(a) * m * 0.085)}" x2="${tf(sx + Math.cos(a) * m * 0.13)}" y2="${tf(sy + Math.sin(a) * m * 0.13)}" stroke="${col}" stroke-width="${tf(m * 0.007)}" stroke-linecap="round" opacity=".8"/>`; }
+    o += k.disc(sx, sy, m * 0.065, tmix('#ffe27a', '#ff6a2a', Math.pow(edge, 1.6)));
+  } else {
+    o += k.glow(sx, sy, m * 0.2, '#e8f1ff', 0.35) + k.disc(sx, sy, m * 0.045, '#f4f8ff') + k.disc(sx + m * 0.014, sy - m * 0.008, m * 0.04, dSky(h)[0], 0.0);
+  }
+  return { o, sx, sy, isDay, edge };
+}
+function dCloud(k, h, ph) {
+  const { W, H, m } = k, day = h >= 6.5 && h < 18, tint = day ? tmix('#ffffff', '#ffc9a0', Math.max(0, 1 - Math.sin(Math.PI * Math.min(1, Math.max(0, (h - 6) / 12))) * 3 + 2) * 0) : '#9aa6c6';
+  let o = ''; [[0.18, 0.2, 0.1], [0.5, 0.32, 0.075], [0.82, 0.16, 0.085]].forEach(([x, y, s], i) => { o += k.cloud(k.X(x + ((ph * 0.02 + i * 0.3) % 1 - 0.5) * 0.05), H * y, m * s, day ? '#ffffff' : '#7f8db3', day ? 0.88 : 0.35); }); return o;
+}
+const TDYN = {
+  day1(W, H, h) {
+    const k = kit(W, H, 7), { m, r } = k, [top, hor] = dSky(h), night = h < 5.5 || h > 19.2, dim = night ? 0.5 : 1;
+    let o = k.sky([[0, top], [1, hor]]); const S1 = dSun(k, h); o += S1.o + dCloud(k, h, h);
+    const gl = c => tmix(c, '#0a1430', night ? 0.62 : h < 7 || h > 17.5 ? 0.25 : 0);
+    o += k.hill(H * 0.6, H * 0.025, gl('#8fb6a2')) + k.hill(H * 0.68, H * 0.03, gl('#5f9c6a')) + k.hill(H * 0.76, H * 0.025, gl('#3f8452'));
+    const tree = (x, y, s) => `<rect x="${tf(x - s * 0.04)}" y="${tf(y - s * 0.35)}" width="${tf(s * 0.08)}" height="${tf(s * 0.38)}" fill="${gl('#6b4a2c')}"/>` + k.disc(x, y - s * 0.55, s * 0.28, gl('#2f7a42')) + k.disc(x - s * 0.2, y - s * 0.4, s * 0.2, gl('#388a4b')) + k.disc(x + s * 0.2, y - s * 0.42, s * 0.2, gl('#2b6e3c'));
+    o += tree(k.X(0.12), H * 0.82, m * 0.34) + tree(k.X(0.9), H * 0.78, m * 0.26) + tree(k.X(0.68), H * 0.72, m * 0.14);
+    const hx = k.X(0.42), hy = H * 0.79, s = m, lit = night || h < 6.5 || h > 18.2;
+    o += `<rect x="${tf(hx - s * 0.1)}" y="${tf(hy - s * 0.12)}" width="${tf(s * 0.2)}" height="${tf(s * 0.12)}" fill="${gl('#d9b38a')}"/><polygon points="${tf(hx - s * 0.125)},${tf(hy - s * 0.115)} ${tf(hx)},${tf(hy - s * 0.2)} ${tf(hx + s * 0.125)},${tf(hy - s * 0.115)}" fill="${gl('#b5483a')}"/><rect x="${tf(hx + s * 0.05)}" y="${tf(hy - s * 0.2)}" width="${tf(s * 0.025)}" height="${tf(s * 0.06)}" fill="${gl('#8a3a30')}"/>`
+      + (lit ? k.glow(hx - s * 0.045, hy - s * 0.07, s * 0.07, '#ffd36a', 0.6) : '') + `<rect x="${tf(hx - s * 0.075)}" y="${tf(hy - s * 0.095)}" width="${tf(s * 0.055)}" height="${tf(s * 0.05)}" fill="${lit ? '#ffd36a' : '#9fd0f0'}"/><rect x="${tf(hx + s * 0.02)}" y="${tf(hy - s * 0.095)}" width="${tf(s * 0.055)}" height="${tf(s * 0.05)}" fill="${lit ? '#ffd36a' : '#9fd0f0'}"/><rect x="${tf(hx - s * 0.02)}" y="${tf(hy - s * 0.06)}" width="${tf(s * 0.03)}" height="${tf(s * 0.06)}" fill="${gl('#6b3f2a')}"/>`;
+    o += k.hill(H * 0.88, H * 0.015, gl('#2f6f40'));
+    for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.84 + r() * 0.14); o += `<circle cx="${tf(x)}" cy="${tf(y)}" r="${tf(m * 0.005)}" fill="${['#ffffff', '#ffd54a', '#ff8fb0'][i % 3]}" opacity="${night ? 0.35 : 0.9}"/>`; }
+    if (night) for (let i = 0; i < 14; i++) o += k.glow(r() * W, H * (0.6 + r() * 0.3), 6 + r() * 4, '#ffee7a', 0.6);
+    else if (S1.isDay) o += k.bird(k.X(0.3), H * 0.2, m * 0.02, '#35506b') + k.bird(k.X(0.34), H * 0.17, m * 0.015, '#35506b');
+    return k.out(o);
+  },
+  day2(W, H, h) {
+    const k = kit(W, H, 19), { m, r } = k, [top, hor] = dSky(h), night = h < 5.5 || h > 19.2, hy = H * 0.62;
+    let o = k.sky([[0, top], [1, hor]]); const S1 = dSun(k, h); o += S1.o + dCloud(k, h, h + 3);
+    const wa = tmix(night ? '#0b1c3c' : '#35b6e8', night ? '#050c20' : '#0a6fb0', 0.5), wb = night ? '#050c20' : tmix('#0a7bbd', hor, h < 7 || h > 17.5 ? 0.35 : 0);
+    o += `<rect y="${tf(hy)}" width="${W}" height="${tf(H - hy)}" fill="${k.lin([[0, tmix(wa, hor, night ? 0.1 : 0.35)], [1, wb]])}"/>`;
+    /* sun or moon reflection */
+    const rc = S1.isDay ? tmix('#fff1b8', '#ff8a3a', Math.pow(S1.edge, 1.6)) : '#dfe9ff';
+    for (let i = 0; i < 12; i++) { const y = hy + 6 + i * (H - hy) * 0.075, w = m * (0.1 - i * 0.004) * (night ? 0.6 : 1); o += `<ellipse cx="${tf(S1.sx + (r() - 0.5) * m * 0.03)}" cy="${tf(y)}" rx="${tf(w)}" ry="${tf(m * 0.0035)}" fill="${rc}" opacity="${((night ? 0.5 : 0.8) - i * 0.05).toFixed(2)}"/>`; }
+    for (let i = 0; i < 24; i++) { const x = r() * W, y = hy + (H - hy) * (0.1 + r() * 0.85), w = m * (0.03 + r() * 0.04); o += `<path d="M${tf(x)} ${tf(y)} q${tf(w / 2)} ${tf(-w * 0.3)} ${tf(w)} 0" fill="none" stroke="#fff" stroke-width="${tf(m * 0.003)}" opacity="${night ? 0.12 : 0.3}" stroke-linecap="round"/>`; }
+    const dim = c => tmix(c, '#0a1430', night ? 0.6 : h < 7 || h > 17.5 ? 0.2 : 0);
+    const bx = k.X(0.3), by = hy + m * 0.04; o += `<path d="M${tf(bx - m * 0.06)} ${tf(by)} L${tf(bx + m * 0.06)} ${tf(by)} L${tf(bx + m * 0.04)} ${tf(by + m * 0.026)} L${tf(bx - m * 0.04)} ${tf(by + m * 0.026)}Z" fill="${dim('#c1382f')}"/><line x1="${tf(bx)}" y1="${tf(by)}" x2="${tf(bx)}" y2="${tf(by - m * 0.12)}" stroke="${dim('#7a5a3a')}" stroke-width="${tf(m * 0.004)}"/><polygon points="${tf(bx + m * 0.006)},${tf(by - m * 0.118)} ${tf(bx + m * 0.058)},${tf(by - m * 0.012)} ${tf(bx + m * 0.006)},${tf(by - m * 0.012)}" fill="${dim('#ffffff')}"/><polygon points="${tf(bx - m * 0.006)},${tf(by - m * 0.095)} ${tf(bx - m * 0.045)},${tf(by - m * 0.012)} ${tf(bx - m * 0.006)},${tf(by - m * 0.012)}" fill="${dim('#ffe9c0')}"/>`;
+    /* lighthouse on a rock */
+    const lx = k.X(0.86), ly = hy + m * 0.03, lh = m * 0.3, lit = night || h < 6.5 || h > 18.2;
+    o += `<polygon points="${tf(lx - lh * 0.5)},${tf(ly + m * 0.02)} ${tf(lx - lh * 0.28)},${tf(ly - m * 0.015)} ${tf(lx + lh * 0.3)},${tf(ly - m * 0.015)} ${tf(lx + lh * 0.55)},${tf(ly + m * 0.02)}" fill="${dim('#5a5f6b')}"/><polygon points="${tf(lx - lh * 0.1)},${tf(ly - m * 0.01)} ${tf(lx - lh * 0.06)},${tf(ly - lh)} ${tf(lx + lh * 0.06)},${tf(ly - lh)} ${tf(lx + lh * 0.1)},${tf(ly - m * 0.01)}" fill="${dim('#f4f0e8')}"/>`
+      + [0.25, 0.55].map(q => `<rect x="${tf(lx - lh * 0.11)}" y="${tf(ly - lh * (1 - q) - lh * 0.1)}" width="${tf(lh * 0.22)}" height="${tf(lh * 0.1)}" fill="${dim('#d9453a')}"/>`).join('')
+      + `<rect x="${tf(lx - lh * 0.09)}" y="${tf(ly - lh - lh * 0.1)}" width="${tf(lh * 0.18)}" height="${tf(lh * 0.1)}" fill="${lit ? '#ffe27a' : dim('#8fb7d0')}"/><polygon points="${tf(lx - lh * 0.11)},${tf(ly - lh - lh * 0.1)} ${tf(lx)},${tf(ly - lh - lh * 0.2)} ${tf(lx + lh * 0.11)},${tf(ly - lh - lh * 0.1)}" fill="${dim('#b5483a')}"/>`
+      + (lit ? k.glow(lx, ly - lh - lh * 0.05, lh * 0.5, '#ffe27a', 0.5) + `<polygon points="${tf(lx)},${tf(ly - lh - lh * 0.05)} ${tf(lx - W * 0.6)},${tf(ly - lh - lh * 0.4)} ${tf(lx - W * 0.6)},${tf(ly - lh + lh * 0.2)}" fill="#ffe27a" opacity=".14"/>` : '');
+    o += k.hill(H * 0.9, H * 0.014, dim('#f2d9a2')) + k.hill(H * 0.96, H * 0.01, dim('#e6c88c'));
+    const px = k.X(0.1), py = H * 0.93, ph = m * 0.4, tx = px + ph * 0.12, ty = py - ph;
+    o += `<path d="M${tf(px)} ${tf(py)} Q${tf(px + ph * 0.2)} ${tf(py - ph * 0.5)} ${tf(tx)} ${tf(ty)}" fill="none" stroke="${dim('#8d5a2b')}" stroke-width="${tf(m * 0.02)}" stroke-linecap="round"/>`;
+    [-165, -135, -105, -75, -45, -15].forEach(a => { const rad = a * Math.PI / 180, L = ph * 0.42, ex = tx + Math.cos(rad) * L, ey = ty + Math.sin(rad) * L * 0.6 + L * 0.28; o += `<path d="M${tf(tx)} ${tf(ty)} Q${tf(tx + Math.cos(rad) * L * 0.55)} ${tf(ty + Math.sin(rad) * L * 0.9 - L * 0.1)} ${tf(ex)} ${tf(ey)}" fill="none" stroke="${dim('#2e9b4e')}" stroke-width="${tf(m * 0.018)}" stroke-linecap="round"/>`; });
+    if (S1.isDay) o += k.bird(k.X(0.55), H * 0.22, m * 0.02, '#35506b') + k.bird(k.X(0.6), H * 0.19, m * 0.014, '#35506b');
+    return k.out(o);
+  }
+};
+const DCACHE = {};
+const dart = (id, W, H, h) => { const key = id + W + 'x' + H + '@' + Math.round(h * 12); return DCACHE[key] || (DCACHE[key] = tdata(TDYN[id](W, H, h))); };
 const TCACHE = {};
 const tart = (id, W, H) => { W = W || Math.max(360, Math.round(innerWidth / 100) * 100); H = H || Math.max(500, Math.round(innerHeight / 100) * 100); const key = id + W + 'x' + H; return TCACHE[key] || (TCACHE[key] = tdata(TART[id](W, H))); };
 const wallPhoto = () => { try { return localStorage.getItem('tally.wall') || ''; } catch (e) { return ''; } };
@@ -4298,6 +4445,8 @@ const SKINS = [
   { id: 'sakura', name: 'Sakura', mode: 'light', solid: '#fff1f5', glass: '255,248,250', ink: '#40202e', ink2: '#7a4a5c', ink3: '#a67c8c', line: 'rgba(120,40,70,.16)', accent: '#d4407a', ink_on: '#ffffff' },
   { id: 'aurora', name: 'Aurora', mode: 'dark', solid: '#0a1530', glass: '8,16,40', ink: '#eaf6ff', ink2: '#b4c8e0', ink3: '#7f95b4', line: 'rgba(255,255,255,.15)', accent: '#52f0b8', ink_on: '#032218' },
   { id: 'autumn', name: 'Autumn', mode: 'light', solid: '#fff4e2', glass: '255,250,240', ink: '#40240d', ink2: '#7a5232', ink3: '#a8825c', line: 'rgba(100,50,10,.17)', accent: '#c2551a', ink_on: '#ffffff' },
+  { id: 'day1', name: 'Day cycle · Meadow', dyn: true },
+  { id: 'day2', name: 'Day cycle · Seaside', dyn: true },
   { id: 'photo', name: 'My photo', mode: 'dark', solid: '#17181c', glass: '14,15,20', ink: '#f4f5f8', ink2: '#c4c8d2', ink3: '#8e94a3', line: 'rgba(255,255,255,.18)', accent: '#8fa0ff', ink_on: '#0b0d12' }
 ];
 function tmix(a, b, t) {
@@ -4308,16 +4457,33 @@ function tmix(a, b, t) {
 let TBUCKET = '';
 let TRS = 0;
 window.addEventListener('resize', () => { clearTimeout(TRS); TRS = setTimeout(() => { const s = S.settings.skin; if (s && s !== 'photo') { const b = Math.round(innerWidth / 100) + 'x' + Math.round(innerHeight / 100); if (b !== TBUCKET) applySkin(); } }, 350); });
+
+/* soft cross-fade between two sky pictures, so the sun glides instead of jumping */
+let TLASTWALL = '';
+function tFade(next, dynId) {
+  let f = document.getElementById('wallfade');
+  if (!dynId) { TLASTWALL = ''; if (f) f.style.opacity = 0; return; }
+  if (!f) { f = document.createElement('div'); f.id = 'wallfade'; document.body.appendChild(f); }
+  if (TLASTWALL && TLASTWALL !== next) { f.style.transition = 'none'; f.style.background = TLASTWALL + ' center/100% 100% no-repeat'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity 4s ease'; f.style.opacity = 0; }
+  TLASTWALL = next;
+}
+let TDT = 0;
+function tTick() { const s = S.settings && S.settings.skin; if (s && SKINS.some(k => k.id === s && k.dyn)) applySkin(); }
+setInterval(() => { if (!document.hidden) tTick(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tTick(); });
 function applySkin() {
   const root = document.documentElement; let el = document.getElementById('skinvars');
   if (!el) { el = document.createElement('style'); el.id = 'skinvars'; document.head.appendChild(el); }
-  const id = S.settings.skin, sk = SKINS.find(s => s.id === id);
+  const id = S.settings.skin; let sk = SKINS.find(s => s.id === id);
   if (!sk) { root.removeAttribute('data-skin'); el.textContent = ''; return false; }
+  const dynId = sk.dyn ? sk.id : '', hr = dHour(); if (sk.dyn) sk = dynSkin(sk);
   const light = sk.mode === 'light', a = light ? 0.6 : 0.52;
-  const wall = sk.id === 'photo' ? (wallPhoto() ? `url("${wallPhoto()}")` : tart('aurora')) : tart(sk.id);
+  const W0 = Math.max(360, Math.round(innerWidth / 100) * 100), H0 = Math.max(500, Math.round(innerHeight / 100) * 100);
+  const wall = dynId ? dart(dynId, W0, H0, hr) : sk.id === 'photo' ? (wallPhoto() ? `url("${wallPhoto()}")` : tart('aurora')) : tart(sk.id);
   TBUCKET = Math.round(innerWidth / 100) + 'x' + Math.round(innerHeight / 100);
   const ramp = [0.14, 0.38, 0.6, 0.82, 1].map(t => tmix(sk.solid, sk.accent, t));
   el.textContent = `:root[data-skin][data-theme]{color-scheme:${sk.mode};--wall:${wall};--bg:${sk.solid};--surface:rgba(${sk.glass},${a});--surface-solid:${sk.solid};--surface2:rgba(${sk.glass},${light ? 0.5 : 0.42});--line:${sk.line};--ink:${sk.ink};--ink2:${sk.ink2};--ink3:${sk.ink3};--accent:${sk.accent};--accent-ink:${sk.ink_on};--accent-soft:${tmix(sk.solid, sk.accent, 0.22)};--h0:${ramp[0]};--h1:${ramp[1]};--h2:${ramp[2]};--h3:${ramp[3]};--h4:${ramp[4]}}`;
+  tFade(dynId ? wall : '', dynId);
   root.setAttribute('data-skin', sk.id); root.setAttribute('data-theme', sk.mode);
   return true;
 }
@@ -4329,7 +4495,7 @@ function themeCard() {
   const tiles = [
     tile('light', 'Light', 'background:linear-gradient(135deg,#f2f3f7,#fff);color:#13151c', !cur && base === 'light'),
     tile('dark', 'Dark', 'background:linear-gradient(135deg,#0b0d12,#1c212b);color:#eceef5', !cur && base === 'dark'),
-    ...SKINS.map(s => { const bg = s.id === 'photo' ? (wallPhoto() ? `url("${wallPhoto()}") center/cover` : 'linear-gradient(135deg,#2a2d3a,#0f1118)') : tart(s.id, 320, 200) + ' center/100% 100%'; return tile(s.id, s.name, `background:${bg};color:${s.mode === 'light' ? s.ink : '#fff'}`, cur === s.id); })
+    ...SKINS.map(s => { const bg = s.dyn ? dart(s.id, 320, 200, dHour()) + ' center/100% 100%' : s.id === 'photo' ? (wallPhoto() ? `url("${wallPhoto()}") center/cover` : 'linear-gradient(135deg,#2a2d3a,#0f1118)') : tart(s.id, 320, 200) + ' center/100% 100%'; return tile(s.id, s.name, `background:${bg};color:${(s.dyn ? dynSkin(s) : s).mode === 'light' ? '#14202c' : '#fff'}`, cur === s.id); })
   ].join('');
   return `<div class="card" id="themecard"><h3>Themes</h3><p class="sub">Pick a look. Scenic themes use soft blurred wallpapers with frosted panels. Light, Dark and Auto are in Preferences.</p><div class="tgrid">${tiles}</div>
   <div class="tools" style="margin-top:12px"><button class="btn sm" type="button" data-tk="pickphoto">${ico('image', 'sm')}${wallPhoto() ? 'Change my photo' : 'Use my own photo'}</button>${wallPhoto() ? '<button class="btn sm" type="button" data-tk="rmphoto">Remove photo</button>' : ''}<input type="file" id="tk-file" accept="image/*" hidden></div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Your photo stays on this device only and is softly blurred behind the app.</p></div>`;
@@ -4364,6 +4530,57 @@ document.addEventListener('click', e => {
   else setSkin(k);
 });
 document.addEventListener('change', e => { if (e.target.id === 'tk-file') { loadWallPhoto(e.target.files && e.target.files[0]); e.target.value = ''; } });
+
+</script>
+<script>
+'use strict';
+/* ============ Tally to-do: a small list under "How was your day", with a history page ============ */
+
+const tdOn = d => (S.todos || []).filter(x => x.date === d).sort((a, b) => a.u - b.u);
+const tdEarlier = d => (S.todos || []).filter(x => x.date < d);
+
+function todoCard(d) {
+  const list = tdOn(d), prev = tdEarlier(d), pend = prev.filter(x => !x.done).length;
+  const badge = prev.length ? `<button type="button" class="tdbadge" data-td="page" title="Open all earlier tasks" aria-label="Earlier tasks: ${prev.length}, ${pend} pending. Open the to-do page">${ico('todos', 'sm')}<span>${prev.length} earlier</span>${pend ? `<b>${pend} pending</b>` : '<b class="ok">all done</b>'}</button>` : '';
+  const rows = list.map(x => `<li class="tditem${x.done ? ' done' : ''}"><button type="button" class="tdchk" data-td="tog" data-id="${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.text)}">${x.done ? ico('check', 'sm') : ''}</button><span class="tdtxt">${esc(x.text)}</span><button type="button" class="iconbtn tddel" data-td="del" data-id="${x.id}" aria-label="Delete task">${ico('close', 'sm')}</button></li>`).join('');
+  const left = list.filter(x => !x.done).length;
+  return `<div class="card tdcard" style="margin-top:22px"><div class="tdhead"><h3>To-do</h3>${badge}</div>
+  <p class="sub">${list.length ? `${left} left of ${list.length} for this day.` : 'A fresh list for this day. Add what you want to get done.'}</p>
+  ${rows ? `<ul class="tdlist">${rows}</ul>` : ''}
+  <form class="tdadd" data-td="add" data-date="${d}" autocomplete="off"><input id="td-new" maxlength="200" placeholder="Add a task and press Enter" aria-label="New task"><button class="btn sm primary" type="submit">Add</button>${vDictBtn ? vDictBtn('#td-new') : ''}</form></div>`;
+}
+
+function viewTodos() {
+  const all = S.todos || [], f = UI.tdf || 'all';
+  const shown = all.filter(x => f === 'all' || (f === 'pending' ? !x.done : x.done));
+  const pend = all.filter(x => !x.done).length;
+  const by = {}; shown.forEach(x => { (by[x.date] = by[x.date] || []).push(x); });
+  const days = Object.keys(by).sort().reverse();
+  const seg = [['all', 'All', all.length], ['pending', 'Pending', pend], ['done', 'Completed', all.length - pend]].map(([k, n, c]) => `<button type="button" data-td="filter" data-f="${k}" aria-pressed="${f === k}">${n} <span class="muted">${c}</span></button>`).join('');
+  const body = days.map(d => {
+    const L = by[d].sort((a, b) => a.u - b.u), dn = L.filter(x => x.done).length;
+    return `<section class="tdday"><div class="tdh"><h3>${esc(fmtLong(d))}${d === todayStr() ? ' <span class="muted">· today</span>' : ''}</h3><span class="muted">${dn} of ${L.length} done</span><button class="btn sm" type="button" data-act="seldate" data-d="${d}">Open day</button></div>
+    <ul class="tdlist">${L.map(x => `<li class="tditem${x.done ? ' done' : ''}"><button type="button" class="tdchk" data-td="tog" data-id="${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.text)}">${x.done ? ico('check', 'sm') : ''}</button><span class="tdtxt">${esc(x.text)}${x.done && x.on && x.on !== x.date ? `<small class="muted"> · done ${esc(fmtShort(x.on))}</small>` : ''}</span><button type="button" class="iconbtn tddel" data-td="del" data-id="${x.id}" aria-label="Delete task">${ico('close', 'sm')}</button></li>`).join('')}</ul></section>`;
+  }).join('');
+  return `<div class="pagehead"><div><h1>To-do</h1><p>${all.length ? `${all.length} tasks in all, ${pend} still pending. Grouped by the day they were added, newest first.` : 'Tasks you add on the Today page collect here, grouped by day.'}</p></div></div>
+  <div class="tools" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Filter">${seg}</div></div>
+  ${body || `<div class="card"><p class="sub" style="margin:0">${all.length ? 'Nothing here for this filter.' : 'No tasks yet. Add one from Today, under How was your day.'}</p></div>`}`;
+}
+
+function tdAdd(form) {
+  const inp = form.querySelector('input'), t = inp.value.replace(/\s+/g, ' ').trim(); if (!t) return;
+  const x = normTodo({ id: uid(), date: form.dataset.date, text: t }); S.todos.push(x); touchT(x); inp.value = ''; commit({ noAch: true });
+  setTimeout(() => { const i = document.getElementById('td-new'); if (i) i.focus(); }, 30);
+}
+document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('form[data-td="add"]'); if (!f) return; e.preventDefault(); tdAdd(f); });
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-td]'); if (!b || b.tagName === 'FORM') return;
+  const k = b.dataset.td, x = (S.todos || []).find(y => y.id === b.dataset.id);
+  if (k === 'page') go('todos');
+  else if (k === 'filter') { UI.tdf = b.dataset.f; render(); }
+  else if (k === 'tog' && x) { x.done = !x.done; x.on = x.done ? todayStr() : ''; touchT(x); commit({ noAch: true }); }
+  else if (k === 'del' && x) { S.todos = S.todos.filter(y => y !== x); tombstone('t-' + x.id); commit({ noAch: true }); }
+});
 
 </script>
 <script>
@@ -4439,7 +4656,7 @@ document.addEventListener('click', async e => {
     case 'reset': {
       if (await confirmDlg('Erase everything?', 'All habits, logs and journal entries will be deleted. Export a backup first if you might want them back.', 'Erase everything', true)) {
         S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(k => tombstone('j-' + k));
-        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.cfood = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
+        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id)); S.todos = []; S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.cfood = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
       }
       break;
     }
