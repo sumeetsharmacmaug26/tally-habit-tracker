@@ -610,6 +610,12 @@ html[data-theme=dark] .brand b{color:#ffc4de}
 .brand b{font-size:32px;letter-spacing:-.035em}
 .brand .blogo{width:52px;height:52px;margin-left:0}
 
+.slcard .slnow{display:grid;gap:2px;margin:8px 0 10px}.slcard .slrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.slform{display:grid;gap:8px}.slform.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.slform .f{min-width:130px}
+.slul{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:6px}.slli{display:grid;grid-template-columns:70px 1fr 74px 30px;align-items:center;gap:10px;font-size:13.5px}
+.slbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.slbar i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.slmore{margin-top:12px}.slmore summary{cursor:pointer;color:var(--ink2);font-size:13.5px}.slmore .slform{margin-top:10px}
+
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
 </head>
@@ -1447,7 +1453,7 @@ function viewToday() {
   ${bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
   ${fut ? '' : foodCard(d)}${fut ? '' : healthCard(d)}
   ${fut ? '' : photoCard(d)}
-  ${fut ? '' : journalCard(d, j, isT)}${fut ? '' : todoCard(d)}
+  ${fut ? '' : journalCard(d, j, isT)}${fut ? '' : todoCard(d)}${fut ? '' : sleepCard(d)}
   <p class="quote" style="margin-top:26px">${LINES[Math.abs(daysBetween('2026-01-01', t)) % LINES.length]}</p>`;
 }
 function tmplGrid() { return `<div class="tmpl">${TEMPLATES.map((t, i) => `<button type="button" data-act="tmpl" data-i="${i}" style="--hc:var(--c${t.color})"><span class="em">${t.icon}</span><span><b>${esc(t.name)}</b><br><small class="muted">${t.type === 'check' ? (t.mode === 'weekly' ? t.perWeek + '× a week' : t.mode === 'days' ? 'Selected days' : 'Daily check') : `${t.target} ${t.unit}`}</small></span></button>`).join('')}</div>`; }
@@ -4922,6 +4928,66 @@ document.addEventListener('change', e => {
   else if (k === 'ringloop') { S.settings.ringloop = b.checked; touchS(); commit({ noAch: true }); ringCheck(); }
   else if (k === 'tunefile') { const f = e.target.files && e.target.files[0]; e.target.value = ''; saveCust(f); }
   else if (k === 'tune') { S.settings.tune = b.checked; touchS(); commit({ noAch: true }); }
+});
+
+</script>
+<script>
+'use strict';
+/* ============ Bloom sleep: note when you go to sleep, confirm when you wake up. A night belongs to the evening it started on. ============ */
+const slData = () => (S.settings.sleep = S.settings.sleep || {});
+const slKey = ts => { const x = new Date(ts - 12 * 3600e3); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };   // 2:00 AM on the 22nd belongs to the 21st
+const slT = ts => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const slDur = m => `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
+const slAt = (key, hhmm, off) => { const [y, mo, d] = key.split('-').map(Number), [h, mi] = String(hhmm || '00:00').split(':').map(Number); return new Date(y, mo - 1, d + off, h || 0, mi || 0).getTime(); };
+const slNowHM = () => { const n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); };
+function slWake(hhmm) { const t = todayStr(); let c = slAt(t, hhmm, 0); if (c > Date.now() + 60000) c = slAt(t, hhmm, -1); return c; }
+function slBed(hhmm) { const t = todayStr(); let c = slAt(t, hhmm, 0); if (c > Date.now() + 2 * 3600e3) c = slAt(t, hhmm, -1); return c; }
+function slSave(bed, wake, replaceKey) {
+  const mins = Math.round((wake - bed) / 60000);
+  if (!(mins >= 10)) return 'The wake-up time has to be after the bedtime.';
+  if (mins > 18 * 60) return 'That is over 18 hours. Please check the two times.';
+  const k = slKey(bed), s = slData(); let e = s[k];
+  if (!e || replaceKey) e = s[k] = { parts: [], mins: 0 };
+  e.parts.push({ bed, wake, mins }); e.mins = e.parts.reduce((a, p) => a + p.mins, 0);
+  touchS(); commit({ noAch: true }); return k;
+}
+const slWakeForm = (id, bed) => `<form data-sl="wake" class="slform"><label class="f">When did you wake up?<input type="time" name="t" value="${slNowHM()}" required></label><button class="btn primary" type="submit">Save my sleep</button><p class="muted" style="margin:0;font-size:12.5px">Bedtime: ${slT(bed)}. The hours are counted in the night of ${fmtShort(slKey(bed))}, even if you went to bed after midnight.</p></form>`;
+function sleepCard(d) {
+  if (d !== todayStr()) return '';
+  const s = slData(), bed = S.settings.sleepBed, nights = [];
+  for (let i = 1; i <= 7; i++) { const k = addDays(todayStr(), -i); if (s[k]) nights.push([k, s[k]]); }
+  const avg = nights.length ? Math.round(nights.reduce((a, [, e]) => a + e.mins, 0) / nights.length) : 0, mx = Math.max(600, ...nights.map(([, e]) => e.mins));
+  const last = s[addDays(todayStr(), -1)];
+  let top;
+  if (bed) top = `<div class="slnow"><b>Sleeping since ${slT(bed)}</b><small class="muted">Close Bloom and sleep well. Open it in the morning and your wake-up time will be asked.</small></div>${slWakeForm('now', bed)}<button class="btn sm" type="button" data-sl="cancel">I did not sleep, cancel</button>`;
+  else top = `<div class="slnow"><b>${last ? 'Last night: ' + slDur(last.mins) : 'No sleep recorded for last night'}</b><small class="muted">${last ? last.parts.map(p => slT(p.bed) + ' to ' + slT(p.wake)).join(', ') : 'Tap below when you go to bed.'}</small></div>
+    <div class="slrow"><button class="btn primary" type="button" data-sl="bednow">${ico('check', 'sm')} I am going to sleep now</button><form data-sl="bedat" class="slform inline"><input type="time" name="t" value="${slNowHM()}" aria-label="Bedtime"><button class="btn sm" type="submit">Set bedtime</button></form></div>`;
+  const rows = nights.map(([k, e]) => `<li class="slli"><span class="slday">${fmtShort(k)}</span><span class="slbar"><i style="width:${Math.round(e.mins / mx * 100)}%"></i></span><b>${slDur(e.mins)}</b><button type="button" class="iconbtn" data-sl="del" data-k="${k}" aria-label="Delete ${fmtShort(k)}">${ico('close', 'sm')}</button></li>`).join('');
+  return `<div class="card slcard" style="margin-top:22px"><div class="tdhead"><h3>Sleep</h3>${nights.length ? `<span class="muted" style="font-size:13px">Average ${slDur(avg)} (last ${nights.length})</span>` : ''}</div>${top}
+  ${rows ? `<ul class="slul">${rows}</ul>` : ''}
+  <details class="slmore"><summary>Add or fix a night</summary><form data-sl="manual" class="slform inline"><label class="f">Night of<input type="date" name="n" value="${addDays(todayStr(), -1)}" max="${todayStr()}" required></label><label class="f">Went to bed<input type="time" name="b" value="23:00" required></label><label class="f">Woke up<input type="time" name="w" value="07:00" required></label><button class="btn sm" type="submit">Save night</button></form></details></div>`;
+}
+function sleepAsk() {
+  const bed = S.settings.sleepBed; if (!bed || Date.now() - bed < 60 * 60000 || Date.now() - bed > 24 * 3600e3) return;
+  openDialog(`<div class="dlg"><header><h2>Good morning</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close', 'sm')}</button></header><div class="body">${slWakeForm('ask', bed)}</div></div>`);
+}
+setTimeout(() => { try { sleepAsk(); } catch (e) { /* ignore */ } }, 1500);
+document.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('form[data-sl]'); if (!f) return; e.preventDefault();
+  const fd = new FormData(f), k = f.dataset.sl;
+  if (k === 'wake') { const bed = S.settings.sleepBed; if (!bed) return; const r = slSave(bed, slWake(String(fd.get('t'))));
+    if (typeof r === 'string' && r.length > 10) { toast(r); return; }
+    const dur = slData()[r].mins; delete S.settings.sleepBed; touchS(); commit({ noAch: true }); closeDialog(); toast(`Slept ${slDur(dur)}. Counted in the night of ${fmtShort(r)}.`); render(); }
+  else if (k === 'bedat') { S.settings.sleepBed = slBed(String(fd.get('t'))); touchS(); commit({ noAch: true }); toast('Bedtime noted. Sleep well.'); render(); }
+  else if (k === 'manual') { const n = String(fd.get('n')), bh = Number(String(fd.get('b')).split(':')[0]), bed = slAt(n, String(fd.get('b')), bh < 12 ? 1 : 0); let wake = slAt(slKey(bed) === n ? n : n, String(fd.get('w')), bh < 12 ? 1 : 0); while (wake <= bed) wake += 24 * 3600e3;
+    const r = slSave(bed, wake, true); if (r.length > 10) { toast(r); return; } toast(`Saved ${slDur(slData()[r].mins)} for ${fmtShort(r)}.`); render(); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-sl]'); if (!b || b.tagName === 'FORM') return;
+  const k = b.dataset.sl;
+  if (k === 'bednow') { S.settings.sleepBed = Date.now(); touchS(); commit({ noAch: true }); toast('Good night. Open Bloom when you wake up.'); render(); }
+  else if (k === 'cancel') { delete S.settings.sleepBed; touchS(); commit({ noAch: true }); render(); }
+  else if (k === 'del') { delete slData()[b.dataset.k]; touchS(); commit({ noAch: true }); render(); }
 });
 
 </script>
