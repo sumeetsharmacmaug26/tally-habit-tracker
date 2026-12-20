@@ -1810,7 +1810,7 @@ function viewPrefs() {
     <div style="height:14px"></div>
     ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Bloom.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
     <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>
-  ${themeCard()}${remindCard()}${backupCard()}${lockCard()}${installCard()}${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>
+  ${themeCard()}${remindCard()}${calCard()}${backupCard()}${lockCard()}${installCard()}${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>
   <div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div></div>`;
 }
 async function saveFile(name, text) {
@@ -4756,8 +4756,9 @@ function ringCheck() {
 }
 
 /* ---------- important dates ---------- */
-const evList = () => (S.settings.events || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-const evOn = d => (S.settings.events || []).filter(e => e.date === d);
+const evAll = () => (S.settings.events || []).concat(typeof calIn === 'function' ? calIn() : []);
+const evList = () => evAll().sort((a, b) => a.date.localeCompare(b.date));
+const evOn = d => evAll().filter(e => e.date === d);
 function evSave(list) { S.settings.events = list; touchS(); commit({ noAch: true }); }
 function leftTxt(date) {
   const n = daysBetween(todayStr(), date);
@@ -4778,7 +4779,7 @@ function countdownCard(d) {
 }
 function eventsCard() {
   const t = todayStr(), list = evList(), up = list.filter(e => e.date >= t), past = list.filter(e => e.date < t).reverse();
-  const row = e => `<li class="evli"><span class="evx">✕</span><div class="evtxt"><b>${esc(e.title)}</b><small class="muted">${esc(fmtFull(e.date))}${e.note ? ' · ' + esc(e.note) : ''}</small></div><span class="evleft">${leftTxt(e.date)}</span><button type="button" class="iconbtn" data-pl="evdel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ico('close', 'sm')}</button></li>`;
+  const row = e => `<li class="evli"><span class="evx">✕</span><div class="evtxt"><b>${esc(e.title)}</b><small class="muted">${esc(fmtFull(e.date))}${e.note ? ' · ' + esc(e.note) : ''}</small></div><span class="evleft">${leftTxt(e.date)}</span>${e.gcal ? '<span class="chip" title="From your Google Calendar">Calendar</span>' : `<button type="button" class="iconbtn" data-pl="evdel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ico('close', 'sm')}</button>`}</li>`;
   return `<div class="card" id="evcard"><div class="pagehead" style="margin-bottom:10px"><div><h3>Important dates</h3><p class="sub" style="margin:0">Something coming up, like an exam? Mark it. It gets a pencil cross on the calendar and a countdown on Today.</p></div></div>
   <form class="evform" data-pl="evadd" autocomplete="off"><input name="title" maxlength="80" placeholder="What is it? e.g. CCEE exam" aria-label="Title" required><input type="date" name="date" value="${UI.sel > t ? UI.sel : t}" aria-label="Date" required><input name="note" maxlength="120" placeholder="Why it matters (optional)" aria-label="Note"><button class="btn primary" type="submit">Mark date</button></form>
   ${up.length ? `<ul class="evul">${up.map(row).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No upcoming dates yet.</p>'}
@@ -4988,6 +4989,183 @@ document.addEventListener('click', e => {
   if (k === 'bednow') { S.settings.sleepBed = Date.now(); touchS(); commit({ noAch: true }); toast('Good night. Open Bloom when you wake up.'); render(); }
   else if (k === 'cancel') { delete S.settings.sleepBed; touchS(); commit({ noAch: true }); render(); }
   else if (k === 'del') { delete slData()[b.dataset.k]; touchS(); commit({ noAch: true }); render(); }
+});
+
+</script>
+<script>
+'use strict';
+/* ============ Bloom to Google Calendar: reminders, habit reminders and important dates become calendar events ============ */
+const CALSCOPE = 'https://www.googleapis.com/auth/calendar.events';
+const CAL = { token: null, exp: 0, busy: false, msg: '', timer: null };
+const calCfg = () => { try { return JSON.parse(localStorage.getItem('tally.cal') || '{}'); } catch (e) { return {}; } };
+const calSaveCfg = c => { try { localStorage.setItem('tally.cal', JSON.stringify(c)); } catch (e) { /* storage unavailable */ } };
+const calValid = () => !!CAL.token && Date.now() < CAL.exp;
+const calTZ = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'; } catch (e) { return 'Asia/Kolkata'; } };
+const CAL_RR = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+/* the event id comes from the reminder id, so every device writes to the same event and nothing is doubled */
+const calId = (p, id) => 'bloom' + p + [...String(id)].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+const calLocal = (key, hhmm, plusMin) => { const [y, mo, d] = key.split('-').map(Number), [h, mi] = String(hhmm || '09:00').split(':').map(Number); const t = new Date(y, mo - 1, d, h || 0, (mi || 0) + (plusMin || 0)); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}:00`; };
+function calTimed(id, summary, desc, hhmm, rrule) {
+  const tz = calTZ(), t = todayStr();
+  return { id, summary, description: desc || '', start: { dateTime: calLocal(t, hhmm, 0), timeZone: tz }, end: { dateTime: calLocal(t, hhmm, 10), timeZone: tz }, recurrence: rrule ? ['RRULE:' + rrule] : undefined, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] } };
+}
+const CAL_SUN = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];   // habit days count from Sunday, reminder days from Monday
+const calDaysRule = (days, sunFirst) => (!days || !days.length || days.length >= 7) ? 'FREQ=DAILY' : 'FREQ=WEEKLY;BYDAY=' + [...days].map(i => (sunFirst ? CAL_SUN : CAL_RR)[i]).join(',');
+function calDesired() {
+  const out = [];
+  (S.settings.rem || []).filter(r => r.on !== false && r.time).forEach(r => out.push(calTimed(calId('r', r.id), '⏰ ' + r.title, r.every ? `Bloom repeats this every ${r.every} min until ${r.until || '22:00'}.` : 'From Bloom.', r.time, calDaysRule(r.days))));
+  S.habits.filter(h => h.rem && h.rem.on && !h.sample).forEach(h => {
+    const r = h.rem, every = r.mode === 'every', hm = every ? r.from : r.time, days = h.sched && h.sched.mode === 'days' ? h.sched.days : null;
+    out.push(calTimed(calId('h', h.id), (h.icon || '') + ' ' + h.name, every ? `Bloom repeats this every ${r.every} min, ${r.from} to ${r.until}.` : 'Habit reminder from Bloom.', hm, calDaysRule(days, true)));
+  });
+  (S.settings.events || []).forEach(ev => { if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) return; out.push({ id: calId('e', ev.id), summary: '✕ ' + ev.title, description: ev.note || 'Important date from Bloom.', start: { date: ev.date }, end: { date: addDays(ev.date, 1) }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 900 }, { method: 'popup', minutes: 9540 }] } }); });
+  return out;
+}
+function calToken(prompt) {
+  return new Promise((resolve, reject) => {
+    const fail = m => { const e = new Error(m); e.auth = true; reject(e); };
+    loadGIS().then(() => {
+      const cid = driveClientId(); if (!cid) return fail('Add your Google Client ID first (in the Google Drive card).');
+      const tc = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: CALSCOPE,
+        callback: r => { if (r.error) { fail(r.error_description || r.error); return; } CAL.token = r.access_token; CAL.exp = Date.now() + ((r.expires_in || 3600) - 90) * 1000; resolve(r.access_token); },
+        error_callback: e => fail(e.type === 'popup_closed' ? 'The sign-in window was closed.' : e.type === 'popup_failed_to_open' ? 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.' : (e.message || 'Google sign-in failed.')) });
+      tc.requestAccessToken({ prompt: prompt || '' });
+    }).catch(reject);
+  });
+}
+const CAL_URL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+async function calFetch(url, opts = {}) {
+  const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}, { Authorization: 'Bearer ' + CAL.token }) }));
+  if (r.status === 401) { CAL.token = null; CAL.exp = 0; const e = new Error('Google sign-in expired. Press Sync now.'); e.auth = true; throw e; }
+  return r;
+}
+async function calErr(r) {
+  let t = ''; try { t = await r.text(); } catch (e) { /* ignore */ }
+  if (r.status === 403 && /accessNotConfigured|has not been used|disabled/i.test(t)) return 'Google Calendar API is not turned on in your Google Cloud project. Enable it (see the steps below) and try again.';
+  if (r.status === 403) return 'Google did not allow this. Check that your Google account is a test user and the calendar.events scope is added (see the steps below).';
+  return `Calendar error ${r.status}${t ? ': ' + t.slice(0, 120) : ''}`;
+}
+async function calListOurs() {
+  const out = []; let page = '';
+  do { const r = await calFetch(CAL_URL + '?privateExtendedProperty=bloom%3D1&maxResults=250&showDeleted=false' + (page ? '&pageToken=' + encodeURIComponent(page) : '')); if (!r.ok) throw new Error(await calErr(r)); const j = await r.json(); (j.items || []).forEach(x => out.push(x)); page = j.nextPageToken || ''; } while (page);
+  return out;
+}
+/* what counts as "changed": title, time, repeat rule (and note for dates). Compared the same way on both sides. */
+const calSig = x => {
+  const s = x.start || {}; let when = s.date || '';
+  if (s.dateTime) { const t = new Date(s.dateTime); when = pad(t.getHours()) + ':' + pad(t.getMinutes()); }
+  const note = s.date ? String(x.description || '').replace('Important date from Bloom.', '') : '';
+  return [x.summary || '', when, (x.recurrence || []).join(','), note].join('|');
+};
+const calSnapGet = () => { try { return JSON.parse(localStorage.getItem('tally.calsnap') || '{}'); } catch (e) { return {}; } };
+const calSnapSet = s => { try { localStorage.setItem('tally.calsnap', JSON.stringify(s)); } catch (e) { /* ignore */ } };
+const calOrig = id => { const hex = id.slice(6); let o = ''; for (let i = 0; i < hex.length; i += 2) o += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16)); return [id[5], o]; };
+const calHM = it => { const t = new Date((it.start || {}).dateTime); return isNaN(t) ? null : pad(t.getHours()) + ':' + pad(t.getMinutes()); };
+function calDaysFrom(it) {
+  const m = /BYDAY=([A-Z,]+)/.exec((it.recurrence || []).join(';')); if (!m) return [];
+  return m[1].split(',').map(x => CAL_RR.indexOf(x)).filter(i => i >= 0);
+}
+/* calendar to Bloom: apply an edit made in Google Calendar */
+function calApplyChange(id, it) {
+  const [p, orig] = calOrig(id), hm = calHM(it);
+  if (p === 'r') { const r = (S.settings.rem || []).find(x => x.id === orig); if (!r) return false; r.title = String(it.summary || r.title).replace(/^⏰\s*/, '').slice(0, 80) || r.title; if (hm) r.time = hm; r.days = calDaysFrom(it); touchS(); return true; }
+  if (p === 'h') { const h = S.habits.find(x => x.id === orig); if (!h || !h.rem) return false; if (hm) { if (h.rem.mode === 'every') h.rem.from = hm; else h.rem.time = hm; } touchH(h); return true; }
+  if (p === 'e') { const e = (S.settings.events || []).find(x => x.id === orig); if (!e) return false; e.title = String(it.summary || e.title).replace(/^✕\s*/, '').slice(0, 80) || e.title; if ((it.start || {}).date) e.date = it.start.date; e.note = String(it.description || '').replace('Important date from Bloom.', '').slice(0, 120); touchS(); return true; }
+  return false;
+}
+/* deleted in Calendar: turn the reminder off (dates are removed), so it is not recreated */
+function calApplyDelete(id) {
+  const [p, orig] = calOrig(id);
+  if (p === 'r') { const r = (S.settings.rem || []).find(x => x.id === orig); if (r && r.on !== false) { r.on = false; touchS(); return true; } }
+  else if (p === 'h') { const h = S.habits.find(x => x.id === orig); if (h && h.rem && h.rem.on) { h.rem.on = false; touchH(h); return true; } }
+  else if (p === 'e') { const n = (S.settings.events || []).length; S.settings.events = (S.settings.events || []).filter(x => x.id !== orig); if (S.settings.events.length !== n) { touchS(); return true; } }
+  return false;
+}
+/* your own calendar events (not made by Bloom), brought in as dates */
+const calIn = () => { try { return JSON.parse(localStorage.getItem('tally.calin') || '[]'); } catch (e) { return []; } };
+async function calImport() {
+  const c = calCfg(); if (!c.imp) { try { localStorage.removeItem('tally.calin'); } catch (e) { /* ignore */ } return 0; }
+  const q = `?timeMin=${encodeURIComponent(new Date().toISOString())}&timeMax=${encodeURIComponent(new Date(Date.now() + 400 * 864e5).toISOString())}&singleEvents=true&orderBy=startTime&maxResults=250&showDeleted=false`;
+  const r = await calFetch(CAL_URL + q); if (!r.ok) throw new Error(await calErr(r)); const j = await r.json();
+  const list = (j.items || []).filter(x => x.status !== 'cancelled' && !(x.extendedProperties && x.extendedProperties.private && x.extendedProperties.private.bloom) && ((x.start || {}).date || (c.impT && (x.start || {}).dateTime))).map(x => { let date = x.start.date; if (!date) { const t = new Date(x.start.dateTime); date = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; } return { id: 'g-' + x.id, title: String(x.summary || '(no title)').slice(0, 80), date, note: String(x.description || '').replace(/<[^>]*>/g, ' ').trim().slice(0, 120), gcal: true }; });
+  try { localStorage.setItem('tally.calin', JSON.stringify(list)); } catch (e) { /* ignore */ }
+  return list.length;
+}
+async function calUpsert(ev) {
+  const body = JSON.stringify(Object.assign({}, ev, { status: 'confirmed', extendedProperties: { private: { bloom: '1' } } }));
+  let r = await calFetch(CAL_URL + '/' + ev.id, { method: 'PUT', body });
+  if (r.status === 404) { r = await calFetch(CAL_URL, { method: 'POST', body }); if (r.status === 409) r = await calFetch(CAL_URL + '/' + ev.id, { method: 'PUT', body }); }
+  if (!r.ok) throw new Error(await calErr(r));
+  try { return await r.json(); } catch (e) { return {}; }
+}
+async function calSync(opts = {}) {
+  if (CAL.busy) return; CAL.busy = true; CAL.msg = 'Syncing…'; if (UI.view === 'prefs') render();
+  try {
+    if (!calValid()) await calToken(opts.silent ? '' : calCfg().on ? '' : 'consent');
+    const snap = calSnapGet(), have = await calListOurs(), byId = new Map(have.map(x => [x.id, x])); let pulled = 0, imported = 0;
+    if (!opts.remove) {
+      const bt = Number(localStorage.getItem('tally.calbt') || 0), wm = new Map(calDesired().map(e => [e.id, e]));
+      for (const id of Object.keys(snap)) {
+        const it = byId.get(id), w = wm.get(id);
+        if (!it) { if (calApplyDelete(id)) pulled++; delete snap[id]; continue; }
+        if (!w) continue;
+        const upd = Date.parse(it.updated || 0) || 0, sIt = calSig(it);
+        if (upd > (Date.parse(snap[id].updated) || 0) && sIt !== snap[id].sig) {
+          const bloomChanged = calSig(w) !== snap[id].sig;   // both sides changed: the later edit wins
+          if (!bloomChanged || upd > bt) { if (calApplyChange(id, it)) { pulled++; snap[id] = { sig: sIt, updated: it.updated }; } }
+        }
+      }
+      if (pulled) commit({ noAch: true });
+      imported = await calImport();
+    }
+    const want = opts.remove ? [] : calDesired(), keep = new Set(want.map(e => e.id));
+    for (const x of have) if (!keep.has(x.id)) { const r = await calFetch(CAL_URL + '/' + x.id, { method: 'DELETE' }); if (!r.ok && r.status !== 410 && r.status !== 404) throw new Error(await calErr(r)); delete snap[x.id]; }
+    for (const ev of want) {
+      const it = byId.get(ev.id);
+      if (it && calSig(it) === calSig(ev)) { snap[ev.id] = { sig: calSig(ev), updated: it.updated || (snap[ev.id] || {}).updated }; continue; }
+      const j = await calUpsert(ev); snap[ev.id] = { sig: calSig(ev), updated: j.updated || new Date().toISOString() };
+    }
+    calSnapSet(opts.remove ? {} : snap); if (opts.remove) { try { localStorage.removeItem('tally.calin'); } catch (e) { /* ignore */ } }
+    const c = calCfg(); c.on = !opts.remove; c.last = Date.now(); c.n = want.length; c.hash = calHash(); calSaveCfg(c);
+    CAL.msg = opts.remove ? 'Bloom events removed from your calendar.' : `Synced ${want.length} event${want.length === 1 ? '' : 's'}${pulled ? ', ' + pulled + ' change' + (pulled === 1 ? '' : 's') + ' taken from Calendar' : ''}${imported ? ', ' + imported + ' of your calendar events brought in' : ''}.`;
+    if (!opts.silent) toast(CAL.msg);
+  } catch (e) { CAL.msg = e.message || 'Could not sync.'; if (!opts.silent) toast(CAL.msg); }
+  CAL.busy = false; if (UI.view === 'prefs') render();
+}
+const calHash = () => { const s = JSON.stringify(calDesired()); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h) + ':' + s.length; };
+/* after you change a reminder, update the calendar by itself while the sign-in is still fresh */
+function calAuto() {
+  const c = calCfg(); if (!c.on || !calValid()) return;
+  clearTimeout(CAL.timer); CAL.timer = setTimeout(() => { if (calCfg().hash !== calHash()) calSync({ silent: true }); }, 4000);
+}
+{ const _commit = commit; commit = function (...a) { const r = _commit.apply(this, a); try { if (calCfg().on) { const h = calHash(); if (CAL.lastH === undefined) CAL.lastH = calCfg().hash; if (h !== CAL.lastH) { CAL.lastH = h; localStorage.setItem('tally.calbt', String(Date.now())); } } calAuto(); } catch (e) { /* ignore */ } return r; }; }
+/* check the calendar again when you come back to Bloom, while the sign-in is fresh */
+document.addEventListener('visibilitychange', () => { const c = calCfg(); if (document.visibilityState === 'visible' && c.on && calValid() && Date.now() - (c.last || 0) > 5 * 60000) calSync({ silent: true }); });
+setInterval(() => { const c = calCfg(); if (c.on && calValid() && !CAL.busy && Date.now() - (c.last || 0) > 10 * 60000) calSync({ silent: true }); }, 60000);
+function calCard() {
+  const c = calCfg(), cid = driveClientId(), stale = c.on && c.hash && c.hash !== calHash();
+  const st = CAL.msg || (c.on ? `Connected. ${c.n || 0} event${c.n === 1 ? '' : 's'}${c.last ? ', last synced ' + new Date(c.last).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''}.${stale ? ' You have changes to sync.' : ''}` : 'Not connected.');
+  return `<div class="card" id="calcard" style="margin-top:22px"><h3>Google Calendar</h3>
+  <p class="sub" style="margin:2px 0 10px">Your reminders become calendar events, so your phone alerts you even when Bloom is closed. Changing a reminder here updates the event, and deleting it removes the event.</p>
+  <div class="srow"><div><b>Status</b><small>${esc(st)}</small></div><span class="chip">${c.on ? 'On' : 'Off'}</span></div>
+  <div class="tools" style="margin-top:12px">${cid ? (c.on ? `<button class="btn primary" type="button" data-gc="sync" ${CAL.busy ? 'disabled' : ''}>Sync now</button><button class="btn" type="button" data-gc="off" ${CAL.busy ? 'disabled' : ''}>Turn off and remove events</button>` : `<button class="btn primary" type="button" data-gc="sync" ${CAL.busy ? 'disabled' : ''}>Connect Google Calendar</button>`) : '<small class="muted">First add your Google Client ID in the Google Drive card above.</small>'}</div>
+  ${c.on ? `<label class="srow" style="cursor:pointer;margin-top:10px"><div><b>Bring in my calendar events</b><small>All-day events from your main calendar (exams, trips) appear in Bloom's calendar and countdown. ${calIn().length ? calIn().length + ' brought in.' : ''}</small></div><input type="checkbox" data-gc="imp" ${c.imp ? 'checked' : ''}></label>${c.imp ? `<label class="srow" style="cursor:pointer"><div><b>Also timed events</b><small>Meetings and appointments too. They show as dates.</small></div><input type="checkbox" data-gc="impt" ${c.impT ? 'checked' : ''}></label>` : ''}` : ''}
+  <ul class="muted" style="margin:12px 0 0;padding-left:20px;font-size:13.5px;display:grid;gap:4px"><li>Daily reminders and habit reminders: a repeating event at that time, on the same days.</li><li>Important dates (exams and so on): an all-day event with an alert a week before and the day before.</li><li>Reminders that repeat every few minutes (like water): the calendar gets the first alert only. A calendar cannot repeat every 30 minutes, so Bloom does the repeats while it is open.</li><li>Changes you make to those events in Google Calendar (time, title, days, or deleting them) come back into Bloom when you sync. If you change the same thing in both places, the later edit wins. A deleted reminder is turned off in Bloom.</li><li>Phone alerts use your phone's own sound, and they have no Mark done button. Bloom's tunes and Mark done work inside Bloom.</li><li>Google sign-in lasts about an hour. After that, press Sync now to refresh.</li></ul>
+  <details class="more" style="margin-top:12px"><summary>One-time setup (about 3 minutes)</summary><ol class="muted" style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px">
+   <li>In the <b style="color:var(--ink)">Google Cloud Console</b> (the same project as your Drive sync), open APIs and Services, then Library, and enable <b style="color:var(--ink)">Google Calendar API</b>.</li>
+   <li>Open the OAuth consent screen, then Data Access (or Scopes), and add the scope <span class="mono">calendar.events</span>. Your account stays listed as a test user.</li>
+   <li>Come back here and press Connect. Google will warn that the app is unverified. Choose Advanced, then Continue, and allow calendar access.</li></ol></details></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-gc]'); if (!b) return;
+  if (b.dataset.gc === 'sync') calSync({}); else if (b.dataset.gc === 'off') confirmDlg('Remove Bloom events from Google Calendar?', 'Every event Bloom created is deleted from your calendar. Your reminders in Bloom stay.', 'Remove events', true).then(y => { if (y) calSync({ remove: true }); });
+});
+
+document.addEventListener('change', e => {
+  const b = e.target.closest && e.target.closest('[data-gc]'); if (!b || b.type !== 'checkbox') return;
+  const c = calCfg(); if (b.dataset.gc === 'imp') c.imp = b.checked; else if (b.dataset.gc === 'impt') c.impT = b.checked; else return;
+  calSaveCfg(c); if (!b.checked && b.dataset.gc === 'imp') { try { localStorage.removeItem('tally.calin'); } catch (x) { /* ignore */ } }
+  if (calValid()) calSync({ silent: true }); else { render(); toast('Press Sync now to bring your calendar events in.'); }
 });
 
 </script>
