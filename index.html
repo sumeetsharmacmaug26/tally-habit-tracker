@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tally habit tracker</title>
+<title>Bloom habit tracker</title>
 <meta name="claude:search" content="A full habit tracker with daily check-ins, counts and timers, streaks, a year heatmap, monthly calendar, charts, mood journal, achievements and data export. Looks like a clean dashboard with a left rail and a big progress ring. Similar to Loop Habit Tracker, Streaks or Habitica.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3345e6">
+<meta name="theme-color" content="#2a1646">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tally">
+<meta name="apple-mobile-web-app-title" content="Bloom">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -601,13 +601,22 @@ html[data-skin] :is(#toasts>*,.tip){color:var(--ink);border:1px solid var(--line
 .dlg label.f .muted{font-weight:400!important}
 .dlg input[type=time],.evform input[type=time]{background:var(--surface);color:var(--ink)}
 
+/* Bloom wordmark: deep berry on light themes, soft blush on dark ones, with the flower after it */
+.brand b{color:#a3134f}
+html[data-theme=dark] .brand b{color:#ffc4de}
+@media (prefers-color-scheme:dark){html:not([data-theme]) .brand b{color:#ffc4de}}
+.brand .blogo{width:34px;height:34px;object-fit:contain;margin-left:-2px}
+.brand{gap:8px;padding:0 10px 22px}
+.brand b{font-size:32px;letter-spacing:-.035em}
+.brand .blogo{width:52px;height:52px;margin-left:0}
+
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
 </head>
 <body>
 <div class="app">
   <aside class="rail" aria-label="Primary">
-    <div class="brand"><span class="mark"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Tally</b></div>
+    <div class="brand"><b>Bloom</b><img class="blogo" alt="" src="data:image/png;base64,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"></div>
     <nav class="nav" id="nav"></nav>
     <div class="grow"></div>
     <div class="lvl" id="lvl"></div>
@@ -624,7 +633,7 @@ html[data-skin] :is(#toasts>*,.tip){color:var(--ink);border:1px solid var(--line
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 'use strict';
-/* ============ Tally core: helpers, data model, stats, persistence ============ */
+/* ============ Bloom core: helpers, data model, stats, persistence ============ */
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1189,7 +1198,7 @@ function importData(text, mode) {
 </script>
 <script>
 'use strict';
-/* ============ Tally UI: routing, shared widgets, Today, Habits, forms ============ */
+/* ============ Bloom UI: routing, shared widgets, Today, Habits, forms ============ */
 
 const IC = {
   today: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
@@ -1496,7 +1505,7 @@ function openHabitForm(id, tmpl) {
     <div class="dayp" id="f-days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-fa="day" data-v="${i}" aria-pressed="${F.days.includes(i)}" aria-label="${DOW3[i]}">${DOW1[i]}</button>`).join('')}</div>
     <label class="f" id="f-weekly">Times per week<input type="number" id="f-perweek" min="1" max="7" value="${base.sched.perWeek}"></label>
     <div class="f2"><label class="f">Start date<input type="date" id="f-start" value="${base.start}"></label><label class="f" style="align-content:end"><span class="muted" style="font-weight:500">Back-dating lets you log earlier days.</span></label></div>
-    ${(() => { const r = Object.assign({ on: false, mode: 'time', time: '18:00', every: 60, from: '09:00', until: '21:00' }, base.rem || {}); return `<div class="f remf"><label class="srow" style="cursor:pointer;padding:0"><div><b>Remind me</b><small>Rings with the reminder tune and lets you mark it done. Works while Tally is open.</small></div><input type="checkbox" id="f-rem-on" ${r.on ? 'checked' : ''}></label>
+    ${(() => { const r = Object.assign({ on: false, mode: 'time', time: '18:00', every: 60, from: '09:00', until: '21:00' }, base.rem || {}); return `<div class="f remf"><label class="srow" style="cursor:pointer;padding:0"><div><b>Remind me</b><small>Rings with the reminder tune and lets you mark it done. Works while Bloom is open.</small></div><input type="checkbox" id="f-rem-on" ${r.on ? 'checked' : ''}></label>
     <div id="f-rem-box" style="display:grid;gap:8px;margin-top:8px"><label class="f">How<select id="f-rem-mode"><option value="time" ${r.mode === 'time' ? 'selected' : ''}>At a specific time</option><option value="every" ${r.mode === 'every' ? 'selected' : ''}>Every few minutes</option></select></label>
     <label class="f" id="f-rem-t">Time<input type="time" id="f-rem-time" value="${esc(r.time)}"></label>
     <div class="f3" id="f-rem-e"><label class="f">Every (min)<input type="number" id="f-rem-every" min="1" max="720" value="${Number(r.every) || 60}"></label><label class="f">From<input type="time" id="f-rem-from" value="${esc(r.from)}"></label><label class="f">Until<input type="time" id="f-rem-until" value="${esc(r.until)}"></label></div>
@@ -1544,7 +1553,7 @@ function openNote(id) {
 </script>
 <script>
 'use strict';
-/* ============ Tally views: calendar, insights, journal, awards, settings, detail ============ */
+/* ============ Bloom views: calendar, insights, journal, awards, settings, detail ============ */
 
 const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const alpha = (hex, a) => { const m = /^#([0-9a-f]{6})/i.exec(hex); if (!m) return hex; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -1782,7 +1791,7 @@ const swTog = (id, on, label) => `<button class="sw" type="button" id="${id}" ro
 function viewPrefs() {
   const st = S.settings, nEntries = Object.keys(S.journal).length, logs = S.habits.reduce((n, h) => n + Object.keys(h.log).length, 0);
   const sample = S.habits.some(h => h.sample) || Object.values(S.journal).some(e => e.sample);
-  return `<div class="pagehead"><div><h1>Settings</h1><p>Make Tally fit how you work. Everything saves as you go.</p></div></div>
+  return `<div class="pagehead"><div><h1>Settings</h1><p>Make Bloom fit how you work. Everything saves as you go.</p></div></div>
   <div class="grid g2" style="align-items:start">
   <div class="card"><h3>Preferences</h3>
     <div class="srow"><div><b>Your name</b><small>Shown in the daily greeting.</small></div><input type="text" id="p-name" maxlength="30" value="${esc(st.name)}" style="width:170px" aria-label="Your name"></div>
@@ -1793,7 +1802,7 @@ function viewPrefs() {
   <div class="card"><h3>Your data</h3><p class="sub"><span id="stat-line">${plural(S.habits.length, 'habit')}, ${plural(logs, 'logged day')}, ${plural(nEntries, 'journal entry', 'journal entries')}.</span> ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'Synced with your Google Drive, with a copy on this device.' : (IS_ARTIFACT && (PERSIST.status === 'synced' || PERSIST.status === 'syncing')) ? 'Stored in your Claude account, with a copy on this device.' : 'Stored on this device. Export a backup now and then.'}</p>
     <div class="tools"><button class="btn" type="button" data-act="export" data-v="json">${ico('download', 'sm')}Export JSON</button><button class="btn" type="button" data-act="export" data-v="csv">${ico('download', 'sm')}Export CSV</button><button class="btn" type="button" data-act="import">${ico('upload', 'sm')}Import</button></div>
     <div style="height:14px"></div>
-    ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Tally.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
+    ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Bloom.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
     <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>
   ${themeCard()}${remindCard()}${backupCard()}${lockCard()}${installCard()}${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>
   <div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div></div>`;
@@ -1809,7 +1818,7 @@ function openExport(kind) {
   $('#x-save').onclick = async () => { const ok = await saveFile(name, text); if (!ok) toast('Saving a file is not available here. Use Copy instead.'); };
 }
 function openImport() {
-  openDialog(`<div class="dlg"><header><h2>Import data</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body"><p class="muted" style="margin:0">Choose a Tally JSON backup, or paste its contents.</p><input type="file" id="i-file" accept=".json,application/json" aria-label="Backup file"><textarea id="i-text" placeholder="Paste JSON here" style="min-height:160px;font:12px var(--mono)" aria-label="Pasted JSON"></textarea><div class="f"><span style="font-weight:600;font-size:13px;color:var(--ink2)">If you already have data</span><div class="rad" id="i-mode" style="margin-top:6px"><button type="button" data-fa="imode" data-v="merge" aria-pressed="true">Merge with current</button><button type="button" data-fa="imode" data-v="replace" aria-pressed="false">Replace current</button></div></div><div class="err" id="i-err" role="alert"></div></div><footer><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="button" id="i-go">Import</button></footer></div>`);
+  openDialog(`<div class="dlg"><header><h2>Import data</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body"><p class="muted" style="margin:0">Choose a Bloom JSON backup, or paste its contents.</p><input type="file" id="i-file" accept=".json,application/json" aria-label="Backup file"><textarea id="i-text" placeholder="Paste JSON here" style="min-height:160px;font:12px var(--mono)" aria-label="Pasted JSON"></textarea><div class="f"><span style="font-weight:600;font-size:13px;color:var(--ink2)">If you already have data</span><div class="rad" id="i-mode" style="margin-top:6px"><button type="button" data-fa="imode" data-v="merge" aria-pressed="true">Merge with current</button><button type="button" data-fa="imode" data-v="replace" aria-pressed="false">Replace current</button></div></div><div class="err" id="i-err" role="alert"></div></div><footer><button class="btn" type="button" data-fa="close">Cancel</button><button class="btn primary" type="button" id="i-go">Import</button></footer></div>`);
   window.__imode = 'merge';
   $('#i-file').onchange = async e => { const f = e.target.files[0]; if (f) $('#i-text').value = await f.text(); };
   $('#i-go').onclick = () => {
@@ -1847,7 +1856,7 @@ function openDetail(id) {
 </script>
 <script>
 'use strict';
-/* ============ Tally extras: Google Drive sync (standalone page) + image export ============ */
+/* ============ Bloom extras: Google Drive sync (standalone page) + image export ============ */
 
 const IS_ARTIFACT = !!(window.claude && window.claude.use);
 const GSCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -2011,9 +2020,9 @@ function driveCard() {
   <div class="tools" style="margin-top:12px">${DRIVE.on ? `<button class="btn primary" type="button" data-act="drivesync">${ico('restore', 'sm')}Sync now</button><button class="btn" type="button" data-act="drivedisc">Disconnect</button>` : `<button class="btn primary" type="button" data-act="driveconnect">Connect Google Drive</button>`}</div>
   <details class="more" style="margin-top:12px"><summary>Setup steps (about 10 minutes, once)</summary><ol class="muted" style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px">
    <li><b style="color:var(--ink)">Host the page.</b> Upload this HTML file to a free host such as GitHub Pages or Netlify, and note its address (for example https://yourname.github.io).</li>
-   <li>Open the <b style="color:var(--ink)">Google Cloud Console</b> (console.cloud.google.com) and create a project called Tally.</li>
+   <li>Open the <b style="color:var(--ink)">Google Cloud Console</b> (console.cloud.google.com) and create a project called Bloom.</li>
    <li>Go to APIs and Services, then Library, and enable <b style="color:var(--ink)">Google Drive API</b>.</li>
-   <li>Set up the <b style="color:var(--ink)">OAuth consent screen</b>: choose External, name it Tally, add your email, and add yourself as a test user. Add the scope <span class="mono">drive.appdata</span>.</li>
+   <li>Set up the <b style="color:var(--ink)">OAuth consent screen</b>: choose External, name it Bloom, add your email, and add yourself as a test user. Add the scope <span class="mono">drive.appdata</span>.</li>
    <li>Go to Credentials, then Create credentials, then <b style="color:var(--ink)">OAuth client ID</b>, type Web application. Under Authorized JavaScript origins add your site address from step 1 (no path, no trailing slash).</li>
    <li>Copy the Client ID, paste it above, and press Connect. On every other device, open the same address, paste the same Client ID once and connect.</li></ol></details></div>`;
 }
@@ -2033,7 +2042,7 @@ async function deliverBlob(blob, name) {
   }
   const file = new File([blob], name, { type });
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Tally' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: 'Bloom' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Image saved to your downloads.'); }
   catch (e) { toast('Saving images is not available here.'); }
@@ -2045,7 +2054,7 @@ function frameCanvas(w, h, title, sub) {
   const x = o.getContext('2d'); x.fillStyle = cssv('--surface'); x.fillRect(0, 0, o.width, o.height);
   x.textBaseline = 'alphabetic'; x.fillStyle = cssv('--ink'); x.font = `700 ${22 * k}px ${cssv('--display')}`; x.fillText(title, pad, pad + 24 * k);
   x.fillStyle = cssv('--ink2'); x.font = `500 ${13 * k}px ${cssv('--body')}`; x.fillText(sub, pad, o.height - 16 * k);
-  x.textAlign = 'right'; x.fillText('Tally', o.width - pad, o.height - 16 * k);
+  x.textAlign = 'right'; x.fillText('Bloom', o.width - pad, o.height - 16 * k);
   return { o, x, ox: pad, oy: head };
 }
 function chartImage(id, title) {
@@ -2076,9 +2085,7 @@ function progressCard() {
   const V = n => cssv(n), disp = V('--display'), body = V('--body'), mono = V('--mono');
   x.fillStyle = V('--bg'); x.fillRect(0, 0, W, H);
   rr(x, 40, 40, W - 80, H - 80, 36); x.fillStyle = V('--surface'); x.fill(); x.strokeStyle = V('--line'); x.lineWidth = 2; x.stroke();
-  rr(x, 90, 92, 52, 52, 14); x.fillStyle = V('--accent'); x.fill();
-  x.strokeStyle = V('--accent-ink'); x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(103, 119); x.lineTo(114, 130); x.lineTo(131, 108); x.stroke();
-  x.fillStyle = V('--ink'); x.font = `800 44px ${disp}`; x.textBaseline = 'alphabetic'; x.fillText('Tally', 158, 134);
+  x.fillStyle = V('--ink'); x.font = `800 64px ${disp}`; x.textBaseline = 'alphabetic'; x.fillText('Bloom', 90, 140); const lg = document.querySelector('.blogo'), bw = x.measureText('Bloom').width; if (lg && lg.complete && lg.naturalWidth) x.drawImage(lg, 90 + bw + 10, 80, 86, 86); else bloomMark(x, 90 + bw + 52, 122, 30, V('--ink'), V('--surface'));
   x.textAlign = 'right'; x.fillStyle = V('--ink2'); x.font = `500 28px ${body}`; x.fillText(fmtFull(t), W - 90, 130);
   const cx = W / 2, cy = 410, R = 190, lw = 44, frac = clamp(st.ppct || 0, 0, 1);
   x.lineWidth = lw; x.lineCap = 'round'; x.strokeStyle = V('--surface2'); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
@@ -2104,10 +2111,19 @@ function progressCard() {
 }
 function shareCard() { deliverImage(progressCard(), `tally-progress-${todayStr()}.png`); }
 
+/* the Bloom flower: six soft outer petals, six inner petals, a small centre */
+function bloomMark(x, cx, cy, r, ink, bg) {
+  const k = r / 42, petal = () => { x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-13, -9, -15, -30, 0, -42); x.bezierCurveTo(15, -30, 13, -9, 0, 0); x.closePath(); };
+  x.save(); x.translate(cx, cy); x.scale(k, k); x.fillStyle = ink;
+  x.globalAlpha = 0.55; for (let i = 0; i < 6; i++) { x.save(); x.rotate(i * Math.PI / 3); petal(); x.fill(); x.restore(); }
+  x.globalAlpha = 1; for (let i = 0; i < 6; i++) { x.save(); x.rotate(Math.PI / 6 + i * Math.PI / 3); x.scale(0.62, 0.62); petal(); x.fill(); x.restore(); }
+  x.fillStyle = bg; x.beginPath(); x.arc(0, 0, 6, 0, 7); x.fill(); x.restore();
+}
+
 </script>
 <script>
 'use strict';
-/* ============ Tally photos: one photo per day, stored in this browser (IndexedDB), synced through Drive ============ */
+/* ============ Bloom photos: one photo per day, stored in this browser (IndexedDB), synced through Drive ============ */
 
 const PH = { ok: true, urls: new Map(), dirty: false, synced: false, lb: null, dbp: null };
 
@@ -2218,7 +2234,7 @@ function photoCard(d) {
 
 /* ---------- gallery ---------- */
 function viewPhotos() {
-  if (!PH.ok) return `<div class="pagehead"><div><h1>Photos</h1></div></div><div class="empty">Photos need browser storage, which is not available in this view. Open Tally in a regular browser tab.</div>`;
+  if (!PH.ok) return `<div class="pagehead"><div><h1>Photos</h1></div></div><div class="empty">Photos need browser storage, which is not available in this view. Open Bloom in a regular browser tab.</div>`;
   const ds = photoDates(), ps = photoStreak(), t = todayStr(), has = S.journal[t] && S.journal[t].photo;
   let html = '', month = '';
   ds.forEach(d => {
@@ -2282,7 +2298,7 @@ async function photoSync() {
 </script>
 <script>
 'use strict';
-/* ============ Tally extras 2: measurements, timelapse, backups, printable report, install ============ */
+/* ============ Bloom extras 2: measurements, timelapse, backups, printable report, install ============ */
 
 /* ---------- small helpers ---------- */
 const fnum = (v, max) => (v == null || !isFinite(v) ? '–' : (Math.round(v * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: max == null ? (Math.abs(v) >= 100 ? 0 : 2) : max }));
@@ -2512,7 +2528,7 @@ async function photoBackupList() {
 }
 function openBackup() {
   const np = PH.ok ? pgetAll().length : 0;
-  openDialog(`<div class="dlg"><header><h2>Back up Tally</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
+  openDialog(`<div class="dlg"><header><h2>Back up Bloom</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
     <p class="muted" style="margin:0">This saves one file with your habits, logs, journal and measurements. Keep it somewhere safe, like Google Drive or your email. Import it later from Settings.</p>
     ${np ? `<label class="srow" style="cursor:pointer"><div><b>Include photos</b><small>${plural(np, 'photo')}. The file gets larger, roughly ${Math.max(1, Math.round(np * .15))} MB.</small></div><input type="checkbox" id="bk-photos" checked style="width:22px;height:22px"></label>` : ''}
     <div class="err" id="bk-msg" role="status" style="color:var(--ink2)"></div></div>
@@ -2605,7 +2621,7 @@ function viewReport() {
   const moods = Object.entries(S.journal).filter(([d, e]) => d >= from && d <= to && e.mood), mavg = moods.length ? moods.reduce((s, [, e]) => s + e.mood, 0) / moods.length : null;
   const best = habits.filter(h => !h.end).map(h => [h, streakOf(h)]).sort((a, b) => b[1].cur - a[1].cur)[0];
   const kp = (k, v, d) => `<div class="rk"><span>${k}</span><b>${v}</b><small>${d}</small></div>`;
-  let body = `<header class="rhead"><div><div class="rbrand">Tally</div><h2>${name ? esc(name) + '\u2019s progress report' : 'Progress report'}</h2><p>${esc(label)} · ${esc(fmtFull(from))} to ${esc(fmtFull(to))} · ${plural(n, 'day')}</p></div><div class="rgen">Generated ${esc(fmtFull(t))}</div></header>`;
+  let body = `<header class="rhead"><div><div class="rbrand">Bloom</div><h2>${name ? esc(name) + '\u2019s progress report' : 'Progress report'}</h2><p>${esc(label)} · ${esc(fmtFull(from))} to ${esc(fmtFull(to))} · ${plural(n, 'day')}</p></div><div class="rgen">Generated ${esc(fmtFull(t))}</div></header>`;
   if (RP.sec.summary) body += `<section><div class="rgrid">${kp('Completion', pctTxt(rr.rate), `${rr.dn} of ${rr.s} scheduled`)}${kp('Perfect days', perfect, `of ${plural(n, 'day')}`)}${kp('Active days', active, `at least one check-in`)}${kp('Best streak now', best ? best[1].cur + (best[1].unit === 'wk' ? 'w' : 'd') : '–', best ? esc(best[0].name) : '')}${kp('Average mood', mavg ? mavg.toFixed(1) + ' / 5' : '–', moods.length ? plural(moods.length, 'entry', 'entries') : 'no entries')}${kp('Photos', photoDates().filter(d => d >= from && d <= to).length, 'photos of the day')}</div></section>`;
   if (RP.sec.chart) body += `<section><h3>Completion over time</h3>${rpBars(from, to)}</section>`;
   if (RP.sec.habits) {
@@ -2626,22 +2642,22 @@ function viewReport() {
     const ds = photoDates().filter(d => d >= from && d <= to).reverse(), pick = ds.length <= 12 ? ds : Array.from({ length: 12 }, (_, i) => ds[Math.round(i * (ds.length - 1) / 11)]);
     if (pick.length) body += `<section><h3>Photos</h3><div class="rphotos">${pick.map(d => `<figure><img data-ph="${d}" alt=""><figcaption>${esc(fmtShort(d))}</figcaption></figure>`).join('')}</div></section>`;
   }
-  body += `<footer class="rfoot">Made with Tally · ${esc(label)}</footer>`;
+  body += `<footer class="rfoot">Made with Bloom · ${esc(label)}</footer>`;
   return ctl + `<article class="paper" style="${lightVars}">${body}</article>`;
 }
 
 /* ---------- install as an app ---------- */
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (UI.view === 'prefs') render(); });
-window.addEventListener('appinstalled', () => { deferredInstall = null; toast('Tally is installed.'); if (UI.view === 'prefs') render(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; toast('Bloom is installed.'); if (UI.view === 'prefs') render(); });
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function installCard() {
   if (IS_ARTIFACT) return '';
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let body;
-  if (isStandalone()) body = '<p class="sub" style="margin:0">Tally is running as an installed app.</p>';
+  if (isStandalone()) body = '<p class="sub" style="margin:0">Bloom is running as an installed app.</p>';
   else if (location.protocol === 'file:') body = '<p class="sub" style="margin:0">Installing needs the page to be hosted online, for example on GitHub Pages. Opened from a file it works as a normal web page.</p>';
-  else if (deferredInstall) body = `<p class="sub">Add Tally to your home screen or desktop. It opens in its own window and works offline.</p><button class="btn primary" type="button" data-ma="install">${ico('download', 'sm')}Install Tally</button>`;
+  else if (deferredInstall) body = `<p class="sub">Add Bloom to your home screen or desktop. It opens in its own window and works offline.</p><button class="btn primary" type="button" data-ma="install">${ico('download', 'sm')}Install Bloom</button>`;
   else if (ios) body = '<p class="sub" style="margin:0">On iPhone or iPad, open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p>';
   else body = '<p class="sub" style="margin:0">Use your browser menu: <b>Install app</b> or <b>Add to Home screen</b> in Chrome and Edge. If you do not see it, reload once so the offline files can finish loading.</p>';
   return `<div class="card"><h3>Install as an app</h3>${body}</div>`;
@@ -2675,7 +2691,7 @@ document.addEventListener('click', async e => {
     case 'bksnooze': { const c = bkCfg(); c.snooze = Date.now() + 3 * 864e5; bkSave(c); render(); break; }
     case 'mcsv': { const ok = await saveFile(`tally-measurements-${todayStr()}.csv`, exportMetricsCSV()); if (!ok) toast('Saving a file is not available here.'); break; }
     case 'rppreset': RP.preset = v; if (v === 'custom' && !RP.from) { const [f, t] = rpRange(); RP.from = f; RP.to = t; } render(); break;
-    case 'rpprint': { try { window.print(); } catch (err) { toast('Printing is not available here. Open Tally in a normal browser tab.'); } break; }
+    case 'rpprint': { try { window.print(); } catch (err) { toast('Printing is not available here. Open Bloom in a normal browser tab.'); } break; }
     case 'install': if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (err) { /* ignore */ } deferredInstall = null; render(); } break;
   }
 });
@@ -2857,7 +2873,7 @@ function viewHealth() {
     <div><h4>Patterns</h4>${pat.map(p => `<p class="pat">${esc(p)}</p>`).join('')}<p class="muted" style="font-size:12px;margin:8px 0 0">These are overlaps in your own data, not causes.</p></div></div></section>`;
   }).join('') + healthNote();
 }
-const healthNote = () => `<p class="muted" style="font-size:12.5px;margin-top:6px">Tally is a diary, not a doctor. It cannot diagnose anything. If symptoms are new, severe or worrying, talk to a medical professional.</p>`;
+const healthNote = () => `<p class="muted" style="font-size:12.5px;margin-top:6px">Bloom is a diary, not a doctor. It cannot diagnose anything. If symptoms are new, severe or worrying, talk to a medical professional.</p>`;
 function drawHealth() {
   if (typeof Chart === 'undefined') return;
   sortedConds().forEach(c => {
@@ -3651,8 +3667,8 @@ document.addEventListener('change', e => {
 </script>
 <script>
 'use strict';
-/* ============ Tally voice: spoken habit updates (console) and dictation for journal / diary ============
-   Uses the browser's built-in speech recognition (Chrome, Edge, Safari over https). Nothing is sent anywhere by Tally.
+/* ============ Bloom voice: spoken habit updates (console) and dictation for journal / diary ============
+   Uses the browser's built-in speech recognition (Chrome, Edge, Safari over https). Nothing is sent anywhere by Bloom.
    The parser is plain code, so it also works on typed text. */
 
 IC.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/>';
@@ -4032,8 +4048,8 @@ function vApply(plan) {
 
 /* ---------- speech engine helpers ---------- */
 const V_ERR = {
-  'not-allowed': 'The microphone is blocked. Allow microphone access for this site in your browser settings. If you are viewing Tally inside a preview frame, open the hosted page instead.',
-  'service-not-allowed': 'Speech recognition is not allowed here. Open the hosted Tally page in Chrome, Edge or Safari.',
+  'not-allowed': 'The microphone is blocked. Allow microphone access for this site in your browser settings. If you are viewing Bloom inside a preview frame, open the hosted page instead.',
+  'service-not-allowed': 'Speech recognition is not allowed here. Open the hosted Bloom page in Chrome, Edge or Safari.',
   'audio-capture': 'No microphone was found.',
   'network': 'Speech recognition needs an internet connection in this browser.',
   'language-not-supported': 'This browser does not support that language. Pick another one.'
@@ -4265,7 +4281,7 @@ document.addEventListener('change', e => { if (e.target.id === 'v-lang') { VCFG.
 </script>
 <script>
 'use strict';
-/* ============ Tally themes: scenic skins with soft blurred wallpapers (drawn in code, nothing to download) ============ */
+/* ============ Bloom themes: scenic skins with soft blurred wallpapers (drawn in code, nothing to download) ============ */
 
 function trng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const tf = x => Math.round(x * 10) / 10;
@@ -4607,7 +4623,7 @@ document.addEventListener('change', e => { if (e.target.id === 'tk-file') { load
 </script>
 <script>
 'use strict';
-/* ============ Tally to-do: a small list under "How was your day", with a history page ============ */
+/* ============ Bloom to-do: a small list under "How was your day", with a history page ============ */
 
 const tdOn = d => (S.todos || []).filter(x => x.date === d).sort((a, b) => a.u - b.u);
 const tdEarlier = d => (S.todos || []).filter(x => x.date < d);
@@ -4658,7 +4674,7 @@ document.addEventListener('click', e => {
 </script>
 <script>
 'use strict';
-/* ============ Tally: important dates (countdowns with a pencil cross), reminders, start-up tune ============ */
+/* ============ Bloom: important dates (countdowns with a pencil cross), reminders, start-up tune ============ */
 
 /* ---------- sound ---------- */
 let AC = null;
@@ -4776,11 +4792,11 @@ const DAYS7 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function remindCard() {
   const rem = remList(), tm = [...tmGet().map(x => ({ ...x, sync: false })), ...tmrList().map(x => ({ ...x, at: tmrNext(x), sync: true }))].sort((a, b) => a.at - b.at), perm = 'Notification' in window ? Notification.permission : 'unsupported';
   const calUrl = r => { const t = todayStr().replace(/-/g, ''), [h, m] = r.time.split(':'), tot = (Number(h) * 60 + Number(m) + 10) % 1440, e = pad(Math.floor(tot / 60)) + pad(tot % 60); return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(r.title)}&dates=${t}T${h}${m}00/${t}T${e}00&recur=${encodeURIComponent('RRULE:FREQ=' + ((r.days || []).length && r.days.length < 7 ? 'WEEKLY;BYDAY=' + r.days.map(i => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][i]).join(',') : 'DAILY'))}`; };
-  const li = r => `<li class="evli"><label class="switch" title="On or off"><input type="checkbox" data-pl="remtog" data-id="${r.id}" ${r.on !== false ? 'checked' : ''}></label><div class="evtxt"><b>${esc(r.title)}</b><small class="muted">${tuneName(r.tune || 'chime')} · ${hhmm(r.time)}${r.every ? ' → ' + hhmm(r.until || '22:00') + ', every ' + r.every + ' min' : ''} · ${!(r.days || []).length || r.days.length === 7 ? 'every day' : r.days.map(i => DAYS7[i]).join(', ')}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${calUrl(r)}" title="Adds it to Google Calendar so your phone alerts you even when Tally is closed">Phone alert</a><button type="button" class="iconbtn" data-pl="remdel" data-id="${r.id}" aria-label="Delete reminder">${ico('close', 'sm')}</button></li>`;
+  const li = r => `<li class="evli"><label class="switch" title="On or off"><input type="checkbox" data-pl="remtog" data-id="${r.id}" ${r.on !== false ? 'checked' : ''}></label><div class="evtxt"><b>${esc(r.title)}</b><small class="muted">${tuneName(r.tune || 'chime')} · ${hhmm(r.time)}${r.every ? ' → ' + hhmm(r.until || '22:00') + ', every ' + r.every + ' min' : ''} · ${!(r.days || []).length || r.days.length === 7 ? 'every day' : r.days.map(i => DAYS7[i]).join(', ')}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${calUrl(r)}" title="Adds it to Google Calendar so your phone alerts you even when Bloom is closed">Phone alert</a><button type="button" class="iconbtn" data-pl="remdel" data-id="${r.id}" aria-label="Delete reminder">${ico('close', 'sm')}</button></li>`;
   return `<div class="card" id="remcard"><h3>Reminders and sound</h3>
-  <p class="sub">Reminders ring with a chime, a banner and, if you allow it, a system notification. <b>They only fire while Tally is open</b> in a browser tab or installed app, because a web page cannot wake itself when closed. For a reminder that also works when Tally is closed, tap <b>Phone alert</b> on it: that adds it to Google Calendar, which notifies you on its own.</p>
+  <p class="sub">Reminders ring with a chime, a banner and, if you allow it, a system notification. <b>They only fire while Bloom is open</b> in a browser tab or installed app, because a web page cannot wake itself when closed. For a reminder that also works when Bloom is closed, tap <b>Phone alert</b> on it: that adds it to Google Calendar, which notifies you on its own.</p>
   <div class="srow"><div><b>Notifications</b><small>${perm === 'granted' ? 'Allowed. You will see a system notification.' : perm === 'denied' ? 'Blocked in this browser. Allow notifications for this site in the address bar settings.' : perm === 'unsupported' ? 'Not supported here. The chime and banner still work.' : 'Not allowed yet. Allow them so reminders show even when you are on another tab.'}</small></div>${perm === 'default' ? '<button class="btn sm" type="button" data-pl="perm">Allow</button>' : ''}</div>
-  <label class="srow" style="cursor:pointer"><div><b>Start-up tune</b><small>A welcome tune as soon as Tally opens. If your browser blocks sound until you touch the page, it plays on your first tap or key press.</small></div><input type="checkbox" data-pl="tune" ${S.settings.tune !== false ? 'checked' : ''}></label>
+  <label class="srow" style="cursor:pointer"><div><b>Start-up tune</b><small>A welcome tune as soon as Bloom opens. If your browser blocks sound until you touch the page, it plays on your first tap or key press.</small></div><input type="checkbox" data-pl="tune" ${S.settings.tune !== false ? 'checked' : ''}></label>
   <label class="srow" style="cursor:pointer"><div><b>Keep ringing until I answer</b><small>The reminder sound repeats until you press OK or Snooze. Turn off for a single chime.</small></div><input type="checkbox" data-pl="ringloop" ${S.settings.ringloop !== false ? 'checked' : ''}></label>
   <div class="tools" style="margin:6px 0 12px"><button class="btn sm" type="button" data-pl="tryTune">Play tune</button><button class="btn sm" type="button" data-pl="tryChime">Play reminder sound</button></div>
   <h4 style="margin:14px 0 6px">Reminder tunes</h4>
@@ -4843,7 +4859,7 @@ function remFire(title, id, hid, tune) {
   item.innerHTML = hid ? `<span class="evx">!</span><b></b><div class="rbtns"><button class="btn sm primary" type="button" data-pl="hdone">Mark done</button><button class="btn sm" type="button" data-pl="snooze">Snooze 5 min</button><button class="btn sm" type="button" data-pl="okrem">Stop sound</button><button class="btn sm" type="button" data-pl="hstop">Stop for today</button></div>` : `<span class="evx">!</span><b></b><button class="btn sm" type="button" data-pl="snooze">Snooze 5 min</button><button class="btn sm primary" type="button" data-pl="okrem">OK</button>`;
   if (hid) item.dataset.hid = hid;
   item.querySelector('b').textContent = title; item.dataset.title = title; item.dataset.tune = tune || 'chime'; b.appendChild(item); if (S.settings.ringloop === false) playTone(item.dataset.tune); else ringCheck();
-  try { if ('Notification' in window && Notification.permission === 'granted') { const o = { body: 'Tally reminder', tag: 'tally-' + id, icon: 'icon-192.png', requireInteraction: true }; if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, o)).catch(() => new Notification(title, o)); else new Notification(title, o); } } catch (e) { /* ignore */ }
+  try { if ('Notification' in window && Notification.permission === 'granted') { const o = { body: 'Bloom reminder', tag: 'tally-' + id, icon: 'icon-192.png', requireInteraction: true }; if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, o)).catch(() => new Notification(title, o)); else new Notification(title, o); } } catch (e) { /* ignore */ }
   const base = document.title; let n = 0; const iv = setInterval(() => { document.title = (n++ % 2 ? '' : '🔔 ') + title; if (!document.getElementById('remnow') || !document.getElementById('remnow').children.length || n > 40) { clearInterval(iv); document.title = base; } }, 900);
 }
 function remTick() {
@@ -4880,7 +4896,7 @@ document.addEventListener('submit', e => {
   const fd = new FormData(f), k = f.dataset.pl;
   if (k === 'evadd') { const title = String(fd.get('title') || '').trim(), date = String(fd.get('date') || ''); if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; evSave([...(S.settings.events || []), { id: uid(), title: title.slice(0, 80), date, note: String(fd.get('note') || '').trim().slice(0, 120) }]); toast(`Marked ${fmtShort(date)}.`); }
   else if (k === 'remadd') { const title = String(fd.get('title') || '').trim(); if (!title) return; const days = DAYS7.map((_, i) => fd.get('d' + i) ? i : -1).filter(i => i >= 0); if (!days.length) { toast('Pick at least one day.'); return; } if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => render()); S.settings.rem = [...remList(), { id: uid(), title: title.slice(0, 80), time: String(fd.get('time') || '18:00'), days: days.length === 7 ? [] : days, on: true, tune: String(fd.get('tune') || 'chime'), ...(Number(fd.get('every')) > 0 ? { every: Math.min(720, Math.floor(Number(fd.get('every')))), until: String(fd.get('until') || '22:00') } : {}) }]; touchS(); commit({ noAch: true }); acx(); }
-  else if (k === 'tmadd') { const min = Math.max(1, Math.min(720, Number(fd.get('min')) || 3)), title = String(fd.get('title') || 'Reminder').trim() || 'Reminder'; const ev = Number(fd.get('every')) > 0 ? Math.min(720, Math.floor(Number(fd.get('every')))) : 0; const tn = String(fd.get('tune') || 'chime'); if (ev) { S.settings.tmr = [...tmrList(), { id: uid(), title, tune: tn, first: Date.now() + min * 60000, every: ev }]; touchS(); commit({ noAch: true }); } else tmSet([...tmGet(), { id: uid(), title, tune: tn, at: Date.now() + min * 60000 }]); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); acx(); toast(`I will remind you in ${min} ${min === 1 ? 'minute' : 'minutes'}${ev ? ', then every ' + ev + ' min' : ''}, while Tally is open.`); render(); }
+  else if (k === 'tmadd') { const min = Math.max(1, Math.min(720, Number(fd.get('min')) || 3)), title = String(fd.get('title') || 'Reminder').trim() || 'Reminder'; const ev = Number(fd.get('every')) > 0 ? Math.min(720, Math.floor(Number(fd.get('every')))) : 0; const tn = String(fd.get('tune') || 'chime'); if (ev) { S.settings.tmr = [...tmrList(), { id: uid(), title, tune: tn, first: Date.now() + min * 60000, every: ev }]; touchS(); commit({ noAch: true }); } else tmSet([...tmGet(), { id: uid(), title, tune: tn, at: Date.now() + min * 60000 }]); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); acx(); toast(`I will remind you in ${min} ${min === 1 ? 'minute' : 'minutes'}${ev ? ', then every ' + ev + ' min' : ''}, while Bloom is open.`); render(); }
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-pl]'); if (!b || b.tagName === 'FORM') return; const k = b.dataset.pl;
@@ -4911,7 +4927,7 @@ document.addEventListener('change', e => {
 </script>
 <script>
 'use strict';
-/* ============ Tally app: events, shortcuts, boot ============ */
+/* ============ Bloom app: events, shortcuts, boot ============ */
 
 function handleFA(el) {
   const v = el.dataset.v, fa = el.dataset.fa;
