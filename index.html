@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Plan: cool paper, ink text, one ultramarine accent. Habit colors use the validated 8-hue categorical set. Bold move: the daily ring and the year field. */
 :root{
@@ -616,6 +616,92 @@ html[data-theme=dark] .brand b{color:#ffc4de}
 .slbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.slbar i{display:block;height:100%;border-radius:6px;background:var(--accent)}
 .slmore{margin-top:12px}.slmore summary{cursor:pointer;color:var(--ink2);font-size:13.5px}.slmore .slform{margin-top:10px}
 
+/* settings: cards flow into two columns with no empty gaps */
+.masonry{column-count:2;column-gap:16px}
+.masonry>*{break-inside:avoid;display:block}
+.masonry>.card{margin:0 0 16px!important;padding:16px 18px}
+.masonry .srow{padding:9px 0;gap:10px}
+.masonry .card .sub{margin:2px 0 8px}
+.masonry h4{margin:12px 0 4px!important}
+.masonry .evform{display:flex;flex-wrap:wrap;gap:8px}
+.masonry .evform>*{width:auto;flex:1 1 120px;min-width:0}
+.masonry .evform>button,.masonry .evform>.muted,.masonry .evform>.dchips{flex:0 0 auto}
+.masonry .evform>.dchips{flex:1 1 100%}
+@media (max-width:1000px){.masonry{column-count:1}}
+/* quick-jump rail */
+.app{grid-template-columns:236px auto minmax(0,1fr)}
+.secrail{width:0;overflow:hidden;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.secrail.has{width:58px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.secrail button{width:50px;padding:5px 0 4px;border-radius:12px;display:grid;justify-items:center;gap:1px;color:var(--ink2);background:transparent}
+.secrail button .ss{font-size:17px;line-height:1.1}
+.secrail button .sl{font-size:9.5px;font-weight:600;letter-spacing:.01em}
+.secrail button:hover{background:var(--surface2);color:var(--ink)}
+.secrail button[aria-current]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--accent)}
+#main>*,#main .masonry>*,#main .grid>*{scroll-margin-top:18px}
+@media (max-width:820px){.app{grid-template-columns:1fr}.secrail,.secrail.has{display:none}}
+@media print{.secrail{display:none}}
+/* profile picture */
+.avatar{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;width:40px;height:40px;flex:none;background:var(--surface2);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.big{width:64px;height:64px;font-size:28px}.avatar.none{color:var(--ink3)}
+.pagehead .avatar.live{order:2;margin-left:auto;align-self:center;width:58px;height:58px}
+.mechip{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;margin:2px 0 10px;border-radius:14px;background:var(--surface2);text-align:left;width:100%}
+.mechip .mename{display:grid;line-height:1.2;min-width:0}.mechip .mename b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mechip .mename small{color:var(--ink2);font-size:11.5px}
+.profrow{display:flex;align-items:center;gap:16px;margin:6px 0 4px}.profbtns{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:820px){.mechip{display:none}}
+/* tour */
+#tour{position:fixed;inset:0;z-index:300}
+#tour .tmask{position:absolute;inset:0;background:rgb(8 10 18/.62)}
+#tour.spot .tmask{display:none}
+#tour .tbox{display:none;position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgb(8 10 18/.62),0 0 0 3px var(--accent);pointer-events:none;transition:all .25s}
+#tour .tcard2{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 24px));background:var(--surface-solid,var(--surface));color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+#tour .tcard2 h3{font-size:18px;margin:6px 0 4px}#tour .tcard2 p{margin:0 0 14px;color:var(--ink2);font-size:14px;line-height:1.5}
+#tour .tnav{display:flex;gap:8px;align-items:center}
+#tour .tdots{display:flex;gap:4px}#tour .tdots i{width:6px;height:6px;border-radius:50%;background:var(--line)}#tour .tdots i.on{background:var(--accent);width:16px;border-radius:4px}
+
+/* notes */
+.nwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.nside{padding:12px;position:sticky;top:14px;max-height:calc(100vh - 28px);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.nside input[type=search]{width:100%}
+.nfl{display:grid;gap:2px}
+.nf{display:flex;align-items:center;border-radius:10px}.nf.on{background:var(--accent-soft)}
+.nfb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:7px 8px;text-align:left;border-radius:10px;font-weight:600;font-size:14px}
+.nfb .nfn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nfb em{font-style:normal;color:var(--ink2);font-size:12px}
+.nfi{opacity:0;width:26px;height:26px;border-radius:8px;font-size:12px;color:var(--ink2)}.nf:hover .nfi,.nf:focus-within .nfi{opacity:1}.nfi:hover{background:var(--surface2)}
+@media (hover:none){.nfi{opacity:.7}}
+.nlist{overflow:auto;display:grid;gap:6px;align-content:start;border-top:1px solid var(--line);padding-top:10px;min-height:80px}
+.nitem{display:grid;gap:2px;text-align:left;padding:9px 11px;border-radius:12px;background:var(--surface2);border:1.5px solid transparent}
+.nitem.on{border-color:var(--accent)}.nitem b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nitem span{color:var(--ink2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nitem small{color:var(--ink3);font-size:11px}
+.ned{padding:0;overflow:visible;min-height:520px;display:flex;flex-direction:column}
+.nempty{display:grid;justify-items:center;text-align:center;gap:6px;margin:auto;padding:40px 20px;color:var(--ink2)}
+.ntop{display:flex;gap:8px;align-items:center;padding:12px 14px;flex-wrap:wrap}.nback{display:none}
+.ntitle{flex:1;min-width:140px;font-size:20px;font-weight:700;background:transparent;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:6px 2px}
+.ntool{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:7px 10px;border-block:1px solid var(--line);background:var(--surface-solid,var(--surface))}
+.ntool button{min-width:32px;height:32px;padding:0 7px;border-radius:8px;font-size:13px}.ntool button:hover{background:var(--surface2)}
+.ntool select{height:32px;width:auto;min-width:0;padding:0 24px 0 8px;font-size:13px}.ntool i{width:1px;height:20px;background:var(--line);margin:0 3px}
+.npop{position:absolute;display:flex;flex-wrap:wrap;gap:6px;padding:10px;max-width:190px;background:var(--surface-solid,var(--surface));border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.25);z-index:10}
+.npop[hidden]{display:none}
+.nsw{width:26px!important;height:26px!important;min-width:0!important;padding:0!important;border-radius:50%!important;border:2px solid var(--surface)!important;box-shadow:0 0 0 1px var(--line)}.nsw.none{background:var(--surface2);font-size:11px}
+.nedit{flex:1;min-height:380px;padding:18px 20px;outline:none;font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+.nedit:empty::before{content:"Start writing…";color:var(--ink3)}
+.nedit h1{font-size:26px;margin:.5em 0 .3em}.nedit h2{font-size:20px;margin:.5em 0 .3em}.nedit p,.nedit div{margin:0}
+.nedit blockquote{margin:.6em 0;padding:4px 14px;border-left:3px solid var(--accent);color:var(--ink2)}
+.nedit hr{border:0;border-top:1.5px solid var(--line);margin:14px 0}.nedit a{color:var(--accent);text-decoration:underline}
+.nedit ul,.nedit ol{padding-left:26px;margin:.3em 0}
+.nedit ul.cl{list-style:none;padding-left:0}.nedit ul.cl li{position:relative;padding-left:32px;min-height:1.65em}
+.nedit ul.cl li::before{content:"";position:absolute;left:5px;top:.35em;width:17px;height:17px;border:2px solid var(--ink2);border-radius:5px;cursor:pointer}
+.nedit ul.cl li[data-done]::before{background:var(--accent);border-color:var(--accent);content:"✓";color:var(--accent-ink,#fff);font-size:12px;line-height:13px;text-align:center;font-weight:800}
+.nedit ul.cl li[data-done]{text-decoration:line-through;color:var(--ink3)}
+.nfoot{display:flex;justify-content:space-between;padding:8px 16px;border-top:1px solid var(--line);color:var(--ink3);font-size:12px}
+@media (max-width:820px){
+ .nwrap{grid-template-columns:1fr}.nside{position:static;max-height:none}
+ .nwrap.isopen .nside{display:none}.nwrap:not(.isopen) .ned{display:none}.nback{display:inline-flex}
+ .ned{min-height:60vh}
+}
+@media print{.nside,.ntool,.ntop,.nfoot{display:none}}
+.ntop .ntitle{width:auto;flex:1 1 180px}.ntop select{width:auto;flex:0 0 auto;max-width:160px}
+.ntool em,.ntool b,.ntool u,.ntool s{background:none;padding:0;border:0;box-shadow:none;color:inherit}.ntool em{font-style:italic}
+
 </style>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
 </head>
@@ -628,6 +714,7 @@ html[data-theme=dark] .brand b{color:#ffc4de}
     <div class="lvl" id="lvl"></div>
     <div class="sync rail-sync" id="syncState" data-s="loading"><span>Loading…</span></div>
   </aside>
+  <nav class="secrail" id="secrail" aria-label="Jump to a section"></nav>
   <main id="main" tabindex="-1"><div class="empty">Loading your habits…</div></main>
 </div>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -701,7 +788,7 @@ const LINES = [
 
 /* ---------- state ---------- */
 const DEFAULT_SETTINGS = () => ({ weekStart: 1, theme: 'auto', goal: 80, name: '', confetti: true, unlocked: {}, tomb: {}, timer: null, sampleLoaded: false, skin: 'sunset', u: 0 });
-let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], cfood: [], todos: [], settings: DEFAULT_SETTINGS() };
+let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], cfood: [], todos: [], notes: [], settings: DEFAULT_SETTINGS() };
 const memo = new Map();
 const memoed = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get(k); };
 
@@ -753,6 +840,10 @@ function normTodo(x) {
   const D = /^\d{4}-\d{2}-\d{2}$/;
   return { id: String((x && x.id) || uid()), date: D.test(x && x.date) ? x.date : todayStr(), text: String((x && x.text) || '').replace(/\s+/g, ' ').trim().slice(0, 200), done: !!(x && x.done), on: D.test(x && x.on) ? x.on : '', u: Number(x && x.u) || 0 };
 }
+function normNote(x) {
+  const folder = x && x.kind === 'folder';
+  return { id: String((x && x.id) || uid()), kind: folder ? 'folder' : 'note', folder: folder ? '' : String((x && x.folder) || ''), title: String((x && x.title) || '').slice(0, 120), html: folder ? '' : String((x && x.html) || '').slice(0, 400000), pin: !!(x && x.pin), c: Number(x && x.c) || Date.now(), u: Number(x && x.u) || 0 };
+}
 function normalize(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const st = Object.assign(DEFAULT_SETTINGS(), r.settings || {});
@@ -764,7 +855,8 @@ function normalize(raw) {
   const food = normFood(r.food), cond = Array.isArray(r.cond) ? r.cond.map(normCond) : [];
   const cfood = Array.isArray(r.cfood) ? r.cfood.map(normCfood).filter(x => x.name && x.kcal > 0) : [];
   const todos = Array.isArray(r.todos) ? r.todos.map(normTodo).filter(x => x.text) : [];
-  return { habits, journal, metrics, food, cond, cfood, todos, settings: st };
+  const notes = Array.isArray(r.notes) ? r.notes.map(normNote) : [];
+  return { habits, journal, metrics, food, cond, cfood, todos, notes, settings: st };
 }
 
 /* ---------- per-habit primitives ---------- */
@@ -921,6 +1013,7 @@ function docFor(k) {
   if (k.startsWith('m-')) { const m = S.metrics.find(x => x.id === k.slice(2)); return m ? { _k: k, ...clone(m) } : null; }
   if (k.startsWith('f-')) { const f = S.food[k.slice(2)]; return f ? { _k: k, ...clone(f) } : null; }
   if (k.startsWith('k-')) { const x = (S.cfood || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
+  if (k.startsWith('n-')) { const x = (S.notes || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   if (k.startsWith('t-')) { const x = (S.todos || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   if (k.startsWith('c-')) { const x = (S.cond || []).find(y => y.id === k.slice(2)); return x ? { _k: k, ...clone(x) } : null; }
   return null;
@@ -943,6 +1036,7 @@ async function flush() {
 const touchH = h => { h.u = Date.now(); dirty.add('h-' + h.id); };
 const touchJ = d => { if (S.journal[d]) { S.journal[d].u = Date.now(); dirty.add('j-' + d); } };
 const touchF = d => { if (S.food[d]) { S.food[d].u = Date.now(); dirty.add('f-' + d); } };
+const touchN = x => { x.u = Date.now(); dirty.add('n-' + x.id); };
 const touchT = x => { x.u = Date.now(); dirty.add('t-' + x.id); };
 const touchK = x => { x.u = Date.now(); dirty.add('k-' + x.id); };
 const touchC = c => { c.u = Date.now(); dirty.add('c-' + c.id); };
@@ -951,11 +1045,11 @@ const touchS = () => { S.settings.u = Date.now(); dirty.add('settings'); };
 function tombstone(k) { S.settings.tomb[k] = Date.now(); touchS(); dirty.add(k); }
 
 function mergeRemote(docs) {
-  const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {}, k: {}, t: {} };
+  const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {}, k: {}, t: {}, n: {} };
   for (const d of docs) {
     const k = d && d._k; if (!k) continue;
     const { _k, ...rest } = d;
-    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest; else if (k.startsWith('k-')) rem.k[k.slice(2)] = rest; else if (k.startsWith('t-')) rem.t[k.slice(2)] = rest;
+    if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest; else if (k.startsWith('k-')) rem.k[k.slice(2)] = rest; else if (k.startsWith('t-')) rem.t[k.slice(2)] = rest; else if (k.startsWith('n-')) rem.n[k.slice(2)] = rest;
   }
   const tomb = Object.assign({}, rem.settings && rem.settings.tomb, S.settings.tomb);
   if (rem.settings) {
@@ -1030,6 +1124,16 @@ function mergeRemote(docs) {
   }
   S.todos.forEach(x => { if (!tseen.has(x.id)) dirty.add('t-' + x.id); });
   S.todos = S.todos.filter(x => !((tomb['t-' + x.id] || 0) > (x.u || 0)));
+  if (!S.notes) S.notes = [];
+  const nseen = new Set();
+  for (const id in rem.n) {
+    const r = normNote(Object.assign({ id }, rem.n[id])); nseen.add(id);
+    if ((tomb['n-' + id] || 0) > (r.u || 0)) { dirty.add('n-' + id); continue; }
+    const i = S.notes.findIndex(x => x.id === id);
+    if (i < 0) S.notes.push(r); else if ((r.u || 0) > (S.notes[i].u || 0)) S.notes[i] = r; else if ((r.u || 0) < (S.notes[i].u || 0)) dirty.add('n-' + id);
+  }
+  S.notes.forEach(x => { if (!nseen.has(x.id)) dirty.add('n-' + x.id); });
+  S.notes = S.notes.filter(x => !((tomb['n-' + x.id] || 0) > (x.u || 0)));
   S.habits = S.habits.filter(h => !((tomb['h-' + h.id] || 0) > (h.u || 0)));
   Object.keys(S.journal).forEach(d => { if ((tomb['j-' + d] || 0) > (S.journal[d].u || 0)) delete S.journal[d]; });
 }
@@ -1052,7 +1156,7 @@ async function initDb() {
     } else if (!S.habits.length && !S.settings.sampleLoaded) {
       seedDemo();
     } else {
-      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); (S.metrics || []).forEach(m => dirty.add('m-' + m.id)); Object.keys(S.food || {}).forEach(d => dirty.add('f-' + d)); (S.cond || []).forEach(x => dirty.add('c-' + x.id)); (S.cfood || []).forEach(x => dirty.add('k-' + x.id)); (S.todos || []).forEach(x => dirty.add('t-' + x.id)); dirty.add('settings');
+      S.habits.forEach(h => dirty.add('h-' + h.id)); Object.keys(S.journal).forEach(d => dirty.add('j-' + d)); (S.metrics || []).forEach(m => dirty.add('m-' + m.id)); Object.keys(S.food || {}).forEach(d => dirty.add('f-' + d)); (S.cond || []).forEach(x => dirty.add('c-' + x.id)); (S.cfood || []).forEach(x => dirty.add('k-' + x.id)); (S.todos || []).forEach(x => dirty.add('t-' + x.id)); (S.notes || []).forEach(x => dirty.add('n-' + x.id)); dirty.add('settings');
     }
     lsSave(); setStatus('syncing'); await flush();
   } catch (e) {
@@ -1184,11 +1288,12 @@ function importData(text, mode) {
   const incoming = normalize(j.data || j);
   if (!incoming.habits.length && !Object.keys(incoming.journal).length && !incoming.metrics.length && !Object.keys(incoming.food).length && !incoming.cond.length) throw new Error('That file has no habits or journal entries.');
   if (mode === 'replace') {
-    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d)); (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id));
+    S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(d => tombstone('j-' + d)); (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id)); (S.notes || []).forEach(x => tombstone('n-' + x.id));
     const keep = S.settings.tomb;
     S = incoming; S.settings.tomb = Object.assign({}, keep, S.settings.tomb);
-    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); }); S.metrics.forEach(m => { delete S.settings.tomb['m-' + m.id]; touchM(m); }); Object.keys(S.food).forEach(d => { delete S.settings.tomb['f-' + d]; touchF(d); }); S.cond.forEach(x => { delete S.settings.tomb['c-' + x.id]; touchC(x); }); S.cfood.forEach(x => { delete S.settings.tomb['k-' + x.id]; touchK(x); }); S.todos.forEach(x => { delete S.settings.tomb['t-' + x.id]; touchT(x); });
+    S.habits.forEach(h => { delete S.settings.tomb['h-' + h.id]; touchH(h); }); Object.keys(S.journal).forEach(d => { delete S.settings.tomb['j-' + d]; touchJ(d); }); S.metrics.forEach(m => { delete S.settings.tomb['m-' + m.id]; touchM(m); }); Object.keys(S.food).forEach(d => { delete S.settings.tomb['f-' + d]; touchF(d); }); S.cond.forEach(x => { delete S.settings.tomb['c-' + x.id]; touchC(x); }); S.cfood.forEach(x => { delete S.settings.tomb['k-' + x.id]; touchK(x); }); S.todos.forEach(x => { delete S.settings.tomb['t-' + x.id]; touchT(x); }); S.notes.forEach(x => { delete S.settings.tomb['n-' + x.id]; touchN(x); });
   } else {
+    incoming.notes.forEach(x => { const i = S.notes.findIndex(y => y.id === x.id); if (i < 0) S.notes.push(x); else if ((x.u || 0) > (S.notes[i].u || 0)) S.notes[i] = x; touchN(S.notes.find(y => y.id === x.id)); });
     incoming.todos.forEach(x => { const i = S.todos.findIndex(y => y.id === x.id); if (i < 0) S.todos.push(x); else if ((x.u || 0) > (S.todos[i].u || 0)) S.todos[i] = x; touchT(S.todos.find(y => y.id === x.id)); });
     incoming.cfood.forEach(x => { const i = S.cfood.findIndex(y => y.id === x.id); if (i < 0) S.cfood.push(x); else if ((x.u || 0) > (S.cfood[i].u || 0)) S.cfood[i] = x; touchK(S.cfood.find(y => y.id === x.id)); });
     Object.entries(incoming.food).forEach(([d, f]) => { if (!S.food[d] || (f.u || 0) > (S.food[d].u || 0)) { S.food[d] = f; touchF(d); } });
@@ -1211,6 +1316,7 @@ const IC = {
   habits: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   insights: '<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>',
+  notes: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
   todos: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/>',
   journal: '<path d="M6 3.5h11a2 2 0 012 2V20H8a2 2 0 01-2-2z"/><path d="M6 18a2 2 0 012-2h11M10 8h5"/>',
   awards: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5"/>',
@@ -1252,7 +1358,7 @@ const IC = {
   keys: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'
 };
 const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
-const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['todos', 'To-do'], ['diary', 'Diary'], ['photos', 'Photos'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
+const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['todos', 'To-do'], ['notes', 'Notes'], ['diary', 'Diary'], ['photos', 'Photos'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
 const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), calHabit: 'all', hmHabit: 'all', range: 90, insHabit: 'all', hq: '', hcat: 'all', hsort: 'manual', harch: false, jq: '', jmood: 0, frange: 90, hrange: 90, fsel: '', fq: '', dtab: 'entries', dtq: '', dsel: '', dedit: false, menu: null, booted: false };
 let CH = [];
 const destroyCharts = () => { CH.forEach(c => { try { c.destroy(); } catch (e) { /* gone */ } }); CH = []; };
@@ -1321,13 +1427,14 @@ function checkAch() {
 }
 function go(v) { UI.view = v; UI.menu = null; if (location.hash !== '#' + v) { try { location.hash = v; } catch (e) { /* ignore */ } } render(); window.scrollTo(0, 0); }
 function render() {
+  if (UI.view === 'notes' && typeof nFocus === 'function' && nFocus()) return;
   destroyCharts(); hideTip();
   const nav = $('#nav');
   nav.innerHTML = VIEWS.map(([k, n]) => `<button type="button" data-act="nav" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}>${ico(k)}<span>${n}</span></button>`).join('');
   const g = agg();
   $('#lvl').innerHTML = `<div class="row"><b>Level ${g.level}</b><span class="muted">${levelName(g.level)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((g.xp - g.lo) / (g.hi - g.lo) * 100)}"><i style="width:${(g.xp - g.lo) / (g.hi - g.lo) * 100}%"></i></div><div class="row muted"><span class="mono">${g.xp} XP</span><span class="mono">next ${g.hi}</span></div>`;
   const main = $('#main');
-  const fn = { today: viewToday, habits: viewHabits, food: viewFood, health: viewHealth, calendar: viewCalendar, photos: viewPhotos, metrics: viewMetrics, report: viewReport, insights: viewInsights, journal: viewJournal, todos: viewTodos, diary: viewDiary, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
+  const fn = { today: viewToday, habits: viewHabits, food: viewFood, health: viewHealth, calendar: viewCalendar, photos: viewPhotos, metrics: viewMetrics, report: viewReport, insights: viewInsights, journal: viewJournal, todos: viewTodos, notes: viewNotes, diary: viewDiary, awards: viewAwards, prefs: viewPrefs }[UI.view] || viewToday;
   const gated = (UI.view === 'journal' || UI.view === 'diary') && jLocked();
   main.innerHTML = gated ? lockScreen() : fn();
   if (UI.view === 'insights') drawInsights();
@@ -1337,6 +1444,7 @@ function render() {
   if (UI.view === 'health') drawHealth();
   if (gated) { const i = $('#lk-pin'); if (i && !i.disabled) setTimeout(() => i.focus(), 30); }
   applyTheme(); hydratePhotos();
+  try { avatarMark(); secRail(); } catch (e) { /* ignore */ }
   try { window.claude?.hot?.snapshot(() => ({ view: UI.view, sel: UI.sel })); } catch (e) { /* ignore */ }
 }
 function applyTheme() { if (typeof applySkin === 'function' && applySkin()) return; const t = S.settings.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
@@ -1798,13 +1906,14 @@ function viewPrefs() {
   const st = S.settings, nEntries = Object.keys(S.journal).length, logs = S.habits.reduce((n, h) => n + Object.keys(h.log).length, 0);
   const sample = S.habits.some(h => h.sample) || Object.values(S.journal).some(e => e.sample);
   return `<div class="pagehead"><div><h1>Settings</h1><p>Make Bloom fit how you work. Everything saves as you go.</p></div></div>
-  <div class="grid g2" style="align-items:start">
+  <div class="masonry">
   <div class="card"><h3>Preferences</h3>
     <div class="srow"><div><b>Your name</b><small>Shown in the daily greeting.</small></div><input type="text" id="p-name" maxlength="30" value="${esc(st.name)}" style="width:170px" aria-label="Your name"></div>
     <div class="srow"><div><b>Week starts on</b></div><select id="p-week" style="width:130px" aria-label="Week starts on"><option value="1" ${st.weekStart === 1 ? 'selected' : ''}>Monday</option><option value="0" ${st.weekStart === 0 ? 'selected' : ''}>Sunday</option><option value="6" ${st.weekStart === 6 ? 'selected' : ''}>Saturday</option></select></div>
     <div class="srow"><div><b>Daily goal</b><small>A day counts toward your day streak at this completion rate.</small></div><div style="width:170px;display:grid;gap:4px"><input type="range" id="p-goal" min="50" max="100" step="5" value="${st.goal}" aria-label="Daily goal percent"><span class="mono" id="p-goalv" style="text-align:right">${st.goal}%</span></div></div>
     <div class="srow"><div><b>Theme</b></div><div class="seg" role="group" aria-label="Theme">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => `<button type="button" data-act="theme" data-v="${k}" aria-pressed="${st.theme === k}">${n}</button>`).join('')}</div></div>
     <div class="srow"><div><b>Confetti</b><small>A small celebration when you finish a day.</small></div>${swTog('p-conf', st.confetti, 'Confetti')}</div></div>
+  ${profileCard()}
   <div class="card"><h3>Your data</h3><p class="sub"><span id="stat-line">${plural(S.habits.length, 'habit')}, ${plural(logs, 'logged day')}, ${plural(nEntries, 'journal entry', 'journal entries')}.</span> ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'Synced with your Google Drive, with a copy on this device.' : (IS_ARTIFACT && (PERSIST.status === 'synced' || PERSIST.status === 'syncing')) ? 'Stored in your Claude account, with a copy on this device.' : 'Stored on this device. Export a backup now and then.'}</p>
     <div class="tools"><button class="btn" type="button" data-act="export" data-v="json">${ico('download', 'sm')}Export JSON</button><button class="btn" type="button" data-act="export" data-v="csv">${ico('download', 'sm')}Export CSV</button><button class="btn" type="button" data-act="import">${ico('upload', 'sm')}Import</button></div>
     <div style="height:14px"></div>
@@ -1916,7 +2025,7 @@ async function findFile() {
   DRIVE.fileId = f ? f.id : null; driveSaveCfg(Object.assign(driveCfg(), { fileId: DRIVE.fileId }));
   return DRIVE.fileId;
 }
-const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal, metrics: S.metrics, food: S.food, cond: S.cond, cfood: S.cfood, todos: S.todos });
+const drivePayload = () => JSON.stringify({ app: 'tally', version: 2, updated: new Date().toISOString(), settings: S.settings, habits: S.habits, journal: S.journal, metrics: S.metrics, food: S.food, cond: S.cond, cfood: S.cfood, todos: S.todos, notes: S.notes });
 function payloadDocs(j) {
   const out = [];
   if (j.settings) out.push(Object.assign({ _k: 'settings' }, j.settings));
@@ -1926,6 +2035,7 @@ function payloadDocs(j) {
   Object.entries(j.food || {}).forEach(([d, f]) => out.push(Object.assign({ _k: 'f-' + d }, f)));
   (j.cond || []).forEach(x => out.push(Object.assign({ _k: 'c-' + x.id }, x)));
   (j.cfood || []).forEach(x => out.push(Object.assign({ _k: 'k-' + x.id }, x)));
+  (j.notes || []).forEach(x => out.push(Object.assign({ _k: 'n-' + x.id }, x)));
   (j.todos || []).forEach(x => out.push(Object.assign({ _k: 't-' + x.id }, x)));
   return out;
 }
@@ -4404,6 +4514,18 @@ const TART = {
     for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.45 + r() * 0.5); o += k.glow(x, y, 7 + r() * 5, '#ffee7a', 0.7) + k.disc(x, y, 1.6, '#fff6b0'); }
     return k.out(o);
   },
+  petals(W, H) {
+    const k = kit(W, H, 77), { m, r, X } = k; let o = k.sky([[0, '#5b2a6e'], [0.45, '#c2467f'], [0.8, '#ff9db8'], [1, '#ffd9c2']]);
+    o += k.glow(X(0.5), H * 0.78, m * 0.5, '#ffe3d0', 0.55);
+    o += k.hill(H * 0.74, H * 0.03, '#a8366f') + k.hill(H * 0.84, H * 0.03, '#7d2a66') + k.hill(H * 0.94, H * 0.02, '#4e1d52');
+    return o;
+  },
+  nightsky(W, H) {
+    const k = kit(W, H, 91), { m, r, X } = k; let o = k.sky([[0, '#050818'], [0.5, '#0d1a3f'], [1, '#27386b']]);
+    o += k.stars(40, H * 0.7) + k.glow(X(0.82), H * 0.2, m * 0.2, '#cfe0ff', 0.35) + k.disc(X(0.82), H * 0.2, m * 0.04, '#f2f6ff');
+    o += k.hill(H * 0.82, H * 0.03, '#0a1230') + k.hill(H * 0.92, H * 0.02, '#050a1d');
+    return o;
+  },
   sakura(W, H) {
     const k = kit(W, H, 3), { m, r, X } = k; let o = k.sky([[0, '#ffd1e1'], [0.55, '#ffeaf1'], [1, '#fff8f2']]);
     o += k.glow(X(0.78), H * 0.18, m * 0.25, '#fff', 0.8);
@@ -4532,6 +4654,8 @@ const wallPhoto = () => { try { return localStorage.getItem('tally.wall') || '';
 
 /* mode = whether the skin sits on the light or dark base palette; the rest overrides it */
 const SKINS = [
+  { id: 'petals', name: 'Petals ✦ moving', mode: 'dark', fx: 'petals', solid: '#3a1a45', glass: '58,26,69', ink: '#fff2f7', ink2: '#f2cadb', ink3: '#d79bb5', line: 'rgba(255,255,255,.18)', accent: '#ff7fae', ink_on: '#3a0f26' },
+  { id: 'nightsky', name: 'Night sky ✦ moving', mode: 'dark', fx: 'stars', solid: '#0b1431', glass: '11,20,49', ink: '#eef3ff', ink2: '#b9c6ec', ink3: '#8193c4', line: 'rgba(255,255,255,.16)', accent: '#8fb4ff', ink_on: '#06102b' },
   { id: 'christmas', name: 'Christmas', mode: 'dark', solid: '#10281f', glass: '16,40,30', ink: '#f7f2e8', ink2: '#cfdad0', ink3: '#97ab9d', line: 'rgba(255,255,255,.16)', accent: '#ef5a5f', ink_on: '#ffffff' },
   { id: 'summer', name: 'Summer', mode: 'light', solid: '#fff7e6', glass: '255,252,243', ink: '#33260f', ink2: '#6a5636', ink3: '#957f5a', line: 'rgba(80,50,0,.16)', accent: '#e8691a', ink_on: '#ffffff' },
   { id: 'ocean', name: 'Ocean', mode: 'dark', solid: '#08334f', glass: '6,44,70', ink: '#eaf8ff', ink2: '#b5d9e6', ink3: '#7fb0c4', line: 'rgba(255,255,255,.16)', accent: '#4fd8e8', ink_on: '#032434' },
@@ -4570,7 +4694,7 @@ function applySkin() {
   const root = document.documentElement; let el = document.getElementById('skinvars');
   if (!el) { el = document.createElement('style'); el.id = 'skinvars'; document.head.appendChild(el); }
   const id = S.settings.skin; let sk = SKINS.find(s => s.id === id);
-  if (!sk) { root.removeAttribute('data-skin'); el.textContent = ''; return false; }
+  if (!sk) { root.removeAttribute('data-skin'); el.textContent = ''; fxSync(''); return false; }
   const dynId = sk.dyn ? sk.id : '', hr = dHour(); if (sk.dyn) sk = dynSkin(sk);
   const light = sk.mode === 'light', a = light ? 0.6 : 0.52;
   const W0 = Math.max(360, Math.round(innerWidth / 100) * 100), H0 = Math.max(500, Math.round(innerHeight / 100) * 100);
@@ -4580,6 +4704,7 @@ function applySkin() {
   el.textContent = `:root[data-skin][data-theme]{color-scheme:${sk.mode};--wall:${wall};--bg:${sk.solid};--surface:rgba(${sk.glass},${a});--surface-solid:${sk.solid};--surface2:rgba(${sk.glass},${light ? 0.5 : 0.42});--line:${sk.line};--ink:${sk.ink};--ink2:${sk.ink2};--ink3:${sk.ink3};--accent:${sk.accent};--accent-ink:${sk.ink_on};--accent-soft:${tmix(sk.solid, sk.accent, 0.22)};--h0:${ramp[0]};--h1:${ramp[1]};--h2:${ramp[2]};--h3:${ramp[3]};--h4:${ramp[4]}}`;
   tFade(dynId ? wall : '', dynId);
   root.setAttribute('data-skin', sk.id); root.setAttribute('data-theme', sk.mode);
+  fxSync(sk.fx || '');
   return true;
 }
 
@@ -4625,6 +4750,54 @@ document.addEventListener('click', e => {
   else setSkin(k);
 });
 document.addEventListener('change', e => { if (e.target.id === 'tk-file') { loadWallPhoto(e.target.files && e.target.files[0]); e.target.value = ''; } });
+
+/* ---------- moving themes: a light canvas drawn over the wallpaper ---------- */
+const FX = { kind: '', raf: 0, c: null, p: [], t0: 0, last: 0, shoot: null };
+function fxSync(kind) {
+  if (kind === FX.kind && FX.c) return;
+  FX.kind = kind; cancelAnimationFrame(FX.raf); FX.raf = 0;
+  if (!kind) { if (FX.c) { FX.c.remove(); FX.c = null; } return; }
+  if (!FX.c) { const c = document.createElement('canvas'); c.id = 'fx'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none'; document.body.appendChild(c); FX.c = c; }
+  fxSize(); fxInit(); FX.last = 0; fxFrame(performance.now());
+}
+function fxSize() { const c = FX.c; if (!c) return; const d = Math.min(devicePixelRatio || 1, 1.5); c.width = Math.round(innerWidth * d); c.height = Math.round(innerHeight * d); FX.d = d; }
+function fxInit() {
+  const W = innerWidth, H = innerHeight, n = FX.kind === 'petals' ? Math.round(Math.min(46, Math.max(22, W / 28))) : Math.round(Math.min(120, Math.max(50, W / 12)));
+  FX.p = Array.from({ length: n }, () => FX.kind === 'petals'
+    ? { x: Math.random() * W, y: Math.random() * H, s: 7 + Math.random() * 9, v: 22 + Math.random() * 34, sw: 14 + Math.random() * 30, ph: Math.random() * 6.28, rot: Math.random() * 6.28, rv: (Math.random() - 0.5) * 1.6, col: ['#ffb3cf', '#ff8fb8', '#ffd0e0', '#ff6fa3', '#ffe1ec'][Math.floor(Math.random() * 5)], a: 0.55 + Math.random() * 0.4 }
+    : { x: Math.random() * W, y: Math.random() * H * 0.8, r: 0.5 + Math.random() * 1.5, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 2.2, drift: 1 + Math.random() * 3 });
+  FX.shoot = null;
+}
+function fxFrame(now, once) {
+  const c = FX.c; if (!c) return; const g = c.getContext('2d'), d = FX.d, W = innerWidth, H = innerHeight;
+  const dt = Math.min(0.05, (now - (FX.last || now)) / 1000); FX.last = now; const t = now / 1000;
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  if (FX.kind === 'petals') {
+    for (const p of FX.p) {
+      p.y += p.v * dt; p.x += Math.sin(t * 0.8 + p.ph) * p.sw * dt; p.rot += p.rv * dt;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; } if (p.x < -30) p.x = W + 20; if (p.x > W + 30) p.x = -20;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(t * 1.3 + p.ph))); g.globalAlpha = p.a; g.fillStyle = p.col;
+      g.beginPath(); g.moveTo(0, -p.s); g.bezierCurveTo(p.s * 0.9, -p.s * 0.5, p.s * 0.7, p.s * 0.7, 0, p.s * 0.5); g.bezierCurveTo(-p.s * 0.7, p.s * 0.7, -p.s * 0.9, -p.s * 0.5, 0, -p.s); g.fill(); g.restore();
+    }
+  } else {
+    for (const p of FX.p) {
+      p.x += p.drift * dt; if (p.x > W + 4) p.x = -4;
+      g.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * p.sp + p.ph)); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill();
+    }
+    if (!FX.shoot && Math.random() < dt * 0.22) FX.shoot = { x: Math.random() * W * 0.8 + W * 0.15, y: Math.random() * H * 0.3, l: 0 };
+    const s = FX.shoot; if (s) {
+      s.l += dt * 900; s.x -= dt * 620; s.y += dt * 300; const a = Math.max(0, 1 - s.l / 420);
+      const gr = g.createLinearGradient(s.x, s.y, s.x + 150, s.y - 72); gr.addColorStop(0, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalAlpha = 1; g.strokeStyle = gr; g.lineWidth = 2; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x + 150, s.y - 72); g.stroke(); if (a <= 0) FX.shoot = null;
+    }
+  }
+  g.globalAlpha = 1;
+  if (once || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  FX.raf = requestAnimationFrame(fxLoop);
+}
+function fxLoop(n) { if (!FX.c) return; if (n - FX.last < 32) FX.raf = requestAnimationFrame(fxLoop); else fxFrame(n); }
+document.addEventListener('visibilitychange', () => { if (!FX.c) return; if (document.hidden) { cancelAnimationFrame(FX.raf); FX.raf = 0; } else { FX.last = 0; fxFrame(performance.now()); } });
+window.addEventListener('resize', () => { if (FX.c) { fxSize(); fxInit(); } });
 
 </script>
 <script>
@@ -5171,6 +5344,315 @@ document.addEventListener('change', e => {
 </script>
 <script>
 'use strict';
+/* ============ Bloom: quick-jump rail, profile picture, guided tour ============ */
+
+/* ---------- quick-jump rail: a slim strip of symbols between the left panel and the page ---------- */
+const SEC_MAP = [
+  [/google calendar/i, '🗓', 'GCal'], [/google drive|drive sync/i, '☁', 'Drive'], [/journal lock|lock|pin/i, '🔒', 'Lock'], [/reminder|sound|tune|alarm/i, '⏰', 'Alerts'],
+  [/preferences/i, '⚙', 'Prefs'], [/profile/i, '☺', 'Profile'], [/your data/i, '💾', 'Data'], [/backup/i, '🛟', 'Backup'], [/themes?$|^themes?/i, '🎨', 'Themes'],
+  [/install/i, '⬇', 'Install'], [/shortcut/i, '⌨', 'Keys'], [/scoring/i, 'ℹ', 'Scoring'],
+  [/count|significance|coming up/i, '⏳', 'Count'], [/eat|food|meal|roti|most eaten/i, '🍽', 'Food'], [/calories|calorie/i, '🔥', 'Calories'],
+  [/health|condition|severity/i, '❤', 'Health'], [/photo|gallery|time-?lapse/i, '📷', 'Photo'], [/how was|mood|journal|diary|entry|entries/i, '✍', 'Day'],
+  [/to-?do/i, '☑', 'To-do'], [/sleep/i, '🌙', 'Sleep'], [/important|dates|upcoming/i, '✕', 'Dates'], [/year|heat|glance/i, '▦', 'Year'],
+  [/january|february|march|april|may|june|july|august|september|october|november|december/i, '📅', 'Month'],
+  [/streak|insight|trend|week|completion|stands out/i, '📈', 'Trends'], [/weight|steps|measure|metric|log for today/i, '📏', 'Measure'], [/badge|award|level/i, '🏅', 'Badges']
+];
+function secFor(el) {
+  if (el.classList.contains('group') || el.classList.contains('hgrid')) return ['✔', 'Habits'];
+  if (el.classList.contains('tmpl')) return ['✦', 'Ideas'];
+  const h = el.querySelector('h2,h3,.h'); const t = h ? h.textContent.trim() : '';
+  if (!t) return null;
+  for (const [re, sym, lab] of SEC_MAP) if (re.test(t)) return [sym, lab];
+  return ['◆', t.replace(/[^\w\s-]/g, '').trim().split(/\s+/)[0].slice(0, 8) || '•'];
+}
+function secRail() {
+  const rail = document.getElementById('secrail'); if (!rail) return;
+  const main = document.getElementById('main'); let items = [];
+  if (UI.view !== 'notes' && main) {
+    const seen = new Set();
+    [...main.children].flatMap(el => el.matches('.masonry,.grid') ? [...el.children] : [el]).forEach(el => {
+      if (el.matches('.banner,.pagehead,.todayhead,.quote,.empty,.muted,.tools')) return;
+      if (!el.matches('.group,.hgrid') && el.offsetHeight < 40) return;
+      const s = secFor(el); if (!s || seen.has(s[1])) return; seen.add(s[1]); items.push([el, s[0], s[1]]);
+    });
+  }
+  if (items.length < 2) { rail.className = 'secrail'; rail.innerHTML = ''; rail._it = []; return; }
+  rail._it = items; rail.className = 'secrail has';
+  rail.innerHTML = items.map(([, sym, lab], i) => `<button type="button" data-sec="${i}" title="${esc(lab)}" aria-label="Jump to ${esc(lab)}"><span class="ss">${sym}</span><span class="sl">${esc(lab)}</span></button>`).join('');
+  secActive();
+}
+function secActive() {
+  const rail = document.getElementById('secrail'); if (!rail || !rail._it || !rail._it.length) return;
+  let cur = 0; rail._it.forEach(([el], i) => { if (el.isConnected && el.getBoundingClientRect().top <= 160) cur = i; });
+  if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = rail._it.length - 1;
+  rail.querySelectorAll('button').forEach((b, i) => b.toggleAttribute('aria-current', i === cur));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#secrail button'); if (!b) return;
+  const it = document.getElementById('secrail')._it[Number(b.dataset.sec)]; if (it && it[0].isConnected) it[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+let SECT = 0; window.addEventListener('scroll', () => { if (SECT) return; SECT = setTimeout(() => { SECT = 0; secActive(); }, 80); }, { passive: true });
+
+/* ---------- profile picture ---------- */
+function avatarOn() { return !!(S.settings.avatarOn && S.settings.avatar); }
+function profileCard() {
+  const st = S.settings, has = !!st.avatar;
+  return `<div class="card" id="profilecard"><h3>Profile picture</h3><p class="sub">A round picture beside your greeting and in the left panel. It is only shown when this is on.</p>
+  <div class="profrow"><span class="avatar big ${has ? '' : 'none'}">${has ? `<img alt="" src="${st.avatar}">` : '☺'}</span><div class="profbtns"><label class="btn sm" style="cursor:pointer">${ico('image', 'sm')}${has ? 'Change picture' : 'Choose picture'}<input type="file" accept="image/*" data-av="file" hidden></label>${has ? '<button class="btn sm" type="button" data-av="rm">Remove</button>' : ''}</div></div>
+  <div class="srow"><div><b>Show my picture</b><small>${has ? 'Turn off to hide it without deleting it.' : 'Choose a picture first.'}</small></div>${swTog('p-avatar', !!st.avatarOn && has, 'Show my picture')}</div>
+  <div class="srow"><div><b>Guided tour</b><small>A short walk through every page, handy for someone new.</small></div><button class="btn sm" type="button" data-tour="start">Start tour</button></div></div>`;
+}
+function avatarMark() {
+  document.querySelectorAll('.avatar.live,.mechip').forEach(x => x.remove());
+  if (!avatarOn()) return;
+  const nav = document.getElementById('nav'), nm = (S.settings.name || '').trim();
+  if (nav && !document.querySelector('.mechip')) { const c = document.createElement('button'); c.type = 'button'; c.className = 'mechip'; c.dataset.act = 'nav'; c.dataset.v = 'prefs'; c.title = 'Your profile'; c.innerHTML = `<span class="avatar"><img alt="" src="${S.settings.avatar}"></span><span class="mename"><b>${esc(nm || 'You')}</b><small>Level ${agg().level}</small></span>`; nav.parentNode.insertBefore(c, nav); }
+  const ph = UI.view === 'today' && document.querySelector('#main .pagehead'); if (ph) { const a = document.createElement('span'); a.className = 'avatar live big'; a.innerHTML = `<img alt="" src="${S.settings.avatar}">`; ph.appendChild(a); }
+}
+function avatarFromFile(f) {
+  if (!f || !/^image\//.test(f.type)) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 192;
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 192, 192); URL.revokeObjectURL(url);
+    S.settings.avatar = c.toDataURL('image/jpeg', 0.84); S.settings.avatarOn = true; touchS(); commit({ noAch: true }); toast('Profile picture saved.');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('I could not read that picture.'); };
+  img.src = url;
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.av === 'file') { avatarFromFile(t.files && t.files[0]); t.value = ''; }
+  else if (t.id === 'p-avatar') { S.settings.avatarOn = t.checked && !!S.settings.avatar; touchS(); commit({ noAch: true }); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-av="rm"]'); if (!b) return;
+  delete S.settings.avatar; S.settings.avatarOn = false; touchS(); commit({ noAch: true });
+});
+
+/* ---------- guided tour ---------- */
+const TOUR = [
+  { v: 'today', t: 'Welcome to Bloom', x: 'A calm place for your habits, meals, health, sleep, notes and days. This short tour shows where things are. You can stop any time.' },
+  { v: 'today', s: '#nav', t: 'Your pages', x: 'Every page lives in this left panel. Today is your daily home. The others go deeper.' },
+  { v: 'today', s: '#main .group', t: 'Tick off your habits', x: 'Tap a habit to log it. Habits with amounts (like glasses of water) take a number. Your ring fills as the day goes.' },
+  { v: 'today', s: '#secrail', t: 'Jump anywhere fast', x: 'This slim strip lists the parts of the page you are on. Tap a symbol to jump straight to Sleep, Food, To-do and so on, with no long scrolling.' },
+  { v: 'food', t: 'Food', x: 'Log what you eat. Bloom knows common Indian dishes and works out calories for you.' },
+  { v: 'health', t: 'Health', x: 'Track conditions you want to watch, with a daily severity and graphs over time.' },
+  { v: 'calendar', t: 'Calendar and important dates', x: 'See your whole month and year. Mark an exam or trip and it gets a pencil cross here and a countdown on Today.' },
+  { v: 'journal', t: 'Journal and diary', x: 'Write how the day went. The journal and diary can be locked with a PIN.' },
+  { v: 'todos', t: 'To-do', x: 'Quick tasks for today, with a history of what you finished earlier.' },
+  { v: 'notes', t: 'Notes', x: 'Keep notes on any topic in folders. The editor has checklists, fonts, colours and more.' },
+  { v: 'today', s: '.vfab', t: 'Talk to Bloom', x: 'Tap the microphone to log by voice, like "water 2 glasses" or "lunch dal rice". Words like "journal" and "action" start a mode, and the same word ends it.' },
+  { v: 'prefs', s: '#themecard', t: 'Make it yours', x: 'Pick a theme, including moving ones. Set reminders with their own tunes, connect Google Drive to sync devices, and add Google Calendar.' },
+  { v: 'prefs', t: 'You are set', x: 'That is the tour. You can start it again from Settings, under Profile picture.' }
+];
+let TR = null;
+function tourStart() { TR = { i: 0 }; document.getElementById('tour') || document.body.insertAdjacentHTML('beforeend', '<div id="tour" role="dialog" aria-label="Guided tour"><div class="tmask"></div><div class="tbox"></div><div class="tcard2"></div></div>'); tourShow(); }
+function tourEnd() { TR = null; const t = document.getElementById('tour'); if (t) t.remove(); go('today'); }
+function tourShow() {
+  const s = TOUR[TR.i], root = document.getElementById('tour'); if (!root) return;
+  if (UI.view !== s.v) go(s.v);
+  setTimeout(() => {
+    if (!TR) return;
+    const el = s.s ? document.querySelector(s.s) : null, box = root.querySelector('.tbox'), card = root.querySelector('.tcard2'), last = TR.i === TOUR.length - 1;
+    card.innerHTML = `<div class="tdots">${TOUR.map((_, i) => `<i class="${i === TR.i ? 'on' : ''}"></i>`).join('')}</div><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p><div class="tnav"><button class="btn sm" type="button" data-tour="end">${last ? '' : 'Skip'}</button><span style="flex:1"></span>${TR.i ? '<button class="btn sm" type="button" data-tour="back">Back</button>' : ''}<button class="btn primary sm" type="button" data-tour="${last ? 'end' : 'next'}">${last ? 'Done' : 'Next'}</button></div>`;
+    if (el && el.offsetHeight) {
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect(), pad = 6; box.style.cssText = `display:block;left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${Math.min(r.height, innerHeight * 0.7) + pad * 2}px`;
+      root.classList.add('spot');
+      const cw = Math.min(340, innerWidth - 24); let x = r.right + 16, y = r.top; if (x + cw > innerWidth - 12) { x = Math.max(12, r.left); y = r.bottom + 16; }
+      if (y + 220 > innerHeight) y = Math.max(12, innerHeight - 240); card.style.cssText = `left:${Math.max(12, Math.min(x, innerWidth - cw - 12))}px;top:${Math.max(12, y)}px;width:${cw}px;transform:none`;
+    } else { box.style.display = 'none'; root.classList.remove('spot'); card.style.cssText = ''; }
+  }, 220);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-tour]'); if (!b) return; const k = b.dataset.tour;
+  if (k === 'start') tourStart(); else if (!TR) return; else if (k === 'next') { TR.i = Math.min(TOUR.length - 1, TR.i + 1); tourShow(); } else if (k === 'back') { TR.i = Math.max(0, TR.i - 1); tourShow(); } else if (k === 'end') tourEnd();
+});
+document.addEventListener('keydown', e => { if (TR && e.key === 'Escape') tourEnd(); });
+window.addEventListener('resize', () => { if (TR) tourShow(); });
+
+</script>
+<script>
+'use strict';
+/* ============ Bloom notes: folders + a rich editor ============ */
+const NU = { folder: 'all', open: null, q: '', save: 0 };
+const NFONTS = [['', 'Default'], ['Instrument Sans', 'Clean'], ['Lora', 'Serif'], ['Merriweather', 'Book'], ['Caveat', 'Handwriting'], ['JetBrains Mono', 'Mono']];
+const NCOL = ['#1f2937', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0891b2', '#2563eb', '#9333ea', '#db2777'];
+const NHI = ['#fde68a', '#fecaca', '#bbf7d0', '#bae6fd', '#ddd6fe', '#fbcfe8'];
+
+function cleanNoteHtml(h) {
+  const d = new DOMParser().parseFromString('<body>' + String(h || '') + '</body>', 'text/html');
+  d.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input,button,base,svg').forEach(n => n.remove());
+  d.body.querySelectorAll('*').forEach(n => {
+    [...n.attributes].forEach(a => {
+      const k = a.name.toLowerCase();
+      if (k.startsWith('on') || (k === 'href' && !/^(https?:|mailto:|#)/i.test(a.value.trim())) || k === 'src' || k === 'srcdoc') n.removeAttribute(a.name);
+    });
+    if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
+  });
+  return d.body.innerHTML;
+}
+const noteById = id => (S.notes || []).find(x => x.id === id);
+const folders = () => (S.notes || []).filter(x => x.kind === 'folder').sort((a, b) => a.title.localeCompare(b.title));
+const notesIn = f => (S.notes || []).filter(x => x.kind === 'note' && (f === 'all' || (f === '' ? !x.folder : x.folder === f)))
+  .filter(x => !NU.q || (x.title + ' ' + stripTags(x.html)).toLowerCase().includes(NU.q.toLowerCase()))
+  .sort((a, b) => (b.pin - a.pin) || (b.u - a.u));
+function stripTags(h) { const t = document.createElement('div'); t.innerHTML = cleanNoteHtml(h); return (t.textContent || '').replace(/\s+/g, ' ').trim(); }
+const nDate = ms => { const d = new Date(ms), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short' }); };
+
+function viewNotes() {
+  if (!S.notes) S.notes = [];
+  const fl = folders(), cur = NU.folder;
+  if (cur !== 'all' && cur !== '' && !noteById(cur)) NU.folder = 'all';
+  const list = notesIn(NU.folder), open = NU.open && noteById(NU.open);
+  const cnt = f => (S.notes || []).filter(x => x.kind === 'note' && (f === 'all' || (f === '' ? !x.folder : x.folder === f))).length;
+  const fbtn = (id, name, icon) => `<div class="nf ${NU.folder === id ? 'on' : ''}"><button type="button" class="nfb" data-n="folder" data-v="${esc(id)}">${icon}<span class="nfn">${esc(name)}</span><em>${cnt(id)}</em></button>${id && id !== 'all' ? `<button type="button" class="nfi" data-n="rename" data-v="${esc(id)}" title="Rename folder" aria-label="Rename folder ${esc(name)}">✎</button><button type="button" class="nfi" data-n="delfolder" data-v="${esc(id)}" title="Delete folder" aria-label="Delete folder ${esc(name)}">🗑</button>` : ''}</div>`;
+  return `<div class="pagehead"><div><h1>Notes</h1><p>Anything you want to keep, sorted into folders.</p></div><div class="tools"><button class="btn" type="button" data-n="newfolder">${ico('plus', 'sm')}New folder</button><button class="btn primary" type="button" data-n="new">${ico('plus', 'sm')}New note</button></div></div>
+  <div class="nwrap ${open ? 'isopen' : ''}">
+   <div class="nside card">
+    <input type="search" id="nq" placeholder="Search notes" value="${esc(NU.q)}" aria-label="Search notes">
+    <div class="nfl">${fbtn('all', 'All notes', '📚')}${fbtn('', 'No folder', '🗒')}${fl.map(f => fbtn(f.id, f.title || 'Untitled folder', '📁')).join('')}</div>
+    <div class="nlist" id="nlist">${noteList(list)}</div>
+   </div>
+   <div class="ned card" id="ned">${open ? editorHtml(open) : `<div class="nempty"><div style="font-size:42px">📝</div><h3>Pick a note or start a new one</h3><p>Checklists, headings, fonts, colours and highlights are all in the editor.</p><button class="btn primary" type="button" data-n="new">${ico('plus', 'sm')}New note</button></div>`}</div>
+  </div>`;
+}
+function noteList(list) {
+  if (!list.length) return `<p class="muted" style="padding:10px 4px">${NU.q ? 'No notes match.' : 'No notes here yet.'}</p>`;
+  return list.map(n => `<button type="button" class="nitem ${NU.open === n.id ? 'on' : ''}" data-n="open" data-v="${n.id}"><b>${n.pin ? '📌 ' : ''}${esc(n.title || 'Untitled')}</b><span>${esc(stripTags(n.html).slice(0, 70)) || 'Empty note'}</span><small>${nDate(n.u)}${n.folder && noteById(n.folder) ? ' · ' + esc(noteById(n.folder).title) : ''}</small></button>`).join('');
+}
+function editorHtml(n) {
+  const sw = (cmd, cols) => cols.map(c => `<button type="button" class="nsw" data-cmd="${cmd}" data-arg="${c}" style="background:${c}" title="${c}" aria-label="${cmd} ${c}"></button>`).join('');
+  return `<div class="ntop"><button type="button" class="btn sm nback" data-n="back">← Notes</button>
+   <input class="ntitle" id="ntitle" type="text" maxlength="120" placeholder="Title" value="${esc(n.title)}" aria-label="Note title">
+   <select id="nfolder" aria-label="Folder"><option value="">No folder</option>${folders().map(f => `<option value="${f.id}" ${n.folder === f.id ? 'selected' : ''}>${esc(f.title || 'Untitled folder')}</option>`).join('')}</select>
+   <button type="button" class="btn sm" data-n="pin" aria-pressed="${n.pin}">${n.pin ? '📌 Pinned' : '📌 Pin'}</button><button type="button" class="btn sm danger" data-n="del">${ico('trash', 'sm') || 'Delete'}</button></div>
+  <div class="ntool" id="ntool" role="toolbar" aria-label="Formatting">
+   <select data-cmdsel="fontName" aria-label="Font">${NFONTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+   <select data-cmdsel="fontSize" aria-label="Size"><option value="3">Normal</option><option value="2">Small</option><option value="5">Large</option><option value="6">Huge</option></select>
+   <i></i><button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" data-cmd="italic" title="Italic"><em>I</em></button><button type="button" data-cmd="underline" title="Underline"><u>U</u></button><button type="button" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+   <i></i><button type="button" data-cmd="formatBlock" data-arg="h1" title="Heading">H1</button><button type="button" data-cmd="formatBlock" data-arg="h2" title="Subheading">H2</button><button type="button" data-cmd="formatBlock" data-arg="p" title="Normal text">¶</button><button type="button" data-cmd="formatBlock" data-arg="blockquote" title="Quote">❝</button>
+   <i></i><button type="button" data-cmd="insertUnorderedList" title="Bullets">• List</button><button type="button" data-cmd="insertOrderedList" title="Numbers">1. List</button><button type="button" data-cmd="checklist" title="Checklist">☑ Tasks</button>
+   <i></i><button type="button" class="nmenu" data-pop="col" title="Text colour">A▾</button><button type="button" class="nmenu" data-pop="hi" title="Highlight">🖍▾</button>
+   <i></i><button type="button" data-cmd="insertHorizontalRule" title="Divider">―</button><button type="button" data-cmd="createLink" title="Link">🔗</button><button type="button" data-cmd="undo" title="Undo">↶</button><button type="button" data-cmd="redo" title="Redo">↷</button><button type="button" data-cmd="removeFormat" title="Clear formatting">⌫</button>
+   <div class="npop" id="pop-col" hidden>${sw('foreColor', NCOL)}</div><div class="npop" id="pop-hi" hidden>${sw('hiliteColor', NHI)}<button type="button" class="nsw none" data-cmd="hiliteColor" data-arg="transparent" title="No highlight">✕</button></div>
+  </div>
+  <div class="nedit" id="nedit" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Note">${cleanNoteHtml(n.html)}</div>
+  <div class="nfoot"><span id="nstate">Saved</span><span>${nDate(n.c)} created</span></div>`;
+}
+const nFocus = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('.nedit,.ntitle')); };
+
+/* saving */
+function noteSave() {
+  const n = noteById(NU.open), ed = document.getElementById('nedit'); if (!n || !ed) return;
+  n.title = (document.getElementById('ntitle').value || '').slice(0, 120); n.html = cleanNoteHtml(ed.innerHTML).slice(0, 400000);
+  touchN(n); commit({ noAch: true, quiet: true });
+  const st = document.getElementById('nstate'); if (st) st.textContent = 'Saved';
+  const l = document.getElementById('nlist'); if (l) l.innerHTML = noteList(notesIn(NU.folder));
+}
+function noteDirty() {
+  const st = document.getElementById('nstate'); if (st) st.textContent = 'Saving…';
+  clearTimeout(NU.save); NU.save = setTimeout(noteSave, 500);
+}
+function noteFlush() { if (NU.save) { clearTimeout(NU.save); NU.save = 0; noteSave(); } }
+
+function askText(title, value, ok) {
+  return new Promise(res => {
+    const d = document.createElement('dialog');
+    d.innerHTML = `<form class="dlg" method="dialog"><header><h2>${esc(title)}</h2></header><div class="body"><input type="text" id="asktxt" maxlength="60" value="${esc(value || '')}" aria-label="${esc(title)}" style="width:100%"></div><footer><button class="btn" type="button" data-v="0">Cancel</button><button class="btn primary" type="submit" data-v="1">${esc(ok)}</button></footer></form>`;
+    d.style.width = 'min(420px,calc(100vw - 24px))'; document.body.appendChild(d);
+    let out = null;
+    d.addEventListener('click', e => { if (e.target.closest('[data-v="0"]')) d.close(); });
+    d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); out = d.querySelector('#asktxt').value.trim(); d.close(); });
+    d.addEventListener('close', () => { setTimeout(() => d.remove(), 0); res(out); });
+    d.showModal(); const i = d.querySelector('#asktxt'); i.focus(); i.select();
+  });
+}
+function noteNew() {
+  const n = normNote({ id: uid(), kind: 'note', folder: (NU.folder !== 'all' ? NU.folder : ''), title: '', html: '', c: Date.now() });
+  S.notes.push(n); touchN(n); commit({ noAch: true, quiet: true }); NU.open = n.id; render();
+  setTimeout(() => { const t = document.getElementById('ntitle'); if (t) t.focus(); }, 50);
+}
+
+/* clicks */
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('#ntool button')) e.preventDefault(); });
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t.closest) return;
+  const pop = t.closest('[data-pop]');
+  if (pop) { const p = document.getElementById('pop-' + pop.dataset.pop); const was = p.hidden; document.querySelectorAll('.npop').forEach(x => x.hidden = true); p.hidden = !was; p.style.left = Math.min(pop.offsetLeft, Math.max(0, pop.parentElement.clientWidth - 200)) + 'px'; p.style.top = (pop.offsetTop + pop.offsetHeight + 4) + 'px'; return; }
+  const cb = t.closest('#ntool [data-cmd]');
+  if (cb) { noteCmd(cb.dataset.cmd, cb.dataset.arg); document.querySelectorAll('.npop').forEach(x => x.hidden = true); return; }
+  if (!t.closest('.npop')) document.querySelectorAll('.npop').forEach(x => x.hidden = true);
+  const li = t.closest && t.closest('.nedit ul.cl > li');
+  if (li && e.offsetX !== undefined && t === li && e.offsetX < 28) { li.toggleAttribute('data-done'); noteDirty(); return; }
+  const b = t.closest('[data-n]'); if (!b) return; const a = b.dataset.n, v = b.dataset.v;
+  if (UI.view !== 'notes') return;
+  noteFlush();
+  if (a === 'new') noteNew();
+  else if (a === 'open') { NU.open = v; render(); }
+  else if (a === 'back') { NU.open = null; render(); }
+  else if (a === 'folder') { NU.folder = v; render(); }
+  else if (a === 'newfolder') { const nm = await askText('New folder', '', 'Create'); if (nm) { const f = normNote({ id: uid(), kind: 'folder', title: nm, c: Date.now() }); S.notes.push(f); touchN(f); NU.folder = f.id; commit({ noAch: true }); } }
+  else if (a === 'rename') { const f = noteById(v); const nm = f && await askText('Rename folder', f.title, 'Save'); if (nm) { f.title = nm; touchN(f); commit({ noAch: true }); } }
+  else if (a === 'delfolder') {
+    const f = noteById(v); if (!f) return; const inside = S.notes.filter(x => x.kind === 'note' && x.folder === v);
+    if (await confirmDlg('Delete folder "' + f.title + '"?', inside.length ? `Its ${inside.length} note${inside.length > 1 ? 's' : ''} will move to "No folder". Nothing else is deleted.` : 'This folder is empty.', 'Delete folder', true)) {
+      inside.forEach(x => { x.folder = ''; touchN(x); }); S.notes = S.notes.filter(x => x.id !== v); tombstone('n-' + v); NU.folder = 'all'; commit({ noAch: true });
+    }
+  }
+  else if (a === 'pin') { const n = noteById(NU.open); if (n) { n.pin = !n.pin; touchN(n); commit({ noAch: true }); } }
+  else if (a === 'del') {
+    const n = noteById(NU.open); if (n && await confirmDlg('Delete this note?', 'This cannot be undone.', 'Delete', true)) { S.notes = S.notes.filter(x => x.id !== n.id); tombstone('n-' + n.id); NU.open = null; commit({ noAch: true }); }
+  }
+});
+function noteCmd(cmd, arg) {
+  const ed = document.getElementById('nedit'); if (!ed) return; ed.focus();
+  try { document.execCommand('styleWithCSS', false, cmd === 'hiliteColor' || cmd === 'foreColor'); } catch (e) { /* ignore */ }
+  if (cmd === 'checklist') {
+    const sel = getSelection(); let node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+    const ul = node && node.closest && node.closest('ul.cl');
+    if (ul) { document.execCommand('insertUnorderedList'); }
+    else {
+      document.execCommand('insertUnorderedList');
+      node = getSelection().anchorNode; node = node && (node.nodeType === 1 ? node : node.parentElement); const u = node && node.closest && node.closest('ul');
+      if (u && ed.contains(u)) u.classList.add('cl');
+    }
+  } else if (cmd === 'createLink') {
+    const u = prompt('Link address (https://…)'); if (u && /^https?:\/\//i.test(u.trim())) document.execCommand('createLink', false, u.trim());
+  } else document.execCommand(cmd, false, arg || null);
+  noteDirty();
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.cmdsel) { const ed = document.getElementById('nedit'); if (ed) { ed.focus(); if (t.dataset.cmdsel === 'fontName' && !t.value) document.execCommand('removeFormat'); else document.execCommand(t.dataset.cmdsel, false, t.value); noteDirty(); } }
+  else if (t.id === 'nfolder') { const n = noteById(NU.open); if (n) { n.folder = t.value; touchN(n); commit({ noAch: true, quiet: true }); const l = document.getElementById('nlist'); if (l) l.innerHTML = noteList(notesIn(NU.folder)); } }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.closest) return;
+  if (t.id === 'nq') { NU.q = t.value; const l = document.getElementById('nlist'); if (l) l.innerHTML = noteList(notesIn(NU.folder)); return; }
+  if (t.id === 'ntitle') return noteDirty();
+  if (t.closest('.nedit')) {
+    if (e.inputType === 'insertParagraph') { const s = getSelection(); let n = s.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); const li = n && n.closest && n.closest('li'); if (li) li.removeAttribute('data-done'); }
+    noteDirty();
+  }
+});
+document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('.nedit,.ntitle')) noteFlush(); });
+window.addEventListener('pagehide', noteFlush);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && document.getElementById('nedit')) { e.preventDefault(); noteFlush(); toast('Note saved.'); }
+}, true);
+/* paste as clean text/html */
+document.addEventListener('paste', e => {
+  const ed = e.target.closest && e.target.closest('.nedit'); if (!ed) return;
+  const h = e.clipboardData && e.clipboardData.getData('text/html'), tx = e.clipboardData && e.clipboardData.getData('text/plain');
+  e.preventDefault();
+  if (h) document.execCommand('insertHTML', false, cleanNoteHtml(h).replace(/\sstyle="[^"]*"/g, '')); else document.execCommand('insertText', false, tx || '');
+});
+
+</script>
+<script>
+'use strict';
 /* ============ Bloom app: events, shortcuts, boot ============ */
 
 function handleFA(el) {
@@ -5243,7 +5725,7 @@ document.addEventListener('click', async e => {
     case 'reset': {
       if (await confirmDlg('Erase everything?', 'All habits, logs and journal entries will be deleted. Export a backup first if you might want them back.', 'Erase everything', true)) {
         S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(k => tombstone('j-' + k));
-        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id)); S.todos = []; S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.cfood = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
+        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id)); (S.notes || []).forEach(x => tombstone('n-' + x.id)); S.notes = []; S.todos = []; S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.cfood = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; touchS(); commit(); toast('Everything erased.');
       }
       break;
     }
@@ -5301,7 +5783,7 @@ document.addEventListener('click', e => { const r = e.target.closest && e.target
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = (e.target.tagName || '').toLowerCase();
-  if (['input', 'textarea', 'select'].includes(tag) || $('#dlg').open) return;
+  if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable || $('#dlg').open) return;
   if (e.key === 'ArrowLeft' && UI.view === 'today') { UI.sel = addDays(UI.sel, -1); render(); }
   else if (e.key === 'ArrowRight' && UI.view === 'today') { UI.sel = addDays(UI.sel, 1); render(); }
   else if (e.key === 't' || e.key === 'T') { UI.sel = todayStr(); go('today'); }
