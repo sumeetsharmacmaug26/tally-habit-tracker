@@ -7731,6 +7731,12 @@ setInterval(() => {
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.some(v => v[0] === h) && h !== UI.view) { UI.view = h; render(); } });
 window.addEventListener('beforeunload', () => { flushJournal(); lsSave(); });
 
+/* declared before startup: opening Bloom on Settings draws these buttons straight away */
+const QUICK = [
+  ['today', 'Log today\u2019s habits', 'check'], ['note', 'New note', 'edit'], ['task', 'Add a to-do', 'plus'],
+  ['journal', 'Write in journal', 'edit'], ['diary', 'Write in diary', 'edit'], ['photo', 'Add a photo', 'plus'], ['habit', 'New habit', 'plus']
+];
+
 /* boot */
 (async function boot() {
   const local = lsLoad();
@@ -7758,10 +7764,6 @@ document.addEventListener('dragleave', e => { const z = e.target.closest && e.ta
 document.addEventListener('drop', e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (!z) return; e.preventDefault(); z.classList.remove('over'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) addPhoto(f, z.dataset.drop); });
 
 /* ---------- quick actions (icon shortcuts + launcher) ---------- */
-const QUICK = [
-  ['today', 'Log today\u2019s habits', 'check'], ['note', 'New note', 'edit'], ['task', 'Add a to-do', 'plus'],
-  ['journal', 'Write in journal', 'edit'], ['diary', 'Write in diary', 'edit'], ['photo', 'Add a photo', 'plus'], ['habit', 'New habit', 'plus']
-];
 function quickAct(a) {
   UI.sel = todayStr();
   switch (a) {
