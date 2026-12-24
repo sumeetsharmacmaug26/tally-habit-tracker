@@ -578,26 +578,35 @@ html[data-skin] :is(#toasts>*,.tip){color:var(--ink);border:1px solid var(--line
 .bcake{position:absolute;right:2px;bottom:1px;font-size:12px;line-height:1;pointer-events:none}
 @media (min-width:821px) and (max-width:1380px){.bdbar.bdc button,.bdbar.bdr button{width:32px}.bdbar.bdl input{width:160px}}
 @media (max-width:820px){.bd.editing .bdprops{display:none}}
+body:has(main.boardmode .art) #scenic{display:none}
 .art{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px;color:var(--ink)}
-.art .artbar,.art .artdock{background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:14px;padding:6px}
-.artbar{display:flex;gap:4px;align-items:center;overflow-x:auto;flex:0 0 auto}.artbar .sp{flex:1}
-.art button{border:0;background:transparent;color:inherit;border-radius:10px;cursor:pointer;font:600 14px var(--font,inherit);min-height:36px;min-width:36px;padding:4px 8px;flex:0 0 auto}
+.art .artbar,.art .artdock{background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:16px;padding:6px;backdrop-filter:blur(14px)}
+.artbar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;flex:0 0 auto}.artbar .sp{flex:1}
+.art button{border:0;background:transparent;color:inherit;border-radius:10px;cursor:pointer;font:600 13.5px var(--font,inherit);min-height:34px;min-width:34px;padding:4px 7px;flex:0 0 auto}
 .art button:hover{background:var(--surface2,#eee)}.art button:disabled{opacity:.35;cursor:default}
-.arttitle{background:transparent;border:0;color:inherit;font:inherit;width:150px;min-width:90px;padding:6px}
-.artstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.artpage{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px -10px rgba(0,0,0,.5);touch-action:none;cursor:crosshair}
-.artpage canvas,.artguide{position:absolute;inset:0;width:100%;height:100%}.artguide{pointer-events:none}.artguide line{stroke:#8884;stroke-width:2;stroke-dasharray:8 10}
+.art .arttitle{background:transparent;border:0;color:inherit;font:inherit;width:140px;min-width:80px;padding:6px}
+.artstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:crosshair}
+.artpage{position:relative;flex:0 0 auto;box-shadow:0 10px 40px -10px rgba(0,0,0,.55)}
+.artpage canvas,.artguide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.artguide line{stroke:#8885;stroke-width:2;stroke-dasharray:8 10}.artguide circle{fill:#8886}
 .artdock{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;align-items:center;flex:0 0 auto}
-.artrow{display:flex;gap:4px;align-items:center;max-width:100%;overflow-x:auto;padding:2px}
+.artrow{display:flex;gap:4px;align-items:center;max-width:100%;overflow-x:auto;padding:3px}.artrecent{display:contents}
+.art .artcur{display:grid;justify-items:center;gap:0;border:1px solid var(--line,#ddd);min-width:110px}.artcur canvas{width:96px;height:30px;background:#fff;border-radius:6px}.artcur span{font-size:11px}
 .art .artb{display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:17px}.artb small{font-size:10px;font-weight:600}
 .art .artb.on{background:#e0dfff;color:#4b45c9}
-.art .artsw{width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:50%;border:2px solid var(--line,#ccc);flex:0 0 auto}
-.art .artsw.on{outline:3px solid #6965db;outline-offset:1px}
-.artpick{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}.artpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.artsl label{display:flex;gap:6px;align-items:center;font-size:12.5px;white-space:nowrap}.artsl input[type=range]{width:100px}.artsl select{width:auto;padding:4px 8px}
-.artlist{position:absolute;top:62px;left:10px;width:min(360px,calc(100% - 20px));max-height:calc(100% - 80px);overflow:auto;background:var(--surface-solid,var(--surface,#fff));border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;z-index:5;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
-.artlist[hidden]{display:none}.artgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.artit{position:relative}.artit>button{width:100%;display:grid;gap:4px}.artit.on>button{background:var(--surface2,#eee)}.artit img{width:100%;height:90px;object-fit:contain}.artit .x{position:absolute;top:2px;right:2px;width:auto;background:rgba(0,0,0,.55);color:#fff}
-@media (max-width:820px){.art{padding:6px;gap:6px}.artdock{flex-direction:column;align-items:stretch;gap:4px}.artbar{flex-wrap:wrap}.arttitle{flex:1 1 90px;width:90px}.artsl{flex-wrap:wrap;gap:4px 10px;padding-right:64px}}
+.art .artsw{width:27px;height:27px;min-width:27px;min-height:27px;padding:0;border-radius:50%;border:2px solid var(--line,#ccc);flex:0 0 auto}
+.art .artsw.on{outline:3px solid #6965db;outline-offset:1px}.art button.artsw:hover{filter:brightness(1.12)}
+.artpick{position:relative;overflow:hidden;cursor:pointer;display:block;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}.artpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.artsl{flex-wrap:wrap;justify-content:center;gap:4px 14px}.artsl label{display:flex;gap:6px;align-items:center;font-size:12.5px;white-space:nowrap}.artsl input[type=range]{width:110px}.artsl output{min-width:34px;font-size:12px}.artsl select,.artopt select{width:auto;padding:4px 8px}
+.artpanel{position:absolute;top:58px;right:10px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:var(--surface-solid,var(--surface,#fff));border:1px solid var(--line,#ddd);border-radius:16px;padding:12px;z-index:5;box-shadow:0 14px 40px -10px rgba(0,0,0,.6)}
+.artpanel.brushes,.artpanel.gallery{left:10px;right:auto;width:min(440px,calc(100% - 20px))}
+.artpanel[hidden]{display:none}.artpanel h4{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.artph{display:flex;justify-content:space-between;align-items:center}.artgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}
+.art .artbr{display:grid;gap:3px;justify-items:center;border:1px solid var(--line,#ddd);padding:6px;font-size:12px}.artbr canvas{width:100%;max-width:140px;height:40px;background:#fff;border-radius:6px}.art .artbr.on{outline:3px solid #6965db}
+.artopt{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line,#ddd)}.artopt span{display:grid}.artopt small{opacity:.7;font-size:12px}.artopt input[type=range]{width:120px}
+.art .artwide{width:100%;border:1px dashed var(--line,#ccc);margin:8px 0}
+.artly{display:flex;flex-wrap:wrap;align-items:center;gap:2px;border:1px solid var(--line,#ddd);border-radius:12px;padding:5px;margin-bottom:6px}.artly.on{outline:3px solid #6965db}.art .artly .nm{flex:1;text-align:left}.artly label{flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:12px;padding:0 6px}.artly label input{flex:1}
+.artsws{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.artit{position:relative}.art .artit>button{width:100%;display:grid;gap:4px}.art .artit.on>button{background:var(--surface2,#eee)}.artit img{width:100%;height:84px;object-fit:contain}.art .artit .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff}
+@media (max-width:820px){.art{padding:6px;gap:6px}.art .artbar,.art .artdock{padding:4px}.artbar .sp{display:none}.art .arttitle{width:96px;flex:1}.artdock{flex-direction:column;align-items:stretch;gap:2px}.artsl{justify-content:flex-start;padding-right:64px}.artsl input[type=range]{width:90px}.art .artpanel{left:6px;right:6px;width:auto;top:auto;bottom:6px;max-height:70%;padding-bottom:76px}}
 .evul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .evli{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
 .evtxt{flex:1;min-width:0;display:grid}.evtxt small{overflow-wrap:anywhere}
@@ -4767,7 +4776,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyV' && e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (open) closeVoice(); else { openVoice(); if (SR && $('#vpanel')) vcMic(); } return; }
   if (e.code === 'KeyM' && e.altKey && open) { e.preventDefault(); vcMic(); return; }
   if (e.key === 'Enter' && e.ctrlKey && open && VC.plan) { e.preventDefault(); const b = $('#v-apply'); if (b && !b.disabled) b.click(); return; }
-  if ((e.key === 'v' || e.key === 'V') && !e.altKey && !e.ctrlKey && !e.metaKey && UI.view !== 'board') {
+  if ((e.key === 'v' || e.key === 'V') && !e.altKey && !e.ctrlKey && !e.metaKey && UI.view !== 'board' && UI.view !== 'canvas') {
     const tag = (e.target.tagName || '').toLowerCase();
     if (['input', 'textarea', 'select'].includes(tag) || $('#dlg').open || e.target.isContentEditable) return;
     e.preventDefault(); if (open) closeVoice(); else { openVoice(); if (SR && $('#vpanel')) vcMic(); }
@@ -7112,165 +7121,356 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && HL.term &&
 </script>
 <script>
 'use strict';
-/* ============ Bloom Canvas: free painting and doodling. Separate from Sketch. Artworks stay in this browser (IndexedDB). ============ */
-const ART = { root: null, paint: null, pc: null, live: null, lc: null, id: null, title: '', paper: '#ffffff', brush: 'brush', color: '#e5488b', size: 14, alpha: 1, sym: 1, undo: [], redo: [], draw: null, dirty: false, timer: 0, loading: false, saving: Promise.resolve() };
-const ART_BRUSHES = [['pencil', '✏️', 'Pencil'], ['brush', '🖌️', 'Brush'], ['marker', '🖍️', 'Marker'], ['water', '💧', 'Watercolour'], ['spray', '💨', 'Spray'], ['neon', '✨', 'Neon'], ['fill', '🪣', 'Fill'], ['eraser', '🧽', 'Eraser']];
-const ART_COLORS = ['#1e1e1e', '#ffffff', '#e5488b', '#e03131', '#f76707', '#fcc419', '#2f9e44', '#0ca678', '#1c7ed6', '#4263eb', '#9c36b5', '#8d5524'];
-const ART_PAPERS = ['#ffffff', '#fbf6ea', '#17181c', '#14213d', '#ffe3ec'];
+/* ============ Bloom Canvas studio: painting and doodling, separate from Sketch. Artworks stay in this browser (IndexedDB). ============ */
+/* Each brush is a tip stamped along the stroke. sp = spacing, fl = strength of one stamp, ps / po = how much pressure changes size / strength,
+   sc = scatter, n = stamps per step, rot = turn ('dir' follows the stroke, 'rand' random, number = fixed nib angle), sq = tip flatness. */
+const AB = (id, name, o) => Object.assign({ id, name, tip: 'hard', sp: .08, fl: 1, ps: .5, po: 0, sc: 0, n: 1, k: 1 }, o);
+const ART_SETS = [
+  ['Pencils', [AB('hb', 'HB pencil', { tip: 'grain', k: .35, sp: .12, fl: .7, ps: .3, po: .7 }), AB('b2', '2B soft', { tip: 'grain', k: .6, sp: .1, fl: .65, ps: .4, po: .8 }), AB('b6', '6B dark', { tip: 'grain', k: 1, sp: .08, fl: .8, ps: .5, po: .7 }), AB('mech', 'Mechanical', { k: .16, sp: .15, fl: .85, ps: .1, po: .5 }), AB('colp', 'Colour pencil', { tip: 'grain', k: .8, sp: .1, fl: .45, ps: .2, po: .8 }), AB('char', 'Charcoal', { tip: 'grain', k: 1.8, sp: .07, fl: .5, ps: .5, po: .6, sc: .12, rot: 'rand' })]],
+  ['Ink', [AB('fine', 'Fineliner', { k: .25, sp: .06, ps: 0 }), AB('ball', 'Ball pen', { k: .3, sp: .1, ps: .25 }), AB('fount', 'Fountain pen', { k: .7, sp: .05, ps: .85 }), AB('gpen', 'Comic G-pen', { k: 1, sp: .04, ps: 1 }), AB('callig', 'Calligraphy', { sq: .18, rot: -.75, k: 1.4, sp: .04, ps: .3 }), AB('italic', 'Italic nib', { sq: .28, rot: .75, k: 1.2, sp: .04, ps: .2 }), AB('brush', 'Brush pen', { k: 1.2, sp: .04, ps: 1 })]],
+  ['Paint', [AB('round', 'Round', { k: 1.2, sp: .05, ps: .5 }), AB('flat', 'Flat', { sq: .3, rot: 'dir', k: 2, sp: .04, ps: .2 }), AB('oil', 'Oil bristle', { tip: 'bristle', k: 2, sp: .03, fl: .8, ps: .4, rot: 'dir' }), AB('acry', 'Acrylic dry', { tip: 'bristle', k: 1.8, sp: .14, fl: .65, ps: .3, po: .4, rot: 'dir' }), AB('water', 'Watercolour', { tip: 'soft', k: 2.6, sp: .12, fl: .07, ps: .4, po: .6, sc: .18 }), AB('wash', 'Wet wash', { tip: 'soft', k: 5, sp: .15, fl: .04, ps: .2, po: .5 }), AB('air', 'Airbrush', { tip: 'soft', k: 3, sp: .1, fl: .09, ps: .1, po: .9 })]],
+  ['Markers and chalk', [AB('marker', 'Marker', { sq: .55, rot: -.6, k: 1.4, sp: .05, ps: 0 }), AB('high', 'Highlighter', { sq: .3, rot: 1.57, k: 2.4, sp: .04, ps: 0, cap: .4 }), AB('crayon', 'Crayon', { tip: 'grain', k: 1.5, sp: .12, fl: .9, ps: .2, po: .4 }), AB('chalk', 'Chalk', { tip: 'grain', k: 2.2, sp: .2, fl: .8, ps: .2, po: .5, sc: .1, rot: 'rand' }), AB('pastel', 'Soft pastel', { tip: 'grain', k: 3, sp: .1, fl: .25, ps: .2, po: .7, rot: 'rand' })]],
+  ['Magic', [AB('spray', 'Spray paint', { k: .12, sp: 2.5, n: 14, sc: 12, ps: .3 }), AB('splat', 'Splatter', { k: .35, sp: 2, n: 5, sc: 4, ps: 1, vary: .9 }), AB('neon', 'Neon glow', { k: .6, sp: .12, glow: 1 }), AB('glit', 'Glitter', { tip: 'star', k: .5, sp: 1, n: 4, sc: 2.2, vary: .8, rot: 'rand', hue: 40, light: 30 }), AB('rain', 'Rainbow', { k: 1.4, sp: .05, hue: 'cycle' }), AB('dots', 'Dotted', { k: 1, sp: 2, ps: .4 }), AB('stars', 'Stars', { tip: 'star', k: 1.8, sp: .9, sc: .5, vary: .5, rot: 'rand' }), AB('hearts', 'Hearts', { tip: 'heart', k: 1.8, sp: .95, sc: .35, vary: .35 }), AB('petals', 'Bloom petals', { tip: 'petal', k: 2, sp: .45, sc: .9, vary: .5, rot: 'rand', hue: 30 }), AB('leaves', 'Leaves', { tip: 'leaf', k: 2, sp: .6, sc: .6, vary: .4, rot: 'rand', hue: 40 }), AB('bubble', 'Bubbles', { tip: 'ring', k: 1.6, sp: .7, sc: 1.2, vary: .8 })]],
+  ['Erasers', [AB('eraser', 'Hard eraser', { k: 2, sp: .06, erase: 1, ps: .3 }), AB('soft', 'Soft eraser', { tip: 'soft', k: 3.5, sp: .08, fl: .25, erase: 1, po: .6 })]]
+];
+const ART_BY = Object.fromEntries(ART_SETS.flatMap(s => s[1]).map(b => [b.id, b]));
+const ART_TOOLS = [['draw', '🖌️', 'Brush'], ['erase', '🧽', 'Eraser'], ['fill', '🪣', 'Fill'], ['pick', '💉', 'Pick'], ['line', '╱', 'Line'], ['rect', '▭', 'Box'], ['ellipse', '◯', 'Circle'], ['hand', '✋', 'Move']];
+const ART_COLORS = ['#1e1e1e', '#6b6f76', '#c9ccd1', '#ffffff', '#e5488b', '#e03131', '#f76707', '#fcc419', '#94d82d', '#2f9e44', '#0ca678', '#22b8cf', '#1c7ed6', '#4263eb', '#7048e8', '#9c36b5', '#8d5524', '#f2c7a0'];
+const ART_PAPERS = ['#ffffff', '#fbf6ea', '#f1e5cc', '#ffe3ec', '#e3f1ff', '#e6f6e6', '#2b2f36', '#14213d', '#17181c', '#000000'];
+const ART_KEEP = ['brush', 'eraser', 'color', 'size', 'alpha', 'sym', 'stab', 'curve', 'psize', 'popa', 'speed', 'penOnly', 'guide', 'recent'];
+const ART = Object.assign({ brush: 'brush', eraser: 'eraser', color: '#e5488b', size: 14, alpha: 1, sym: 1, stab: 30, curve: 1, psize: true, popa: true, speed: true, penOnly: false, guide: 'none', recent: [] },
+  (() => { try { return JSON.parse(localStorage.getItem('tally.art') || '{}'); } catch (e) { return {}; } })(),
+  { root: null, tool: 'draw', layers: [], cur: 0, live: null, lc: null, w: 0, h: 0, id: null, title: '', paper: '#ffffff', undo: [], redo: [], draw: null, dirty: false, timer: 0, loading: false, saving: Promise.resolve(), panel: '', view: { x: 0, y: 0, z: 1 }, ptrs: new Map(), pinch: null });
+if (!ART_BY[ART.brush]) ART.brush = 'brush';
+if (!ART_BY[ART.eraser]) ART.eraser = 'eraser';
+const artPrefsSave = () => { try { localStorage.setItem('tally.art', JSON.stringify(Object.fromEntries(ART_KEEP.map(k => [k, ART[k]])))); } catch (e) { /* storage unavailable */ } };
 const artDB = () => new Promise((res, rej) => { const r = indexedDB.open('bloom-art', 1); r.onupgradeneeded = () => r.result.createObjectStore('a', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 async function artReq(mode, fn) { const db = await artDB(); return new Promise((res, rej) => { const tx = db.transaction('a', mode), q = fn(tx.objectStore('a')); tx.oncomplete = () => { db.close(); res(q.result); }; tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); }; }); }
 const artAll = () => artReq('readonly', s => s.getAll()).then(l => l.sort((a, b) => b.u - a.u)).catch(() => []);
 const $a = s => ART.root.querySelector(s);
+const artCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
+/* ---------- brush tips ---------- */
+const ART_TIPS = new Map();
+function artTip(tip, color) {
+  const key = tip + color; let c = ART_TIPS.get(key); if (c) return c;
+  c = artCanvas(128, 128); const x = c.getContext('2d'); x.fillStyle = x.strokeStyle = color; x.translate(64, 64);
+  const disc = r => { x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (tip === 'hard') disc(62);
+  else if (tip === 'soft') { disc(64); x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(0, 0, 0, 0, 0, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.5, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-64, -64, 128, 128); }
+  else if (tip === 'grain') { for (let i = 0; i < 520; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 60; x.globalAlpha = .35 + rnd() * .65; x.fillRect(Math.cos(a) * r, Math.sin(a) * r, 4.5, 4.5); } }
+  else if (tip === 'bristle') { for (let i = 0; i < 46; i++) { x.globalAlpha = .3 + rnd() * .7; x.beginPath(); x.arc((rnd() - .5) * 26, (rnd() - .5) * 116, 2 + rnd() * 5, 0, 7); x.fill(); } }
+  else if (tip === 'ring') { x.lineWidth = 7; x.beginPath(); x.arc(0, 0, 56, 0, 7); x.stroke(); x.globalAlpha = .12; disc(56); x.globalAlpha = .8; x.beginPath(); x.arc(-22, -24, 9, 0, 7); x.fill(); }
+  else {
+    x.beginPath();
+    if (tip === 'star') { for (let i = 0; i < 10; i++) { const r = i % 2 ? 24 : 62, a = i / 10 * 6.283 - 1.571; x[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } }
+    else if (tip === 'heart') { x.moveTo(0, 52); x.bezierCurveTo(-78, 4, -52, -68, 0, -26); x.bezierCurveTo(52, -68, 78, 4, 0, 52); }
+    else if (tip === 'petal') { x.moveTo(0, 62); x.bezierCurveTo(-52, 22, -44, -58, -9, -60); x.lineTo(0, -44); x.lineTo(9, -60); x.bezierCurveTo(44, -58, 52, 22, 0, 62); }
+    else { x.moveTo(0, -62); x.quadraticCurveTo(48, -8, 0, 62); x.quadraticCurveTo(-48, -8, 0, -62); }
+    x.fill(); if (tip === 'leaf') { x.globalCompositeOperation = 'destination-out'; x.lineWidth = 4; x.beginPath(); x.moveTo(0, -48); x.lineTo(0, 52); x.stroke(); }
+  }
+  if (ART_TIPS.size > 400) ART_TIPS.clear(); ART_TIPS.set(key, c); return c;
+}
+/* shifts a colour's hue (degrees) and lightness for rainbow, glitter and petals; returns #rrggbb */
+function artShade(hex, dh, dl = 0) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let l = (mx + mn) / 2; const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  let h = !d ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = ((h * 60 + dh) % 360 + 360) % 360; l = Math.max(0, Math.min(1, l + dl / 100));
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, v = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + v.map(q => Math.round((q + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+/* stamps one segment. st keeps the distance to the next stamp so spacing stays even across pointer events */
+function artStamp(ctx, br, a, b, size, color, st, copies) {
+  const len = Math.hypot(b.x - a.x, b.y - a.y), dir = Math.atan2(b.y - a.y, b.x - a.x); let d = st.next;
+  while (d <= len) {
+    const t = len ? d / len : 0, p = a.p + (b.p - a.p) * t, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+    const s = Math.max(.6, size * br.k * (st.psize ? 1 - br.ps + br.ps * p * 1.25 : 1));
+    ctx.globalAlpha = Math.min(1, br.fl * (st.popa ? 1 - br.po + br.po * p * 1.2 : 1)) * (st.base || 1);
+    for (let k = 0; k < br.n; k++) {
+      const ang = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * br.sc * s, sz = br.vary ? s * (1 - br.vary * Math.random()) : s;
+      let col = color;
+      if (br.hue === 'cycle') col = artShade('#ff2d55', Math.round((st.dist + d) / 32) * 8 % 360);
+      else if (br.hue) col = artShade(color, Math.round((Math.random() - .5) * br.hue / 10) * 10, br.light ? Math.round(Math.random() * br.light / 10) * 10 : 0);
+      const tip = artTip(br.tip, col), rot = br.rot === 'dir' ? dir : br.rot === 'rand' ? Math.random() * 6.283 : br.rot || 0;
+      copies(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, rot).forEach(([cx, cy, r]) => {
+        ctx.save(); ctx.translate(cx, cy); if (r) ctx.rotate(r); if (br.sq) ctx.scale(br.sq, 1); if (br.glow) { ctx.shadowColor = col; ctx.shadowBlur = s * 1.8; }
+        ctx.drawImage(tip, -sz / 2, -sz / 2, sz, sz); if (br.glow) { ctx.shadowBlur = 0; ctx.drawImage(artTip('hard', '#ffffff'), -sz / 5, -sz / 5, sz * .4, sz * .4); } ctx.restore();
+      });
+    }
+    d += Math.max(.6, size * br.k * br.sp);
+  }
+  st.next = d - len; st.dist += len;
+}
+function artCopies(x, y, rot = 0) {
+  const w = ART.w, h = ART.h, n = ART.sym; if (n === 1) return [[x, y, rot]]; if (n === 2) return [[x, y, rot], [w - x, y, Math.PI - rot]];
+  const dx = x - w / 2, dy = y - h / 2; return Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [w / 2 + dx * c - dy * s, h / 2 + dx * s + dy * c, rot + a]; });
+}
+
+/* ---------- layout ---------- */
 function artBuild() {
   const root = document.createElement('div'); root.className = 'art'; ART.root = root;
   const b = (act, label, title, extra = '') => `<button type="button" data-art="${act}" title="${title}" aria-label="${title}" ${extra}>${label}</button>`;
-  root.innerHTML = `<div class="artbar">${b('list', '🖼️ Gallery', 'Your artworks')}<input class="arttitle" maxlength="60" aria-label="Artwork name"><span class="sp"></span>${b('undo', '↶', 'Undo (Ctrl+Z)')}${b('redo', '↷', 'Redo (Ctrl+Y)')}${b('paper', '📄', 'Change paper colour')}${b('clear', '🗑️', 'Clear the page')}${b('new', '＋ New', 'New artwork')}${b('png', '⬇ Save', 'Save as image')}</div>
-  <div class="artstage"><div class="artpage"><canvas class="artpaint"></canvas><canvas class="artlive"></canvas><svg class="artguide" aria-hidden="true"></svg></div></div>
-  <div class="artdock"><div class="artrow" role="group" aria-label="Brushes">${ART_BRUSHES.map(([k, i, n]) => b('brush', `<span>${i}</span><small>${n}</small>`, n, `data-v="${k}" class="artb"`)).join('')}</div>
-  <div class="artrow" role="group" aria-label="Colours">${ART_COLORS.map(c => b('color', '', 'Colour ' + c, `data-v="${c}" class="artsw" style="background:${c}"`)).join('')}<label class="artsw artpick" title="Any colour"><input type="color" value="${ART.color}" aria-label="Any colour"></label></div>
-  <div class="artrow artsl"><label>Size <input type="range" data-r="size" min="1" max="90" value="${ART.size}"></label><label>Opacity <input type="range" data-r="alpha" min="5" max="100" value="${ART.alpha * 100}"></label><label>Mandala <select data-r="sym" aria-label="Mandala symmetry"><option value="1">Off</option><option value="2">Mirror</option><option value="4">4 ways</option><option value="6">6 ways</option><option value="8">8 ways</option><option value="12">12 ways</option></select></label></div></div>
-  <div class="artlist" hidden></div>`;
-  ART.paint = $a('.artpaint'); ART.pc = ART.paint.getContext('2d', { willReadFrequently: true }); ART.live = $a('.artlive'); ART.lc = ART.live.getContext('2d');
+  root.innerHTML = `<div class="artbar">${b('p-gallery', '🖼️', 'Gallery')}<input class="arttitle" maxlength="60" aria-label="Artwork name"><span class="sp"></span>${b('undo', '↶', 'Undo (Ctrl+Z)')}${b('redo', '↷', 'Redo (Ctrl+Y)')}${b('zout', '−', 'Zoom out')}${b('fit', '100%', 'Fit to screen')}${b('zin', '＋', 'Zoom in')}${b('p-layers', '🗂️ Layers', 'Layers')}${b('p-paper', '📄', 'Paper and guides')}${b('import', '📷', 'Add a photo to paint or trace over')}${b('clear', '🗑️', 'Clear this layer')}${b('new', 'New', 'New artwork')}${b('png', '⬇ Save', 'Save as image')}<input type="file" accept="image/*" class="artfile" hidden></div>
+  <div class="artstage"><div class="artpage"><svg class="artguide" aria-hidden="true"></svg></div></div>
+  <div class="artdock"><div class="artrow"><button type="button" class="artcur" data-art="p-brushes" title="Brush library"><canvas width="96" height="30"></canvas><span></span></button>${ART_TOOLS.map(([k, i, n]) => b('tool', `<span>${i}</span><small>${n}</small>`, n, `data-v="${k}" class="artb"`)).join('')}${b('p-stroke', '<span>🎚️</span><small>Pressure</small>', 'Pressure and smoothing', 'class="artb"')}</div>
+  <div class="artrow" role="group" aria-label="Colours"><label class="artsw artpick" title="Any colour"><input type="color" aria-label="Any colour"></label><span class="artrecent"></span>${ART_COLORS.map(c => b('color', '', 'Colour ' + c, `data-v="${c}" class="artsw" style="background:${c}"`)).join('')}</div>
+  <div class="artrow artsl"><label>Size <input type="range" data-r="size" min="1" max="120"><output></output></label><label>Opacity <input type="range" data-r="alpha" min="5" max="100"><output></output></label><label>Mandala <select data-r="sym" aria-label="Mandala symmetry">${[[1, 'Off'], [2, 'Mirror'], [3, '3 ways'], [4, '4 ways'], [6, '6 ways'], [8, '8 ways'], [12, '12 ways'], [16, '16 ways']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label></div></div>
+  <div class="artpanel" hidden></div>`;
   root.addEventListener('click', artClick);
-  root.addEventListener('input', e => { const t = e.target; if (t.type === 'color') { ART.color = t.value; if (ART.brush === 'eraser') ART.brush = 'brush'; artUI(); } else if (t.dataset.r === 'size') ART.size = Number(t.value); else if (t.dataset.r === 'alpha') ART.alpha = Number(t.value) / 100; else if (t.dataset.r === 'sym') { ART.sym = Number(t.value); artGuide(); } else if (t.classList.contains('arttitle')) { ART.title = t.value.slice(0, 60); artChanged(); } });
-  const st = $a('.artpage');
+  root.addEventListener('input', artInput);
+  root.addEventListener('change', e => { if (e.target.classList.contains('artfile')) { artImport(e.target.files && e.target.files[0]); e.target.value = ''; } });
+  const st = $a('.artstage');
   st.addEventListener('pointerdown', artDown); st.addEventListener('pointermove', artMove); st.addEventListener('pointerup', artUp); st.addEventListener('pointercancel', artUp); st.addEventListener('contextmenu', e => e.preventDefault());
-  if (window.ResizeObserver) new ResizeObserver(() => artFit()).observe($a('.artstage'));
+  st.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) artZoom(Math.exp(-e.deltaY * .01), e.clientX, e.clientY); else { ART.view.x -= e.deltaX; ART.view.y -= e.deltaY; artView(); } }, { passive: false });
+  if (window.ResizeObserver) new ResizeObserver(() => artFit()).observe(st);
+  $a('input[type=color]').value = ART.color;
 }
-function artSizeTo(w, h) { [ART.paint, ART.live].forEach(c => { c.width = w; c.height = h; }); artGuide(); artFit(); }
+function artLayer(name) { const c = artCanvas(ART.w, ART.h); return { c, x: c.getContext('2d', { willReadFrequently: true }), name, vis: true, op: 1 }; }
+/* layers are real canvases stacked in order; the live stroke sits just above the current layer */
+function artStack() {
+  const p = $a('.artpage'); p.querySelectorAll('canvas').forEach(c => c.remove()); const g = $a('.artguide');
+  ART.layers.forEach((l, i) => { l.c.style.display = l.vis ? '' : 'none'; l.c.style.opacity = l.op; p.insertBefore(l.c, g); if (i === ART.cur) p.insertBefore(ART.live, g); });
+}
+function artSizeTo(w, h) { ART.w = w; ART.h = h; ART.live = artCanvas(w, h); ART.lc = ART.live.getContext('2d'); artGuide(); artFit(); }
 function artFit() {
-  const s = $a('.artstage'), w = ART.paint.width, h = ART.paint.height; if (!s.clientWidth || !w) return;
-  const k = Math.min((s.clientWidth - 16) / w, (s.clientHeight - 16) / h), p = $a('.artpage'); p.style.width = Math.max(40, w * k) + 'px'; p.style.height = Math.max(40, h * k) + 'px';
+  const s = $a('.artstage'); if (!s.clientWidth || !ART.w) return; const k = Math.min((s.clientWidth - 12) / ART.w, (s.clientHeight - 12) / ART.h), p = $a('.artpage');
+  p.style.width = Math.max(40, ART.w * k) + 'px'; p.style.height = Math.max(40, ART.h * k) + 'px'; artView();
+}
+function artView() { const v = ART.view; $a('.artpage').style.transform = `translate(${v.x}px,${v.y}px) scale(${v.z})`; $a('[data-art="fit"]').textContent = Math.round(v.z * 100) + '%'; }
+function artZoom(f, cx, cy) {
+  const v = ART.view, r = $a('.artstage').getBoundingClientRect(), ox = (cx == null ? r.x + r.width / 2 : cx) - (r.x + r.width / 2), oy = (cy == null ? r.y + r.height / 2 : cy) - (r.y + r.height / 2), z = Math.max(.3, Math.min(8, v.z * f));
+  v.x = ox - (ox - v.x) * z / v.z; v.y = oy - (oy - v.y) * z / v.z; v.z = z; artView();
 }
 function artGuide() {
-  const g = $a('.artguide'), w = ART.paint.width, h = ART.paint.height, n = ART.sym, r = Math.hypot(w, h); g.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const spokes = n === 2 ? [[w / 2, 0, w / 2, h]] : n > 2 ? Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return [w / 2, h / 2, w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r]; }) : [];
-  g.innerHTML = spokes.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('');
+  const g = $a('.artguide'), w = ART.w, h = ART.h, n = ART.sym, r = Math.hypot(w, h); g.setAttribute('viewBox', `0 0 ${w} ${h}`); const L = [];
+  if (ART.guide === 'grid' || ART.guide === 'lined') for (let y = 70; y < h; y += 70) L.push([0, y, w, y]);
+  if (ART.guide === 'grid') for (let x = 70; x < w; x += 70) L.push([x, 0, x, h]);
+  if (ART.guide === 'thirds') [1, 2].forEach(i => L.push([w * i / 3, 0, w * i / 3, h], [0, h * i / 3, w, h * i / 3]));
+  if (n === 2) L.push([w / 2, 0, w / 2, h]); else if (n > 2) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 - Math.PI / 2; L.push([w / 2, h / 2, w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r]); }
+  let dots = ''; if (ART.guide === 'dots') for (let y = 60; y < h; y += 60) for (let x = 60; x < w; x += 60) dots += `<circle cx="${x}" cy="${y}" r="3"/>`;
+  g.innerHTML = L.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('') + dots;
+}
+function artPreview(cv, br, color) {
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height, st = { next: 0, dist: 0, psize: true, popa: true }; x.clearRect(0, 0, W, H);
+  const size = Math.min(H * .42 / br.k, H * .5), one = (cx, cy, r) => [[cx, cy, r]]; let prev = null;
+  for (let i = 0; i <= 24; i++) { const t = i / 24, pt = { x: 8 + t * (W - 16), y: H / 2 + Math.sin(t * 6.283) * H * .22, p: .25 + Math.sin(t * 3.1416) * .75 }; if (prev) artStamp(x, br, prev, pt, size, br.erase ? '#999999' : color, st, one); prev = pt; }
+  x.globalAlpha = 1;
 }
 function artUI() {
-  $a('.artpage').style.background = ART.paper;
-  ART.root.querySelectorAll('[data-art="brush"]').forEach(x => x.classList.toggle('on', x.dataset.v === ART.brush));
-  ART.root.querySelectorAll('[data-art="color"]').forEach(x => x.classList.toggle('on', x.dataset.v === ART.color));
+  $a('.artpage').style.background = ART.paper; const br = ART_BY[ART.tool === 'erase' ? ART.eraser : ART.brush];
+  ART.root.querySelectorAll('[data-art="tool"]').forEach(x => x.classList.toggle('on', x.dataset.v === ART.tool));
+  $a('.artrecent').innerHTML = ART.recent.filter(c => !ART_COLORS.includes(c)).slice(0, 6).map(c => `<button type="button" class="artsw" data-art="color" data-v="${esc(c)}" style="background:${esc(c)}" aria-label="Recent colour ${esc(c)}"></button>`).join('');
+  ART.root.querySelectorAll('.artdock [data-art="color"]').forEach(x => x.classList.toggle('on', x.dataset.v === ART.color));
   $a('[data-art="undo"]').disabled = !ART.undo.length; $a('[data-art="redo"]').disabled = !ART.redo.length;
+  $a('.artcur span').textContent = br.name; artPreview($a('.artcur canvas'), br, ART.color === '#ffffff' ? '#bbbbbb' : ART.color);
+  const set = (k, v, txt) => { const i = $a(`[data-r="${k}"]`); i.value = v; const o = i.parentNode.querySelector('output'); if (o) o.textContent = txt; };
+  set('size', ART.size, ART.size); set('alpha', Math.round(ART.alpha * 100), Math.round(ART.alpha * 100) + '%'); set('sym', ART.sym);
   const t = $a('.arttitle'); if (document.activeElement !== t) t.value = ART.title;
 }
 
-/* ---------- drawing ---------- */
-const artPt = e => { const r = ART.paint.getBoundingClientRect(); return [(e.clientX - r.left) * ART.paint.width / r.width, (e.clientY - r.top) * ART.paint.height / r.height]; };
-function artCopies(x, y) {
-  const w = ART.paint.width, h = ART.paint.height, n = ART.sym; if (n === 1) return [[x, y]]; if (n === 2) return [[x, y], [w - x, y]];
-  const dx = x - w / 2, dy = y - h / 2; return Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [w / 2 + dx * c - dy * s, h / 2 + dx * s + dy * c]; });
+/* ---------- side panels ---------- */
+async function artPanel(name) {
+  const box = $a('.artpanel'); ART.panel = name; box.hidden = !name; box.className = 'artpanel ' + name; if (!name) return;
+  const head = t => `<div class="artph"><b>${t}</b><button type="button" data-art="close" aria-label="Close">×</button></div>`;
+  if (name === 'brushes') {
+    box.innerHTML = head('Brush library') + ART_SETS.map(([set, list]) => `<h4>${set}</h4><div class="artgrid">${list.map(b => `<button type="button" data-art="brush" data-v="${b.id}" class="artbr${(b.erase ? ART.tool === 'erase' && ART.eraser === b.id : ART.tool !== 'erase' && ART.brush === b.id) ? ' on' : ''}"><canvas width="140" height="40" data-b="${b.id}"></canvas><span>${b.name}</span></button>`).join('')}</div>`).join('');
+    box.querySelectorAll('canvas[data-b]').forEach(c => artPreview(c, ART_BY[c.dataset.b], '#e5488b'));
+  } else if (name === 'stroke') {
+    const chk = (k, t, s) => `<label class="artopt"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-c="${k}" ${ART[k] ? 'checked' : ''}></label>`;
+    box.innerHTML = head('Pressure and smoothing') + `<div class="artopt"><span><b>Pen feel</b><small>How hard you need to press</small></span><select data-r="curve">${[[.45, 'Very soft'], [.7, 'Soft'], [1, 'Normal'], [1.5, 'Firm'], [2.2, 'Very firm']].map(([v, l]) => `<option value="${v}" ${ART.curve === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` + chk('psize', 'Pressure changes size', 'Press harder for a thicker line') + chk('popa', 'Pressure changes strength', 'Press harder for a darker line') + chk('speed', 'Speed feel for finger and mouse', 'Draw fast for thinner, slow for thicker') + chk('penOnly', 'Stylus only', 'Fingers move and zoom, only the pen draws') + `<div class="artopt"><span><b>Smoothing</b><small>Steadies shaky lines</small></span><input type="range" data-r="stab" min="0" max="90" step="5" value="${Number(ART.stab) || 0}"></div>`;
+  } else if (name === 'layers') {
+    const n = ART.layers.length, btn = (a, i, l, t, dis) => `<button type="button" data-art="${a}" data-v="${i}" title="${t}" aria-label="${t}" ${dis ? 'disabled' : ''}>${l}</button>`;
+    box.innerHTML = head('Layers') + `<button type="button" data-art="ladd" class="artwide" ${n >= 5 ? 'disabled' : ''}>＋ Add layer (${n}/5)</button>` + ART.layers.map((l, i) => `<div class="artly${i === ART.cur ? ' on' : ''}">${btn('lvis', i, l.vis ? '👁️' : '🚫', 'Show or hide')}<button type="button" class="nm" data-art="lsel" data-v="${i}">${esc(l.name)}</button>${btn('lup', i, '▲', 'Move up', i === n - 1)}${btn('ldown', i, '▼', 'Move down', !i)}${btn('lmerge', i, '⤓', 'Merge into the layer below', !i)}${btn('ldel', i, '×', 'Delete layer', n === 1)}<label>Opacity <input type="range" data-lop="${i}" min="10" max="100" value="${Math.round(l.op * 100)}"></label></div>`).reverse().join('');
+  } else if (name === 'paper') {
+    box.innerHTML = head('Paper and guides') + `<div class="artsws">${ART_PAPERS.map(c => `<button type="button" class="artsw${c === ART.paper ? ' on' : ''}" data-art="paper" data-v="${c}" style="background:${c}" aria-label="Paper ${c}"></button>`).join('')}</div><div class="artopt"><span><b>Guides</b><small>Not included in the saved image</small></span><select data-r="guide">${[['none', 'None'], ['grid', 'Grid'], ['dots', 'Dots'], ['lined', 'Lines'], ['thirds', 'Thirds']].map(([v, l]) => `<option value="${v}" ${ART.guide === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+  } else if (name === 'gallery') {
+    box.innerHTML = head('Your artworks') + '<p class="muted">Loading…</p>'; await artSave(); const list = await artAll(); if (ART.panel !== 'gallery') return;
+    box.innerHTML = head('Your artworks') + `<p class="muted">Kept on this device. Use Save to keep a copy elsewhere.</p>${list.length ? `<div class="artgrid">${list.map(r => `<div class="artit${r.id === ART.id ? ' on' : ''}"><button type="button" data-art="open" data-v="${r.id}"><img src="${r.thumb}" alt=""><span>${esc(r.title || 'Untitled art')}</span></button><button type="button" class="x" data-art="del" data-v="${r.id}" aria-label="Delete artwork">×</button></div>`).join('')}</div>` : '<p class="muted">Nothing yet. Start painting and it is saved here.</p>'}`;
+  }
 }
-function artSnap() { return ART.pc.getImageData(0, 0, ART.paint.width, ART.paint.height); }
-function artPush(img) { ART.undo.push(img || artSnap()); if (ART.undo.length > 12) ART.undo.shift(); ART.redo = []; }
-function artSeg(a, b, press) {
-  const br = ART.brush, c = br === 'eraser' ? ART.pc : ART.lc, k = ART.paint.width / 1200, size = ART.size * k, from = artCopies(a[0], a[1]), to = artCopies(b[0], b[1]);
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = ART.color;
-  if (br === 'eraser') { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = ART.alpha; }
-  const line = (p, q, w) => { c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0] + .01, q[1]); c.stroke(); };
-  const dot = (x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(.4, r), 0, 7); c.fill(); };
-  from.forEach((p, i) => {
-    const q = to[i];
-    if (br === 'pencil') { line(p, q, Math.max(1, size * .18)); for (let n = 0; n < 3; n++) { const t = Math.random(); dot(p[0] + (q[0] - p[0]) * t + (Math.random() - .5) * size * .4, p[1] + (q[1] - p[1]) * t + (Math.random() - .5) * size * .4, k * .8); } }
-    else if (br === 'brush') line(p, q, size * press);
-    else if (br === 'marker') { c.lineCap = 'square'; line(p, q, size * 1.3); }
-    else if (br === 'water') { c.globalAlpha = .045; const step = Math.max(2, size * .25); for (let d = 0; d <= len; d += step) { const t = len ? d / len : 0; dot(p[0] + (q[0] - p[0]) * t + (Math.random() - .5) * size * .5, p[1] + (q[1] - p[1]) * t + (Math.random() - .5) * size * .5, size * (.7 + Math.random() * .7)); } }
-    else if (br === 'spray') { for (let n = 0; n < 24; n++) { const ang = Math.random() * 6.283, r = Math.sqrt(Math.random()) * size * 1.4; dot(q[0] + Math.cos(ang) * r, q[1] + Math.sin(ang) * r, k * 1.1); } }
-    else if (br === 'neon') { c.shadowColor = ART.color; c.shadowBlur = size * 1.6; line(p, q, size * .55); c.shadowBlur = 0; c.strokeStyle = 'rgba(255,255,255,.85)'; line(p, q, size * .18); c.strokeStyle = ART.color; }
-    else line(p, q, size * 1.6);
-  });
+
+/* ---------- history ---------- */
+const artPixels = l => ({ one: l, img: l.x.getImageData(0, 0, ART.w, ART.h) });
+function artPush(entry) { ART.undo.push(entry || artPixels(ART.layers[ART.cur])); if (ART.undo.length > 15) ART.undo.shift(); ART.redo = []; }
+/* a layer change keeps the list of layers, plus the pixels of the one that is about to be altered */
+function artSnapAll(alter) { return { all: ART.layers.map(l => ({ l, name: l.name, vis: l.vis, op: l.op })), cur: ART.cur, alter: alter ? artPixels(alter) : null }; }
+function artStep(from, to) {
+  const e = from.pop(); if (!e) return;
+  if (e.one) { to.push(artPixels(e.one)); e.one.x.putImageData(e.img, 0, 0); }
+  else { to.push(artSnapAll(e.alter && e.alter.one)); ART.layers = e.all.map(m => Object.assign(m.l, { name: m.name, vis: m.vis, op: m.op })); ART.cur = e.cur; if (e.alter) e.alter.one.x.putImageData(e.alter.img, 0, 0); artStack(); if (ART.panel === 'layers') artPanel('layers'); }
+  artChanged(); artUI();
+}
+
+/* ---------- drawing ---------- */
+function artPoint(e) { const r = ART.live.getBoundingClientRect(), p = $a('.artpage').getBoundingClientRect(), box = r.width ? r : p; return { x: (e.clientX - box.left) * ART.w / box.width, y: (e.clientY - box.top) * ART.h / box.height }; }
+function artPress(e, d, raw) {
+  if (e.pointerType === 'pen' && e.pressure > 0) return Math.pow(Math.min(1, e.pressure), ART.curve);
+  if (!ART.speed || !d) return .7; const sp = Math.hypot(raw.x - d.raw.x, raw.y - d.raw.y) / Math.max(1, e.timeStamp - d.t); return Math.max(.3, Math.min(1, 1 - sp * .2));
+}
+const artColorUsed = () => { ART.recent = [ART.color, ...ART.recent.filter(c => c !== ART.color)].slice(0, 8); artPrefsSave(); };
+function artDown(e) {
+  if (ART.loading || !ART.layers.length) return;
+  ART.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { $a('.artstage').setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+  e.preventDefault(); if (ART.panel) artPanel(''); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (ART.ptrs.size === 2) { artCancel(); const [a, b] = [...ART.ptrs.values()]; ART.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; return; }
+  if (ART.ptrs.size > 2) return;
+  if (ART.tool === 'hand' || e.button === 1 || (ART.penOnly && e.pointerType === 'touch')) { ART.draw = { id: e.pointerId, pan: true, sx: e.clientX - ART.view.x, sy: e.clientY - ART.view.y }; return; }
+  if (e.button && e.button !== 0) return;
+  const p = artPoint(e); if (p.x < 0 || p.y < 0 || p.x > ART.w || p.y > ART.h) return;
+  if (ART.tool === 'pick') { const d = artFlat().getContext('2d').getImageData(Math.min(ART.w - 1, p.x | 0), Math.min(ART.h - 1, p.y | 0), 1, 1).data; ART.color = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); $a('input[type=color]').value = ART.color; ART.tool = 'draw'; artColorUsed(); artUI(); return; }
+  const layer = ART.layers[ART.cur]; if (!layer.vis) { toast('This layer is hidden. Show it or pick another layer.'); return; }
+  if (ART.tool === 'fill') { artPush(); artCopies(p.x, p.y).forEach(q => artFill(q[0], q[1])); artColorUsed(); artChanged(); artUI(); return; }
+  const br = ART_BY[ART.tool === 'erase' ? ART.eraser : ART.brush], shape = ['line', 'rect', 'ellipse'].includes(ART.tool);
+  const d = ART.draw = { id: e.pointerId, br, shape: shape ? ART.tool : '', raw: p, t: e.timeStamp, start: p, st: { next: 0, dist: 0, psize: ART.psize, popa: ART.popa }, before: artPixels(layer) };
+  d.last = { x: p.x, y: p.y, p: artPress(e, null, p) };
+  ART.live.style.opacity = shape ? ART.alpha : ART.alpha * (br.cap || 1);
+  if (br.erase && !shape) { layer.x.globalCompositeOperation = 'destination-out'; d.st.base = ART.alpha; }
+  if (!shape) artSeg(d.last, d.last);
+}
+function artSeg(a, b) {
+  const d = ART.draw, br = d.br, ctx = br.erase ? ART.layers[ART.cur].x : ART.lc;
+  artStamp(ctx, br, a, b, ART.size * ART.w / 1200, ART.color, d.st, artCopies); ctx.globalAlpha = 1;
+}
+function artShape(p, keep) {
+  const d = ART.draw, s = d.start, c = ART.lc; c.clearRect(0, 0, ART.w, ART.h); c.save(); c.strokeStyle = ART.color; c.lineWidth = ART.size * ART.w / 1200; c.lineCap = c.lineJoin = 'round';
+  let w = p.x - s.x, h = p.y - s.y; if (keep && d.shape !== 'line') { const m = Math.max(Math.abs(w), Math.abs(h)); w = Math.sign(w || 1) * m; h = Math.sign(h || 1) * m; }
+  const pts = d.shape === 'line' ? [[s.x, s.y], [s.x + w, s.y + h]] : d.shape === 'rect' ? [[s.x, s.y], [s.x + w, s.y], [s.x + w, s.y + h], [s.x, s.y + h], [s.x, s.y]] : Array.from({ length: 73 }, (_, i) => [s.x + w / 2 + Math.cos(i / 36 * Math.PI) * w / 2, s.y + h / 2 + Math.sin(i / 36 * Math.PI) * h / 2]);
+  const all = pts.map(q => artCopies(q[0], q[1])); for (let k = 0; k < all[0].length; k++) { c.beginPath(); all.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](q[k][0], q[k][1])); c.stroke(); }
   c.restore();
 }
-/* bucket fill: floods the area around the point that has the same colour, up to the drawn outlines */
+function artMove(e) {
+  const pt = ART.ptrs.get(e.pointerId); if (pt) { pt.x = e.clientX; pt.y = e.clientY; }
+  if (ART.pinch) { if (ART.ptrs.size < 2) return; const [a, b] = [...ART.ptrs.values()], dist = Math.hypot(a.x - b.x, a.y - b.y) || 1, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, o = ART.pinch; ART.view.x += cx - o.cx; ART.view.y += cy - o.cy; artZoom(dist / o.d, cx, cy); ART.pinch = { d: dist, cx, cy }; return; }
+  const d = ART.draw; if (!d || d.id !== e.pointerId) return;
+  if (d.pan) { ART.view.x = e.clientX - d.sx; ART.view.y = e.clientY - d.sy; artView(); return; }
+  if (d.shape) { artShape(artPoint(e), e.shiftKey); d.moved = true; return; }
+  const list = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+  (list.length ? list : [e]).forEach(ev => {
+    const raw = artPoint(ev), ease = 1 - ART.stab / 100, x = d.last.x + (raw.x - d.last.x) * ease, y = d.last.y + (raw.y - d.last.y) * ease;
+    const want = artPress(ev, d, raw), p = d.last.p + (want - d.last.p) * .35, next = { x, y, p }; artSeg(d.last, next); d.last = next; d.raw = raw; d.t = ev.timeStamp;
+  });
+}
+function artCancel() {
+  const d = ART.draw; ART.draw = null; if (!d || d.pan) return; const l = ART.layers[ART.cur]; l.x.globalCompositeOperation = 'source-over'; l.x.putImageData(d.before.img, 0, 0); ART.lc.clearRect(0, 0, ART.w, ART.h);
+}
+function artUp(e) {
+  ART.ptrs.delete(e.pointerId); if (ART.pinch) { if (ART.ptrs.size < 2) ART.pinch = null; return; }
+  const d = ART.draw; if (!d || d.id !== e.pointerId) return; if (d.pan) { ART.draw = null; return; }
+  if (!d.shape && ART.stab) artSeg(d.last, { x: d.raw.x, y: d.raw.y, p: d.last.p });   // let the smoothed line reach the finger
+  ART.draw = null; const l = ART.layers[ART.cur];
+  if (d.shape && !d.moved) return;
+  artPush(d.before);
+  if (d.br.erase && !d.shape) l.x.globalCompositeOperation = 'source-over';
+  else { l.x.save(); l.x.globalAlpha = ART.alpha * (d.shape ? 1 : d.br.cap || 1); l.x.drawImage(ART.live, 0, 0); l.x.restore(); ART.lc.clearRect(0, 0, ART.w, ART.h); artColorUsed(); }
+  artChanged(); artUI();
+}
+/* bucket fill: looks at the whole picture to find the outline, and colours the current layer */
 function artFill(x, y) {
-  const w = ART.paint.width, h = ART.paint.height, img = artSnap(), d = img.data; x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const w = ART.w, h = ART.h; x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const seeAll = artCanvas(w, h), sx = seeAll.getContext('2d', { willReadFrequently: true }); ART.layers.forEach(l => { if (l.vis) { sx.globalAlpha = l.op; sx.drawImage(l.c, 0, 0); } });
+  const d = sx.getImageData(0, 0, w, h).data, L = ART.layers[ART.cur].x, img = L.getImageData(0, 0, w, h), o = img.data;
   const at = (y * w + x) * 4, t = [d[at], d[at + 1], d[at + 2], d[at + 3]], n = parseInt(ART.color.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255, Math.round(ART.alpha * 255)];
   const like = i => Math.abs(d[i] - t[0]) + Math.abs(d[i + 1] - t[1]) + Math.abs(d[i + 2] - t[2]) + Math.abs(d[i + 3] - t[3]) <= 96;
   const seen = new Uint8Array(w * h), stack = [y * w + x], hit = []; seen[y * w + x] = 1;
   while (stack.length) { const p = stack.pop(); if (!like(p * 4)) continue; hit.push(p); const px = p % w; for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < w * h && !seen[q]) { seen[q] = 1; stack.push(q); } }
-  for (const p of hit) { const i = p * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = c[3]; }
-  for (const p of hit) { const px = p % w; for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) { if (q < 0 || q >= w * h) continue; const i = q * 4; if (d[i + 3] > 0 && d[i + 3] < 255 && !like(i)) { const a = d[i + 3] / 255; for (let m = 0; m < 3; m++) d[i + m] = d[i + m] * a + c[m] * (1 - a); d[i + 3] = Math.max(d[i + 3], c[3]); } } }   // close the thin gap beside soft edges
-  ART.pc.putImageData(img, 0, 0);
+  for (const p of hit) { const i = p * 4; o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = c[3]; }
+  for (const p of hit) { const px = p % w; for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) { if (q < 0 || q >= w * h) continue; const i = q * 4; if (o[i + 3] > 0 && o[i + 3] < 255 && !like(i)) { const a = o[i + 3] / 255; for (let m = 0; m < 3; m++) o[i + m] = o[i + m] * a + c[m] * (1 - a); o[i + 3] = Math.max(o[i + 3], c[3]); } } }
+  L.putImageData(img, 0, 0);
 }
-function artDown(e) {
-  if (ART.draw || ART.loading || (e.button && e.button !== 0)) return; e.preventDefault(); $a('.artlist').hidden = true; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const p = artPt(e);
-  if (ART.brush === 'fill') { artPush(); artCopies(p[0], p[1]).forEach(q => artFill(q[0], q[1])); artChanged(); artUI(); return; }
-  try { $a('.artpage').setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
-  ART.draw = { id: e.pointerId, p, t: e.timeStamp, press: .8, before: artSnap() };
-  ART.live.style.opacity = ART.alpha; artSeg(p, p, e.pointerType === 'pen' && e.pressure ? .3 + e.pressure * 1.2 : .8);
-}
-function artMove(e) {
-  const d = ART.draw; if (!d || d.id !== e.pointerId) return; const p = artPt(e), len = Math.hypot(p[0] - d.p[0], p[1] - d.p[1]); if (len < 1) return;
-  const speed = len / Math.max(1, e.timeStamp - d.t), want = e.pointerType === 'pen' && e.pressure ? .3 + e.pressure * 1.2 : Math.max(.4, Math.min(1.2, 1.25 - speed * .18));
-  d.press += (want - d.press) * .3; artSeg(d.p, p, d.press); d.p = p; d.t = e.timeStamp;
-}
-function artUp(e) {
-  const d = ART.draw; if (!d || d.id !== e.pointerId) return; ART.draw = null; artPush(d.before);
-  if (ART.brush !== 'eraser') { ART.pc.save(); ART.pc.globalAlpha = ART.alpha; ART.pc.drawImage(ART.live, 0, 0); ART.pc.restore(); ART.lc.clearRect(0, 0, ART.live.width, ART.live.height); }
-  artChanged(); artUI();
-}
-function artStep(from, to) { const img = from.pop(); if (!img) return; to.push(artSnap()); ART.pc.putImageData(img, 0, 0); artChanged(); artUI(); }
 
 /* ---------- artworks ---------- */
-function artChanged() { ART.dirty = true; clearTimeout(ART.timer); ART.timer = setTimeout(artSave, 800); }
+function artChanged() { ART.dirty = true; clearTimeout(ART.timer); ART.timer = setTimeout(artSave, 900); }
 function artFlat(max) {
-  const k = max ? Math.min(1, max / Math.max(ART.paint.width, ART.paint.height)) : 1, c = document.createElement('canvas'); c.width = Math.round(ART.paint.width * k); c.height = Math.round(ART.paint.height * k);
-  const x = c.getContext('2d'); x.fillStyle = ART.paper; x.fillRect(0, 0, c.width, c.height); x.drawImage(ART.paint, 0, 0, c.width, c.height); return c;
+  const k = max ? Math.min(1, max / Math.max(ART.w, ART.h)) : 1, c = artCanvas(Math.round(ART.w * k), Math.round(ART.h * k)), x = c.getContext('2d');
+  x.fillStyle = ART.paper; x.fillRect(0, 0, c.width, c.height); ART.layers.forEach(l => { if (l.vis) { x.globalAlpha = l.op; x.drawImage(l.c, 0, 0, c.width, c.height); } }); return c;
 }
+const artBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
 function artSave() {
-  clearTimeout(ART.timer); if (!ART.dirty || !ART.id) return ART.saving; ART.dirty = false;
-  const rec = { id: ART.id, title: ART.title, paper: ART.paper, w: ART.paint.width, h: ART.paint.height, u: Date.now(), thumb: artFlat(240).toDataURL('image/jpeg', .7) };
-  const c = document.createElement('canvas'); c.width = rec.w; c.height = rec.h; c.getContext('2d').drawImage(ART.paint, 0, 0);
-  const job = new Promise(res => c.toBlob(res, 'image/png')).then(blob => artReq('readwrite', s => s.put({ ...rec, blob }))).catch(() => { ART.dirty = true; toast('Could not save the artwork. Storage may be full.'); });
+  clearTimeout(ART.timer); if (!ART.dirty || !ART.id) return ART.saving; if (ART.draw && !ART.draw.pan) { ART.timer = setTimeout(artSave, 900); return ART.saving; } ART.dirty = false;
+  const rec = { id: ART.id, title: ART.title, paper: ART.paper, w: ART.w, h: ART.h, u: Date.now(), cur: ART.cur, thumb: artFlat(240).toDataURL('image/jpeg', .7) };
+  const copies = ART.layers.map(l => { const c = artCanvas(ART.w, ART.h); c.getContext('2d').drawImage(l.c, 0, 0); return { c, name: l.name, vis: l.vis, op: l.op }; });
+  const job = Promise.all(copies.map(async l => ({ name: l.name, vis: l.vis, op: l.op, blob: await artBlob(l.c) }))).then(layers => artReq('readwrite', s => s.put({ ...rec, layers }))).catch(() => { ART.dirty = true; toast('Could not save the artwork. Storage may be full.'); });
   return ART.saving = Promise.all([ART.saving, job]);   // waits for any earlier save too
 }
+function artReset() { ART.undo = []; ART.redo = []; ART.dirty = false; ART.view = { x: 0, y: 0, z: 1 }; }
 function artNew() {
   const s = $a('.artstage'), tall = s.clientHeight > s.clientWidth, ratio = Math.max(1.2, Math.min(1.7, tall ? s.clientHeight / Math.max(1, s.clientWidth) : s.clientWidth / Math.max(1, s.clientHeight)));
-  ART.id = 'art-' + uid(); ART.title = 'Untitled art'; ART.paper = '#ffffff'; ART.undo = []; ART.redo = []; ART.dirty = false;
-  artSizeTo(tall ? Math.round(1400 / ratio) : 1400, tall ? 1400 : Math.round(1400 / ratio)); artUI();
+  ART.id = 'art-' + uid(); ART.title = 'Untitled art'; ART.paper = '#ffffff'; artReset();
+  artSizeTo(tall ? Math.round(1500 / ratio) : 1500, tall ? 1500 : Math.round(1500 / ratio)); ART.layers = [artLayer('Layer 1')]; ART.cur = 0; artStack(); artUI();
 }
 async function artOpen(rec) {
   ART.loading = true;
   try {
-    ART.id = rec.id; ART.title = rec.title; ART.paper = rec.paper; ART.undo = []; ART.redo = []; ART.dirty = false; artSizeTo(rec.w, rec.h);
-    const img = await createImageBitmap(rec.blob); ART.pc.drawImage(img, 0, 0); artUI();
-  } catch (e) { artNew(); toast('Could not open that artwork.'); }
+    ART.id = rec.id; ART.title = rec.title; ART.paper = rec.paper; artReset(); artSizeTo(rec.w, rec.h);
+    const saved = rec.layers || [{ name: 'Layer 1', vis: true, op: 1, blob: rec.blob }];   // artworks made before layers
+    const layers = []; for (const s of saved) { const l = artLayer(s.name); l.vis = s.vis; l.op = s.op; l.x.drawImage(await createImageBitmap(s.blob), 0, 0); layers.push(l); }
+    ART.layers = layers; ART.cur = Math.min(rec.cur || 0, layers.length - 1); artStack(); artUI();
+  } catch (e) { console.error(e); artNew(); toast('Could not open that artwork.'); }
   ART.loading = false;
 }
-async function artGallery() {
-  await artSave(); const list = await artAll(), box = $a('.artlist');
-  box.innerHTML = `<b>Your artworks</b><p class="muted">Kept on this device. Use Save to keep a copy elsewhere.</p>${list.length ? `<div class="artgrid">${list.map(r => `<div class="artit${r.id === ART.id ? ' on' : ''}"><button type="button" data-art="open" data-v="${r.id}"><img src="${r.thumb}" alt=""><span>${esc(r.title || 'Untitled art')}</span></button><button type="button" class="x" data-art="del" data-v="${r.id}" aria-label="Delete artwork">×</button></div>`).join('')}</div>` : '<p class="muted">Nothing yet. Start painting and it is saved here.</p>'}`;
+async function artImport(file) {
+  if (!file) return; if (ART.layers.length >= 5) { toast('You have 5 layers already. Delete or merge one first.'); return; }
+  try {
+    const img = await createImageBitmap(file), k = Math.min(ART.w / img.width, ART.h / img.height), before = artSnapAll(), l = artLayer('Photo'); l.x.drawImage(img, (ART.w - img.width * k) / 2, (ART.h - img.height * k) / 2, img.width * k, img.height * k);
+    artPush(before); ART.layers.splice(ART.cur, 0, l); ART.cur++; artStack(); artChanged(); artUI(); toast('Photo added as a layer under your drawing.');
+  } catch (e) { toast('Could not read that image.'); }
+}
+function artInput(e) {
+  const t = e.target, r = t.dataset.r;
+  if (t.type === 'color') { ART.color = t.value; if (ART.tool === 'erase') ART.tool = 'draw'; }
+  else if (r === 'size') ART.size = Number(t.value); else if (r === 'alpha') ART.alpha = Number(t.value) / 100; else if (r === 'sym') { ART.sym = Number(t.value); artGuide(); }
+  else if (r === 'curve') ART.curve = Number(t.value); else if (r === 'stab') ART.stab = Number(t.value); else if (r === 'guide') { ART.guide = t.value; artGuide(); }
+  else if (t.dataset.c) ART[t.dataset.c] = t.checked;
+  else if (t.dataset.lop !== undefined) { const l = ART.layers[Number(t.dataset.lop)]; l.op = Number(t.value) / 100; l.c.style.opacity = l.op; artChanged(); return; }
+  else if (t.classList.contains('arttitle')) { ART.title = t.value.slice(0, 60); artChanged(); return; }
+  else return;
+  artPrefsSave(); artUI();
 }
 async function artClick(e) {
-  const b = e.target.closest('[data-art]'); if (!b || ART.draw || ART.loading) return; const a = b.dataset.art, v = b.dataset.v;
-  if (a === 'brush') ART.brush = v;
-  else if (a === 'color') { ART.color = v; $a('input[type=color]').value = v; if (ART.brush === 'eraser') ART.brush = 'brush'; }
+  const b = e.target.closest('[data-art]'); if (!b || ART.draw || ART.loading) return; const a = b.dataset.art, v = b.dataset.v, i = Number(v);
+  if (a.startsWith('p-')) { const n = a.slice(2); await artPanel(ART.panel === n ? '' : n); return; }
+  if (a === 'close') artPanel('');
+  else if (a === 'tool') ART.tool = v;
+  else if (a === 'brush') { if (ART_BY[v].erase) { ART.eraser = v; ART.tool = 'erase'; } else { ART.brush = v; ART.tool = 'draw'; } artPanel(''); }
+  else if (a === 'color') { ART.color = v; $a('input[type=color]').value = v; if (ART.tool === 'erase' || ART.tool === 'pick') ART.tool = 'draw'; }
   else if (a === 'undo') artStep(ART.undo, ART.redo);
   else if (a === 'redo') artStep(ART.redo, ART.undo);
-  else if (a === 'paper') { ART.paper = ART_PAPERS[(ART_PAPERS.indexOf(ART.paper) + 1) % ART_PAPERS.length]; artChanged(); }
-  else if (a === 'clear') { artPush(); ART.pc.clearRect(0, 0, ART.paint.width, ART.paint.height); artChanged(); toast('Cleared. Undo brings it back.'); }
-  else if (a === 'new') { await artSave(); artNew(); $a('.artlist').hidden = true; }
+  else if (a === 'zin') artZoom(1.3); else if (a === 'zout') artZoom(1 / 1.3); else if (a === 'fit') { ART.view = { x: 0, y: 0, z: 1 }; artView(); }
+  else if (a === 'paper') { ART.paper = v; artChanged(); artPanel('paper'); }
+  else if (a === 'import') { $a('.artfile').click(); return; }
+  else if (a === 'clear') { artPush(); ART.layers[ART.cur].x.clearRect(0, 0, ART.w, ART.h); artChanged(); toast('Layer cleared. Undo brings it back.'); }
+  else if (a === 'new') { await artSave(); artNew(); artPanel(''); }
   else if (a === 'png') deliverImage(artFlat(), `${(ART.title || 'art').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'art'}.png`);
-  else if (a === 'list') { const box = $a('.artlist'); box.hidden = !box.hidden; if (!box.hidden) await artGallery(); }
-  else if (a === 'open') { $a('.artlist').hidden = true; const r = (await artAll()).find(x => x.id === v); if (r) await artOpen(r); }
-  else if (a === 'del') { if (!(await confirmDlg('Delete this artwork?', 'It is removed from this device and cannot be brought back.', 'Delete', true))) return; if (v === ART.id) { ART.dirty = false; clearTimeout(ART.timer); } await artReq('readwrite', s => s.delete(v)); if (v === ART.id) artNew(); await artGallery(); }
-  artUI();
+  else if (a === 'open') { artPanel(''); await artSave(); const r = (await artAll()).find(x => x.id === v); if (r) await artOpen(r); }
+  else if (a === 'del') { if (!(await confirmDlg('Delete this artwork?', 'It is removed from this device and cannot be brought back.', 'Delete', true))) return; if (v === ART.id) { ART.dirty = false; clearTimeout(ART.timer); } await ART.saving; await artReq('readwrite', s => s.delete(v)); if (v === ART.id) artNew(); artPanel('gallery'); }
+  else if (a[0] === 'l') {
+    if (a === 'lsel') ART.cur = i;
+    else if (a === 'lvis') { ART.layers[i].vis = !ART.layers[i].vis; artChanged(); }
+    else if (a === 'ladd') { if (ART.layers.length >= 5) return; artPush(artSnapAll()); let n = ART.layers.length + 1; while (ART.layers.some(l => l.name === 'Layer ' + n)) n++; ART.layers.splice(++ART.cur, 0, artLayer('Layer ' + n)); artChanged(); }
+    else if (a === 'lup' || a === 'ldown') { const j = a === 'lup' ? i + 1 : i - 1; if (j < 0 || j >= ART.layers.length) return; artPush(artSnapAll()); const cur = ART.layers[ART.cur]; [ART.layers[i], ART.layers[j]] = [ART.layers[j], ART.layers[i]]; ART.cur = ART.layers.indexOf(cur); artChanged(); }
+    else if (a === 'lmerge') { if (!i) return; const top = ART.layers[i], under = ART.layers[i - 1]; artPush(artSnapAll(under)); if (top.vis) { under.x.save(); under.x.globalAlpha = top.op; under.x.drawImage(top.c, 0, 0); under.x.restore(); } ART.layers.splice(i, 1); ART.cur = i - 1; artChanged(); }
+    else if (a === 'ldel') { if (ART.layers.length === 1) return; artPush(artSnapAll()); ART.layers.splice(i, 1); ART.cur = Math.max(0, Math.min(ART.cur > i ? ART.cur - 1 : ART.cur, ART.layers.length - 1)); artChanged(); }
+    artStack(); artPanel('layers');
+  }
+  artPrefsSave(); artUI();
 }
 /* called after every render: the same element is moved back in, so a background sync never wipes a drawing */
 function artMount() {
   if (UI.view !== 'canvas') { if (ART.dirty) artSave(); return; }
   const main = document.getElementById('main'), host = document.getElementById('arthost'); if (!main || !host) return; main.classList.add('boardmode');
-  const first = !ART.root; if (first) artBuild(); host.replaceWith(ART.root); artFit(); artUI();
+  const first = !ART.root; if (first) artBuild(); host.replaceWith(ART.root); artFit();
   if (first) { ART.loading = true; setTimeout(async () => { try { const list = await artAll(); if (list[0]) await artOpen(list[0]); else artNew(); } catch (e) { console.error(e); } ART.loading = false; }, 0); }
+  else if (ART.layers.length) artUI();
 }
 const viewCanvas = () => '<div id="arthost"></div>';
 document.addEventListener('keydown', e => {
-  if (UI.view !== 'canvas' || !ART.root || e.altKey) return; const tag = (e.target.tagName || '').toLowerCase(); if (['input', 'textarea', 'select'].includes(tag) || (document.getElementById('dlg') || {}).open) return;
+  if (UI.view !== 'canvas' || !ART.root || !ART.layers.length || e.altKey) return; const tag = (e.target.tagName || '').toLowerCase(); if (['input', 'textarea', 'select'].includes(tag) || (document.getElementById('dlg') || {}).open) return;
   const k = e.key.toLowerCase();
-  if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'y' || e.shiftKey) artStep(ART.redo, ART.undo); else artStep(ART.undo, ART.redo); }
+  if (e.ctrlKey || e.metaKey) { if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) artStep(ART.redo, ART.undo); else artStep(ART.undo, ART.redo); } return; }
+  const tool = { b: 'draw', e: 'erase', f: 'fill', i: 'pick', l: 'line', r: 'rect', o: 'ellipse', h: 'hand' }[k];
+  if (tool) ART.tool = tool; else if (k === '[') ART.size = Math.max(1, ART.size - 2); else if (k === ']') ART.size = Math.min(120, ART.size + 2); else return;
+  artUI();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && ART.dirty) artSave(); });
 </script>
@@ -7415,7 +7615,7 @@ document.addEventListener('click', e => { const r = e.target.closest && e.target
 
 /* keyboard */
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || UI.view === 'board') return;
+  if (e.metaKey || e.ctrlKey || e.altKey || UI.view === 'board' || UI.view === 'canvas') return;
   const tag = (e.target.tagName || '').toLowerCase();
   if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable || $('#dlg').open) return;
   if (e.key === 'ArrowLeft' && UI.view === 'today') { UI.sel = addDays(UI.sel, -1); render(); }
