@@ -571,6 +571,13 @@ html[data-skin] :is(#toasts>*,.tip){color:var(--ink);border:1px solid var(--line
 .pcross{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none;color:var(--ink);opacity:.72;overflow:visible}
 .pcross path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.pcross path.s{stroke-width:1.2;opacity:.5}
 .evform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.evform input:not([type=checkbox]){flex:1 1 150px;min-width:0}
+.bdbanner{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 18px;border-radius:16px;border:2px solid #ff4f93;background:linear-gradient(120deg,rgba(255,79,147,.22),rgba(155,93,229,.18)),var(--surface);color:var(--ink);animation:bdpulse 1.4s ease-in-out 4}
+.bdbanner .cake{font-size:34px;line-height:1}.bdbanner div{flex:1;min-width:0}.bdbanner .muted{color:var(--ink2)}.bdbanner b{display:block;font-size:17px;overflow-wrap:anywhere}
+@keyframes bdpulse{50%{box-shadow:0 0 0 6px rgba(255,79,147,.28)}}
+@media (prefers-reduced-motion:reduce){.bdbanner{animation:none}}
+.bcake{position:absolute;right:2px;bottom:1px;font-size:12px;line-height:1;pointer-events:none}
+@media (min-width:821px) and (max-width:1380px){.bdbar.bdc button,.bdbar.bdr button{width:32px}.bdbar.bdl input{width:160px}}
+@media (max-width:820px){.bd.editing .bdprops{display:none}}
 .evul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .evli{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
 .evtxt{flex:1;min-width:0;display:grid}.evtxt small{overflow-wrap:anywhere}
@@ -1088,7 +1095,7 @@ const LINES = [
 ];
 
 /* ---------- state ---------- */
-const DEFAULT_SETTINGS = () => ({ weekStart: 1, theme: 'auto', goal: 80, name: '', confetti: true, unlocked: {}, tomb: {}, timer: null, sampleLoaded: false, skin: 'sunset', rollH: 4, ui: 'classic', autoSkin: 'off', u: 0 });
+const DEFAULT_SETTINGS = () => ({ weekStart: 1, theme: 'auto', goal: 80, name: '', confetti: true, unlocked: {}, tomb: {}, timer: null, sampleLoaded: false, skin: 'manali', rollH: 4, ui: 'classic', autoSkin: 'off', u: 0 });
 let S = { habits: [], journal: {}, metrics: [], food: {}, cond: [], cfood: [], todos: [], notes: [], settings: DEFAULT_SETTINGS() };
 const memo = new Map();
 const memoed = (k, fn) => { if (!memo.has(k)) memo.set(k, fn()); return memo.get(k); };
@@ -1869,6 +1876,7 @@ function viewToday() {
   return `${sample}${backupBanner()}
   <div class="pagehead"><div class="datenav"><h2>${isT ? greeting() : esc(fmtLong(d))}</h2>${isT ? rollChip() : ''}</div>
     <div class="tools">${uiSeg()}<button class="iconbtn" type="button" data-act="prevday" aria-label="Previous day">${ico('left')}</button><input type="date" id="datepick" value="${d}" max="${addDays(t, 60)}" aria-label="Pick a date" style="width:auto"><button class="iconbtn" type="button" data-act="nextday" aria-label="Next day">${ico('right')}</button>${isT ? '' : `<button class="btn sm" type="button" data-act="seldate" data-d="${t}">Back to today</button>`}<button class="btn" type="button" data-act="sharecard">${ico('image', 'sm')}Progress card</button><button class="btn primary" type="button" data-act="new">${ico('plus', 'sm')}New habit</button></div></div>
+  ${typeof bdayBanner === 'function' ? bdayBanner(d) : ''}
   <div class="todayhead"><div class="ringwrap">${ringSVG(st.ppct || 0)}<div class="mid"><b class="num">${st.s ? `${st.dn}/${st.s}` : '0'}</b><span>${st.s ? (st.dn === st.s ? 'all done' : pctN + '% complete') : 'nothing due'}</span></div></div>
     <div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
       <div class="tile"><span class="k">Day streak</span><span class="v">${ds.cur}</span><span class="d">Days at ${S.settings.goal}%+ · best ${ds.best}</span></div>
@@ -2042,7 +2050,7 @@ function viewCalendar() {
     const d = `${Y}-${pad(M)}-${pad(n)}`, info = dayInfo(hs, d), fut = d > t;
     if (!fut && info.s) { days++; schedN += info.s; doneN += info.dn; if (info.dn) active++; if (info.dn === info.s) perfect++; if (!best || info.pct > best.pct) best = { d, pct: info.pct }; }
     const bg = info.s && !fut ? `background:color-mix(in srgb,var(--h3) ${Math.round((info.p || 0) * 70)}%,var(--surface))` : '';
-    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''} ${S.journal[d] && S.journal[d].photo ? 'hasph' : ''}" ${S.journal[d] && S.journal[d].photo ? `data-ph="${d}"` : ''} style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}" data-tip="${esc((evOn(d).length ? '✕ ' + evOn(d).map(e => e.title).join(', ') + '\n' : '') + (info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d)))}"><span class="n">${n}</span><span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span>${evMark(d)}</button>`;
+    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''} ${S.journal[d] && S.journal[d].photo ? 'hasph' : ''}" ${S.journal[d] && S.journal[d].photo ? `data-ph="${d}"` : ''} style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}" data-tip="${esc((bdOn(d).length ? '🎂 ' + bdOn(d).map(b => b.name).join(', ') + '\n' : '') + (evOn(d).length ? '✕ ' + evOn(d).map(e => e.title).join(', ') + '\n' : '') + (info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d)))}"><span class="n">${n}</span><span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span>${evMark(d)}${bdOn(d).length ? '<span class="bcake" aria-hidden="true">🎂</span>' : ''}</button>`;
   }
   const head = Array.from({ length: 7 }, (_, i) => `<div class="dh">${DOW3[(S.settings.weekStart + i) % 7]}</div>`).join('');
   const prev = new Date(Y, M - 2, 1), next = new Date(Y, M, 1);
@@ -2056,6 +2064,7 @@ function viewCalendar() {
     <div class="tile"><span class="k">Active days</span><span class="v">${active}</span><span class="d">at least one check-in</span></div>
     <div class="tile"><span class="k">Best day</span><span class="v">${best ? pctTxt(best.pct) : '–'}</span><span class="d">${best ? fmtShort(best.d) : 'No data yet'}</span></div></div>
   ${eventsCard()}
+  ${birthdayCard()}
   <div class="card">${imgBtn('svgimg','hm','Year at a glance')}<h3>Year at a glance</h3><p class="sub">Each square is a day. Darker means more of what was scheduled got done.</p>${heatmapSVG(hs)}</div></div>`;
 }
 
@@ -5440,7 +5449,8 @@ const TUNES = {
   bell: { name: 'Bell', n: [[659.25, 0.7], [523.25, 1.1]], v: 0.16, w: 'triangle' },
   beep: { name: 'Digital beeps', n: [[1250, 0.1], [0, 0.08], [1250, 0.1], [0, 0.08], [1250, 0.1], [0, 0.08], [1250, 0.18]], v: 0.07, w: 'square' },
   rise: { name: 'Rising notes', n: [[440, 0.18], [554.4, 0.18], [659.25, 0.18], [880, 0.18], [1108.7, 0.5]], v: 0.13, w: 'triangle' },
-  urgent: { name: 'Urgent alarm', n: [[988, 0.2], [740, 0.2], [988, 0.2], [740, 0.2], [988, 0.2], [740, 0.35]], v: 0.07, w: 'sawtooth' }
+  urgent: { name: 'Urgent alarm', n: [[988, 0.2], [740, 0.2], [988, 0.2], [740, 0.2], [988, 0.2], [740, 0.35]], v: 0.07, w: 'sawtooth' },
+  birthday: { name: 'Birthday song', n: [[392, 0.28], [392, 0.18], [440, 0.45], [392, 0.45], [523.25, 0.45], [493.88, 0.85], [392, 0.28], [392, 0.18], [440, 0.45], [392, 0.45], [587.33, 0.45], [523.25, 0.95]], v: 0.14, w: 'triangle' }
 };
 const tuneLen = id => CUST[id] ? Math.min((CUST[id].dur || 4), 12) * 1000 : TUNES[id] ? TUNES[id].n.reduce((s, x) => s + x[1] * 800, 300) : 1500;
 let CUST = {}, CA = null;
@@ -5470,7 +5480,9 @@ async function saveCust(file) {
 async function delCust(id) { try { const db = await sdb(); db.transaction('s', 'readwrite').objectStore('s').delete(id); } catch (e) { /* ignore */ } if (CUST[id]) { URL.revokeObjectURL(CUST[id].url); delete CUST[id]; } render(); }
 let TUNED = false;
 function tuneOnce() {
-  if (TUNED || S.settings.tune === false) return;
+  if (TUNED) return;
+  if (bdayDue()) { if (bdayRing()) TUNED = true; return; }   // on a birthday this replaces the welcome tune
+  if (S.settings.tune === false) return;
   if (playTune()) TUNED = true;
 }
 /* try to play the welcome tune the moment the page renders. Some browsers only allow sound after a tap or key press;
@@ -5528,6 +5540,46 @@ function eventsCard() {
   ${up.length ? `<ul class="evul">${up.map(row).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No upcoming dates yet.</p>'}
   ${past.length ? `<details class="more" style="margin-top:10px"><summary>Past dates (${past.length})</summary><ul class="evul">${past.map(row).join('')}</ul></details>` : ''}</div>`;
 }
+
+/* ---------- birthdays (saved with settings, so they sync like important dates; they repeat every year) ---------- */
+const bdList = () => S.settings.bdays || [];
+function bdSave(list) { S.settings.bdays = list; touchS(); commit({ noAch: true }); }
+/* the day it is marked in a given year; 29 February falls on the 28th in ordinary years */
+const bdIn = (b, y) => { const md = b.date.slice(5); return `${y}-${md === '02-29' && new Date(y, 1, 29).getMonth() !== 1 ? '02-28' : md}`; };
+const bdOn = d => bdList().filter(b => bdIn(b, Number(d.slice(0, 4))) === d);
+const bdNext = b => { const t = todayStr(), y = Number(t.slice(0, 4)), x = bdIn(b, y); return x >= t ? x : bdIn(b, y + 1); };
+const bdAge = (b, d) => b.noYear ? 0 : Math.max(0, Number(d.slice(0, 4)) - Number(b.date.slice(0, 4)));
+const bdayDue = () => { try { return bdOn(todayStr()).length > 0 && localStorage.getItem('tally.bdtune') !== todayStr(); } catch (e) { return false; } };
+/* plays once a day; returns false while the browser is still blocking sound, so a later try can succeed */
+function bdayRing() {
+  if (!bdayDue() || !playTone('birthday')) return false;
+  try { localStorage.setItem('tally.bdtune', todayStr()); } catch (e) { return true; }
+  return true;
+}
+function bdayBanner(d) {
+  const on = bdOn(d); if (!on.length) return '';
+  const t = todayStr(), who = on.map(b => `${esc(b.name)}${bdAge(b, d) ? ` (turns ${bdAge(b, d)})` : ''}`).join(', ');
+  return `<div class="bdbanner" role="status"><span class="cake" aria-hidden="true">🎂</span><div><b>${d === t ? 'Today is a birthday!' : 'Birthday on ' + esc(fmtShort(d))}</b>${who}${d === t ? '<div class="muted">Don\'t forget to wish them.</div>' : ''}</div><button class="btn sm" type="button" data-pl="bdtry">♪ Play</button></div>`;
+}
+function birthdayCard() {
+  const list = [...bdList()].sort((a, b) => bdNext(a).localeCompare(bdNext(b)));
+  const row = b => { const nx = bdNext(b), age = bdAge(b, nx); return `<li class="evli"><span aria-hidden="true">🎂</span><div class="evtxt"><b>${esc(b.name)}</b><small class="muted">${esc(b.noYear ? fmtShort(b.date) : fmtShort(b.date) + ' ' + b.date.slice(0, 4))}${age ? ' · turns ' + age : ''}</small></div><span class="evleft">${leftTxt(nx)}</span><button type="button" class="iconbtn" data-pl="bddel" data-id="${b.id}" aria-label="Remove ${esc(b.name)}">${ico('close', 'sm')}</button></li>`; };
+  return `<div class="card" id="bdcard"><div class="pagehead" style="margin-bottom:10px"><div><h3>Birthdays</h3><p class="sub" style="margin:0">Add once and Bloom remembers every year. On the day, Today shows it and plays a birthday tune.</p></div></div>
+  <form class="evform" data-pl="bdadd" autocomplete="off"><input name="name" maxlength="60" placeholder="Whose birthday?" aria-label="Name" required><input type="date" name="date" aria-label="Date of birth" required><label class="evcdl"><input type="checkbox" name="noyear"> I don't know the year</label><button class="btn primary" type="submit">Add birthday</button></form>
+  ${list.length ? `<ul class="evul">${list.map(row).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No birthdays yet.</p>'}</div>`;
+}
+document.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('form[data-pl="bdadd"]'); if (!f) return; e.preventDefault();
+  const fd = new FormData(f), name = String(fd.get('name') || '').trim().slice(0, 60), date = String(fd.get('date') || '');
+  if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  acx(); bdSave([...bdList(), { id: uid(), name, date, noYear: !!fd.get('noyear') }]); toast(`Saved ${name}'s birthday.`);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-pl="bddel"],[data-pl="bdtry"]'); if (!b) return;
+  if (b.dataset.pl === 'bdtry') { acx(); setTimeout(() => { if (!playTone('birthday')) toast('Your browser is blocking sound. Tap anywhere on the page and try again.'); }, 60); return; }
+  const x = bdList().find(y => y.id === b.dataset.id); if (!x) return;
+  confirmDlg('Remove this birthday?', `${x.name} will be removed from your birthdays.`, 'Remove', true).then(y => { if (y) bdSave(bdList().filter(z => z.id !== x.id)); });
+});
 
 /* ---------- reminders ---------- */
 const remList = () => S.settings.rem || [];
@@ -5613,6 +5665,7 @@ function remFire(title, id, hid, tune) {
   const base = document.title; let n = 0; const iv = setInterval(() => { document.title = (n++ % 2 ? '' : '🔔 ') + title; if (!document.getElementById('remnow') || !document.getElementById('remnow').children.length || n > 40) { clearInterval(iv); document.title = base; } }, 900);
 }
 function remTick() {
+  bdayRing();
   const now = new Date(), key = realToday(), mins = now.getHours() * 60 + now.getMinutes(), dow = (now.getDay() + 6) % 7;
   let changed = habitRemTick(now, key, mins);
   remList().forEach(r => {
@@ -6359,6 +6412,7 @@ const BD_TOOLS = [
   ['select', 'Select (V)', '<path d="M6 3l12 8-5.5 1.5L10 18z"/>'],
   ['hand', 'Pan (H)', '<path d="M8 12V6a1.5 1.5 0 013 0v5m0-6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3.5a1.4 1.4 0 012.3-1.5L8 14"/>'],
   ['rect', 'Rectangle (R)', '<rect x="4" y="6" width="16" height="12" rx="1.5"/>'],
+  ['round', 'Rounded rectangle (U)', '<rect x="4" y="6" width="16" height="12" rx="5.5"/>'],
   ['diamond', 'Diamond (D)', '<path d="M12 3l9 9-9 9-9-9z"/>'],
   ['ellipse', 'Ellipse (O)', '<ellipse cx="12" cy="12" rx="9" ry="6.5"/>'],
   ['arrow', 'Arrow (A)', '<path d="M4 19L19 5M12 5h7v7"/>'],
@@ -6367,7 +6421,7 @@ const BD_TOOLS = [
   ['text', 'Text (T)', '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],
   ['eraser', 'Eraser (E)', '<path d="M7 20h12M5 15l8-8 6 6-6 6H9z"/><path d="M9 11l6 6"/>']
 ];
-const BD_KEYS = { v: 'select', h: 'hand', r: 'rect', d: 'diamond', o: 'ellipse', a: 'arrow', l: 'line', p: 'pen', t: 'text', e: 'eraser' };
+const BD_KEYS = { v: 'select', h: 'hand', r: 'rect', u: 'round', d: 'diamond', o: 'ellipse', a: 'arrow', l: 'line', p: 'pen', t: 'text', e: 'eraser' };
 const bdUid = () => Math.random().toString(36).slice(2, 9);
 const bdBoards = () => (S.notes || []).filter(x => x.kind === 'board' && !x.arch).sort((a, b) => (b.u || 0) - (a.u || 0));
 const bdNoteById = id => (S.notes || []).find(x => x.id === id && x.kind === 'board');
@@ -6441,12 +6495,66 @@ function bdRoughLine(ctx, ax, ay, bx, by, R, amp) {
     ctx.moveTo(ax + (R() - .5) * j, ay + (R() - .5) * j); ctx.quadraticCurveTo(mx, my, bx + (R() - .5) * j, by + (R() - .5) * j);
   }
 }
+function bdPoints(e, b) { return e.t === 'diamond' ? [[b.x + b.w / 2, b.y], [b.x + b.w, b.y + b.h / 2], [b.x + b.w / 2, b.y + b.h], [b.x, b.y + b.h / 2]] : [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]]; }
+function bdCurved(ctx, e, b, rough, R, amp) {
+  const pts = bdPoints(e, b), max = Math.min(28, Math.min(b.w, b.h) * (e.t === 'diamond' ? .18 : .25));
+  const cs = pts.map((c, i) => { const to = q => { const l = Math.hypot(q[0] - c[0], q[1] - c[1]) || 1, r = Math.min(max, l / 2); return [c[0] + (q[0] - c[0]) * r / l, c[1] + (q[1] - c[1]) * r / l]; }; return { c, a: to(pts[(i + 3) % 4]), z: to(pts[(i + 1) % 4]) }; });
+  if (!rough) { ctx.moveTo(cs[0].a[0], cs[0].a[1]); cs.forEach(k => { ctx.lineTo(k.a[0], k.a[1]); ctx.quadraticCurveTo(k.c[0], k.c[1], k.z[0], k.z[1]); }); ctx.closePath(); return; }
+  cs.forEach((k, i) => { const n = cs[(i + 1) % 4]; bdRoughLine(ctx, k.z[0], k.z[1], n.a[0], n.a[1], R, amp); for (let j = 0; j < 2; j++) { ctx.moveTo(n.a[0], n.a[1]); ctx.quadraticCurveTo(n.c[0] + (R() - .5) * amp, n.c[1] + (R() - .5) * amp, n.z[0], n.z[1]); } });
+}
+/* arrows and lines can stick to the middle of a side of a shape or text (b0 = start, b1 = end) */
+const BD_LINKABLE = ['rect', 'diamond', 'ellipse', 'text'];
+const bdIsLine = e => e.t === 'line' || e.t === 'arrow';
+const bdAnchors = b => [[.5, 0], [1, .5], [.5, 1], [0, .5]].map(([ax, ay]) => ({ ax, ay, x: b.x + b.w * ax, y: b.y + b.h * ay }));
+function bdSnap(wx, wy, skip) {
+  const z = BD.view.z; let best = null, over = null;
+  for (let i = BD.els.length - 1; i >= 0; i--) {
+    const e = BD.els[i]; if (!BD_LINKABLE.includes(e.t) || e.id === skip) continue;
+    const b = bdBox(e); let a = null, dist = 1e9; bdAnchors(b).forEach(q => { const d = Math.hypot(wx - q.x, wy - q.y); if (d < dist) { dist = d; a = q; } });
+    const solid = { ...e, t: e.t === 'text' ? 'rect' : e.t };
+    if (!over && bdHit({ ...solid, f: '#000' }, wx, wy, 12 / z)) over = e;
+    if ((dist <= 28 / z || bdHit({ ...solid, f: 'transparent' }, wx, wy, 12 / z)) && (!best || dist < best.dist)) best = { e, a, dist };
+  }
+  return { hit: best, over: best ? best.e : over };
+}
+function bdLink(line, end, s) { if (s && s.hit) line['b' + end] = { id: s.hit.e.id, ax: s.hit.a.ax, ay: s.hit.a.ay }; else delete line['b' + end]; }
+function bdSyncLinks() {
+  BD.els.forEach(e => {
+    if (!bdIsLine(e) || !(e.b0 || e.b1)) return;
+    const q = [[e.x + e.p[0], e.y + e.p[1]], [e.x + e.p[2], e.y + e.p[3]]];
+    [0, 1].forEach(i => { const k = e['b' + i]; if (!k) return; const t = BD.els.find(x => x.id === k.id); if (!t) { delete e['b' + i]; return; } const b = bdBox(t); q[i] = [b.x + b.w * k.ax + (k.ax - .5) * 8, b.y + b.h * k.ay + (k.ay - .5) * 8]; });
+    e.x = q[0][0]; e.y = q[0][1]; e.p = [0, 0, q[1][0] - q[0][0], q[1][1] - q[0][1]];
+  });
+}
+/* copies keep their connections only to shapes that were copied with them */
+function bdClone(list) {
+  const ids = new Map(), out = JSON.parse(JSON.stringify(list));
+  out.forEach(e => { const id = bdUid(); ids.set(e.id, id); e.id = id; e.x += 24; e.y += 24; e.seed = (Math.random() * 1e6) | 0; });
+  out.forEach(e => ['b0', 'b1'].forEach(k => { if (!e[k]) return; if (ids.has(e[k].id)) e[k].id = ids.get(e[k].id); else delete e[k]; }));
+  return out;
+}
+function bdDrawSnap(ctx) {
+  const d = BD.drag, drawing = d && ((d.kind === 'create' && bdIsLine(d.e)) || (d.kind === 'resize' && (d.h === 'p0' || d.h === 'p1')));
+  const s = BD.snap; if (!s || !s.over || !(drawing || (!d && (BD.tool === 'arrow' || BD.tool === 'line')))) return;
+  const z = BD.view.z, b = bdBox(s.over), acc = '#6965db'; ctx.save(); ctx.setLineDash([]); ctx.lineWidth = 1.5 / z; ctx.strokeStyle = acc; ctx.strokeRect(b.x - 6 / z, b.y - 6 / z, b.w + 12 / z, b.h + 12 / z);
+  bdAnchors(b).forEach(a => { const on = s.hit && s.hit.a.ax === a.ax && s.hit.a.ay === a.ay; ctx.fillStyle = on ? acc : '#fff'; ctx.beginPath(); ctx.arc(a.x, a.y, (on ? 8 : 5) / z, 0, 7); ctx.fill(); ctx.stroke(); });
+  if (s.hit) { const t = drawing ? 'Release to connect' : 'Drag from here to connect', f = 12 / z; ctx.font = `600 ${f}px system-ui, sans-serif`; const w = ctx.measureText(t).width + 12 / z, x = b.x + b.w / 2 - w / 2, y = b.y - 34 / z; ctx.fillStyle = acc; ctx.fillRect(x, y, w, 20 / z); ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(t, x + 6 / z, y + 10 / z); }
+  ctx.restore();
+}
+function bdWrap(ctx, text, max) {
+  const out = [];
+  String(text).split('\n').forEach(line => { let cur = ''; line.split(' ').forEach(w => { const next = cur ? cur + ' ' + w : w; if (cur && ctx.measureText(next).width > max) { out.push(cur); cur = w; } else cur = next; }); out.push(cur); });
+  return out;
+}
+const bdIsShape = e => !!e && ['rect', 'diamond', 'ellipse'].includes(e.t);
+function bdShapeAt(wx, wy) { for (let i = BD.els.length - 1; i >= 0; i--) { const e = BD.els[i]; if (bdIsShape(e) && bdHit({ ...e, f: '#000' }, wx, wy, 0)) return e; } return null; }
 function bdPathShape(ctx, e, rough) {
   const b = bdBox(e), R = bdRand(e.seed || 7), amp = 1.6 + e.sw * .35;
   ctx.beginPath();
-  if (e.t === 'rect') {
+  if (e.cr === 1 && (e.t === 'rect' || e.t === 'diamond')) bdCurved(ctx, e, b, rough, R, amp);
+  else if (e.t === 'rect') {
     if (rough) { const pts = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]]; for (let i = 0; i < 4; i++) { const p = pts[i], q = pts[(i + 1) % 4]; bdRoughLine(ctx, p[0], p[1], q[0], q[1], R, amp); } }
-    else { const r = Math.min(10, b.w / 6, b.h / 6); ctx.roundRect ? ctx.roundRect(b.x, b.y, b.w, b.h, r) : ctx.rect(b.x, b.y, b.w, b.h); }
+    else { const r = e.cr === 0 ? 0 : Math.min(10, b.w / 6, b.h / 6); ctx.roundRect ? ctx.roundRect(b.x, b.y, b.w, b.h, r) : ctx.rect(b.x, b.y, b.w, b.h); }
   } else if (e.t === 'diamond') {
     const pts = [[b.x + b.w / 2, b.y], [b.x + b.w, b.y + b.h / 2], [b.x + b.w / 2, b.y + b.h], [b.x, b.y + b.h / 2]];
     if (rough) for (let i = 0; i < 4; i++) { const p = pts[i], q = pts[(i + 1) % 4]; bdRoughLine(ctx, p[0], p[1], q[0], q[1], R, amp); } else { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); }
@@ -6478,9 +6586,9 @@ function bdDrawEl(ctx, e) {
     ctx.restore(); return;
   }
   bdPathShape(ctx, e, !!e.r);
-  if (e.f && e.f !== 'transparent') { ctx.save(); ctx.globalAlpha *= 1; const b = bdBox(e); ctx.beginPath(); if (e.t === 'rect') ctx.rect(b.x, b.y, b.w, b.h); else if (e.t === 'diamond') { ctx.moveTo(b.x + b.w / 2, b.y); ctx.lineTo(b.x + b.w, b.y + b.h / 2); ctx.lineTo(b.x + b.w / 2, b.y + b.h); ctx.lineTo(b.x, b.y + b.h / 2); ctx.closePath(); } else ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, Math.abs(b.w / 2), Math.abs(b.h / 2), 0, 0, 7); ctx.fill(); ctx.restore(); }
+  if (e.f && e.f !== 'transparent') { ctx.save(); ctx.globalAlpha *= 1; const b = bdBox(e); ctx.beginPath(); if (e.cr === 1 && (e.t === 'rect' || e.t === 'diamond')) bdCurved(ctx, e, b, false); else if (e.t === 'rect') ctx.rect(b.x, b.y, b.w, b.h); else if (e.t === 'diamond') { ctx.moveTo(b.x + b.w / 2, b.y); ctx.lineTo(b.x + b.w, b.y + b.h / 2); ctx.lineTo(b.x + b.w / 2, b.y + b.h); ctx.lineTo(b.x, b.y + b.h / 2); ctx.closePath(); } else ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, Math.abs(b.w / 2), Math.abs(b.h / 2), 0, 0, 7); ctx.fill(); ctx.restore(); }
   bdPathShape(ctx, e, !!e.r); bdDash(ctx, e); ctx.stroke();
-  if (e.tx) { const b = bdBox(e), fs = e.fs || 22; ctx.setLineDash([]); ctx.font = `${fs}px ${BD_FONT[e.ff] || BD_FONT.hand}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = bdInk(e.s); const ls = String(e.tx).split('\n'); ls.forEach((l, i) => ctx.fillText(l, b.x + b.w / 2, b.y + b.h / 2 + (i - (ls.length - 1) / 2) * fs * 1.25)); }
+  if (e.tx) { const b = bdBox(e), fs = e.fs || 22; ctx.setLineDash([]); ctx.font = `${fs}px ${BD_FONT[e.ff] || BD_FONT.hand}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = bdInk(e.s); const ls = bdWrap(ctx, e.tx, Math.max(fs, b.w * (e.t === 'rect' ? 1 : .72) - 12)); ls.forEach((l, i) => ctx.fillText(l, b.x + b.w / 2, b.y + b.h / 2 + (i - (ls.length - 1) / 2) * fs * 1.25)); }
   ctx.restore();
 }
 function bdHandles(sb) {
@@ -6491,6 +6599,7 @@ function bdHandles(sb) {
   return [['nw', sb.x, sb.y], ['ne', sb.x + sb.w, sb.y], ['se', sb.x + sb.w, sb.y + sb.h], ['sw', sb.x, sb.y + sb.h]];
 }
 function bdDraw() {
+  bdSyncLinks();
   const cv = BD.cv; if (!cv || !BD.ctx) return; const ctx = BD.ctx, dpr = window.devicePixelRatio || 1, z = BD.view.z;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = BD_BG[BD.bg]; ctx.fillRect(0, 0, BD.w, BD.h);
   if (BD.grid) {
@@ -6498,7 +6607,7 @@ function bdDraw() {
   }
   ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * BD.view.x, dpr * BD.view.y);
   const vx0 = -BD.view.x / z - 40, vy0 = -BD.view.y / z - 40, vx1 = vx0 + BD.w / z + 80, vy1 = vy0 + BD.h / z + 80;
-  BD.els.forEach(e => { if (BD.edit && BD.edit.id === e.id && e.t === 'text') return; const b = bdBox(e); if (b.x > vx1 || b.y > vy1 || b.x + b.w < vx0 || b.y + b.h < vy0) return; bdDrawEl(ctx, e); });
+  BD.els.forEach(e => { if (BD.edit && BD.edit.id === e.id) { if (e.t !== 'text') bdDrawEl(ctx, { ...e, tx: '' }); return; } const b = bdBox(e); if (b.x > vx1 || b.y > vy1 || b.x + b.w < vx0 || b.y + b.h < vy0) return; bdDrawEl(ctx, e); });
   const sb = bdSelBox(), acc = '#6965db';
   if (sb) {
     ctx.save(); ctx.strokeStyle = acc; ctx.lineWidth = 1.5 / z; ctx.setLineDash([]);
@@ -6507,6 +6616,7 @@ function bdDraw() {
     ctx.restore();
   }
   if (BD.drag && BD.drag.kind === 'marquee') { const d = BD.drag; ctx.save(); ctx.fillStyle = 'rgba(105,101,219,.12)'; ctx.strokeStyle = acc; ctx.lineWidth = 1 / z; ctx.fillRect(d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0); ctx.strokeRect(d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0); ctx.restore(); }
+  bdDrawSnap(ctx);
   const zl = document.getElementById('bdzl'); if (zl) zl.textContent = Math.round(z * 100) + '%';
   const hint = document.getElementById('bdhint'); if (hint) hint.hidden = BD.els.length > 0 || !!BD.edit;
 }
@@ -6514,7 +6624,9 @@ function bdDraw() {
 /* ---------- pointer interaction ---------- */
 const bdPt = ev => { const r = BD.cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
 function bdNewEl(t, x, y) {
+  const round = t === 'round'; if (round) t = 'rect';
   const s = BD.style, e = { id: bdUid(), t, x, y, w: 0, h: 0, s: s.s, f: t === 'rect' || t === 'diamond' || t === 'ellipse' ? s.f : 'transparent', sw: s.sw, d: s.d, r: s.r, o: s.o, seed: (Math.random() * 1e6) | 0 };
+  if (t === 'rect') e.cr = round ? 1 : 0; else if (t === 'diamond') e.cr = s.cr || 0;
   if (t === 'line' || t === 'arrow') { e.p = [0, 0, 0, 0]; delete e.w; delete e.h; e.ah = s.ah; }
   if (t === 'pen') { e.p = [0, 0]; delete e.w; delete e.h; }
   if (t === 'text') { e.tx = ''; e.fs = s.fs; e.ff = s.ff; delete e.w; delete e.h; }
@@ -6529,6 +6641,7 @@ function bdDown(ev) {
   if (!BD.cv) return; BD.cv.setPointerCapture && BD.cv.setPointerCapture(ev.pointerId);
   const [sx, sy] = bdPt(ev); BD.ptrs.set(ev.pointerId, { x: sx, y: sy, type: ev.pointerType });
   if (BD.edit) bdEditEnd();
+  ev.preventDefault(); if (document.activeElement && document.activeElement.id === 'bdtitle') document.activeElement.blur();   // stops the tap from stealing focus from the text box
   if (BD.ptrs.size === 2) { bdAbort(); const [a, b] = [...BD.ptrs.values()]; BD.drag = { kind: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y), z0: BD.view.z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, vx: BD.view.x, vy: BD.view.y }; return; }
   if (BD.ptrs.size > 2) return;
   const [wx, wy] = bdS2W(sx, sy); let tool = BD.tool;
@@ -6541,10 +6654,10 @@ function bdDown(ev) {
     if (hit) {
       if (ev.shiftKey) { if (BD.sel.has(hit.id)) BD.sel.delete(hit.id); else BD.sel.add(hit.id); bdDraw(); bdPanel(); return; }
       if (!BD.sel.has(hit.id)) { BD.sel = new Set([hit.id]); bdPanel(); }
-      bdPush(); BD.drag = { kind: 'move', wx, wy, moved: false, orig: new Map(BD.els.filter(e => BD.sel.has(e.id)).map(e => [e.id, [e.x, e.y]])) }; bdDraw(); return;
+      bdPush(); const inside = bdShapeAt(wx, wy); BD.drag = { kind: 'move', wx, wy, sx, sy, moved: false, tap: !!inside && inside === hit && !bdHit({ ...hit, f: 'transparent' }, wx, wy, 7 / BD.view.z) ? hit : null, orig: new Map(BD.els.filter(e => BD.sel.has(e.id)).map(e => [e.id, [e.x, e.y]])) }; bdDraw(); return;
     }
     if (!ev.shiftKey) { BD.sel = new Set(); bdPanel(); }
-    BD.drag = { kind: 'marquee', x0: wx, y0: wy, x1: wx, y1: wy, base: new Set(BD.sel) }; bdDraw(); return;
+    BD.drag = { kind: 'marquee', sx, sy, shift: ev.shiftKey, x0: wx, y0: wy, x1: wx, y1: wy, base: new Set(BD.sel) }; bdDraw(); return;
   }
   if (tool === 'eraser') { bdPush(); BD.drag = { kind: 'erase', n: 0 }; bdErase(wx, wy); return; }
   if (tool === 'text') {
@@ -6552,8 +6665,10 @@ function bdDown(ev) {
     if (hit && hit.t === 'text') { BD.sel = new Set([hit.id]); bdEditStart(hit); return; }
     bdPush(); const e = bdNewEl('text', wx, wy); BD.els.push(e); BD.sel = new Set([e.id]); bdEditStart(e, true); return;
   }
-  bdPush(); const e = bdNewEl(tool, wx, wy); BD.els.push(e); BD.sel = new Set([e.id]); BD.drag = { kind: 'create', e, wx, wy, last: [wx, wy] };
-  if (tool === 'pen') e.p = [0, 0]; bdDraw();
+  bdPush(); const e = bdNewEl(tool, wx, wy); BD.els.push(e); BD.sel = new Set([e.id]); BD.drag = { kind: 'create', e, sx, sy, travel: 0, wx, wy, last: [wx, wy] };
+  if (tool === 'pen') e.p = [0, 0];
+  if (bdIsLine(e)) { BD.snap = bdSnap(wx, wy); bdLink(e, 0, BD.snap); }
+  bdDraw();
 }
 function bdAbort() {
   const d = BD.drag; if (!d) return;
@@ -6564,6 +6679,8 @@ function bdAbort() {
 function bdMove(ev) {
   const [sx, sy] = bdPt(ev); const p = BD.ptrs.get(ev.pointerId); if (p) { p.x = sx; p.y = sy; }
   const d = BD.drag;
+  if (d && (d.kind === 'create' || d.kind === 'move' || d.kind === 'marquee')) d.travel = Math.max(d.travel || 0, Math.hypot(sx - d.sx, sy - d.sy));
+  if (!d && BD.cv && (BD.tool === 'arrow' || BD.tool === 'line')) { BD.snap = bdSnap(...bdS2W(sx, sy)); bdDraw(); return; }
   if (!d) { if (BD.tool === 'select' && BD.cv) { const [wx, wy] = bdS2W(sx, sy), h = bdHandleAt(wx, wy); BD.cv.style.cursor = h ? (h === 'nw' || h === 'se' ? 'nwse-resize' : h === 'ne' || h === 'sw' ? 'nesw-resize' : 'crosshair') : bdTop(wx, wy) ? 'move' : 'default'; } return; }
   if (d.kind === 'pinch') {
     if (BD.ptrs.size < 2) return; const [a, b] = [...BD.ptrs.values()], dist = Math.hypot(a.x - b.x, a.y - b.y) || 1, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
@@ -6579,12 +6696,13 @@ function bdMove(ev) {
   }
   if (d.kind === 'move') {
     let dx = wx - d.wx, dy = wy - d.wy; if (Math.abs(dx) + Math.abs(dy) > 2 / BD.view.z) d.moved = true;
+    if (d.moved && !d.unlinked) { d.unlinked = true; BD.els.forEach(e => { if (d.orig.has(e.id) && bdIsLine(e)) ['b0', 'b1'].forEach(k => { if (e[k] && !d.orig.has(e[k].id)) delete e[k]; }); }); }
     BD.els.forEach(e => { const o = d.orig.get(e.id); if (o) { e.x = o[0] + dx; e.y = o[1] + dy; } }); bdDraw(); return;
   }
   if (d.kind === 'create') {
     const e = d.e;
     if (e.t === 'pen') { const lx = d.last[0], ly = d.last[1]; if (Math.hypot(wx - lx, wy - ly) * BD.view.z >= 2) { e.p.push(Math.round((wx - e.x) * 10) / 10, Math.round((wy - e.y) * 10) / 10); d.last = [wx, wy]; } }
-    else if (e.t === 'line' || e.t === 'arrow') { let dx = wx - e.x, dy = wy - e.y; if (ev.shiftKey) { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 12)) * Math.PI / 12, l = Math.hypot(dx, dy); dx = Math.cos(a) * l; dy = Math.sin(a) * l; } e.p = [0, 0, dx, dy]; }
+    else if (e.t === 'line' || e.t === 'arrow') { let dx = wx - e.x, dy = wy - e.y; if (ev.shiftKey) { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 12)) * Math.PI / 12, l = Math.hypot(dx, dy); dx = Math.cos(a) * l; dy = Math.sin(a) * l; } e.p = [0, 0, dx, dy]; BD.snap = bdSnap(wx, wy, e.b0 && e.b0.id); bdLink(e, 1, BD.snap); }
     else { let w = wx - e.x, h = wy - e.y; if (ev.shiftKey) { const m = Math.max(Math.abs(w), Math.abs(h)); w = Math.sign(w || 1) * m; h = Math.sign(h || 1) * m; } e.w = w; e.h = h; }
     bdDraw(); return;
   }
@@ -6595,6 +6713,7 @@ function bdResize(d, wx, wy, keep) {
   if (d.h === 'p0' || d.h === 'p1') {
     const i = d.h === 'p0' ? 0 : 2, o = d.orig; const ax = o.x + o.p[2 - i], ay = o.y + o.p[3 - i]; let nx = wx, ny = wy;
     if (keep) { const a = Math.round(Math.atan2(ny - ay, nx - ax) / (Math.PI / 12)) * Math.PI / 12, l = Math.hypot(nx - ax, ny - ay); nx = ax + Math.cos(a) * l; ny = ay + Math.sin(a) * l; }
+    const other = e[d.h === 'p0' ? 'b1' : 'b0']; BD.snap = bdSnap(wx, wy, other && other.id); bdLink(e, d.h === 'p0' ? 0 : 1, BD.snap);
     const pts = d.h === 'p0' ? [nx, ny, ax, ay] : [ax, ay, nx, ny]; e.x = pts[0]; e.y = pts[1]; e.p = [0, 0, pts[2] - pts[0], pts[3] - pts[1]]; bdDraw(); return;
   }
   const sb = d.sb, fx = d.h.includes('w') ? sb.x + sb.w : sb.x, fy = d.h.includes('n') ? sb.y + sb.h : sb.y;
@@ -6610,21 +6729,24 @@ function bdUp(ev) {
   BD.ptrs.delete(ev.pointerId); const d = BD.drag; if (BD.cv) BD.cv.style.cursor = BD.tool === 'hand' || BD.space ? 'grab' : BD.tool === 'select' ? 'default' : 'crosshair';
   if (!d) return;
   if (d.kind === 'pinch') { if (BD.ptrs.size < 2) { BD.drag = null; bdChanged(); } return; }
-  BD.drag = null;
+  BD.drag = null; BD.snap = null;
   if (d.kind === 'pan') { bdChanged(); return; }
+  const tapped = (d.travel || 0) < 6 && ev.type !== 'pointercancel';
   if (d.kind === 'create') {
     const e = d.e; let tiny = false;
-    if (e.p && e.t !== 'pen') tiny = Math.hypot(e.p[2], e.p[3]) < 6; else if (e.t !== 'pen') { tiny = Math.abs(e.w) < 6 && Math.abs(e.h) < 6; if (tiny) { e.w = 140; e.h = e.t === 'diamond' ? 110 : 84; e.x -= 70; e.y -= 42; tiny = false; } }
+    if (e.p && e.t !== 'pen') tiny = tapped || Math.hypot(e.p[2], e.p[3]) < 6; else if (e.t !== 'pen') { tiny = Math.abs(e.w) < 6 && Math.abs(e.h) < 6; if (tiny) { e.w = 140; e.h = e.t === 'diamond' ? 110 : 84; e.x -= 70; e.y -= 42; tiny = false; } }
     if (tiny) { BD.els = BD.els.filter(x => x !== e); BD.sel.delete(e.id); BD.undo.pop(); }
     else { if (e.t !== 'pen' && !BD.lock) BD.tool = 'select'; if (e.t === 'pen') BD.sel = new Set(); bdChanged(); }
-    bdDraw(); bdPanel(); return;
+    bdDraw(); bdPanel(); if (!tiny && bdIsShape(e)) bdEditStart(e); return;   // a new shape is ready to type in
   }
+  if (d.kind === 'move' && d.tap && tapped) { BD.els.forEach(e => { const o = d.orig.get(e.id); if (o) { e.x = o[0]; e.y = o[1]; } }); BD.undo.pop(); bdEditStart(d.tap); bdPanel(); return; }
   if (d.kind === 'move' && !d.moved) { BD.undo.pop(); }
-  if (d.kind === 'marquee') { bdPanel(); bdDraw(); return; }
+  if (d.kind === 'marquee') { const hit = tapped && !d.shift ? bdShapeAt(d.x0, d.y0) : null; if (hit) { BD.sel = new Set([hit.id]); bdEditStart(hit); } bdPanel(); bdDraw(); return; }
   if (d.kind === 'erase') { bdPanel(); return; }
   bdChanged(); bdDraw(); bdPanel();
 }
 function bdDbl(ev) {
+  if (BD.edit) return;
   const [sx, sy] = bdPt(ev), [wx, wy] = bdS2W(sx, sy), hit = bdTop(wx, wy);
   if (hit && (hit.t === 'text' || hit.t === 'rect' || hit.t === 'diamond' || hit.t === 'ellipse')) { BD.sel = new Set([hit.id]); bdEditStart(hit); return; }
   if (!hit) {
@@ -6648,6 +6770,7 @@ function bdFit() {
 /* ---------- text editing ---------- */
 function bdEditStart(e, isNew) {
   const ta = document.getElementById('bdta'); if (!ta) return; BD.edit = { id: e.id, isNew: !!isNew }; if (!isNew) bdPush();
+  document.getElementById('bd').classList.add('editing');
   const shape = e.t !== 'text', b = bdBox(e), [sx, sy] = bdW2S(shape ? b.x : e.x, shape ? b.y : e.y), z = BD.view.z, fs = (e.fs || 22) * z;
   ta.value = e.tx || ''; ta.hidden = false; ta.style.font = `${fs}px ${BD_FONT[e.ff || 'hand']}`; ta.style.color = bdInk(e.s); ta.style.lineHeight = '1.25';
   if (shape) { ta.style.left = sx + 'px'; ta.style.top = (sy + b.h * z / 2 - fs * .75) + 'px'; ta.style.width = b.w * z + 'px'; ta.style.textAlign = 'center'; ta.style.minHeight = fs * 1.5 + 'px'; }
@@ -6655,8 +6778,8 @@ function bdEditStart(e, isNew) {
   ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight, fs * 1.5) + 'px'; setTimeout(() => { ta.focus(); ta.select(); }, 10); bdDraw();
 }
 function bdEditEnd() {
-  const ta = document.getElementById('bdta'), ed = BD.edit; if (!ed) return; BD.edit = null;
-  const e = BD.els.find(x => x.id === ed.id); if (ta) { const v = ta.value; ta.hidden = true; if (e) { if (e.t === 'text' && !v.trim()) { BD.els = BD.els.filter(x => x !== e); BD.sel.delete(e.id); if (ed.isNew && BD.undo.length) BD.undo.pop(); } else if (e.tx !== v) { e.tx = v; if (e.t === 'text' && !BD.lock) BD.tool = 'select'; bdChanged(); } else if (ed.isNew) BD.undo.pop(); } }
+  const ta = document.getElementById('bdta'), ed = BD.edit; if (!ed) return; BD.edit = null; const wrap = document.getElementById('bd'); if (wrap) wrap.classList.remove('editing');
+  const e = BD.els.find(x => x.id === ed.id); if (ta) { const v = ta.value; ta.hidden = true; if (e) { if (e.t === 'text' && !v.trim()) { BD.els = BD.els.filter(x => x !== e); BD.sel.delete(e.id); if (ed.isNew && BD.undo.length) BD.undo.pop(); } else if ((e.tx || '') !== v) { e.tx = v; if (e.t === 'text' && !BD.lock) BD.tool = 'select'; bdChanged(); } else BD.undo.pop(); } }
   bdDraw(); bdPanel();
 }
 
@@ -6664,8 +6787,9 @@ function bdEditEnd() {
 const BD_SVG = p => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 function bdSelEls() { return BD.els.filter(e => BD.sel.has(e.id)); }
 function bdProps() {
-  const es = bdSelEls(), t = BD.tool, one = es[0], show = es.length || ['rect', 'diamond', 'ellipse', 'arrow', 'line', 'pen', 'text'].includes(t); if (!show) return '';
-  const cur = k => (one && es.length ? one[k] : BD.style[k === 's' ? 's' : k]);
+  const es = bdSelEls(), t = BD.tool === 'round' ? 'rect' : BD.tool, one = es[0], show = es.length || ['rect', 'round', 'diamond', 'ellipse', 'arrow', 'line', 'pen', 'text'].includes(BD.tool); if (!show) return '';
+  const hasCorners = es.length ? es.some(e => e.t === 'rect' || e.t === 'diamond') : t === 'rect' || t === 'diamond';
+  const cur = k => (k === 'cr' && !es.length ? (BD.tool === 'round' ? 1 : BD.tool === 'rect' ? 0 : BD.style.cr || 0) : one && es.length ? one[k] : BD.style[k === 's' ? 's' : k]);
   const sw = (arr, k, cls) => arr.map(c => `<button type="button" class="bdsw ${c === 'transparent' ? 'none' : ''} ${String(cur(k) || (k === 'f' ? 'transparent' : '')) === c ? 'on' : ''}" style="background:${c === 'transparent' ? 'transparent' : c}" data-bd="set" data-k="${k}" data-v="${c}" title="${c}" aria-label="${k === 's' ? 'Stroke' : 'Fill'} ${c}"></button>`).join('');
   const seg = (k, opts) => `<div class="bdseg">${opts.map(([v, l]) => `<button type="button" class="${String(cur(k)) === String(v) ? 'on' : ''}" data-bd="set" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const isShape = es.length ? es.some(e => ['rect', 'diamond', 'ellipse'].includes(e.t)) : ['rect', 'diamond', 'ellipse'].includes(t);
@@ -6677,6 +6801,7 @@ function bdProps() {
    ${notText ? `<div class="bdp"><span>Width</span>${seg('sw', [[1, 'Thin'], [2, 'Medium'], [4, 'Bold'], [7, 'Extra']])}</div>
    <div class="bdp"><span>Line</span>${seg('d', [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']])}</div>
    ${t === 'pen' && !es.length ? '' : `<div class="bdp"><span>Style</span>${seg('r', [[0, 'Clean'], [1, 'Sketchy']])}</div>`}` : ''}
+   ${hasCorners ? `<div class="bdp"><span>Corners</span>${seg('cr', [[0, 'Sharp'], [1, 'Curved']])}</div>` : ''}
    ${isLine ? `<div class="bdp"><span>Arrow head</span>${seg('ah', [[1, 'Arrow'], [0, 'None']])}</div>` : ''}
    ${isText ? `<div class="bdp"><span>Text size</span>${seg('fs', [[18, 'S'], [24, 'M'], [34, 'L'], [50, 'XL']])}<div style="height:6px"></div>${seg('ff', [['hand', 'Hand'], ['sans', 'Clean'], ['serif', 'Serif'], ['mono', 'Code']])}</div>` : ''}
    <div class="bdp"><span>Opacity ${cur('o') == null ? 100 : cur('o')}%</span><input type="range" min="10" max="100" step="5" value="${cur('o') == null ? 100 : cur('o')}" data-bdrange="o"></div>
@@ -6693,7 +6818,7 @@ function bdListHTML() {
   const bs = bdBoards();
   return `<div class="bdlh"><b>Your sketches</b><button type="button" class="btn sm primary" data-bd="new">+ New</button></div>${bs.length ? bs.map(n => `<div class="bdli ${n.id === BD.id ? 'on' : ''}"><button type="button" data-bd="open" data-v="${n.id}"><b>${esc(n.title || 'Untitled sketch')}</b><small>${nDate(n.u || n.c)}</small></button><button type="button" class="x" data-bd="delboard" data-v="${n.id}" title="Delete sketch" aria-label="Delete sketch">×</button></div>`).join('') : '<p class="muted" style="padding:6px 4px">No sketches yet. Start drawing and one is made for you.</p>'}`;
 }
-const BD_HELP = [['V / H', 'Select / pan'], ['R D O', 'Rectangle, diamond, ellipse'], ['A L P', 'Arrow, line, draw'], ['T', 'Text (or double-click anywhere)'], ['E', 'Eraser'], ['Shift', 'Straight lines, equal sides'], ['Space + drag', 'Pan'], ['Ctrl + wheel', 'Zoom (pinch on touch)'], ['Ctrl+Z / Y', 'Undo / redo'], ['Ctrl+C / V / D', 'Copy, paste, duplicate'], ['Ctrl+A', 'Select all'], ['Del', 'Delete'], ['Arrow keys', 'Nudge'], ['Double-click shape', 'Add a label inside it']];
+const BD_HELP = [['V / H', 'Select / pan'], ['R U D O', 'Rectangle, rounded, diamond, ellipse'], ['A L P', 'Arrow, line, draw'], ['T', 'Text (or double-click anywhere)'], ['E', 'Eraser'], ['Shift', 'Straight lines, equal sides'], ['Space + drag', 'Pan'], ['Ctrl + wheel', 'Zoom (pinch on touch)'], ['Ctrl+Z / Y', 'Undo / redo'], ['Ctrl+C / V / D', 'Copy, paste, duplicate'], ['Ctrl+A', 'Select all'], ['Del', 'Delete'], ['Arrow keys', 'Nudge'], ['Tap inside a shape', 'Type inside it'], ['Arrow to a side dot', 'Connect it to the shape']];
 function viewBoard() {
   const n = bdCur(), tools = BD_TOOLS.map(([k, tip, p]) => `<button type="button" data-bd="tool" data-tool="${k}" title="${tip}" aria-label="${tip}" class="${BD.tool === k ? 'on' : ''}">${BD_SVG(p)}</button>`).join('');
   return `<div class="bd" id="bd">
@@ -6703,7 +6828,7 @@ function viewBoard() {
   <div class="bdbar bdr"><button type="button" id="bdundo" data-bd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${BD_SVG('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8"/>')}</button><button type="button" id="bdredo" data-bd="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${BD_SVG('<path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 8"/>')}</button><i></i><button type="button" data-bd="grid" title="Dot grid" aria-label="Toggle grid">${BD_SVG('<path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/>')}</button><button type="button" data-bd="bg" title="Page colour" aria-label="Page colour">${BD_SVG('<circle cx="12" cy="12" r="8"/><path d="M12 4v16" />')}</button><button type="button" data-bd="png" title="Save as image" aria-label="Save as image">${BD_SVG('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')}</button><button type="button" data-bd="help" title="Shortcuts" aria-label="Shortcuts">?</button></div>
   <div class="bdprops" id="bdprops" hidden></div>
   <div class="bdzoom"><button type="button" data-bd="zout" aria-label="Zoom out">−</button><button type="button" id="bdzl" data-bd="z100" title="Reset zoom">100%</button><button type="button" data-bd="zin" aria-label="Zoom in">+</button><button type="button" data-bd="fit" title="Fit everything" aria-label="Fit everything">${BD_SVG('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button></div>
-  <div class="bdhint" id="bdhint"><b>Sketch anything</b><span>Pick a shape and drag on the page. Double-click to type. Scroll or hold Space to move around. Press <kbd>?</kbd> for shortcuts.</span></div>
+  <div class="bdhint" id="bdhint"><b>Sketch anything</b><span>Pick a shape and drag on the page, then just type. Tap inside a shape to edit its text. Scroll or hold Space to move around. Press <kbd>?</kbd> for shortcuts.</span></div>
   <div class="bdlist" id="bdlist" ${BD.list ? '' : 'hidden'}>${bdListHTML()}</div>
   <div class="bdhelp" id="bdhelp" ${BD.help ? '' : 'hidden'}><b>Shortcuts</b>${BD_HELP.map(([k, v]) => `<div><kbd>${k}</kbd><span>${v}</span></div>`).join('')}</div>
   <textarea id="bdta" hidden spellcheck="false" aria-label="Text"></textarea>
@@ -6734,13 +6859,14 @@ function boardMount() {
   bdSize(); bdPanel();
 }
 function bdApply(k, v, live) {
-  const es = bdSelEls(); if (k === 'ah' || k === 'r' || k === 'sw' || k === 'o' || k === 'fs') v = Number(v);
+  const es = bdSelEls(); if (k === 'ah' || k === 'r' || k === 'sw' || k === 'o' || k === 'fs' || k === 'cr') v = Number(v);
+  if (k === 'cr' && !es.length && (BD.tool === 'rect' || BD.tool === 'round')) { BD.tool = v ? 'round' : 'rect'; bdPanel(); return; }
   if (k === 'f' && v === 'transparent' && false) return;
-  BD.style[k] = v; if (es.length) { if (!live) bdPush(); es.forEach(e => { if (k === 'f' && !['rect', 'diamond', 'ellipse'].includes(e.t)) return; if ((k === 'fs' || k === 'ff') && !(e.t === 'text' || ['rect', 'diamond', 'ellipse'].includes(e.t))) return; if (k === 'ah' && e.t !== 'arrow') return; e[k] = v; }); bdChanged(); }
+  BD.style[k] = v; if (es.length) { if (!live) bdPush(); es.forEach(e => { if (k === 'f' && !['rect', 'diamond', 'ellipse'].includes(e.t)) return; if ((k === 'fs' || k === 'ff') && !(e.t === 'text' || ['rect', 'diamond', 'ellipse'].includes(e.t))) return; if (k === 'ah' && e.t !== 'arrow') return; if (k === 'cr' && !(e.t === 'rect' || e.t === 'diamond')) return; e[k] = v; }); bdChanged(); }
   bdDraw(); if (!live) bdPanel();
 }
 function bdDelete() { const n = BD.sel.size; if (!n) return; bdPush(); BD.els = BD.els.filter(e => !BD.sel.has(e.id)); BD.sel = new Set(); bdChanged(); bdDraw(); bdPanel(); }
-function bdDup() { const es = bdSelEls(); if (!es.length) return; bdPush(); const ns = es.map(e => { const c = JSON.parse(JSON.stringify(e)); c.id = bdUid(); c.x += 24; c.y += 24; c.seed = (Math.random() * 1e6) | 0; return c; }); BD.els.push(...ns); BD.sel = new Set(ns.map(e => e.id)); bdChanged(); bdDraw(); bdPanel(); }
+function bdDup() { const es = bdSelEls(); if (!es.length) return; bdPush(); const ns = bdClone(es); BD.els.push(...ns); BD.sel = new Set(ns.map(e => e.id)); bdChanged(); bdDraw(); bdPanel(); }
 function bdPng() {
   if (!BD.els.length) { toast('Nothing to save yet.'); return; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; BD.els.forEach(e => { const b = bdBox(e); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
@@ -6750,8 +6876,10 @@ function bdPng() {
 }
 
 /* ---------- clicks and keys ---------- */
+document.addEventListener('mousedown', e => { if (BD.edit && e.target.closest && e.target.closest('button[data-bd]')) e.preventDefault(); });   // keep the toolbar from being rebuilt mid-click
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('[data-bd]'); if (!b || UI.view !== 'board') return; const a = b.dataset.bd, v = b.dataset.v;
+  if (BD.edit) bdEditEnd();
   switch (a) {
     case 'tool': BD.tool = b.dataset.tool; BD.list = false; if (BD.tool !== 'select') BD.sel = new Set(); bdPanel(); bdDraw(); break;
     case 'lock': BD.lock = !BD.lock; bdPanel(); break;
@@ -6786,7 +6914,7 @@ document.addEventListener('keydown', ev => {
     else if (l === 'a') { ev.preventDefault(); BD.sel = new Set(BD.els.map(e => e.id)); bdDraw(); bdPanel(); }
     else if (l === 'd') { ev.preventDefault(); bdDup(); }
     else if (l === 'c' || l === 'x') { const es = bdSelEls(); if (es.length) { ev.preventDefault(); BD.clip = JSON.stringify(es); if (l === 'x') bdDelete(); } }
-    else if (l === 'v' && BD.clip) { ev.preventDefault(); bdPush(); const es = JSON.parse(BD.clip).map(e => { e.id = bdUid(); e.x += 24; e.y += 24; e.seed = (Math.random() * 1e6) | 0; return e; }); BD.els.push(...es); BD.sel = new Set(es.map(e => e.id)); BD.clip = JSON.stringify(es); bdChanged(); bdDraw(); bdPanel(); }
+    else if (l === 'v' && BD.clip) { ev.preventDefault(); bdPush(); const es = bdClone(JSON.parse(BD.clip)); BD.els.push(...es); BD.sel = new Set(es.map(e => e.id)); BD.clip = JSON.stringify(es); bdChanged(); bdDraw(); bdPanel(); }
     return;
   }
   if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); bdDelete(); return; }
