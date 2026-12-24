@@ -2315,6 +2315,21 @@ const DEFAULT_GCID = '813185849455-h1hrugqb5tieun41pbksgn02q94ik9js.apps.googleu
 const driveClientId = () => String(driveCfg().clientId || (window.TALLY_CONFIG && window.TALLY_CONFIG.googleClientId) || DEFAULT_GCID).trim();
 
 /* ---------- Google sign-in (token flow) ---------- */
+/* A sign-in pass lasts about an hour, so keep it across restarts, and remember which account so Google does not ask again. */
+const tokKey = k => 'tally.gtok.' + k;
+function tokSave(k, token, exp) { try { localStorage.setItem(tokKey(k), JSON.stringify({ token, exp, cid: driveClientId() })); } catch (e) { /* storage unavailable */ } }
+function tokLoad(k) { try { const v = JSON.parse(localStorage.getItem(tokKey(k)) || 'null'); return v && v.token && v.cid === driveClientId() && Date.now() < v.exp ? v : null; } catch (e) { return null; } }
+function tokDrop(k) { try { localStorage.removeItem(tokKey(k)); } catch (e) { /* ignore */ } }
+const gHint = () => { try { return localStorage.getItem('tally.ghint') || ''; } catch (e) { return ''; } };
+const gHintOpt = () => gHint() ? { login_hint: gHint() } : {};
+async function rememberAccount() {
+  if (gHint() || !DRIVE.token) return;
+  try {
+    const r = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)', { headers: { Authorization: 'Bearer ' + DRIVE.token } });
+    const email = r.ok && ((await r.json()).user || {}).emailAddress;
+    if (email && DRIVE.on) localStorage.setItem('tally.ghint', email);
+  } catch (e) { /* only a convenience */ }
+}
 function gisReady() { return !!(window.google && google.accounts && google.accounts.oauth2); }
 let gisPromise = null;
 function loadGIS() {
@@ -2332,8 +2347,8 @@ function requestToken(prompt) {
     loadGIS().then(() => {
       const cid = driveClientId(); if (!cid) return fail('Add your Google Client ID first.');
       const tc = google.accounts.oauth2.initTokenClient({
-        client_id: cid, scope: GSCOPE,
-        callback: r => { if (r.error) { fail(r.error_description || r.error); return; } DRIVE.token = r.access_token; DRIVE.exp = Date.now() + ((r.expires_in || 3600) - 90) * 1000; resolve(r.access_token); },
+        client_id: cid, scope: GSCOPE, ...gHintOpt(),
+        callback: r => { if (r.error) { fail(r.error_description || r.error); return; } DRIVE.token = r.access_token; DRIVE.exp = Date.now() + ((r.expires_in || 3600) - 90) * 1000; tokSave('drive', DRIVE.token, DRIVE.exp); resolve(r.access_token); },
         error_callback: e => fail(e.type === 'popup_closed' ? 'The sign-in window was closed.' : e.type === 'popup_failed_to_open' ? 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.' : (e.message || 'Google sign-in failed.'))
       });
       tc.requestAccessToken({ prompt: prompt || '' });
@@ -2344,7 +2359,7 @@ function requestToken(prompt) {
 /* ---------- Drive REST ---------- */
 async function gfetch(url, opts = {}) {
   const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + DRIVE.token }) }));
-  if (r.status === 401) { DRIVE.token = null; DRIVE.exp = 0; const e = new Error('Google sign-in expired.'); e.auth = true; throw e; }
+  if (r.status === 401) { DRIVE.token = null; DRIVE.exp = 0; tokDrop('drive'); const e = new Error('Google sign-in expired.'); e.auth = true; throw e; }
   if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error(`Drive error ${r.status}${t ? ': ' + t.slice(0, 140) : ''}`); e.status = r.status; throw e; }
   return r;
 }
@@ -2409,6 +2424,7 @@ async function driveSync() {
     let gotPhotos = false;
     if (PH.dirty || changed || !PH.synced) { try { gotPhotos = await photoSync(); PH.dirty = false; PH.synced = true; } catch (pe) { if (pe && pe.auth) throw pe; DRIVE.photoErr = pe && pe.message; } }
     DRIVE.pending = false; if (!PERSIST.db) dirty.clear();
+    rememberAccount();
     DRIVE.last = Date.now(); if (typeof bkNoteDrive === 'function') bkNoteDrive(); DRIVE.err = ''; setStatus('synced');
     if (changed || gotPhotos) { checkAch(); softRender(); }
   } catch (e) {
@@ -2435,13 +2451,16 @@ function driveDisconnect() {
   try { if (DRIVE.token && gisReady()) google.accounts.oauth2.revoke(DRIVE.token, () => {}); } catch (e) { /* ignore */ }
   DRIVE.on = false; DRIVE.token = null; DRIVE.fileId = null; DRIVE.pending = false;
   driveSaveCfg(Object.assign(driveCfg(), { on: false, fileId: null }));
+  tokDrop('drive'); tokDrop('cal'); CAL.token = null; CAL.exp = 0; try { localStorage.removeItem('tally.ghint'); } catch (e) { /* ignore */ }
   setStatus('local'); render(); toast('Disconnected. Your data stays here and in your Drive.');
 }
 function driveResume() {
   if (IS_ARTIFACT) return;
   const c = driveCfg(); if (!c.on || !driveClientId() || location.protocol === 'file:') return;
-  DRIVE.on = true; DRIVE.fileId = c.fileId || null; setStatus('expired');
+  DRIVE.on = true; DRIVE.fileId = c.fileId || null;
   loadGIS().catch(() => {});
+  const saved = tokLoad('drive');
+  if (saved) { DRIVE.token = saved.token; DRIVE.exp = saved.exp; DRIVE.pending = true; driveSoon(300); } else setStatus('expired');
   const once = () => { document.removeEventListener('pointerdown', once, true); if (DRIVE.on && (!DRIVE.token || Date.now() > DRIVE.exp)) { DRIVE.pending = true; driveSync(); } };
   document.addEventListener('pointerdown', once, true);
 }
@@ -5734,6 +5753,7 @@ document.addEventListener('click', e => {
 /* ============ Bloom to Google Calendar: reminders, habit reminders and important dates become calendar events ============ */
 const CALSCOPE = 'https://www.googleapis.com/auth/calendar.events';
 const CAL = { token: null, exp: 0, busy: false, msg: '', timer: null };
+{ const saved = tokLoad('cal'); if (saved) { CAL.token = saved.token; CAL.exp = saved.exp; } }
 const calCfg = () => { try { return JSON.parse(localStorage.getItem('tally.cal') || '{}'); } catch (e) { return {}; } };
 const calSaveCfg = c => { try { localStorage.setItem('tally.cal', JSON.stringify(c)); } catch (e) { /* storage unavailable */ } };
 const calValid = () => !!CAL.token && Date.now() < CAL.exp;
@@ -5763,8 +5783,8 @@ function calToken(prompt) {
     const fail = m => { const e = new Error(m); e.auth = true; reject(e); };
     loadGIS().then(() => {
       const cid = driveClientId(); if (!cid) return fail('Add your Google Client ID first (in the Google Drive card).');
-      const tc = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: CALSCOPE,
-        callback: r => { if (r.error) { fail(r.error_description || r.error); return; } CAL.token = r.access_token; CAL.exp = Date.now() + ((r.expires_in || 3600) - 90) * 1000; resolve(r.access_token); },
+      const tc = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: CALSCOPE, ...gHintOpt(),
+        callback: r => { if (r.error) { fail(r.error_description || r.error); return; } CAL.token = r.access_token; CAL.exp = Date.now() + ((r.expires_in || 3600) - 90) * 1000; tokSave('cal', CAL.token, CAL.exp); resolve(r.access_token); },
         error_callback: e => fail(e.type === 'popup_closed' ? 'The sign-in window was closed.' : e.type === 'popup_failed_to_open' ? 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.' : (e.message || 'Google sign-in failed.')) });
       tc.requestAccessToken({ prompt: prompt || '' });
     }).catch(reject);
@@ -5773,7 +5793,7 @@ function calToken(prompt) {
 const CAL_URL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
 async function calFetch(url, opts = {}) {
   const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}, { Authorization: 'Bearer ' + CAL.token }) }));
-  if (r.status === 401) { CAL.token = null; CAL.exp = 0; const e = new Error('Google sign-in expired. Press Sync now.'); e.auth = true; throw e; }
+  if (r.status === 401) { CAL.token = null; CAL.exp = 0; tokDrop('cal'); const e = new Error('Google sign-in expired. Press Sync now.'); e.auth = true; throw e; }
   return r;
 }
 async function calErr(r) {
