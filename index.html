@@ -589,6 +589,14 @@ body:has(main.boardmode .art) #scenic{display:none}
 .nwtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.nwtabs [aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .nwpapers{margin-bottom:12px}.nwplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:10px}.nwplist a{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);text-decoration:none}.nwplist a:hover{border-color:var(--accent)}.nwplist small{color:var(--ink2);font-size:12px}
 @media (max-width:640px){.nwtop{grid-template-columns:1fr;gap:8px}.nwtop .nwitem{flex-direction:row;align-items:center}.nwtop .nwpic{width:108px;aspect-ratio:4/3}.nwtop .nwtxt b{-webkit-line-clamp:3;font-size:13.5px}}
+.masonry.pfolds{column-count:1;max-width:820px}.pfgroup{margin:18px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}.pfgroup:first-child{margin-top:0}
+.masonry.pfolds>.pfold{padding:0;margin:0 0 8px!important;overflow:hidden}
+.pfold>summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;min-height:52px}.pfold>summary::-webkit-details-marker{display:none}
+.pfold>summary h3{margin:0;padding:0;font-size:16px;flex:0 1 auto}.pfold>summary small{margin-left:auto;color:var(--ink2);font-size:13px;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfold>summary::after{content:"";flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}.pfold[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.pfold>summary:hover{background:var(--surface2)}.pfold>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.pfi{font-size:19px;width:24px;text-align:center;flex:0 0 auto}
+.pfold>.card{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;margin:0!important;padding:4px 18px 18px!important}.pfold>.card>h3:first-child{display:none}
+@media (max-width:520px){.pfold>summary{gap:10px;padding:13px 14px}.pfold>summary small{max-width:42%}}
 .art{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px;color:var(--ink)}
 .art .artbar,.art .artdock{background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:16px;padding:6px;backdrop-filter:blur(14px)}
 .artbar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;flex:0 0 auto}.artbar .sp{flex:1}
@@ -2297,28 +2305,49 @@ const swTog = (id, on, label) => `<button class="sw" type="button" id="${id}" ro
 function viewPrefs() {
   const st = S.settings, nEntries = Object.keys(S.journal).length, logs = S.habits.reduce((n, h) => n + Object.keys(h.log).length, 0);
   const sample = S.habits.some(h => h.sample) || Object.values(S.journal).some(e => e.sample);
-  return `<div class="pagehead"><div><h1>Settings</h1><p>Make Bloom fit how you work. Everything saves as you go.</p></div></div>
-  <div class="masonry">
-  <div class="card"><h3>Quick actions</h3><p class="sub">Jump straight to a task. Long-press the installed Bloom icon on your phone or tablet to get the same list, or save any of these as a home-screen shortcut.</p>
-    <div class="qa">${QUICK.map(q => `<button class="btn" type="button" data-act="qa" data-v="${q[0]}">${ico(q[2], 'sm')}${esc(q[1])}</button>`).join('')}</div>
-    <p class="sub" style="margin-top:10px">Links: <code>${esc(location.origin + location.pathname)}?a=note</code> (also <code>today, task, journal, diary, photo, habit</code>)</p></div>
-  <div class="card"><h3>Preferences</h3>
+  const sk = skinById(curSkin()), look = sk ? (sk.place || sk.name).replace(/ ✦ moving| \(photo\)/g, '') : ({ light: 'Light', dark: 'Dark' })[st.theme] || 'Auto';
+  const rems = remList().filter(r => r.on !== false).length + S.habits.filter(h => h.rem && h.rem.on && !h.sample).length, lock = lockCard();
+  return `<div class="pagehead"><div><h1>Settings</h1><p>Tap a section to open it. Everything saves as you go.</p></div></div>
+  <div class="masonry pfolds">
+  <p class="pfgroup">Look and feel</p>
+  ${prefFold('prefs', '⚙️', 'Preferences', 'Name, new day, week start, daily goal', `<div class="card"><h3>Preferences</h3>
     <div class="srow"><div><b>Your name</b><small>Shown in the daily greeting.</small></div><input type="text" id="p-name" maxlength="30" value="${esc(st.name)}" style="width:170px" aria-label="Your name"></div>
     <div class="srow"><div><b>New day starts at</b><small>Until then, Today stays on the previous date, so late-night entries do not need a day back.</small></div><select id="p-roll" style="width:130px" aria-label="New day starts at">${[0,1,2,3,4,5,6].map(h => `<option value="${h}" ${Number(S.settings.rollH) === h ? 'selected' : ''}>${h === 0 ? 'Midnight' : h + ':00 AM'}</option>`).join('')}</select></div>
     <div class="srow"><div><b>Week starts on</b></div><select id="p-week" style="width:130px" aria-label="Week starts on"><option value="1" ${st.weekStart === 1 ? 'selected' : ''}>Monday</option><option value="0" ${st.weekStart === 0 ? 'selected' : ''}>Sunday</option><option value="6" ${st.weekStart === 6 ? 'selected' : ''}>Saturday</option></select></div>
     <div class="srow"><div><b>Daily goal</b><small>A day counts toward your day streak at this completion rate.</small></div><div style="width:170px;display:grid;gap:4px"><input type="range" id="p-goal" min="50" max="100" step="5" value="${st.goal}" aria-label="Daily goal percent"><span class="mono" id="p-goalv" style="text-align:right">${st.goal}%</span></div></div>
     <div class="srow"><div><b>Theme</b></div><div class="seg" role="group" aria-label="Theme">${[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => `<button type="button" data-act="theme" data-v="${k}" aria-pressed="${st.theme === k}">${n}</button>`).join('')}</div></div>
     <div class="srow"><div><b>Interface style</b><small>Classic is the original look. macOS gives a menu bar, sidebar and dock.</small></div>${uiSeg()}</div>
-    <div class="srow"><div><b>Confetti</b><small>A small celebration when you finish a day.</small></div>${swTog('p-conf', st.confetti, 'Confetti')}</div></div>
-  ${profileCard()}
-  <div class="card"><h3>Your data</h3><p class="sub"><span id="stat-line">${plural(S.habits.length, 'habit')}, ${plural(logs, 'logged day')}, ${plural(nEntries, 'journal entry', 'journal entries')}.</span> ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'Synced with your Google Drive, with a copy on this device.' : (IS_ARTIFACT && (PERSIST.status === 'synced' || PERSIST.status === 'syncing')) ? 'Stored in your Claude account, with a copy on this device.' : 'Stored on this device. Export a backup now and then.'}</p>
+    <div class="srow"><div><b>Confetti</b><small>A small celebration when you finish a day.</small></div>${swTog('p-conf', st.confetti, 'Confetti')}</div></div>`)}
+  ${prefFold('themes', '🎨', 'Themes', look, themeCard())}
+  ${prefFold('profile', '🙂', 'Profile picture and tour', avatarOn() ? 'Shown' : '', profileCard())}
+  <p class="pfgroup">Reminders and accounts</p>
+  ${prefFold('rem', '⏰', 'Reminders and sound', rems ? plural(rems, 'reminder') + ' on' : 'Tunes, timers, notifications', remindCard())}
+  ${prefFold('drive', '☁️', 'Google Drive sync', DRIVE.on ? 'On' : 'Off', driveCard())}
+  ${prefFold('cal', '🗓️', 'Google Calendar', calCfg().on ? 'On' : 'Off', calCard())}
+  <p class="pfgroup">Data and privacy</p>
+  ${prefFold('data', '💾', 'Your data', 'Export, import, erase', `<div class="card"><h3>Your data</h3><p class="sub"><span id="stat-line">${plural(S.habits.length, 'habit')}, ${plural(logs, 'logged day')}, ${plural(nEntries, 'journal entry', 'journal entries')}.</span> ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'Synced with your Google Drive, with a copy on this device.' : (IS_ARTIFACT && (PERSIST.status === 'synced' || PERSIST.status === 'syncing')) ? 'Stored in your Claude account, with a copy on this device.' : 'Stored on this device. Export a backup now and then.'}</p>
     <div class="tools"><button class="btn" type="button" data-act="export" data-v="json">${ico('download', 'sm')}Export JSON</button><button class="btn" type="button" data-act="export" data-v="csv">${ico('download', 'sm')}Export CSV</button><button class="btn" type="button" data-act="import">${ico('upload', 'sm')}Import</button></div>
     <div style="height:14px"></div>
     ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Bloom.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
-    <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>
-  ${themeCard()}${remindCard()}${calCard()}${backupCard()}${lockCard()}${installCard()}${driveCard()}<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>
-  <div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div></div>`;
+    <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>`)}
+  ${prefFold('backup', '🛟', 'Backups', '', backupCard())}
+  ${prefFold('lock', '🔒', 'Journal lock', lock.includes('Lock is on') ? 'On' : 'Off', lock)}
+  <p class="pfgroup">App and help</p>
+  ${prefFold('install', '📲', 'Install as an app', '', installCard())}
+  ${prefFold('quick', '⚡', 'Quick actions', 'Jump straight to a task', `<div class="card"><h3>Quick actions</h3><p class="sub">Jump straight to a task. Long-press the installed Bloom icon on your phone or tablet to get the same list, or save any of these as a home-screen shortcut.</p>
+    <div class="qa">${QUICK.map(q => `<button class="btn" type="button" data-act="qa" data-v="${q[0]}">${ico(q[2], 'sm')}${esc(q[1])}</button>`).join('')}</div>
+    <p class="sub" style="margin-top:10px">Links: <code>${esc(location.origin + location.pathname)}?a=note</code> (also <code>today, task, journal, diary, photo, habit</code>)</p></div>`)}
+  ${prefFold('keys', '⌨️', 'Keyboard shortcuts', '', `<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>`)}
+  ${prefFold('score', 'ℹ️', 'How scoring works', 'Streaks, completion, XP', `<div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div>`)}
+  </div>`;
 }
+/* Settings are folded into rows. What is open is remembered while Bloom stays open, because a change redraws the page */
+function prefFold(key, icon, title, hint, card) {
+  if (!card) return '';
+  return `<details class="card pfold" data-pf="${key}" ${(UI.pOpen || {})[key] ? 'open' : ''}><summary><span class="pfi" aria-hidden="true">${icon}</span><h3>${title}</h3><small>${esc(hint)}</small></summary>${card}</details>`;
+}
+function prefsOpen(key) { (UI.pOpen = UI.pOpen || {})[key] = true; go('prefs'); setTimeout(() => { const d = document.querySelector(`[data-pf="${key}"]`); if (d) d.scrollIntoView({ block: 'start' }); }, 60); }
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.pf && d.isConnected) (UI.pOpen = UI.pOpen || {})[d.dataset.pf] = d.open; }, true);
 async function saveFile(name, text) {
   try { const dl = await claude.use('downloads'); if (dl) { await dl.save({ filename: name, data: text }); toast('File saved.'); return true; } } catch (e) { if (e && e.code === 'declined') return true; }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('File saved to your downloads.'); return true; } catch (e) { return false; }
@@ -6156,7 +6185,7 @@ function secFor(el) {
 function secRail() {
   const rail = document.getElementById('secrail'); if (!rail) return;
   const main = document.getElementById('main'); let items = [];
-  if (UI.view !== 'notes' && UI.view !== 'board' && UI.view !== 'canvas' && main) {
+  if (UI.view !== 'notes' && UI.view !== 'board' && UI.view !== 'canvas' && UI.view !== 'prefs' && main) {
     const seen = new Set();
     [...main.children].flatMap(el => el.matches('.masonry,.grid') ? [...el.children] : [el]).forEach(el => {
       if (el.matches('.banner,.pagehead,.todayhead,.quote,.empty,.muted,.tools')) return;
@@ -6231,8 +6260,8 @@ const TOUR = [
   { v: 'todos', t: 'To-do', x: 'Quick tasks for today, with a history of what you finished earlier.' },
   { v: 'notes', t: 'Notes', x: 'Keep notes on any topic in folders. The editor has checklists, fonts, colours and more.' },
   { v: 'today', s: '.vfab', t: 'Talk to Bloom', x: 'Tap the microphone to log by voice, like "water 2 glasses" or "lunch dal rice". Words like "journal" and "action" start a mode, and the same word ends it.' },
-  { v: 'prefs', s: '#themecard', t: 'Make it yours', x: 'Pick a theme, including moving ones. Set reminders with their own tunes, connect Google Drive to sync devices, and add Google Calendar.' },
-  { v: 'prefs', t: 'You are set', x: 'That is the tour. You can start it again from Settings, under Profile picture.' }
+  { v: 'prefs', s: '[data-pf="themes"]', t: 'Make it yours', x: 'Pick a theme, including moving ones. Set reminders with their own tunes, connect Google Drive to sync devices, and add Google Calendar.' },
+  { v: 'prefs', t: 'You are set', x: 'That is the tour. You can start it again from Settings, under Profile picture and tour.' }
 ];
 let TR = null;
 function tourStart() { TR = { i: 0 }; document.getElementById('tour') || document.body.insertAdjacentHTML('beforeend', '<div id="tour" role="dialog" aria-label="Guided tour"><div class="tmask"></div><div class="tbox"></div><div class="tcard2"></div></div>'); tourShow(); }
@@ -7099,7 +7128,7 @@ function macMenus() {
       ['About Bloom', () => toast('Bloom keeps your habits, journal, notes and photos on this device, with optional Google Drive sync.')],
       '-',
       ['Settings…', () => go('prefs')],
-      ['Themes…', () => go('prefs')],
+      ['Themes…', () => prefsOpen('themes')],
       '-',
       ['Take the tour', () => tourStart()]
     ],
@@ -7120,7 +7149,7 @@ function macMenus() {
       ['Minimize (wallpaper only)', () => scenicToggle(true)],
       [document.fullscreenElement ? 'Exit full screen' : 'Enter full screen', () => macFull()],
       '-',
-      ['Themes…', () => go('prefs')],
+      ['Themes…', () => prefsOpen('themes')],
       '-',
       ['Switch to Classic interface', () => setUI('classic')]
     ],
