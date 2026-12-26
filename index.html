@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <style>
 /* Plan: cool paper, ink text, one ultramarine accent. Habit colors use the validated 8-hue categorical set. Bold move: the daily ring and the year field. */
 :root{
@@ -597,6 +598,11 @@ body:has(main.boardmode .art) #scenic{display:none}
 .pfold>summary:hover{background:var(--surface2)}.pfold>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.pfi{font-size:19px;width:24px;text-align:center;flex:0 0 auto}
 .pfold>.card{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;margin:0!important;padding:4px 18px 18px!important}.pfold>.card>h3:first-child{display:none}
 @media (max-width:520px){.pfold>summary{gap:10px;padding:13px 14px}.pfold>summary small{max-width:42%}}
+.owner{flex:none;margin:0;padding:2px 0 0 4px;font:400 25px/.95 'Mrs Saint Delafield',Caveat,cursive;color:var(--ink);white-space:nowrap;pointer-events:none;text-shadow:0 0 6px var(--bg)}.owner b{display:block;font-weight:400;font-size:33px;line-height:1.05;padding-left:6px}
+@media (max-width:820px){.rail .owner{display:none}.app::after{content:"This platform is the property of\A Sumeet R Sharma";white-space:pre;display:block;text-align:center;font:400 34px/1.05 'Mrs Saint Delafield',Caveat,cursive;color:var(--ink);text-shadow:0 0 6px var(--bg),0 0 14px var(--bg);padding:4px 12px calc(140px + env(safe-area-inset-bottom))}.app:has(main.boardmode)::after{display:none}}
+@media print{.owner,.app::after{display:none!important}}
+.tdadd.tdpage{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;max-width:720px}.tdadd.tdpage #td-new{flex:1 1 220px;min-width:0}.tdadd.tdpage [type=date]{width:auto;flex:0 0 auto}
+.art .artcp{display:grid;gap:4px;justify-items:center;border:1px solid var(--line,#ddd);padding:6px;font-size:12px}.artcp img{width:100%;aspect-ratio:1;background:#fff;border-radius:6px}
 .art{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px;color:var(--ink)}
 .art .artbar,.art .artdock{background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:16px;padding:6px;backdrop-filter:blur(14px)}
 .artbar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;flex:0 0 auto}.artbar .sp{flex:1}
@@ -981,7 +987,7 @@ html.scenic #scenic .sc-back{display:inline-block;justify-self:start;margin-top:
 #dlg .dlg:fullscreen #tl-cv{max-height:calc(100vh - 230px)!important;max-width:100%;width:auto!important}
 
 /* ---- credit line and theme sections ---- */
-body::after{content:"made by Sumeet Sharma";position:fixed;left:10px;bottom:3px;z-index:5;font:400 8px/1 var(--body);letter-spacing:.06em;color:var(--ink3);opacity:.6;pointer-events:none;text-shadow:0 0 4px var(--bg)}
+
 html[data-skin] body::after{color:#fff;opacity:.55;text-shadow:0 1px 3px rgb(0 0 0/.6)}
 @media (max-width:820px){body::after{bottom:calc(1px + env(safe-area-inset-bottom));left:6px}}
 @media print{body::after{display:none}}
@@ -1079,6 +1085,7 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
     <div class="grow"></div>
     <div class="lvl" id="lvl"></div>
     <div class="sync rail-sync" id="syncState" data-s="loading"><span>Loading…</span></div>
+    <p class="owner">This platform is the property of<b>Sumeet R Sharma</b></p>
   </aside>
   <nav class="secrail" id="secrail" aria-label="Jump to a section"></nav>
   <main id="main" tabindex="-1"><div class="empty">Loading your habits…</div></main>
@@ -5573,14 +5580,17 @@ function viewTodos() {
     return `<section class="tdday"><div class="tdh"><h3>${esc(fmtLong(d))}${d === todayStr() ? ' <span class="muted">· today</span>' : ''}</h3><span class="muted">${dn} of ${L.length} done</span><button class="btn sm" type="button" data-act="seldate" data-d="${d}">Open day</button></div>
     <ul class="tdlist">${L.map(x => `<li class="tditem${x.done ? ' done' : ''}"><button type="button" class="tdchk" data-td="tog" data-id="${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.text)}">${x.done ? ico('check', 'sm') : ''}</button><span class="tdtxt" data-td="edit" data-id="${x.id}" tabindex="0" role="button" title="Click to edit">${esc(x.text)}${x.done && x.on && x.on !== x.date ? `<small class="muted"> · done ${esc(fmtShort(x.on))}</small>` : ''}</span><button type="button" class="iconbtn tddel" data-td="del" data-id="${x.id}" aria-label="Delete task">${ico('close', 'sm')}</button></li>`).join('')}</ul></section>`;
   }).join('');
-  return `<div class="pagehead"><div><h1>To-do</h1><p>${all.length ? `${all.length} tasks in all, ${pend} still pending. Grouped by the day they were added, newest first.` : 'Tasks you add on the Today page collect here, grouped by day.'}</p></div></div>
+  return `<div class="pagehead"><div><h1>To-do</h1><p>${all.length ? `${all.length} tasks in all, ${pend} still pending. Grouped by day, newest first.` : 'Add your first task below. Tasks from the Today page collect here too, grouped by day.'}</p></div></div>
+  <form class="tdadd tdpage" data-td="add" autocomplete="off"><input id="td-new" maxlength="200" placeholder="Add a task and press Enter" aria-label="New task"><input type="date" name="date" value="${UI.tdd && UI.tdd > todayStr() ? UI.tdd : todayStr()}" aria-label="Day for this task" title="Day for this task"><button class="btn primary" type="submit">Add</button>${vDictBtn ? vDictBtn('#td-new') : ''}</form>
   <div class="tools" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Filter">${seg}</div></div>
-  ${body || `<div class="card"><p class="sub" style="margin:0">${all.length ? 'Nothing here for this filter.' : 'No tasks yet. Add one from Today, under How was your day.'}</p></div>`}`;
+  ${body || `<div class="card"><p class="sub" style="margin:0">${all.length ? 'Nothing here for this filter.' : 'No tasks yet.'}</p></div>`}`;
 }
 
 function tdAdd(form) {
   const inp = form.querySelector('input'), t = inp.value.replace(/\s+/g, ' ').trim(); if (!t) return;
-  const x = normTodo({ id: uid(), date: form.dataset.date, text: t }); S.todos.push(x); touchT(x); inp.value = ''; commit({ noAch: true });
+  const day = form.elements.date ? form.elements.date.value : form.dataset.date, date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : todayStr();
+  if (form.elements.date) { UI.tdd = date; if (UI.tdf === 'done') UI.tdf = 'all'; }   // the new task must be visible once added
+  const x = normTodo({ id: uid(), date, text: t }); S.todos.push(x); touchT(x); inp.value = ''; commit({ noAch: true });
   setTimeout(() => { const i = document.getElementById('td-new'); if (i) i.focus(); }, 30);
 }
 document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('form[data-td="add"]'); if (!f) return; e.preventDefault(); tdAdd(f); });
@@ -7362,11 +7372,81 @@ function artCopies(x, y, rot = 0) {
   const dx = x - w / 2, dy = y - h / 2; return Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [w / 2 + dx * c - dy * s, h / 2 + dx * s + dy * c, rot + a]; });
 }
 
+/* ---------- colouring pages: original outline drawings, built from simple shapes on a 400 x 400 sheet.
+   Shapes are filled white so nearer ones cover those behind; only the black lines are kept when a page is opened. ---------- */
+const CP = (() => {
+  const c = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`, e = (x, y, a, b, t = 0) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"${t ? ` transform="rotate(${t} ${x} ${y})"` : ''}/>`;
+  const p = (d, x = '') => `<path d="${d}" ${x}/>`, line = d => p(d, 'fill="none"'), dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`;
+  const ring = (n, f, off = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${i * 360 / n + off} 200 200)">${f(i)}</g>`).join('');
+  const petal = (r0, r1, w) => p(`M200 ${200 - r0}C${200 - w} ${200 - r0 - (r1 - r0) * .35} ${200 - w * .8} ${200 - r0 - (r1 - r0) * .75} 200 ${200 - r1}C${200 + w * .8} ${200 - r0 - (r1 - r0) * .75} ${200 + w} ${200 - r0 - (r1 - r0) * .35} 200 ${200 - r0}Z`);
+  const mirror = s => s + `<g transform="matrix(-1 0 0 1 400 0)">${s}</g>`;
+  const cloud = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${p('M-42 16C-62 16-62-10-40-10C-38-32-8-36 0-18C14-32 40-22 38-4C58-6 60 16 42 16Z')}</g>`;
+  const star = (x, y, r) => p('M' + Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('L') + 'Z');
+  const sun = (x, y, r) => Array.from({ length: 12 }, (_, i) => `<g transform="rotate(${i * 30} ${x} ${y})">${p(`M${x - r * .24} ${y - r * 1.12}L${x} ${y - r * 1.75}L${x + r * .24} ${y - r * 1.12}Z`)}</g>`).join('') + c(x, y, r);
+  const bloom = (x, y, r, n = 8) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${i * 360 / n} ${x} ${y})">${e(x, y - r * .66, r * .27, r * .42)}</g>`).join('') + c(x, y, r * .32) + c(x, y, r * .16);
+  const leaf = (x, y, l, t) => `<g transform="translate(${x} ${y}) rotate(${t})">${p(`M0 0C${l * .3} ${-l * .35} ${l * .8} ${-l * .3} ${l} 0C${l * .8} ${l * .3} ${l * .3} ${l * .35} 0 0Z`)}${line(`M0 0L${l * .8} 0`)}</g>`;
+  const diya = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${p('M0-46C-16-24-14-8 0-6C14-8 16-24 0-46Z')}${p('M0-32C-7-20-6-12 0-10C6-12 7-20 0-32Z')}${p('M-40-6C-34 28 34 28 40-6C20 4-20 4-40-6Z')}${line('M-33 8C-14 18 14 18 33 8')}</g>`;
+  const pages = {
+    mandala: ['Mandala', c(200, 200, 186) + ring(16, () => petal(100, 182, 24)) + ring(16, () => c(200, 26, 7), 11.25) + ring(16, () => petal(112, 158, 10)) + c(200, 200, 112) + ring(12, () => petal(48, 110, 24)) + ring(12, () => petal(62, 94, 10)) + ring(12, () => c(200, 98, 6), 15) + c(200, 200, 56) + ring(8, () => petal(14, 54, 17)) + c(200, 200, 17) + c(200, 200, 8)],
+    rangoli: ['Rangoli', ring(8, () => petal(70, 150, 44)) + ring(8, () => petal(84, 132, 24)) + ring(8, () => petal(92, 116, 10)) + ring(8, () => petal(60, 118, 24), 22.5) + ring(8, () => c(200, 72, 9), 22.5) + c(200, 200, 74) + ring(8, () => petal(26, 72, 22)) + ring(8, () => c(200, 138, 5), 22.5) + c(200, 200, 30) + c(200, 200, 14) + diya(56, 66, .95) + diya(344, 66, .95) + diya(56, 366, .95) + diya(344, 366, .95)],
+    flowers: ['Flower vase', line('M200 270C196 220 200 170 200 130') + line('M186 272C160 230 130 200 108 176') + line('M214 272C240 230 270 200 292 176') + leaf(196, 226, 50, -150) + leaf(202, 214, 50, -28) + leaf(152, 222, 44, 165) + leaf(248, 222, 44, 12) + bloom(200, 84, 66, 9) + bloom(98, 146, 56, 8) + bloom(302, 146, 56, 8) + p('M142 262H258C252 288 280 306 276 340C272 376 128 376 124 340C120 306 148 288 142 262Z') + p('M134 254H266V272H134Z') + line('M126 322C150 306 176 338 200 322C224 306 250 338 274 322') + line('M126 344C150 328 176 360 200 344C224 328 250 360 274 344')],
+    butterfly: ['Butterfly', mirror(p('M192 176C170 84 60 36 34 84C14 122 40 196 192 208Z') + p('M192 206C100 206 58 250 72 302C88 354 178 334 194 232Z') + p('M176 172C156 108 82 72 62 100C48 126 74 170 176 188Z') + c(92, 118, 17) + c(92, 118, 8) + c(128, 140, 11) + p('M174 224C124 226 92 256 100 290C112 322 162 304 180 240Z') + c(126, 276, 15) + c(126, 276, 7) + line('M196 142C190 104 170 82 150 74') + c(147, 72, 6)) + e(200, 224, 12, 74) + c(200, 146, 15) + line('M189 190H211') + line('M188 212H212') + line('M188 234H212') + line('M190 256H210') + dot(195, 143, 2.2) + dot(205, 143, 2.2)],
+    fish: ['Fish', p('M30 400C12 360 44 336 28 300C18 276 34 258 40 236C50 262 60 276 50 302C42 334 70 356 56 400Z') + p('M66 400C82 366 60 346 76 316C84 300 82 290 90 276C100 296 102 310 94 330C84 352 102 372 92 400Z') + p('M166 134C186 70 252 58 286 96C272 106 266 124 264 150Z') + p('M190 264C196 316 240 334 264 316C254 300 252 276 254 254Z') + p('M298 200C330 160 356 132 380 128C366 168 366 232 380 272C356 268 330 240 298 200Z') + line('M322 200L364 160') + line('M326 200H362') + line('M322 200L364 240') + p('M54 200C90 116 230 80 312 200C230 320 90 284 54 200Z') + line('M132 128C160 170 160 230 132 272') + [0, 1, 2, 3].map(i => line(`M${172 + i * 32} ${144 + i * 8}C${190 + i * 32} ${154 + i * 8} ${190 + i * 32} ${172 + i * 4} ${172 + i * 32} ${182 + i * 3}C${190 + i * 32} ${190} ${190 + i * 32} ${212} ${172 + i * 32} ${218 - i * 3}C${190 + i * 32} ${228 - i * 4} ${190 + i * 32} ${246 - i * 8} ${172 + i * 32} ${256 - i * 8}`)).join('') + c(104, 176, 17) + dot(101, 177, 7) + line('M62 214C76 226 92 226 102 218') + p('M168 206C190 196 206 214 200 238C182 240 168 228 168 206Z') + c(36, 150, 11) + c(56, 112, 8) + c(30, 82, 14) + c(330, 74, 10) + c(352, 46, 14)],
+    cat: ['Cat', p('M286 330C360 340 372 262 336 236C318 224 308 246 322 256C340 276 322 306 276 296Z') + p('M124 372C104 300 132 226 200 222C268 226 296 300 276 372Z') + p('M160 236C156 300 170 340 200 344C230 340 244 300 240 236Z') + p('M112 372C108 346 138 336 152 350C164 336 190 346 188 372Z') + p('M212 372C210 346 236 336 248 350C262 336 292 346 288 372Z') + mirror(p('M104 128L92 38L166 76Z') + p('M112 106L106 62L144 82Z')) + p('M200 62C272 62 312 106 308 156C304 212 252 236 200 236C148 236 96 212 92 156C88 106 128 62 200 62Z') + line('M200 64V98') + line('M178 68L184 96') + line('M222 68L216 96') + mirror(e(156, 146, 19, 23) + '<ellipse cx="158" cy="148" rx="8" ry="15" fill="#000"/>' + line('M116 180L58 168') + line('M118 192L58 196') + line('M122 204L66 222')) + p('M188 178H212L200 192Z') + line('M200 192C198 210 178 210 174 200') + line('M200 192C202 210 222 210 226 200') + p('M136 230C170 250 230 250 264 230L258 248C226 264 174 264 142 248Z') + c(200, 262, 12) + line('M190 262H210')],
+    owl: ['Owl', p('M20 338C120 322 280 354 380 334V356C280 374 120 344 20 360Z') + leaf(60, 336, 46, -40) + leaf(344, 338, 46, -130) + leaf(330, 356, 42, 40) + p('M200 62C286 62 304 150 294 232C286 312 244 338 200 338C156 338 114 312 106 232C96 150 114 62 200 62Z') + mirror(p('M118 96C100 70 108 46 116 38C132 56 160 66 178 68C150 74 130 84 118 96Z') + p('M108 176C68 208 76 282 118 306C134 270 130 214 108 176Z') + line('M94 226C104 234 116 234 126 226') + line('M94 258C106 266 118 266 128 258')) + p('M200 186C246 186 262 230 256 266C250 308 226 322 200 322C174 322 150 308 144 266C138 230 154 186 200 186Z') + [0, 1, 2, 3].map(r => Array.from({ length: 4 - (r % 2) }, (_, i) => line(`M${156 + (r % 2) * 11 + i * 22} ${222 + r * 24}C${158 + (r % 2) * 11 + i * 22} ${242 + r * 24} ${176 + (r % 2) * 11 + i * 22} ${242 + r * 24} ${178 + (r % 2) * 11 + i * 22} ${222 + r * 24}`)).join('')).join('') + mirror(c(160, 134, 40) + c(160, 134, 26) + '<circle cx="164" cy="136" r="13" fill="#000"/><circle cx="168" cy="131" r="4" stroke="none"/>' + e(166, 340, 8, 13) + e(182, 340, 8, 13)) + p('M200 142L186 162L200 188L214 162Z')],
+    house: ['House', sun(338, 62, 26) + cloud(86, 62, .95) + cloud(214, 44, .7) + p('M0 296C80 262 160 282 220 290C290 268 350 270 400 288V400H0Z') + p('M46 318V244H62V318Z') + c(54, 214, 36) + c(32, 236, 24) + c(78, 236, 24) + p('M252 118V82H280V148Z') + p('M112 180H300V336H112Z') + p('M88 186L206 88L324 186Z') + c(206, 146, 17) + line('M206 129V163') + line('M189 146H223') + p('M184 336V262C184 236 228 236 228 262V336Z') + dot(219, 298, 3.5) + p('M128 214H168V258H128Z') + line('M148 214V258') + line('M128 236H168') + p('M244 214H284V258H244Z') + line('M264 214V258') + line('M244 236H284') + p('M184 336H228L254 400H150Z') + [0, 1, 2].map(i => p(`M${316 + i * 28} 366V312L${327 + i * 28} 300L${338 + i * 28} 312V366Z`)).join('') + [0, 1, 2, 3].map(i => p(`M${4 + i * 28} 384V332L${15 + i * 28} 320L${26 + i * 28} 332V384Z`)).join('')],
+    rocket: ['Rocket', c(72, 312, 48) + `<path d="M8 330C-2 352 52 340 92 316C132 292 150 266 134 266C152 254 170 262 146 290C116 322 34 366 8 354C-6 348 0 338 8 330Z"/>` + c(336, 86, 34) + c(326, 76, 8) + c(348, 98, 10) + star(62, 70, 24) + star(130, 128, 14) + star(334, 220, 18) + star(292, 344, 24) + star(58, 184, 13) + `<g transform="rotate(24 200 200)">${p('M176 292C160 326 182 346 200 384C218 346 240 326 224 292Z') + p('M188 292C182 318 192 330 200 350C208 330 218 318 212 292Z') + p('M158 206C118 230 112 270 118 304C134 284 152 278 168 276Z') + p('M242 206C282 230 288 270 282 304C266 284 248 278 232 276Z') + p('M200 34C250 78 258 180 236 292H164C142 180 150 78 200 34Z') + line('M163 104C184 116 216 116 237 104') + c(200, 160, 27) + c(200, 160, 17) + line('M155 236H245') + p('M192 236H208V310H192Z')}</g>`],
+    boat: ['Sailing boat', sun(70, 70, 28) + cloud(196, 52, .8) + cloud(326, 84, 1) + p('M196 60H206V282H196Z') + p('M206 62C290 120 316 196 318 252H206Z') + line('M206 126H268') + line('M206 190H304') + p('M196 92C150 140 116 196 106 252H196Z') + p('M206 60L244 48L206 36Z') + p('M74 274H336C326 318 300 344 280 350H130C104 342 84 312 74 274Z') + line('M80 294H330') + c(150, 318, 10) + c(204, 318, 10) + c(258, 318, 10) + p('M0 340C25 318 45 318 66 340C90 318 112 318 133 340C157 318 178 318 200 340C224 318 245 318 266 340C290 318 312 318 333 340C357 318 378 318 400 340V400H0Z') + line('M0 370C25 348 45 348 66 370C90 348 112 348 133 370C157 348 178 348 200 370C224 348 245 348 266 370C290 348 312 348 333 370C357 348 378 348 400 370')],
+    cupcake: ['Cupcake', p('M108 240H292L264 372H136Z') + line('M144 240L160 372') + line('M182 240L186 372') + line('M218 240L214 372') + line('M256 240L240 372') + p('M86 244C60 226 74 190 104 192H296C326 190 340 226 314 244C300 258 284 256 274 246C262 260 240 260 228 246C216 260 188 260 176 246C162 260 140 260 128 246C116 258 98 256 86 244Z') + p('M112 194C86 176 102 144 132 146H268C298 144 314 176 288 194C262 208 138 208 112 194Z') + p('M142 148C122 130 138 102 164 104H236C262 102 278 130 258 148C236 160 164 160 142 148Z') + p('M168 106C160 80 186 74 200 56C214 74 240 80 232 106C216 116 184 116 168 106Z') + c(200, 44, 17) + line('M204 28C208 14 222 10 232 12') + [[128, 172, 30], [170, 178, -40], [218, 170, 20], [262, 178, -30], [178, 130, 40], [224, 130, -35], [112, 222, -30], [158, 222, 25], [206, 220, -20], [250, 224, 35], [290, 220, -35]].map(([x, y, t]) => e(x, y, 9, 4.5, t)).join('')],
+    balloon: ['Hot air balloon', cloud(72, 110, 1) + cloud(338, 60, .8) + cloud(330, 262, 1) + p('M0 360C60 316 110 344 160 360C220 322 300 330 400 358V400H0Z') + line('M158 250L176 300') + line('M242 250L224 300') + line('M200 262V300') + p('M200 34C286 34 316 100 304 156C292 204 254 228 242 256H158C146 228 108 204 96 156C84 100 114 34 200 34Z') + line('M200 34C150 60 136 180 178 256') + line('M200 34C250 60 264 180 222 256') + p('M94 128C130 148 160 154 200 154C240 154 270 148 306 128C308 142 306 154 302 164C268 184 236 190 200 190C164 190 132 184 98 164C94 154 92 142 94 128Z') + star(200, 172, 14) + star(146, 164, 10) + star(254, 164, 10) + p('M172 300H228L222 344H178Z') + p('M168 294H232V308H168Z') + line('M175 326H225') + `<g transform="translate(20 170) scale(.24)">${p('M200 34C286 34 316 100 304 156C292 204 254 228 242 256H158C146 228 108 204 96 156C84 100 114 34 200 34Z', 'stroke-width="14"') + p('M168 290H232L224 344H176Z', 'stroke-width="14"') + p('M200 34C150 60 136 180 178 256M200 34C250 60 264 180 222 256', 'fill="none" stroke-width="14"')}</g>`],
+    turtle: ['Turtle', p('M0 330C80 312 300 316 400 332V400H0Z') + p('M300 240C330 190 350 156 376 172C402 190 384 236 336 268Z') + c(362, 192, 7) + dot(363, 192, 3) + line('M388 208C378 216 370 216 364 212') + p('M96 270C70 280 52 304 40 300C40 280 60 258 88 250Z') + p('M112 270H164C164 306 156 330 138 330C118 330 110 306 112 270Z') + p('M252 270H304C306 306 298 330 278 330C260 330 252 306 252 270Z') + p('M64 262C64 160 130 92 206 92C284 92 344 160 344 262C300 288 108 288 64 262Z') + p('M64 262C108 282 300 282 344 262C356 276 344 292 320 294C250 304 158 304 88 294C62 292 52 276 64 262Z') + p('M204 134L248 160V210L204 236L160 210V160Z') + line('M204 134V93') + line('M248 160L290 126') + line('M160 160L118 126') + line('M248 210L300 236L332 212') + line('M160 210L108 236L76 212') + line('M204 236V276') + line('M300 236L292 274') + line('M108 236L116 274') + c(204, 185, 18) + bloom(54, 356, 24, 6) + bloom(344, 366, 24, 6)],
+    tree: ['Christmas tree', star(64, 74, 15) + star(338, 92, 15) + star(318, 34, 10) + star(98, 24, 10) + p('M0 344C100 326 300 326 400 344V400H0Z') + p('M180 312H220V356H180Z') + p('M200 178L312 314C280 330 262 314 244 326C224 336 210 322 200 328C186 334 172 322 156 328C136 334 120 316 88 314Z') + p('M200 112L290 226C264 240 248 228 234 236C216 244 210 234 200 238C188 244 180 234 166 236C150 240 136 228 110 226Z') + p('M200 56L264 144C244 156 236 146 224 154C212 158 206 150 200 154C192 158 186 150 176 154C164 146 156 156 136 144Z') + star(200, 44, 28) + line('M150 206C176 222 226 218 262 190') + line('M124 294C170 306 236 300 284 280') + [[188, 116], [222, 132], [160, 184], [210, 184], [240, 212], [146, 264], [190, 262], [236, 262], [268, 298], [160, 306], [214, 300]].map(([x, y]) => c(x, y, 9)).join('') + p('M52 316H122V374H52Z') + p('M80 316H94V374H80Z') + p('M87 316C62 296 58 288 70 284C82 282 86 300 87 316C88 300 92 282 104 284C116 288 112 296 87 316Z') + p('M262 330H346V382H262Z') + p('M262 350H346V362H262Z') + p('M304 330C284 312 278 304 290 300C300 298 303 316 304 330C305 316 308 298 318 300C330 304 324 312 304 330Z')]
+  };
+  const svg = (k, size = 400) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="${size}" height="${size}"><rect width="400" height="400" fill="#fff"/><g fill="#fff" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${pages[k][1]}</g></svg>`;
+  return { keys: Object.keys(pages), name: k => pages[k][0], uri: (k, size) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(k, size)) };
+})();
+/* turns a drawing or a photo of one into black lines on nothing: paper shade is judged area by area, so shadows drop out */
+function artLines(img, iw, ih, w, h) {
+  const c = artCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.filter = 'blur(.7px)'; x.drawImage(img, 0, 0, iw, ih, 0, 0, w, h); x.filter = 'none';
+  const id = x.getImageData(0, 0, w, h), d = id.data, sw = Math.max(2, Math.ceil(w / 24)), sh = Math.max(2, Math.ceil(h / 24)), top = new Float32Array(sw * sh);
+  const lum = i => d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114;
+  for (let y = 0; y < h; y += 2) for (let q = 0; q < w; q += 2) { const k = Math.min(sh - 1, y * sh / h | 0) * sw + Math.min(sw - 1, q * sw / w | 0), v = lum((y * w + q) * 4); if (v > top[k]) top[k] = v; }
+  const sorted = [...top].sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length * .8)] * .35, cell = (a, b) => Math.max(floor, 1, top[Math.max(0, Math.min(sh - 1, b)) * sw + Math.max(0, Math.min(sw - 1, a))]);
+  let ink = 0;
+  for (let y = 0; y < h; y++) {
+    const fy = y * sh / h - .5, y0 = Math.floor(fy), ty = fy - y0;
+    for (let q = 0; q < w; q++) {
+      const fx = q * sw / w - .5, x0 = Math.floor(fx), tx = fx - x0, i = (y * w + q) * 4;
+      const paper = (cell(x0, y0) * (1 - tx) + cell(x0 + 1, y0) * tx) * (1 - ty) + (cell(x0, y0 + 1) * (1 - tx) + cell(x0 + 1, y0 + 1) * tx) * ty;
+      let t = (lum(i) / paper - .52) / .34; t = t < 0 ? 0 : t > 1 ? 1 : t; const a = 255 * (1 - t * t * (3 - 2 * t)); d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = a; if (a > 128) ink++;
+    }
+  }
+  x.putImageData(id, 0, 0); return { c, ink: ink / (w * h) };
+}
+const artPic = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image')); i.src = src; });
+/* a colouring page is a new artwork: an empty layer to colour, under a protected layer of lines */
+async function artPage(src, title, own) {
+  if (ART.loading) return; ART.loading = true; let done = false;
+  try {
+    const img = await artPic(src), iw = img.naturalWidth || 1400, ih = img.naturalHeight || 1400, r = Math.max(.4, Math.min(2.5, iw / ih)), w = r >= 1 ? 1400 : Math.round(1400 * r), h = r >= 1 ? Math.round(1400 / r) : 1400;
+    const lines = artLines(img, iw, ih, w, h); if (lines.ink < .0008) { toast('I could not find any lines in that picture.'); return; }
+    ART.dirty && await artSave(); artReset(); ART.id = 'art-' + uid(); ART.title = title; ART.paper = '#ffffff'; ART.sym = 1; artSizeTo(w, h);
+    const colour = artLayer('Colour'), out = artLayer('Outline'); out.x.drawImage(lines.c, 0, 0); out.lock = true;
+    ART.layers = [colour, out]; ART.cur = 0; ART.tool = 'fill'; artStack(); artChanged(); artPanel(''); done = true;
+    toast(own && lines.ink > .35 ? 'Ready, but this looks like a photo. Black line drawings on white paper work best.' : 'Ready to colour. Tap an area to fill it, or paint with any brush.');
+  } catch (e) { toast('Could not read that picture.'); } finally { ART.loading = false; if (done) artUI(); }
+}
+/* painting never lands on the protected lines: it goes to the nearest layer that is free */
+function artFree() {
+  if (!ART.layers[ART.cur].lock) return true; let i = ART.cur - 1; while (i >= 0 && ART.layers[i].lock) i--; if (i < 0) i = ART.layers.findIndex(l => !l.lock);
+  if (i < 0) { toast('The outline is protected. Add a layer to colour on.'); return false; } ART.cur = i; artStack(); return true;
+}
+
 /* ---------- layout ---------- */
 function artBuild() {
   const root = document.createElement('div'); root.className = 'art'; ART.root = root;
   const b = (act, label, title, extra = '') => `<button type="button" data-art="${act}" title="${title}" aria-label="${title}" ${extra}>${label}</button>`;
-  root.innerHTML = `<div class="artbar">${b('p-gallery', '🖼️', 'Gallery')}<input class="arttitle" maxlength="60" aria-label="Artwork name"><span class="sp"></span>${b('undo', '↶', 'Undo (Ctrl+Z)')}${b('redo', '↷', 'Redo (Ctrl+Y)')}${b('zout', '−', 'Zoom out')}${b('fit', '100%', 'Fit to screen')}${b('zin', '＋', 'Zoom in')}${b('p-layers', '🗂️ Layers', 'Layers')}${b('p-paper', '📄', 'Paper and guides')}${b('import', '📷', 'Add a photo to paint or trace over')}${b('clear', '🗑️', 'Clear this layer')}${b('new', 'New', 'New artwork')}${b('png', '⬇ Save', 'Save as image')}<button type="button" data-df="full" title="Full screen" aria-label="Full screen">⛶ Full</button><input type="file" accept="image/*" class="artfile" hidden></div>
+  root.innerHTML = `<div class="artbar">${b('p-gallery', '🖼️', 'Gallery')}<input class="arttitle" maxlength="60" aria-label="Artwork name"><span class="sp"></span>${b('undo', '↶', 'Undo (Ctrl+Z)')}${b('redo', '↷', 'Redo (Ctrl+Y)')}${b('zout', '−', 'Zoom out')}${b('fit', '100%', 'Fit to screen')}${b('zin', '＋', 'Zoom in')}${b('p-colour', '🖍️ Colouring', 'Colouring pages')}${b('p-layers', '🗂️ Layers', 'Layers')}${b('p-paper', '📄', 'Paper and guides')}${b('import', '📷', 'Add a photo to paint or trace over')}${b('clear', '🗑️', 'Clear this layer')}${b('new', 'New', 'New artwork')}${b('png', '⬇ Save', 'Save as image')}<button type="button" data-df="full" title="Full screen" aria-label="Full screen">⛶ Full</button><input type="file" accept="image/*" class="artfile" hidden><input type="file" accept="image/*" class="artown" hidden></div>
   <div class="artstage"><div class="artpage"><svg class="artguide" aria-hidden="true"></svg></div></div>
   <div class="artdock"><div class="artrow"><button type="button" class="artcur" data-art="p-brushes" title="Brush library"><canvas width="96" height="30"></canvas><span></span></button>${ART_TOOLS.map(([k, i, n]) => b('tool', `<span>${i}</span><small>${n}</small>`, n, `data-v="${k}" class="artb"`)).join('')}${b('p-stroke', '<span>🎚️</span><small>Pressure</small>', 'Pressure and smoothing', 'class="artb"')}</div>
   <div class="artrow" role="group" aria-label="Colours"><label class="artsw artpick" title="Any colour"><input type="color" aria-label="Any colour"></label><span class="artrecent"></span>${ART_COLORS.map(c => b('color', '', 'Colour ' + c, `data-v="${c}" class="artsw" style="background:${c}"`)).join('')}</div>
@@ -7374,7 +7454,7 @@ function artBuild() {
   <div class="artpanel" hidden></div>`;
   root.addEventListener('click', artClick);
   root.addEventListener('input', artInput);
-  root.addEventListener('change', e => { if (e.target.classList.contains('artfile')) { artImport(e.target.files && e.target.files[0]); e.target.value = ''; } });
+  root.addEventListener('change', e => { if (e.target.classList.contains('artfile')) { artImport(e.target.files && e.target.files[0]); e.target.value = ''; } else if (e.target.classList.contains('artown')) { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) { const u = URL.createObjectURL(f); artPage(u, (f.name || '').replace(/\.[^.]+$/, '').slice(0, 50) || 'My drawing', true).finally(() => URL.revokeObjectURL(u)); } } });
   const st = $a('.artstage');
   st.addEventListener('pointerdown', artDown); st.addEventListener('pointermove', artMove); st.addEventListener('pointerup', artUp); st.addEventListener('pointercancel', artUp); st.addEventListener('contextmenu', e => e.preventDefault());
   st.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) artZoom(Math.exp(-e.deltaY * .01), e.clientX, e.clientY); else { ART.view.x -= e.deltaX; ART.view.y -= e.deltaY; artView(); } }, { passive: false });
@@ -7431,12 +7511,14 @@ async function artPanel(name) {
   if (name === 'brushes') {
     box.innerHTML = head('Brush library') + ART_SETS.map(([set, list]) => `<h4>${set}</h4><div class="artgrid">${list.map(b => `<button type="button" data-art="brush" data-v="${b.id}" class="artbr${(b.erase ? ART.tool === 'erase' && ART.eraser === b.id : ART.tool !== 'erase' && ART.brush === b.id) ? ' on' : ''}"><canvas width="140" height="40" data-b="${b.id}"></canvas><span>${b.name}</span></button>`).join('')}</div>`).join('');
     box.querySelectorAll('canvas[data-b]').forEach(c => artPreview(c, ART_BY[c.dataset.b], '#e5488b'));
+  } else if (name === 'colour') {
+    box.innerHTML = head('Colouring pages') + `<button type="button" data-art="ownpage" class="artwide">⬆ Import your own drawing</button><p class="muted" style="margin:0 0 8px;font-size:12.5px">A picture or a clear photo of a black line drawing. Bloom keeps only the lines, ready to colour.</p><div class="artgrid">${CP.keys.map(k => `<button type="button" data-art="page" data-v="${k}" class="artcp"><img src="${CP.uri(k, 200)}" alt=""><span>${CP.name(k)}</span></button>`).join('')}</div>`;
   } else if (name === 'stroke') {
     const chk = (k, t, s) => `<label class="artopt"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-c="${k}" ${ART[k] ? 'checked' : ''}></label>`;
     box.innerHTML = head('Pressure and smoothing') + `<div class="artopt"><span><b>Pen feel</b><small>How hard you need to press</small></span><select data-r="curve">${[[.45, 'Very soft'], [.7, 'Soft'], [1, 'Normal'], [1.5, 'Firm'], [2.2, 'Very firm']].map(([v, l]) => `<option value="${v}" ${ART.curve === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` + chk('psize', 'Pressure changes size', 'Press harder for a thicker line') + chk('popa', 'Pressure changes strength', 'Press harder for a darker line') + chk('speed', 'Speed feel for finger and mouse', 'Draw fast for thinner, slow for thicker') + chk('finger', 'Let fingers draw too', 'Off: only a stylus or mouse draws, and fingers move and zoom') + `<div class="artopt"><span><b>Smoothing</b><small>Steadies shaky lines</small></span><input type="range" data-r="stab" min="0" max="90" step="5" value="${Number(ART.stab) || 0}"></div>`;
   } else if (name === 'layers') {
     const n = ART.layers.length, btn = (a, i, l, t, dis) => `<button type="button" data-art="${a}" data-v="${i}" title="${t}" aria-label="${t}" ${dis ? 'disabled' : ''}>${l}</button>`;
-    box.innerHTML = head('Layers') + `<button type="button" data-art="ladd" class="artwide" ${n >= 5 ? 'disabled' : ''}>＋ Add layer (${n}/5)</button>` + ART.layers.map((l, i) => `<div class="artly${i === ART.cur ? ' on' : ''}">${btn('lvis', i, l.vis ? '👁️' : '🚫', 'Show or hide')}<button type="button" class="nm" data-art="lsel" data-v="${i}">${esc(l.name)}</button>${btn('lup', i, '▲', 'Move up', i === n - 1)}${btn('ldown', i, '▼', 'Move down', !i)}${btn('lmerge', i, '⤓', 'Merge into the layer below', !i)}${btn('ldel', i, '×', 'Delete layer', n === 1)}<label>Opacity <input type="range" data-lop="${i}" min="10" max="100" value="${Math.round(l.op * 100)}"></label></div>`).reverse().join('');
+    box.innerHTML = head('Layers') + `<button type="button" data-art="ladd" class="artwide" ${n >= 5 ? 'disabled' : ''}>＋ Add layer (${n}/5)</button>` + ART.layers.map((l, i) => `<div class="artly${i === ART.cur ? ' on' : ''}">${btn('lvis', i, l.vis ? '👁️' : '🚫', 'Show or hide')}<button type="button" class="nm" data-art="lsel" data-v="${i}">${esc(l.name)}</button>${btn('llock', i, l.lock ? '🔒' : '🔓', l.lock ? 'Protected. Tap to allow drawing on it' : 'Protect this layer')}${btn('lup', i, '▲', 'Move up', i === n - 1)}${btn('ldown', i, '▼', 'Move down', !i)}${btn('lmerge', i, '⤓', 'Merge into the layer below', !i)}${btn('ldel', i, '×', 'Delete layer', n === 1)}<label>Opacity <input type="range" data-lop="${i}" min="10" max="100" value="${Math.round(l.op * 100)}"></label></div>`).reverse().join('');
   } else if (name === 'paper') {
     box.innerHTML = head('Paper and guides') + `<div class="artsws">${ART_PAPERS.map(c => `<button type="button" class="artsw${c === ART.paper ? ' on' : ''}" data-art="paper" data-v="${c}" style="background:${c}" aria-label="Paper ${c}"></button>`).join('')}</div><div class="artopt"><span><b>Guides</b><small>Not included in the saved image</small></span><select data-r="guide">${[['none', 'None'], ['grid', 'Grid'], ['dots', 'Dots'], ['lined', 'Lines'], ['thirds', 'Thirds']].map(([v, l]) => `<option value="${v}" ${ART.guide === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
   } else if (name === 'gallery') {
@@ -7449,11 +7531,11 @@ async function artPanel(name) {
 const artPixels = l => ({ one: l, img: l.x.getImageData(0, 0, ART.w, ART.h) });
 function artPush(entry) { ART.undo.push(entry || artPixels(ART.layers[ART.cur])); if (ART.undo.length > 15) ART.undo.shift(); ART.redo = []; }
 /* a layer change keeps the list of layers, plus the pixels of the one that is about to be altered */
-function artSnapAll(alter) { return { all: ART.layers.map(l => ({ l, name: l.name, vis: l.vis, op: l.op })), cur: ART.cur, alter: alter ? artPixels(alter) : null }; }
+function artSnapAll(alter) { return { all: ART.layers.map(l => ({ l, name: l.name, vis: l.vis, op: l.op, lock: !!l.lock })), cur: ART.cur, alter: alter ? artPixels(alter) : null }; }
 function artStep(from, to) {
   const e = from.pop(); if (!e) return;
   if (e.one) { to.push(artPixels(e.one)); e.one.x.putImageData(e.img, 0, 0); }
-  else { to.push(artSnapAll(e.alter && e.alter.one)); ART.layers = e.all.map(m => Object.assign(m.l, { name: m.name, vis: m.vis, op: m.op })); ART.cur = e.cur; if (e.alter) e.alter.one.x.putImageData(e.alter.img, 0, 0); artStack(); if (ART.panel === 'layers') artPanel('layers'); }
+  else { to.push(artSnapAll(e.alter && e.alter.one)); ART.layers = e.all.map(m => Object.assign(m.l, { name: m.name, vis: m.vis, op: m.op, lock: m.lock })); ART.cur = e.cur; if (e.alter) e.alter.one.x.putImageData(e.alter.img, 0, 0); artStack(); if (ART.panel === 'layers') artPanel('layers'); }
   artChanged(); artUI();
 }
 
@@ -7478,7 +7560,7 @@ function artDown(e) {
   if (e.button && e.button !== 0) return;
   const p = artPoint(e); if (p.x < 0 || p.y < 0 || p.x > ART.w || p.y > ART.h) return;
   if (ART.tool === 'pick') { const d = artFlat().getContext('2d').getImageData(Math.min(ART.w - 1, p.x | 0), Math.min(ART.h - 1, p.y | 0), 1, 1).data; ART.color = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); $a('input[type=color]').value = ART.color; ART.tool = 'draw'; artColorUsed(); artUI(); return; }
-  const layer = ART.layers[ART.cur]; if (!layer.vis) { toast('This layer is hidden. Show it or pick another layer.'); return; }
+  if (!artFree()) return; const layer = ART.layers[ART.cur]; if (!layer.vis) { toast('This layer is hidden. Show it or pick another layer.'); return; }
   if (ART.tool === 'fill') { artPush(); artCopies(p.x, p.y).forEach(q => artFill(q[0], q[1])); artColorUsed(); artChanged(); artUI(); return; }
   const br = ART_BY[ART.tool === 'erase' ? ART.eraser : ART.brush], shape = ['line', 'rect', 'ellipse'].includes(ART.tool);
   const d = ART.draw = { id: e.pointerId, br, shape: shape ? ART.tool : '', raw: p, t: e.timeStamp, start: p, st: { next: 0, dist: 0, psize: ART.psize, popa: ART.popa }, before: artPixels(layer) };
@@ -7535,6 +7617,11 @@ function artFill(x, y) {
   while (stack.length) { const p = stack.pop(); if (!like(p * 4)) continue; hit.push(p); const px = p % w; for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < w * h && !seen[q]) { seen[q] = 1; stack.push(q); } }
   for (const p of hit) { const i = p * 4; o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = c[3]; }
   for (const p of hit) { const px = p % w; for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) { if (q < 0 || q >= w * h) continue; const i = q * 4; if (o[i + 3] > 0 && o[i + 3] < 255 && !like(i)) { const a = o[i + 3] / 255; for (let m = 0; m < 3; m++) o[i + m] = o[i + m] * a + c[m] * (1 - a); o[i + 3] = Math.max(o[i + 3], c[3]); } } }
+  const over = ART.layers.filter(l => l.lock && l.vis && l !== ART.layers[ART.cur])[0];
+  if (over) {
+    const ink = over.x.getImageData(0, 0, w, h).data, got = new Uint8Array(w * h); let edge = hit; hit.forEach(p => { got[p] = 1; });
+    for (let n = 0; n < 6 && edge.length; n++) { const next = []; for (const p of edge) { const px = p % w; for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) { if (q < 0 || q >= w * h || got[q] || ink[q * 4 + 3] < 24) continue; got[q] = 1; const i = q * 4; o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = c[3]; next.push(q); } } edge = next; }
+  }
   L.putImageData(img, 0, 0);
 }
 
@@ -7548,8 +7635,8 @@ const artBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
 function artSave() {
   clearTimeout(ART.timer); if (!ART.dirty || !ART.id) return ART.saving; if (ART.draw && !ART.draw.pan) { ART.timer = setTimeout(artSave, 900); return ART.saving; } ART.dirty = false;
   const rec = { id: ART.id, title: ART.title, paper: ART.paper, w: ART.w, h: ART.h, u: Date.now(), cur: ART.cur, thumb: artFlat(240).toDataURL('image/jpeg', .7) };
-  const copies = ART.layers.map(l => { const c = artCanvas(ART.w, ART.h); c.getContext('2d').drawImage(l.c, 0, 0); return { c, name: l.name, vis: l.vis, op: l.op }; });
-  const job = Promise.all(copies.map(async l => ({ name: l.name, vis: l.vis, op: l.op, blob: await artBlob(l.c) }))).then(layers => artReq('readwrite', s => s.put({ ...rec, layers }))).catch(() => { ART.dirty = true; toast('Could not save the artwork. Storage may be full.'); });
+  const copies = ART.layers.map(l => { const c = artCanvas(ART.w, ART.h); c.getContext('2d').drawImage(l.c, 0, 0); return { c, name: l.name, vis: l.vis, op: l.op, lock: !!l.lock }; });
+  const job = Promise.all(copies.map(async l => ({ name: l.name, vis: l.vis, op: l.op, lock: l.lock, blob: await artBlob(l.c) }))).then(layers => artReq('readwrite', s => s.put({ ...rec, layers }))).catch(() => { ART.dirty = true; toast('Could not save the artwork. Storage may be full.'); });
   return ART.saving = Promise.all([ART.saving, job]);   // waits for any earlier save too
 }
 function artReset() { ART.undo = []; ART.redo = []; ART.dirty = false; ART.view = { x: 0, y: 0, z: 1 }; }
@@ -7563,7 +7650,7 @@ async function artOpen(rec) {
   try {
     ART.id = rec.id; ART.title = rec.title; ART.paper = rec.paper; artReset(); artSizeTo(rec.w, rec.h);
     const saved = rec.layers || [{ name: 'Layer 1', vis: true, op: 1, blob: rec.blob }];   // artworks made before layers
-    const layers = []; for (const s of saved) { const l = artLayer(s.name); l.vis = s.vis; l.op = s.op; l.x.drawImage(await createImageBitmap(s.blob), 0, 0); layers.push(l); }
+    const layers = []; for (const s of saved) { const l = artLayer(s.name); l.vis = s.vis; l.op = s.op; l.lock = !!s.lock; l.x.drawImage(await createImageBitmap(s.blob), 0, 0); layers.push(l); }
     ART.layers = layers; ART.cur = Math.min(rec.cur || 0, layers.length - 1); artStack(); artUI();
   } catch (e) { console.error(e); artNew(); toast('Could not open that artwork.'); }
   ART.loading = false;
@@ -7598,17 +7685,20 @@ async function artClick(e) {
   else if (a === 'zin') artZoom(1.3); else if (a === 'zout') artZoom(1 / 1.3); else if (a === 'fit') { ART.view = { x: 0, y: 0, z: 1 }; artView(); }
   else if (a === 'paper') { ART.paper = v; artChanged(); artPanel('paper'); }
   else if (a === 'import') { $a('.artfile').click(); return; }
-  else if (a === 'clear') { artPush(); ART.layers[ART.cur].x.clearRect(0, 0, ART.w, ART.h); artChanged(); toast('Layer cleared. Undo brings it back.'); }
+  else if (a === 'ownpage') { $a('.artown').click(); return; }
+  else if (a === 'page') { await artPage(CP.uri(v, 1400), CP.name(v)); return; }
+  else if (a === 'clear') { if (!artFree()) return; artPush(); ART.layers[ART.cur].x.clearRect(0, 0, ART.w, ART.h); artChanged(); toast('Layer cleared. Undo brings it back.'); }
   else if (a === 'new') { await artSave(); artNew(); artPanel(''); }
   else if (a === 'png') deliverImage(artFlat(), `${(ART.title || 'art').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'art'}.png`);
   else if (a === 'open') { artPanel(''); await artSave(); const r = (await artAll()).find(x => x.id === v); if (r) await artOpen(r); }
   else if (a === 'del') { if (!(await confirmDlg('Delete this artwork?', 'It is removed from this device and cannot be brought back.', 'Delete', true))) return; if (v === ART.id) { ART.dirty = false; clearTimeout(ART.timer); } await ART.saving; await artReq('readwrite', s => s.delete(v)); if (v === ART.id) artNew(); artPanel('gallery'); }
   else if (a[0] === 'l') {
     if (a === 'lsel') ART.cur = i;
+    else if (a === 'llock') { ART.layers[i].lock = !ART.layers[i].lock; artChanged(); }
     else if (a === 'lvis') { ART.layers[i].vis = !ART.layers[i].vis; artChanged(); }
     else if (a === 'ladd') { if (ART.layers.length >= 5) return; artPush(artSnapAll()); let n = ART.layers.length + 1; while (ART.layers.some(l => l.name === 'Layer ' + n)) n++; ART.layers.splice(++ART.cur, 0, artLayer('Layer ' + n)); artChanged(); }
     else if (a === 'lup' || a === 'ldown') { const j = a === 'lup' ? i + 1 : i - 1; if (j < 0 || j >= ART.layers.length) return; artPush(artSnapAll()); const cur = ART.layers[ART.cur]; [ART.layers[i], ART.layers[j]] = [ART.layers[j], ART.layers[i]]; ART.cur = ART.layers.indexOf(cur); artChanged(); }
-    else if (a === 'lmerge') { if (!i) return; const top = ART.layers[i], under = ART.layers[i - 1]; artPush(artSnapAll(under)); if (top.vis) { under.x.save(); under.x.globalAlpha = top.op; under.x.drawImage(top.c, 0, 0); under.x.restore(); } ART.layers.splice(i, 1); ART.cur = i - 1; artChanged(); }
+    else if (a === 'lmerge') { if (!i) return; const top = ART.layers[i], under = ART.layers[i - 1]; artPush(artSnapAll(under)); under.lock = false; if (top.vis) { under.x.save(); under.x.globalAlpha = top.op; under.x.drawImage(top.c, 0, 0); under.x.restore(); } ART.layers.splice(i, 1); ART.cur = i - 1; artChanged(); }
     else if (a === 'ldel') { if (ART.layers.length === 1) return; artPush(artSnapAll()); ART.layers.splice(i, 1); ART.cur = Math.max(0, Math.min(ART.cur > i ? ART.cur - 1 : ART.cur, ART.layers.length - 1)); artChanged(); }
     artStack(); artPanel('layers');
   }
