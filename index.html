@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Homemade+Apple&display=swap" rel="stylesheet">
 <style>
 /* Plan: cool paper, ink text, one ultramarine accent. Habit colors use the validated 8-hue categorical set. Bold move: the daily ring and the year field. */
 :root{
@@ -603,6 +604,50 @@ body:has(main.boardmode .art) #scenic{display:none}
 @media print{.owner,.app::after{display:none!important}}
 .tdadd.tdpage{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;max-width:720px}.tdadd.tdpage #td-new{flex:1 1 220px;min-width:0}.tdadd.tdpage [type=date]{width:auto;flex:0 0 auto}
 .art .artcp{display:grid;gap:4px;justify-items:center;border:1px solid var(--line,#ddd);padding:6px;font-size:12px}.artcp img{width:100%;aspect-ratio:1;background:#fff;border-radius:6px}
+.dystyles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.dysw{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 13px 6px 7px;font:600 13px var(--body,inherit);cursor:pointer}
+.dysw i{width:20px;height:20px;border-radius:5px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.dysw[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-1px}
+.dysw-classic i{background:var(--surface2)}.dysw-leather i{background:linear-gradient(90deg,#5a2f1a 30%,#f6ecd6 30%)}.dysw-spiral i{background:repeating-linear-gradient(#fff 0 4px,#9cc3ee 4px 5px)}.dysw-paper i{background:radial-gradient(#f0dcae,#b8955a)}
+.dyside{min-width:0}
+.dbook{position:relative;--lh:34px;--ink2b:#5a4c3c}
+.dstage{position:relative;perspective:2200px;perspective-origin:50% 40%}
+.dpage{position:relative;box-sizing:border-box;width:100%;min-height:640px;display:flex;flex-direction:column;padding:26px 48px 18px 62px;color:var(--pi);background:var(--pg);transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dpage.turning{z-index:3}.dpage.dyghost{position:absolute;left:0;top:0;width:100%;overflow:hidden;z-index:2;pointer-events:none}.dpage.dyghost.under{z-index:1}.dpage.turning{position:relative}
+.dydate{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font-family:var(--hand);color:var(--pi2);border-bottom:2px solid var(--rule);padding-bottom:4px;margin-bottom:8px}.dydate span{font-size:19px}.dydate b{font-size:23px;font-weight:600}
+.dpage .dytitle{font-family:var(--hand);font-size:30px;line-height:1.35;margin:4px 0;padding:0;color:var(--pi);font-weight:700;overflow-wrap:anywhere}
+.dpage input.dytitle{width:100%;border:0;border-bottom:2px dashed var(--rule);border-radius:0;background:transparent;box-shadow:none}
+.dyfeel{font-family:var(--hand);font-size:19px;margin:0 0 4px;color:var(--pi2)}
+.dpage .dytext{font-family:var(--hand);font-size:var(--fs);line-height:var(--lh);white-space:pre-wrap;overflow-wrap:anywhere;min-height:calc(var(--lh) * 9);margin:6px 0 0;padding:0;color:var(--pi);background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),var(--rule) calc(var(--lh) - 1px) var(--lh)) local}
+.dpage textarea.dytext{width:100%;flex:1;border:0;border-radius:0;box-shadow:none;outline:none;resize:none;min-height:calc(var(--lh) * 11);caret-color:var(--pi)}
+.dpage .dytext::placeholder,.dpage .dytitle::placeholder{color:var(--pi2);opacity:.55}
+.dyblank{opacity:.5}
+.dymoods{display:flex;gap:6px;margin:6px 0}.dpage .dymoods button{border:2px solid transparent;background:transparent;font-size:24px;line-height:1;padding:4px;border-radius:50%;cursor:pointer;filter:grayscale(.8);flex:0 0 auto;min-width:0}.dpage .dymoods button[aria-pressed=true]{border-color:var(--pi);filter:none;background:rgba(0,0,0,.06)}
+.dyphoto{display:block;align-self:center;margin:20px 0 6px;padding:10px 10px 8px;background:#fff;border:0;box-shadow:0 6px 16px -6px rgba(0,0,0,.45);transform:rotate(-1.6deg);cursor:pointer;position:relative;max-width:min(320px,100%)}.dyphoto img{display:block;width:100%;min-height:120px;max-height:320px;object-fit:cover}.dyphoto span{display:block;font-family:var(--hand);color:#333;font-size:17px;margin-top:4px}
+.dyphoto::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(3deg);background:rgba(236,214,150,.75)}
+.dynote{font-family:var(--hand);font-size:18px;margin:8px 0 0;color:var(--pi2)}
+.dpage .dychips{margin-top:14px}.dpage .dsumc{background:transparent;border:1px dashed var(--rule);color:var(--pi2)}
+.dytools{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:16px}.dybtn,.dpage .dytools .btn{border:1.5px solid var(--pi2);background:transparent;color:var(--pi);border-radius:99px;padding:6px 14px;font:600 13px var(--body,inherit);cursor:pointer}.dybtn.main{background:var(--pi);color:var(--paper)}.dybtn:disabled{opacity:.4;cursor:default}
+.dyno{text-align:center;font-family:var(--hand);color:var(--pi2);font-size:17px;margin-top:10px}
+.dyarrow{position:absolute;top:44%;z-index:6;width:42px;height:62px;border:0;border-radius:12px;background:rgba(20,16,12,.62);color:#fff;font:400 38px/1 serif;cursor:pointer;display:grid;place-items:center;padding:0 0 6px}.dyarrow.prev{left:-8px}.dyarrow.next{right:-8px}.dyarrow:hover{background:rgba(20,16,12,.85)}.dyarrow:disabled{opacity:.18;cursor:default}
+
+/* leather journal: stitched cover, cream ruled leaf, red margin and a ribbon */
+.dy-leather{--hand:'Caveat','Kalam',cursive;--fs:24px;--pi:#1f2a44;--pi2:#6b533b;--rule:rgba(90,120,170,.33);--paper:#f7eed9;padding:14px 14px 14px 22px;border-radius:8px 18px 18px 8px;background:linear-gradient(90deg,#3d1e0f,#6b3a20 6%,#7a4527 40%,#5a2f19);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.7)}
+.dy-leather::before{content:"";position:absolute;inset:6px 6px 6px 8px;border:1.5px dashed rgba(240,210,160,.45);border-radius:6px 13px 13px 6px;pointer-events:none}
+.dy-leather .dpage{--pg:linear-gradient(90deg,rgba(80,45,15,.28),transparent 34px),linear-gradient(90deg,transparent 46px,rgba(196,70,60,.55) 46px 48px,transparent 48px),#f7eed9;border-radius:3px 10px 10px 3px;box-shadow:3px 0 0 #e9dcbc,6px 0 0 #d9c9a3}
+.dy-leather .dstage::after{content:"";position:absolute;top:-12px;right:16px;width:18px;height:78px;background:linear-gradient(90deg,#8e1f2a,#c0404b,#8e1f2a);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);z-index:4;pointer-events:none}
+
+/* spiral notebook: white ruled sheet with wire rings */
+.dy-spiral{--hand:'Kalam','Caveat',cursive;--fs:20px;--pi:#14338f;--pi2:#4a5570;--rule:rgba(70,140,215,.38);--paper:#fff;padding:0 0 0 16px}
+.dy-spiral .dpage{--pg:linear-gradient(90deg,transparent 50px,rgba(225,75,90,.6) 50px 52px,transparent 52px),#fdfdfb;border-radius:4px 14px 14px 4px;box-shadow:0 18px 40px -18px rgba(0,0,0,.65),4px 4px 0 -1px #e3e3dc,8px 8px 0 -3px #cfcfc7}
+.dy-spiral::after{content:"";position:absolute;left:0;top:16px;bottom:16px;width:38px;z-index:5;pointer-events:none;background:radial-gradient(circle at 30px 17px,#2b2b33 0 5px,transparent 5.5px),linear-gradient(transparent 0 11px,#8d939c 11px,#f1f3f6 14px,#7c828c 18px,transparent 18px);background-size:38px 34px,26px 34px;background-repeat:repeat-y}
+
+/* old paper: grain, faded edges, a torn border and an old cup ring */
+.dy-paper{--hand:'Homemade Apple','Kalam',cursive;--fs:17px;--lh:40px;--pi:#3b2410;--pi2:#6e5030;--rule:rgba(110,75,35,.22);--paper:#f0ddb2;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
+.dy-paper .dpage{--pg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36  0 0 0 0 .24  0 0 0 0 .1  0 0 0 .33 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle at 82% 86%,transparent 0 44px,rgba(120,70,25,.2) 46px 50px,rgba(120,70,25,.07) 52px,transparent 56px),radial-gradient(ellipse at 14% 8%,rgba(140,90,35,.2),transparent 38%),radial-gradient(ellipse at 50% 45%,#f6e8c4 0,#ecd7a6 62%,#c9a669 100%);box-shadow:inset 0 0 46px rgba(110,65,20,.45);clip-path:polygon(0 1%,4% 0,11% .7%,19% 0,27% .8%,36% .2%,45% .9%,55% 0,63% .7%,72% .1%,81% .9%,90% 0,96% .7%,100% 0,99.2% 9%,100% 18%,99.1% 29%,99.8% 41%,99% 52%,100% 63%,99.2% 74%,99.9% 86%,99% 94%,100% 100%,93% 99.3%,84% 100%,75% 99.2%,66% 100%,57% 99.1%,47% 100%,38% 99.3%,29% 100%,20% 99.1%,12% 100%,5% 99.3%,0 100%,.7% 90%,0 78%,.8% 67%,0 55%,.9% 43%,0 32%,.7% 20%,0 11%)}
+.dy-paper .dydate span{font-size:15px}.dy-paper .dydate b{font-size:17px}.dy-paper .dpage .dytitle{font-size:23px;line-height:1.7}.dy-paper .dyfeel,.dy-paper .dynote{font-size:14px}.dy-paper .dyno{font-size:14px}.dy-paper .dyphoto span{font-size:14px}
+
+@media (max-width:860px){.dyside{order:-1}}
+@media (max-width:640px){.dpage{padding:20px 22px 14px 52px;min-height:560px}.dy-leather{padding:9px 9px 9px 13px}.dy-paper .dpage{padding-left:30px}.dy-leather .dpage,.dy-spiral .dpage{padding-left:58px}.dyarrow{top:-52px;width:64px;height:42px;font-size:32px}.dyarrow.prev{left:0}.dyarrow.next{right:0}.dbook{margin-top:54px}.dy-leather .dstage::after{right:6px;width:13px}}
 .art{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px;color:var(--ink)}
 .art .artbar,.art .artdock{background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:16px;padding:6px;backdrop-filter:blur(14px)}
 .artbar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;flex:0 0 auto}.artbar .sp{flex:1}
@@ -3599,17 +3644,86 @@ function diaryReader(d) {
   ${has ? '' : `<p class="muted" style="margin:10px 0 0">${fut ? 'This day has not happened yet.' : 'Nothing written for this day.'}</p>`}
   <div class="dsum">${dayChips(d)}</div></div>`;
 }
+/* ---------- diary as a real book: the same entries as Classic, drawn as handwritten pages you can turn ---------- */
+const DY_STYLES = [['classic', 'Classic'], ['leather', 'Leather journal'], ['spiral', 'Spiral notebook'], ['paper', 'Old paper']];
+const diaryStyle = () => DY_STYLES.some(x => x[0] === S.settings.diaryStyle) ? S.settings.diaryStyle : 'classic';
+const DY_MOOD = ['😣', '😕', '😐', '🙂', '😄'];
+const dyNo = d => Math.round((parse(d) - new Date(parse(d).getFullYear(), 0, 1)) / 864e5) + 1;
+function diaryPicker() {
+  const cur = diaryStyle();
+  return `<div class="dystyles" role="group" aria-label="Diary style">${DY_STYLES.map(([k, n]) => `<button type="button" class="dysw dysw-${k}" data-dy="style" data-v="${k}" aria-pressed="${cur === k}"><i></i>${n}</button>`).join('')}</div>`;
+}
+function diaryPage(d) {
+  const e = S.journal[d] || { mood: 0, text: '', title: '', photo: 0 }, fut = d > todayStr(), x = parse(d);
+  const top = `<header class="dydate"><span>${esc(x.toLocaleDateString(undefined, { weekday: 'long' }))}</span><b>${esc(x.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }))}</b></header>`;
+  const foot = `<footer class="dyno">— ${dyNo(d)} —</footer>`;
+  if (UI.dedit && !fut) {
+    const md = UI.dmood != null ? UI.dmood : e.mood;
+    return `<div class="dpage diaryread">${top}<input id="d-title" class="dytitle" value="${esc(e.title || '')}" maxlength="80" placeholder="Title for the day" list="d-tl" aria-label="Title">
+    <div class="moodrow dymoods" role="group" aria-label="Mood">${MOODS.map((m, i) => `<button type="button" data-la="dmood" data-v="${i + 1}" aria-pressed="${md === i + 1}" title="${m}" aria-label="${m}">${DY_MOOD[i]}</button>`).join('')}</div>
+    <textarea id="d-text" class="dytext" aria-label="Entry" placeholder="Dear diary,">${esc(e.text)}</textarea>
+    <div class="dytools"><button type="button" class="dybtn main" data-la="dsave">Save entry</button><button type="button" class="dybtn" data-la="dcancel">Cancel</button>${vDictBtn('#d-text')}</div>${foot}</div>`;
+  }
+  const hn = S.habits.filter(h => h.notes[d]).map(h => `<p class="dynote">${esc(h.icon)} ${esc(h.name)}: ${esc(h.notes[d])}</p>`).join('');
+  const pic = e.photo ? `<button type="button" class="dyphoto" data-act="photo" data-d="${d}" aria-label="Open photo"><img class="jph" data-ph="${d}" alt="">${e.place ? `<span>${esc(e.place)}</span>` : ''}</button>` : '';
+  const chips = dayChips(d);
+  return `<div class="dpage diaryread">${top}${e.title ? `<h2 class="dytitle">${esc(e.title)}</h2>` : ''}${e.mood ? `<p class="dyfeel">Feeling ${moodName(e.mood).toLowerCase()} ${DY_MOOD[e.mood - 1]}</p>` : ''}
+  <div class="dytext">${e.text ? esc(e.text) : `<span class="dyblank">${fut ? 'This day has not happened yet.' : 'Nothing written for this day.'}</span>`}</div>
+  ${pic}${ytThumb(e.yt)}${hn}${chips ? `<div class="dsum dychips">${chips}</div>` : ''}
+  <div class="dytools"><button type="button" class="dybtn main" data-la="dedit" ${fut ? 'disabled' : ''}>✒️ ${hasEntry(d) ? 'Edit' : 'Write'}</button><button type="button" class="dybtn" data-act="caldate" data-d="${d}">Open on Today</button></div>${foot}</div>`;
+}
+function diaryBook(d) {
+  return `<div class="dbook dy-${diaryStyle()}">
+  <button type="button" class="dyarrow prev" data-dy="turn" data-v="-1" aria-label="Previous page" title="Previous page">‹</button>
+  <div class="dstage">${diaryPage(d)}</div>
+  <button type="button" class="dyarrow next" data-dy="turn" data-v="1" aria-label="Next page" title="Next page" ${d >= todayStr() ? 'disabled' : ''}>›</button></div>`;
+}
+let DYBUSY = false;
+/* the old sheet is kept as a copy that swings over the spine, showing the next page underneath */
+function diaryTurn(dir) {
+  const d = diaryDate(), nd = addDays(d, dir); if (DYBUSY || (dir > 0 && d >= todayStr())) return;
+  if (UI.dedit) { const t = $('#d-text'), e = S.journal[d] || {}; if (t && (t.value !== (e.text || '') || $('#d-title').value !== (e.title || '') || (UI.dmood != null && UI.dmood !== e.mood))) { toast('Save or cancel this page before turning it.'); return; } }
+  const old = $('.dstage .dpage'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!old || still || !old.animate) { diaryGo(nd); return; }
+  const copy = old.cloneNode(true), h = old.offsetHeight; copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  diaryGo(nd);
+  const stage = $('.dstage'), now = stage && stage.querySelector('.dpage'); if (!now) return;
+  DYBUSY = true; copy.classList.add('dyghost'); copy.setAttribute('aria-hidden', 'true'); copy.style.height = h + 'px'; stage.style.minHeight = h + 'px';
+  const flat = { transform: 'rotateY(0deg)', filter: 'brightness(1)' }, up = { transform: 'rotateY(-112deg)', filter: 'brightness(.55)' }, opt = { duration: 720, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' };
+  let anim;
+  if (dir > 0) { stage.appendChild(copy); anim = copy.animate([flat, up], opt); }
+  else { copy.classList.add('under'); stage.appendChild(copy); now.classList.add('turning'); anim = now.animate([up, flat], opt); }
+  const done = () => { if (!DYBUSY) return; DYBUSY = false; copy.remove(); now.classList.remove('turning'); stage.style.minHeight = ''; if (anim) anim.cancel(); };
+  anim.onfinish = done; setTimeout(done, 1100);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-dy]'); if (!b) return;
+  if (b.dataset.dy === 'turn') diaryTurn(Number(b.dataset.v));
+  else if (b.dataset.dy === 'style') { S.settings.diaryStyle = b.dataset.v; touchS(); commit({ noAch: true }); render(); }
+});
+const dyOpen = () => UI.view === 'diary' && diaryStyle() !== 'classic' && !!$('.dbook');
+document.addEventListener('keydown', e => {
+  if (!dyOpen() || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  const tag = (e.target.tagName || '').toLowerCase(); if (['input', 'textarea', 'select'].includes(tag) || $('#dlg').open) return;
+  e.preventDefault(); diaryTurn(e.key === 'ArrowRight' ? 1 : -1);
+});
+/* swipe across the page with a finger */
+let DYSW = null;
+document.addEventListener('touchstart', e => { DYSW = null; const t = e.target; if (e.touches.length !== 1 || !t.closest || !t.closest('.dstage') || t.closest('textarea,input,.moodrow')) return; DYSW = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+document.addEventListener('touchend', e => { if (!DYSW || !dyOpen()) return; const c = e.changedTouches[0], dx = c.clientX - DYSW[0], dy = c.clientY - DYSW[1]; DYSW = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) diaryTurn(dx < 0 ? 1 : -1); }, { passive: true });
+
 function viewDiary() {
   const tab = UI.dtab || 'entries', d = diaryDate(), tabs = `<div class="seg" role="tablist" aria-label="Diary view">${[['entries', 'Entries'], ['titles', 'Titles']].map(([k, n]) => `<button type="button" role="tab" data-la="dtab" data-v="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}</div>`;
   const head = `<div class="pagehead"><div><h1>Diary</h1><p>Pick a day to read or write it. Titles are listed in the other tab.</p></div><div class="tools">${tabs}${lockCfg() ? `<button class="btn" type="button" data-la="locknow">${ico('lock', 'sm')}Lock</button>` : ''}</div></div>`;
   const titlesAll = [...new Map(Object.values(S.journal).filter(e => e.title).map(e => [e.title.toLowerCase(), e.title])).values()];
   if (tab === 'titles') return head + viewTitles();
+  const styled = diaryStyle() !== 'classic';
   const [y, m, dd] = d.split('-').map(Number), dim = new Date(y, m, 0).getDate();
-  return head + `<div class="diarygrid"><div class="card dcal"><div class="dctl"><button class="iconbtn" type="button" data-la="dmon" data-v="-1" aria-label="Previous month">${ico('left')}</button>
+  return head + diaryPicker() + `<div class="diarygrid"><div class="card dcal"><div class="dctl"><button class="iconbtn" type="button" data-la="dmon" data-v="-1" aria-label="Previous month">${ico('left')}</button>
    <div class="dsel"><select id="d-day" aria-label="Day">${Array.from({ length: dim }, (_, i) => `<option value="${i + 1}" ${i + 1 === dd ? 'selected' : ''}>${i + 1}</option>`).join('')}</select><select id="d-mon" aria-label="Month">${MONTHS.map((n, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${n}</option>`).join('')}</select><select id="d-year" aria-label="Year">${yearsRange().map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
    <button class="iconbtn" type="button" data-la="dmon" data-v="1" aria-label="Next month">${ico('right')}</button></div>
    ${miniCal(d)}<div class="tools" style="justify-content:space-between;margin-top:10px"><span class="muted" style="font-size:12.5px"><i class="dotkey"></i>Has an entry</span><button class="btn sm" type="button" data-la="dtoday">Today</button></div></div>
-   <div>${diaryReader(d)}</div></div><datalist id="d-tl">${titlesAll.slice(0, 150).map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>`;
+   <div class="dyside">${styled ? diaryBook(d) : diaryReader(d)}</div></div><datalist id="d-tl">${titlesAll.slice(0, 150).map(t => `<option value="${esc(t)}"></option>`).join('')}</datalist>`;
 }
 function titleGroups() {
   const m = new Map(); let untitled = 0;
