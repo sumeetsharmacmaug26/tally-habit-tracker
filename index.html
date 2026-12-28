@@ -1214,12 +1214,23 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
 #bkrange[hidden]{display:none}#bkexp{max-width:100%}#bkexp .f2>*{min-width:0}#bkexp select,#bkexp input:not([type=checkbox]){max-width:100%;min-width:0}
 .bkprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0}.bkprev figure{margin:0;text-align:center;font-size:12px}.bkprev img{width:150px;border-radius:8px;box-shadow:0 8px 22px -8px rgba(0,0,0,.6);display:block}
 @media print{#vtag,#festbar,#festfx{display:none}}
+
+/* rest day: clearly marked instead of faded away */
+.hrow{overflow:visible}.hrow::before{border-radius:14px 0 0 14px}.hrow:has(.pop){z-index:30}
+.hrow.skip{opacity:1;border:2px dashed var(--accent);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 16%,var(--surface)) 0 10px,var(--surface) 10px 20px)}
+.hrow.skip .chk{border-style:dashed}
+.hrow.skip .hname .chip{background:var(--accent);color:var(--accent-ink,#fff);font-weight:700;border-color:var(--accent);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.hrow.skip .hname .chip::before{content:"😴 "}
+/* important date pin and news chooser */
+.evpin{position:absolute;right:2px;bottom:1px;font-size:12px;pointer-events:none}.pcross{color:var(--accent);opacity:.95}
+.nwpick{margin:0 0 12px}.nwpick summary{cursor:pointer;font-weight:600}.nwchoose{display:flex;flex-wrap:wrap;gap:8px 16px}.nwchoose label{display:flex;gap:6px;align-items:center;cursor:pointer}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 36;
-const BLOOM_UPDATED = '2026-12-28';
+const BLOOM_VERSION = 37;
+const BLOOM_UPDATED = '2026-12-29';
 const BLOOM_CHANGES = [
+  [37, 'Choose your news topics, 15 new tunes, email reminders, clearer rest days, a new mark for important dates, and a Stop button for festival effects.'],
   [36, 'Reminder and habit end dates, diary to PDF with covers, festival celebrations, About page and version number.'],
   [35, 'See-through link buttons, domino notes, online colouring drawings, video titles.'],
   [34, 'Links, Dominos, Bucket list, sleep history, Bloom buddy and the Wizarding diary.'],
@@ -5937,7 +5948,7 @@ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === '
 </script>
 <script>
 'use strict';
-/* ============ Bloom: important dates (countdowns with a pencil cross), reminders, start-up tune ============ */
+/* ============ Bloom: important dates (countdowns with a pin), reminders, start-up tune ============ */
 
 /* ---------- sound ---------- */
 let AC = null;
@@ -5956,7 +5967,22 @@ const TUNES = {
   beep: { name: 'Digital beeps', n: [[1250, 0.1], [0, 0.08], [1250, 0.1], [0, 0.08], [1250, 0.1], [0, 0.08], [1250, 0.18]], v: 0.07, w: 'square' },
   rise: { name: 'Rising notes', n: [[440, 0.18], [554.4, 0.18], [659.25, 0.18], [880, 0.18], [1108.7, 0.5]], v: 0.13, w: 'triangle' },
   urgent: { name: 'Urgent alarm', n: [[988, 0.2], [740, 0.2], [988, 0.2], [740, 0.2], [988, 0.2], [740, 0.35]], v: 0.07, w: 'sawtooth' },
-  birthday: { name: 'Birthday song', n: [[392, 0.28], [392, 0.18], [440, 0.45], [392, 0.45], [523.25, 0.45], [493.88, 0.85], [392, 0.28], [392, 0.18], [440, 0.45], [392, 0.45], [587.33, 0.45], [523.25, 0.95]], v: 0.14, w: 'triangle' }
+  birthday: { name: 'Birthday song', n: [[392, 0.28], [392, 0.18], [440, 0.45], [392, 0.45], [523.25, 0.45], [493.88, 0.85], [392, 0.28], [392, 0.18], [440, 0.45], [392, 0.45], [587.33, 0.45], [523.25, 0.95]], v: 0.14, w: 'triangle' },
+  twinkle: { name: 'Twinkle star', n: [[523.25,0.3],[523.25,0.3],[783.99,0.3],[783.99,0.3],[880,0.3],[880,0.3],[783.99,0.6],[698.46,0.3],[698.46,0.3],[659.25,0.3],[659.25,0.3],[587.33,0.3],[587.33,0.3],[523.25,0.7]], v: 0.13, w: 'sine' },
+  joy: { name: 'Ode to joy', n: [[659.25,0.3],[659.25,0.3],[698.46,0.3],[783.99,0.3],[783.99,0.3],[698.46,0.3],[659.25,0.3],[587.33,0.3],[523.25,0.3],[523.25,0.3],[587.33,0.3],[659.25,0.3],[659.25,0.45],[587.33,0.15],[587.33,0.6]], v: 0.13, w: 'triangle' },
+  elise: { name: 'Fur Elise', n: [[659.25,0.22],[622.25,0.22],[659.25,0.22],[622.25,0.22],[659.25,0.22],[493.88,0.22],[587.33,0.22],[523.25,0.22],[440,0.55],[0,0.1],[261.63,0.2],[329.63,0.2],[440,0.2],[493.88,0.55]], v: 0.13, w: 'triangle' },
+  jingle: { name: 'Jingle bells', n: [[659.25,0.25],[659.25,0.25],[659.25,0.5],[659.25,0.25],[659.25,0.25],[659.25,0.5],[659.25,0.25],[783.99,0.25],[523.25,0.35],[587.33,0.15],[659.25,0.8]], v: 0.13, w: 'triangle' },
+  lullaby: { name: 'Brahms lullaby', n: [[659.25,0.25],[659.25,0.25],[783.99,0.75],[659.25,0.25],[659.25,0.25],[783.99,0.75],[659.25,0.25],[783.99,0.25],[1046.5,0.5],[987.77,0.45],[880,0.25],[880,0.25],[783.99,0.7]], v: 0.12, w: 'sine' },
+  marimba: { name: 'Marimba hop', n: [[523.25,0.14],[659.25,0.14],[783.99,0.14],[659.25,0.14],[880,0.14],[783.99,0.28],[0,0.12],[523.25,0.14],[659.25,0.14],[783.99,0.14],[1046.5,0.4]], v: 0.18, w: 'sine' },
+  harp: { name: 'Harp glide', n: [[261.63,0.12],[329.63,0.12],[392,0.12],[523.25,0.12],[659.25,0.12],[783.99,0.12],[1046.5,0.12],[1318.51,0.12],[1567.98,0.7]], v: 0.11, w: 'sine' },
+  windchime: { name: 'Wind chime', n: [[1318.51,0.3],[1046.5,0.22],[783.99,0.35],[1174.66,0.25],[880,0.3],[1318.51,0.2],[783.99,0.8]], v: 0.09, w: 'sine' },
+  temple: { name: 'Temple bells', n: [[523.25,0.9],[0,0.15],[523.25,0.9],[0,0.15],[392,1.3]], v: 0.17, w: 'sine' },
+  zen: { name: 'Zen bowl', n: [[440,1.4],[659.25,1.1],[440,1.8]], v: 0.12, w: 'sine' },
+  sunrise: { name: 'Sunrise', n: [[392,0.3],[523.25,0.3],[587.33,0.3],[659.25,0.45],[587.33,0.2],[659.25,0.3],[783.99,0.45],[880,0.3],[783.99,0.9]], v: 0.13, w: 'triangle' },
+  fanfare: { name: 'Victory fanfare', n: [[392,0.18],[523.25,0.18],[659.25,0.18],[783.99,0.45],[659.25,0.18],[783.99,0.8]], v: 0.11, w: 'triangle' },
+  drops: { name: 'Raindrops', n: [[1567.98,0.1],[0,0.14],[1318.51,0.1],[0,0.14],[1046.5,0.1],[0,0.14],[1318.51,0.1],[0,0.14],[880,0.1],[0,0.14],[1046.5,0.35]], v: 0.12, w: 'sine' },
+  arcade: { name: 'Arcade coin', n: [[987.77,0.12],[1318.51,0.45],[0,0.15],[987.77,0.12],[1318.51,0.5]], v: 0.06, w: 'square' },
+  calmwalk: { name: 'Gentle steps', n: [[329.63,0.35],[392,0.35],[440,0.35],[523.25,0.5],[440,0.35],[392,0.35],[329.63,0.35],[293.66,0.3],[329.63,0.8]], v: 0.14, w: 'sine' }
 };
 const tuneLen = id => CUST[id] ? Math.min((CUST[id].dur || 4), 12) * 1000 : TUNES[id] ? TUNES[id].n.reduce((s, x) => s + x[1] * 800, 300) : 1500;
 let CUST = {}, CA = null;
@@ -6024,23 +6050,22 @@ function leftTxt(date) {
   const n = daysBetween(todayStr(), date);
   return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 ? `${n} days left` : n === -1 ? 'Yesterday' : `${-n} days ago`;
 }
-/* a hand-drawn pencil cross over the calendar square */
+/* a hand-drawn circle round the day, with a pin: something is happening */
 function evMark(d) {
   if (!evOn(d).length) return '';
-  const j = (parseInt(d.slice(8), 10) * 7) % 5 - 2;
-  return `<svg class="pcross" viewBox="0 0 40 40" aria-hidden="true"><path d="M${8 + j} ${7 - j / 2} C16 15 24 25 ${33 - j} ${34 + j / 2}"/><path d="M${33 - j / 2} ${6 + j} C25 14 16 26 ${7 + j} ${33 - j}"/><path class="s" d="M${9} ${20 + j} C16 ${18 + j} 24 ${22 - j} 31 ${20}" /></svg>`;
+  return `<svg class="pcross" viewBox="0 0 40 40" aria-hidden="true"><path d="M22 3 C34 4 39 12 37 22 C35 33 27 38 18 37 C8 36 2 29 3 19 C4 9 12 3 26 5"/></svg><span class="evpin" aria-hidden="true">📌</span>`;
 }
 function countdownCard(d) {
   const t = todayStr(), on = evOn(d), up = evList().filter(e => e.date >= t && e.cd !== false).slice(0, 4);
   if (!on.length && !up.length) return '';
-  const sig = on.length ? `<div class="evsig card"><b>${esc(fmtShort(d))} is marked</b>${on.map(e => `<div class="evrow"><span class="evx">✕</span><div><b>${esc(e.title)}</b>${e.note ? `<div class="muted">${esc(e.note)}</div>` : ''}</div>${e.cd === false ? '' : `<span class="evleft">${leftTxt(e.date)}</span>`}</div>`).join('')}</div>` : '';
+  const sig = on.length ? `<div class="evsig card"><b>${esc(fmtShort(d))} is marked</b>${on.map(e => `<div class="evrow"><span class="evx">📌</span><div><b>${esc(e.title)}</b>${e.note ? `<div class="muted">${esc(e.note)}</div>` : ''}</div>${e.cd === false ? '' : `<span class="evleft">${leftTxt(e.date)}</span>`}</div>`).join('')}</div>` : '';
   const cd = up.length ? `<div class="card evcard"><div class="tdhead"><h3>Countdown</h3><button class="btn sm" type="button" data-act="nav" data-v="calendar">Manage dates</button></div><div class="evgrid">${up.map(e => { const n = daysBetween(t, e.date); return `<button type="button" class="evtile${n === 0 ? ' now' : ''}" data-act="seldate" data-d="${e.date}"><span class="evnum">${n === 0 ? '✓' : n}</span><span class="evlbl"><b>${esc(e.title)}</b><small>${n === 0 ? 'Today' : n === 1 ? 'day left · tomorrow' : 'days left'} · ${esc(fmtShort(e.date))}</small></span></button>`; }).join('')}</div></div>` : '';
   return `<div style="margin:14px 0">${sig}${cd}</div>`;
 }
 function eventsCard() {
   const t = todayStr(), list = evList(), up = list.filter(e => e.date >= t), past = list.filter(e => e.date < t).reverse();
-  const row = e => `<li class="evli"><span class="evx">✕</span><div class="evtxt"><b>${esc(e.title)}</b><small class="muted">${esc(fmtFull(e.date))}${e.time ? ' · ⏰ ' + esc(e.time) : ''}${e.note ? ' · ' + esc(e.note) : ''}</small>${e.gcal ? '' : `<div class="evctl"><label title="Ring a tune at this time on the day">⏰ <input type="time" data-pl="evtime" data-id="${e.id}" value="${esc(e.time || '')}" aria-label="Alarm time for ${esc(e.title)}"></label><select data-pl="evtune" data-id="${e.id}" aria-label="Tune for ${esc(e.title)}">${tuneOpts(e.tune || 'chime')}</select><label class="evcdl"><input type="checkbox" data-pl="evcd" data-id="${e.id}" ${e.cd === false ? '' : 'checked'}> countdown</label></div>`}</div>${e.cd === false ? '' : `<span class="evleft">${leftTxt(e.date)}</span>`}${e.gcal ? '<span class="chip" title="From your Google Calendar">Calendar</span>' : `<button type="button" class="iconbtn" data-pl="evdel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ico('close', 'sm')}</button>`}</li>`;
-  return `<div class="card" id="evcard"><div class="pagehead" style="margin-bottom:10px"><div><h3>Important dates</h3><p class="sub" style="margin:0">Something coming up, like an exam? Mark it. It gets a pencil cross on the calendar and a countdown on Today.</p></div></div>
+  const row = e => `<li class="evli"><span class="evx">📌</span><div class="evtxt"><b>${esc(e.title)}</b><small class="muted">${esc(fmtFull(e.date))}${e.time ? ' · ⏰ ' + esc(e.time) : ''}${e.note ? ' · ' + esc(e.note) : ''}</small>${e.gcal ? '' : `<div class="evctl"><label title="Ring a tune at this time on the day">⏰ <input type="time" data-pl="evtime" data-id="${e.id}" value="${esc(e.time || '')}" aria-label="Alarm time for ${esc(e.title)}"></label><select data-pl="evtune" data-id="${e.id}" aria-label="Tune for ${esc(e.title)}">${tuneOpts(e.tune || 'chime')}</select><label class="evcdl"><input type="checkbox" data-pl="evcd" data-id="${e.id}" ${e.cd === false ? '' : 'checked'}> countdown</label></div>`}</div>${e.cd === false ? '' : `<span class="evleft">${leftTxt(e.date)}</span>`}${e.gcal ? '<span class="chip" title="From your Google Calendar">Calendar</span>' : `<button type="button" class="iconbtn" data-pl="evdel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ico('close', 'sm')}</button>`}</li>`;
+  return `<div class="card" id="evcard"><div class="pagehead" style="margin-bottom:10px"><div><h3>Important dates</h3><p class="sub" style="margin:0">Something coming up, like an exam? Mark it. It gets circled and pinned on the calendar and a countdown on Today.</p></div></div>
   <form class="evform" data-pl="evadd" autocomplete="off"><input name="title" maxlength="80" placeholder="What is it? e.g. CCEE exam" aria-label="Title" required><input type="date" name="date" value="${UI.sel > t ? UI.sel : t}" aria-label="Date" required><input name="note" maxlength="120" placeholder="Why it matters (optional)" aria-label="Note"><label class="f evtl">Alarm at (optional)<input type="time" name="time"></label><label class="f evtl">Tune<select name="tune">${tuneOpts('chime')}</select></label><label class="evcdl"><input type="checkbox" name="cd" checked> Show countdown</label><button class="btn primary" type="submit">Mark date</button></form>
   <p class="muted" style="margin:6px 0 0;font-size:12.5px">Set a time and Bloom rings the tune you pick at that time on the day, while Bloom is open. Untick countdown to keep it off the Today countdown.</p>
   ${up.length ? `<ul class="evul">${up.map(row).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No upcoming dates yet.</p>'}
@@ -6118,6 +6143,7 @@ function remindCard() {
   <h4 style="margin:16px 0 6px">Habit reminders</h4>
   <p class="sub" style="margin:0 0 6px">Set these inside each habit (Edit habit, Remind me). They ring with the same repeating tune and offer Mark done, Snooze, Stop sound and Stop for today.</p>
   ${S.habits.filter(h => !h.sample).length ? `<ul class="evul">${S.habits.filter(h => !h.sample).sort((a, b) => a.order - b.order).map(h => `<li class="evli">${h.rem ? `<label class="switch" title="On or off"><input type="checkbox" data-pl="hremtog" data-id="${h.id}" ${h.rem.on ? 'checked' : ''}></label>` : '<span style="width:38px"></span>'}<div class="evtxt"><b>${esc(h.icon + ' ' + h.name)}</b><small class="muted">${h.rem ? remText(h.rem) : 'No reminder'}</small></div><button type="button" class="btn sm" data-pl="habedit" data-id="${h.id}">${h.rem ? 'Edit' : 'Add reminder'}</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Add a habit first, then give it a reminder.</p>'}
+  ${mailRow()}
   <h4 style="margin:16px 0 6px">Daily reminders</h4>
   <form class="evform" data-pl="remadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Take a walk" aria-label="What to remind" required><input type="time" name="time" value="18:00" aria-label="Time" required><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min</span><span class="muted" style="align-self:center">until</span><input type="time" name="until" value="22:00" aria-label="Repeat until"><label class="f evtl">Starts (optional)<input type="date" name="from"></label><label class="f evtl">Ends (optional)<input type="date" name="to"></label><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button>
    <div class="dchips" role="group" aria-label="Days">${DAYS7.map((n, i) => `<label><input type="checkbox" name="d${i}" checked><span>${n[0]}<small>${n.slice(1)}</small></span></label>`).join('')}</div><button class="btn primary" type="submit">Add</button></form>
@@ -6324,8 +6350,20 @@ const calLocal = (key, hhmm, plusMin) => { const [y, mo, d] = key.split('-').map
 function calTimed(id, summary, desc, hhmm, rrule, from, to) {
   const tz = calTZ(), t = from > todayStr() ? from : todayStr();
   if (rrule && to) rrule += ';UNTIL=' + to.replace(/-/g, '') + 'T235959Z';
-  return { id, summary, description: desc || '', start: { dateTime: calLocal(t, hhmm, 0), timeZone: tz }, end: { dateTime: calLocal(t, hhmm, 10), timeZone: tz }, recurrence: rrule ? ['RRULE:' + rrule] : undefined, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] } };
+  return { id, summary, description: desc || '', start: { dateTime: calLocal(t, hhmm, 0), timeZone: tz }, end: { dateTime: calLocal(t, hhmm, 10), timeZone: tz }, recurrence: rrule ? ['RRULE:' + rrule] : undefined, reminders: { useDefault: false, overrides: calWays(0) } };
 }
+/* Google sends the mail itself, so it arrives even when Bloom is closed */
+const calWays = (...mins) => mins.flatMap(minutes => (S.settings.calMail ? ['popup', 'email'] : ['popup']).map(method => ({ method, minutes })));
+function mailRow() {
+  const on = !!S.settings.calMail, linked = calCfg().on;
+  return `<label class="srow" style="cursor:pointer;margin-top:10px"><div><b>Email me my reminders</b><small>${on ? (linked ? 'On. Google Calendar mails your Gmail at each reminder time, and a week and a day before important dates.' : 'Switched on. Connect Google Calendar to start the emails.') : 'Off. When on, reminders also arrive in the Gmail you connect to Google Calendar, even with Bloom closed.'}</small></div><input type="checkbox" data-mail="1" ${on ? 'checked' : ''}></label>${on && !linked ? '<button class="btn sm" type="button" data-mail="go">Connect Google Calendar</button>' : ''}`;
+}
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.dataset || t.dataset.mail !== '1') return;
+  S.settings.calMail = t.checked; touchS(); commit({ noAch: true }); render();
+  if (calCfg().on) calSync({}); else if (t.checked) toast('To get the emails, connect Google Calendar.', 'Connect', () => prefsOpen('cal'));
+});
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-mail="go"]')) prefsOpen('cal'); });
 const CAL_SUN = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];   // habit days count from Sunday, reminder days from Monday
 const calDaysRule = (days, sunFirst) => (!days || !days.length || days.length >= 7) ? 'FREQ=DAILY' : 'FREQ=WEEKLY;BYDAY=' + [...days].map(i => (sunFirst ? CAL_SUN : CAL_RR)[i]).join(',');
 function calDesired() {
@@ -6335,7 +6373,7 @@ function calDesired() {
     const r = h.rem, every = r.mode === 'every', hm = every ? r.from : r.time, days = h.sched && h.sched.mode === 'days' ? h.sched.days : null;
     out.push(calTimed(calId('h', h.id), (h.icon || '') + ' ' + h.name, every ? `Bloom repeats this every ${r.every} min, ${r.from} to ${r.until}.` : 'Habit reminder from Bloom.', hm, calDaysRule(days, true), h.start, h.endOn));
   });
-  (S.settings.events || []).forEach(ev => { if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) return; out.push({ id: calId('e', ev.id), summary: '✕ ' + ev.title, description: ev.note || 'Important date from Bloom.', start: { date: ev.date }, end: { date: addDays(ev.date, 1) }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 900 }, { method: 'popup', minutes: 9540 }] } }); });
+  (S.settings.events || []).forEach(ev => { if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) return; out.push({ id: calId('e', ev.id), summary: '📌 ' + ev.title, description: ev.note || 'Important date from Bloom.', start: { date: ev.date }, end: { date: addDays(ev.date, 1) }, reminders: { useDefault: false, overrides: calWays(900, 9540) } }); });
   return out;
 }
 function calToken(prompt) {
@@ -6372,7 +6410,8 @@ const calSig = x => {
   const s = x.start || {}; let when = s.date || '';
   if (s.dateTime) { const t = new Date(s.dateTime); when = pad(t.getHours()) + ':' + pad(t.getMinutes()); }
   const note = s.date ? String(x.description || '').replace('Important date from Bloom.', '') : '';
-  return [x.summary || '', when, (x.recurrence || []).join(','), note].join('|');
+  const mail = ((x.reminders || {}).overrides || []).some(m => m.method === 'email');
+  return [x.summary || '', when, (x.recurrence || []).join(','), note].join('|') + (mail ? '|mail' : '');
 };
 const calSnapGet = () => { try { return JSON.parse(localStorage.getItem('tally.calsnap') || '{}'); } catch (e) { return {}; } };
 const calSnapSet = s => { try { localStorage.setItem('tally.calsnap', JSON.stringify(s)); } catch (e) { /* ignore */ } };
@@ -6387,7 +6426,7 @@ function calApplyChange(id, it) {
   const [p, orig] = calOrig(id), hm = calHM(it);
   if (p === 'r') { const r = (S.settings.rem || []).find(x => x.id === orig); if (!r) return false; r.title = String(it.summary || r.title).replace(/^⏰\s*/, '').slice(0, 80) || r.title; if (hm) r.time = hm; r.days = calDaysFrom(it); touchS(); return true; }
   if (p === 'h') { const h = S.habits.find(x => x.id === orig); if (!h || !h.rem) return false; if (hm) { if (h.rem.mode === 'every') h.rem.from = hm; else h.rem.time = hm; } touchH(h); return true; }
-  if (p === 'e') { const e = (S.settings.events || []).find(x => x.id === orig); if (!e) return false; e.title = String(it.summary || e.title).replace(/^✕\s*/, '').slice(0, 80) || e.title; if ((it.start || {}).date) e.date = it.start.date; e.note = String(it.description || '').replace('Important date from Bloom.', '').slice(0, 120); touchS(); return true; }
+  if (p === 'e') { const e = (S.settings.events || []).find(x => x.id === orig); if (!e) return false; e.title = String(it.summary || e.title).replace(/^(?:✕|📌)\s*/u, '').slice(0, 80) || e.title; if ((it.start || {}).date) e.date = it.start.date; e.note = String(it.description || '').replace('Important date from Bloom.', '').slice(0, 120); touchS(); return true; }
   return false;
 }
 /* deleted in Calendar: turn the reminder off (dates are removed), so it is not recreated */
@@ -6465,6 +6504,7 @@ function calCard() {
   return `<div class="card" id="calcard" style="margin-top:22px"><h3>Google Calendar</h3>
   <p class="sub" style="margin:2px 0 10px">Your reminders become calendar events, so your phone alerts you even when Bloom is closed. Changing a reminder here updates the event, and deleting it removes the event.</p>
   <div class="srow"><div><b>Status</b><small>${esc(st)}</small></div><span class="chip">${c.on ? 'On' : 'Off'}</span></div>
+  ${mailRow()}
   <div class="tools" style="margin-top:12px">${cid ? (c.on ? `<button class="btn primary" type="button" data-gc="sync" ${CAL.busy ? 'disabled' : ''}>Sync now</button><button class="btn" type="button" data-gc="off" ${CAL.busy ? 'disabled' : ''}>Turn off and remove events</button>` : `<button class="btn primary" type="button" data-gc="sync" ${CAL.busy ? 'disabled' : ''}>Connect Google Calendar</button>`) : '<small class="muted">First add your Google Client ID in the Google Drive card above.</small>'}</div>
   ${c.on ? `<label class="srow" style="cursor:pointer;margin-top:10px"><div><b>Bring in my calendar events</b><small>All-day events from your main calendar (exams, trips) appear in Bloom's calendar and countdown. ${calIn().length ? calIn().length + ' brought in.' : ''}</small></div><input type="checkbox" data-gc="imp" ${c.imp ? 'checked' : ''}></label>${c.imp ? `<label class="srow" style="cursor:pointer"><div><b>Also timed events</b><small>Meetings and appointments too. They show as dates.</small></div><input type="checkbox" data-gc="impt" ${c.impT ? 'checked' : ''}></label>` : ''}` : ''}
   <ul class="muted" style="margin:12px 0 0;padding-left:20px;font-size:13.5px;display:grid;gap:4px"><li>Daily reminders and habit reminders: a repeating event at that time, on the same days.</li><li>Important dates (exams and so on): an all-day event with an alert a week before and the day before.</li><li>Reminders that repeat every few minutes (like water): the calendar gets the first alert only. A calendar cannot repeat every 30 minutes, so Bloom does the repeats while it is open.</li><li>Changes you make to those events in Google Calendar (time, title, days, or deleting them) come back into Bloom when you sync. If you change the same thing in both places, the later edit wins. A deleted reminder is turned off in Bloom.</li><li>Phone alerts use your phone's own sound, and they have no Mark done button. Bloom's tunes and Mark done work inside Bloom.</li><li>Google sign-in lasts about an hour. After that, press Sync now to refresh.</li></ul>
@@ -6497,7 +6537,7 @@ const SEC_MAP = [
   [/install/i, '⬇', 'Install'], [/shortcut/i, '⌨', 'Keys'], [/scoring/i, 'ℹ', 'Scoring'],
   [/count|significance|coming up/i, '⏳', 'Count'], [/eat|food|meal|roti|most eaten/i, '🍽', 'Food'], [/calories|calorie/i, '🔥', 'Calories'],
   [/health|condition|severity/i, '❤', 'Health'], [/photo|gallery|time-?lapse/i, '📷', 'Photo'], [/how was|mood|journal|diary|entry|entries/i, '✍', 'Day'],
-  [/to-?do/i, '☑', 'To-do'], [/sleep/i, '🌙', 'Sleep'], [/important|dates|upcoming/i, '✕', 'Dates'], [/year|heat|glance/i, '▦', 'Year'],
+  [/to-?do/i, '☑', 'To-do'], [/sleep/i, '🌙', 'Sleep'], [/important|dates|upcoming/i, '📌', 'Dates'], [/year|heat|glance/i, '▦', 'Year'],
   [/january|february|march|april|may|june|july|august|september|october|november|december/i, '📅', 'Month'],
   [/streak|insight|trend|week|completion|stands out/i, '📈', 'Trends'], [/weight|steps|measure|metric|log for today/i, '📏', 'Measure'], [/badge|award|level/i, '🏅', 'Badges']
 ];
@@ -6582,7 +6622,7 @@ const TOUR = [
   { v: 'today', s: '#secrail', t: 'Jump anywhere fast', x: 'This slim strip lists the parts of the page you are on. Tap a symbol to jump straight to Sleep, Food, To-do and so on, with no long scrolling.' },
   { v: 'food', t: 'Food', x: 'Log what you eat. Bloom knows common Indian dishes and works out calories for you.' },
   { v: 'health', t: 'Health', x: 'Track conditions you want to watch, with a daily severity and graphs over time.' },
-  { v: 'calendar', t: 'Calendar and important dates', x: 'See your whole month and year. Mark an exam or trip and it gets a pencil cross here and a countdown on Today.' },
+  { v: 'calendar', t: 'Calendar and important dates', x: 'See your whole month and year. Mark an exam or trip and it gets circled and pinned here and a countdown on Today.' },
   { v: 'journal', t: 'Journal and diary', x: 'Write how the day went. The journal and diary can be locked with a PIN.' },
   { v: 'todos', t: 'To-do', x: 'Quick tasks for today, with a history of what you finished earlier.' },
   { v: 'notes', t: 'Notes', x: 'Keep notes on any topic in folders. The editor has checklists, fonts, colours and more.' },
@@ -8097,7 +8137,9 @@ const NW_TOPICS = [
   ['business', 'Business', [['News18', NW_N18 + 'business.xml'], ['CNBC-TV18', NW_CN + 'business.xml']]],
   ['tech', 'Technology', [['News18', NW_N18 + 'tech.xml'], ['Firstpost', NW_FP + 'tech.xml']]],
   ['sports', 'Sports', [['News18', NW_N18 + 'sports.xml'], ['Firstpost', NW_FP + 'sports.xml']]],
-  ['jobs', 'Education and jobs', [['News18', NW_N18 + 'education-career.xml']]]
+  ['jobs', 'Education and jobs', [['News18', NW_N18 + 'education-career.xml']]],
+  ['movies', 'Movies', [['News18', NW_N18 + 'movies.xml']]],
+  ['health', 'Health', [['News18', NW_N18 + 'health.xml']]]
 ];
 /* true at the end = the site also has stories for subscribers only */
 const NW_PAPERS = [
@@ -8107,10 +8149,27 @@ const NW_PAPERS = [
   ['World', [['BBC News', 'https://www.bbc.com/news'], ['Al Jazeera', 'https://www.aljazeera.com/'], ['The Guardian', 'https://www.theguardian.com/international'], ['AP News', 'https://apnews.com/'], ['DW', 'https://www.dw.com/en/'], ['NPR', 'https://www.npr.org/']]]
 ];
 const NWK = 'bloom.news', NW_AGE = 30 * 60000;
-const NW = { feeds: {}, busy: {}, err: {}, topic: 'top', focus: '', show: true };
-try { const c = JSON.parse(localStorage.getItem(NWK) || '{}'); if (c.feeds) NW.feeds = c.feeds; NW.show = c.show !== false; } catch (e) { /* start empty */ }
-const nwSave = () => { try { localStorage.setItem(NWK, JSON.stringify({ feeds: NW.feeds, show: NW.show })); } catch (e) { /* storage full: the news still shows until you leave */ } };
-const nwSrc = k => (NW_TOPICS.find(t => t[0] === k) || NW_TOPICS[0])[2];
+const NW = { feeds: {}, busy: {}, err: {}, topic: 'top', focus: '', show: true, hide: [] };
+try { const c = JSON.parse(localStorage.getItem(NWK) || '{}'); if (c.feeds) NW.feeds = c.feeds; NW.show = c.show !== false; if (Array.isArray(c.hide)) NW.hide = c.hide; } catch (e) { /* start empty */ }
+const nwSave = () => { try { localStorage.setItem(NWK, JSON.stringify({ feeds: NW.feeds, show: NW.show, hide: NW.hide })); } catch (e) { /* storage full: the news still shows until you leave */ } };
+const nwOn = k => !NW.hide.includes(k);
+/* "Top stories" follows your choice: once a topic is switched off, it is a mix of the ones left on */
+const nwSrc = k => {
+  if (k === 'top' && NW_TOPICS.some(t => t[0] !== 'top' && !nwOn(t[0]))) {
+    const mine = NW_TOPICS.filter(t => t[0] !== 'top' && nwOn(t[0]));
+    return [...new Map(mine.flatMap(t => t[2]).map(x => [x[1], x])).values()];
+  }
+  return (NW_TOPICS.find(t => t[0] === k) || NW_TOPICS[0])[2];
+};
+function nwChooser() {
+  const all = [...NW_TOPICS.filter(t => t[0] !== 'top').map(t => [t[0], t[1]]), ['papers', 'Free newspapers']];
+  return `<details class="nwpick" ${UI.nwPick ? 'open' : ''}><summary>Choose my news topics (${all.filter(x => nwOn(x[0])).length} of ${all.length} on)</summary><p class="muted">Only ticked topics are shown, here and on Today.</p><div class="nwchoose">${all.map(([k, n]) => `<label><input type="checkbox" data-nwt="${k}" ${nwOn(k) ? 'checked' : ''}>${n}</label>`).join('')}</div></details>`;
+}
+document.addEventListener('change', e => {
+  const t = e.target, k = t.dataset && t.dataset.nwt; if (!k) return;
+  if (!t.checked && !NW_TOPICS.some(x => x[0] !== 'top' && x[0] !== k && nwOn(x[0])) && k !== 'papers') { t.checked = true; toast('Keep at least one news topic on.'); return; }
+  NW.hide = t.checked ? NW.hide.filter(x => x !== k) : [...NW.hide, k]; if (!nwOn(NW.topic)) NW.topic = 'top'; NW.err = {}; UI.nwPick = true; nwSave(); render();
+});
 const nwHttps = u => { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
 function nwParse(xml, src) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml'); if (doc.getElementsByTagName('parsererror').length) throw new Error('feed');
@@ -8134,6 +8193,7 @@ async function nwLoad(k, force) {
   nwSave(); nwPaint();
 }
 function nwList(k) {
+  if (k !== 'top' && !nwOn(k)) return [];
   const lists = nwSrc(k).map(([, u]) => ((NW.feeds[u] || {}).items || [])), seen = new Set(), out = [];
   const add = x => { const key = x.t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 60); if (seen.has(key) || seen.has(x.l)) return; seen.add(key); seen.add(x.l); out.push(x); };
   if (k === 'top') for (let i = 0; i < 18; i++) lists.forEach(l => l[i] && add(l[i]));   // newest from each publisher in turn
@@ -8161,7 +8221,8 @@ function nwPageInner() {
 function viewNews() {
   const papers = NW.topic === 'papers'; if (!papers) setTimeout(() => nwLoad(NW.topic), 0);
   return `<div class="pagehead"><div><h1>News</h1><p>Tap a story to read it on the publisher's site.</p></div><div class="tools">${papers ? '' : '<button class="btn" type="button" data-nw="refresh">Refresh</button>'}</div></div>
-  <div class="nwtabs" role="group" aria-label="News topics">${[...NW_TOPICS.map(t => [t[0], t[1]]), ['papers', '📰 Free newspapers']].map(([k, n]) => `<button type="button" class="btn sm" data-nw="topic" data-v="${k}" aria-pressed="${NW.topic === k}">${n}</button>`).join('')}</div>
+  <div class="nwtabs" role="group" aria-label="News topics">${[...NW_TOPICS.map(t => [t[0], t[1]]), ['papers', '📰 Free newspapers']].filter(([k]) => nwOn(k)).map(([k, n]) => `<button type="button" class="btn sm" data-nw="topic" data-v="${k}" aria-pressed="${NW.topic === k}">${n}</button>`).join('')}</div>
+  ${nwChooser()}
   <div id="nwpage">${nwPageInner()}</div>
   <label class="srow" style="cursor:pointer;margin-top:16px"><div><b>Show top news on Today</b><small>Three headlines on your Today page, on this device.</small></div><input type="checkbox" data-nw="show" ${NW.show ? 'checked' : ''}></label>`;
 }
@@ -9108,7 +9169,7 @@ const FE_LOOK = {
 };
 const feStore = () => { try { return JSON.parse(localStorage.getItem('bloom.fest') || '{}'); } catch (e) { return {}; } };
 const feSet = p => { try { localStorage.setItem('bloom.fest', JSON.stringify(Object.assign(feStore(), p))); } catch (e) { /* ignore */ } };
-let FEPREVIEW = null;
+let FEPREVIEW = null, FEQUIET = false;
 /* the festival to dress the app for right now; the grandest one wins when two share a day */
 function feToday() {
   if (FEPREVIEW) return FEPREVIEW;
@@ -9143,6 +9204,7 @@ function feFrame(now) {
   });
   x.globalAlpha = 1; FFX.raf = requestAnimationFrame(feFrame);
 }
+function feStop() { FFX.kind = ''; FFX.parts = []; FFX.next = 0; if (FFX.raf) cancelAnimationFrame(FFX.raf); FFX.raf = 0; if (FFX.c) FFX.c.remove(); FFX.c = null; }
 function feStart(kind, emo) {
   FFX.kind = kind; FFX.emo = emo;
   if (!kind) return;
@@ -9155,19 +9217,19 @@ const feLeft = () => { const n = new Date(), end = new Date(n.getFullYear() + 1,
 let FEKEY = '';
 function feDress() {
   const f = feStore().off && !FEPREVIEW ? null : feToday(), root = document.documentElement;
-  const key = f ? f.d + f.name + (feStore().calm ? 'c' : '') : '';
-  if (key === FEKEY && (!f || document.getElementById('festbar'))) return;
+  const id = f ? f.d + f.name : '', quiet = f ? (FEPREVIEW ? FEQUIET : !!feStore().calm) : false, key = f ? id + (quiet ? 'c' : '') : '';
+  if (key === FEKEY && !!f === !!document.getElementById('festbar')) return;
   FEKEY = key;
   let bar = document.getElementById('festbar'), st = document.getElementById('festvars');
-  if (!f) { if (bar) bar.remove(); if (st) st.remove(); root.removeAttribute('data-fest'); FFX.kind = ''; FFX.parts = []; return; }
+  if (!f) { if (bar) bar.remove(); if (st) st.remove(); root.removeAttribute('data-fest'); feStop(); return; }
   const [accent, fx, emo, wish] = FE_LOOK[f.theme] || FE_LOOK.light;
   if (!st) { st = document.createElement('style'); st.id = 'festvars'; document.head.appendChild(st); }
   st.textContent = `:root[data-fest][data-fest]{--accent:${accent} !important}`; root.setAttribute('data-fest', f.theme);
   if (!bar) { bar = document.createElement('div'); bar.id = 'festbar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
-  const calm = feStore().calm || FE_STILL();
-  bar.innerHTML = `<span aria-hidden="true">${f.emoji}</span><span class="festtxt"><b>${esc(f.theme === 'countdown' ? 'New Year countdown' : f.name === "New Year's Day" ? 'Happy New Year ' + f.d.slice(0, 4) + '!' : f.theme === 'calm' ? f.name : 'Happy ' + f.name.replace(/ \(.*\)| \/.*| begins$/g, '') + '!')}</b><small>${f.theme === 'countdown' ? `<span class="festcd"></span>` : esc(wish)}</small></span>${fx ? `<button type="button" data-fest="calm">${calm ? 'Play' : 'Pause'}</button>` : ''}<button type="button" data-fest="close" aria-label="Hide the banner">×</button>`;
-  bar.hidden = feStore().hidden === key && !FEPREVIEW;
-  FFX.parts = []; feStart(calm ? '' : fx, emo);
+  const calm = quiet || FE_STILL(), hidden = !FEPREVIEW && feStore().hidden === id;
+  bar.innerHTML = `<span aria-hidden="true">${f.emoji}</span><span class="festtxt"><b>${esc(f.theme === 'countdown' ? 'New Year countdown' : f.name === "New Year's Day" ? 'Happy New Year ' + f.d.slice(0, 4) + '!' : f.theme === 'calm' ? f.name : 'Happy ' + f.name.replace(/ \(.*\)| \/.*| begins$/g, '') + '!')}</b><small>${f.theme === 'countdown' ? `<span class="festcd"></span>` : esc(wish)}</small></span>${fx ? `<button type="button" data-fest="calm">${calm ? 'Play effects' : 'Stop effects'}</button>` : ''}<button type="button" data-fest="close" aria-label="Stop and hide for today" title="Stop and hide for today">×</button>`;
+  bar.hidden = hidden;
+  feStop(); if (!calm && !hidden) feStart(fx, emo);
   feCount();
 }
 function feCount() {
@@ -9176,16 +9238,17 @@ function feCount() {
 let FEYEAR = new Date().getFullYear();
 setInterval(() => {
   const y = new Date().getFullYear(); feDress(); feCount();
-  if (y !== FEYEAR) { FEYEAR = y; if (!feStore().off && !feStore().calm && !FE_STILL()) { feStart('fireworks', []); feBoom(8); [600, 1300, 2200, 3200].forEach(ms => setTimeout(() => feBoom(4), ms)); } toast(`Happy New Year ${y}!`); render(); }
+  if (y !== FEYEAR) { FEYEAR = y; if (!feStore().off && !feStore().calm && !FE_STILL()) { feStart('fireworks', []); feBoom(8); [600, 1300, 2200, 3200].forEach(ms => setTimeout(() => { if (FFX.kind) feBoom(4); }, ms)); } toast(`Happy New Year ${y}!`); render(); }
 }, 1000);
 setTimeout(feDress, 2300);
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-fest]'); if (!b || b === document.documentElement) return;
   const k = b.dataset.fest;
-  if (k === 'calm') { feSet({ calm: !feStore().calm }); FEKEY = ''; feDress(); }
-  else if (k === 'close') { if (FEPREVIEW) { FEPREVIEW = null; FEKEY = ''; feDress(); } else { feSet({ hidden: FEKEY }); b.parentElement.hidden = true; } }
-  else if (k === 'preview') { FEPREVIEW = festivalsOf(Number(b.dataset.d.slice(0, 4))).find(x => x.d === b.dataset.d && x.name === b.dataset.n) || null; FEKEY = ''; feDress(); clearTimeout(FFX.burst); FFX.burst = setTimeout(() => { FEPREVIEW = null; FEKEY = ''; feDress(); }, 12000); }
+  if (k === 'calm') { if (FEPREVIEW) FEQUIET = !FEQUIET; else feSet({ calm: !feStore().calm }); FEKEY = ''; feDress(); }
+  else if (k === 'close') { if (FEPREVIEW) { FEPREVIEW = null; FEKEY = ''; feDress(); } else { const f = feToday(); if (f) feSet({ hidden: f.d + f.name }); feStop(); b.parentElement.hidden = true; } }
+  else if (k === 'preview') { FEQUIET = false; FEPREVIEW = festivalsOf(Number(b.dataset.d.slice(0, 4))).find(x => x.d === b.dataset.d && x.name === b.dataset.n) || null; FEKEY = ''; feDress(); clearTimeout(FFX.burst); FFX.burst = setTimeout(() => { FEPREVIEW = null; FEKEY = ''; feDress(); }, 12000); }
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (FFX.c || FEPREVIEW)) { FEPREVIEW = null; feStop(); FEKEY = 'x'; if (feToday()) feSet({ calm: true }); feDress(); } });
 document.addEventListener('change', e => { if (e.target.id === 'fe-on') { feSet({ off: !e.target.checked, hidden: '' }); FEKEY = 'x'; feDress(); } });
 
 /* ---------- Today and Calendar ---------- */
@@ -9208,8 +9271,7 @@ function feCalCard(month) {
   const cal = viewCalendar; viewCalendar = function () {
     let h = cal.apply(this, arguments);
     h = h.replace(/<button type="button" class="day [^>]*data-act="caldate" data-d="(\d{4}-\d{2}-\d{2})"[^>]*>/g, (m, d) => { const f = festOn(d); return f.length ? m + `<span class="fmark" title="${esc(f.map(x => x.name).join(', '))}">${f[0].emoji}</span>` : m; });
-    const at = h.indexOf('<div class="card" id="evcard">'), card = feCalCard(UI.calMonth);
-    return at < 0 ? h + card : h.slice(0, at) + card + h.slice(at);
+    return h.replace(/<\/div>\s*$/, () => feCalCard(UI.calMonth) + '</div>');
   };
   const today = viewToday; viewToday = function () { const h = today.apply(this, arguments), at = h.indexOf('<div class="pagehead">'), c = feTodayCard(); return at < 0 ? c + h : h.slice(0, at) + c + h.slice(at); };
 }
