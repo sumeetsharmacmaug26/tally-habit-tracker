@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!-- ============================================================================
+     BLOOM: RULE FOR EVERY PERSON OR AI WHO CHANGES THIS FILE
+     1. Raise BLOOM_VERSION by 1 (search for "const BLOOM_VERSION").
+     2. Set BLOOM_UPDATED to today's date (YYYY-MM-DD).
+     3. Add one line at the top of BLOOM_CHANGES saying what changed.
+     An update is not finished until all three are done.
+     ============================================================================ -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1192,7 +1199,33 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
 .dy-wizard div.dytext{animation:inkin 1.6s ease both}
 @keyframes inkin{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
 @media (prefers-reduced-motion:reduce){.dy-wizard div.dytext{animation:none}.domino{transition:none}}
+
+/* version tag and footer */
+#vtag{position:fixed;top:6px;right:8px;z-index:60;font:600 11px 'JetBrains Mono',monospace;padding:2px 8px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+.bfoot{display:flex;justify-content:center;gap:14px;align-items:center;padding:22px 0 8px;font-size:13px;color:var(--ink2)}.bfoot button{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit}
+/* festivals */
+#festfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2000}
+#festbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:2001;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 24px));width:max-content;padding:9px 14px;border-radius:40px;border:2px solid var(--accent);background:var(--surface-solid,var(--surface));color:var(--ink);box-shadow:0 10px 30px -8px rgba(0,0,0,.5);font-size:14px}
+#festbar[hidden]{display:none}#festbar>span:first-child{font-size:24px}.festtxt{display:grid;min-width:0}.festtxt small{color:var(--ink2)}
+#festbar button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px}
+.fmark{position:absolute;top:2px;right:3px;font-size:13px;pointer-events:none}.cal .day{position:relative}
+.festcard{text-align:center;margin-bottom:16px}.festbig{font:700 clamp(22px,5vw,34px) 'JetBrains Mono',monospace;margin:8px 0;color:var(--accent)}
+/* diary export */
+#bkrange[hidden]{display:none}#bkexp{max-width:100%}#bkexp .f2>*{min-width:0}#bkexp select,#bkexp input:not([type=checkbox]){max-width:100%;min-width:0}
+.bkprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0}.bkprev figure{margin:0;text-align:center;font-size:12px}.bkprev img{width:150px;border-radius:8px;box-shadow:0 8px 22px -8px rgba(0,0,0,.6);display:block}
+@media print{#vtag,#festbar,#festfx{display:none}}
 </style>
+<script>
+/* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
+const BLOOM_VERSION = 36;
+const BLOOM_UPDATED = '2026-12-28';
+const BLOOM_CHANGES = [
+  [36, 'Reminder and habit end dates, diary to PDF with covers, festival celebrations, About page and version number.'],
+  [35, 'See-through link buttons, domino notes, online colouring drawings, video titles.'],
+  [34, 'Links, Dominos, Bucket list, sleep history, Bloom buddy and the Wizarding diary.'],
+  [33, 'AI coach, smarter voice commands and Connect the dots.']
+];
+</script>
 <script>window.TALLY_CONFIG = { googleClientId: "" };</script>
 </head>
 <body>
@@ -1396,6 +1429,7 @@ function weekStartOf(s) { const off = (dowOf(s) - S.settings.weekStart + 7) % 7;
 function sched(h, d) {
   if (d < h.start) return false;
   if (h.end && d > h.end) return false;
+  if (h.endOn && d > h.endOn) return false;
   if (skipped(h, d)) return false;
   if (isDone(h, d)) return true;
   const m = h.sched.mode;
@@ -1893,9 +1927,9 @@ const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), c
 let CH = [];
 const destroyCharts = () => { CH.forEach(c => { try { c.destroy(); } catch (e) { /* gone */ } }); CH = []; };
 const hv = h => `var(--c${h.color})`;
-const existsOn = (h, d) => d >= h.start && !(h.end && d > h.end);
+const existsOn = (h, d) => d >= h.start && !(h.end && d > h.end) && !(h.endOn && d > h.endOn);
 const sortedHabits = () => [...S.habits].sort((a, b) => a.order - b.order);
-const liveHabits = () => sortedHabits().filter(h => !h.end);
+const liveHabits = () => sortedHabits().filter(h => !h.end && !(h.endOn && h.endOn < todayStr()));
 const moodName = m => MOODS[m - 1] || '';
 
 /* ---------- toast / dialogs / confetti ---------- */
@@ -2162,7 +2196,8 @@ function openHabitForm(id, tmpl) {
     <div class="f"><span style="font-weight:600;font-size:13px;color:var(--ink2)">Schedule</span><div class="rad" id="f-mode" style="margin-top:6px">${[['daily', 'Every day'], ['days', 'Specific days'], ['weekly', 'X times a week']].map(([k, n]) => `<button type="button" data-fa="mode" data-v="${k}" aria-pressed="${F.mode === k}">${n}</button>`).join('')}</div></div>
     <div class="dayp" id="f-days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-fa="day" data-v="${i}" aria-pressed="${F.days.includes(i)}" aria-label="${DOW3[i]}">${DOW1[i]}</button>`).join('')}</div>
     <label class="f" id="f-weekly">Times per week<input type="number" id="f-perweek" min="1" max="7" value="${base.sched.perWeek}"></label>
-    <div class="f2"><label class="f">Start date<input type="date" id="f-start" value="${base.start}"></label><label class="f" style="align-content:end"><span class="muted" style="font-weight:500">Back-dating lets you log earlier days.</span></label></div>
+    <div class="f2"><label class="f">Start date<input type="date" id="f-start" value="${base.start}"></label><label class="f">End date (optional)<input type="date" id="f-end" value="${base.endOn || ''}"></label></div>
+    <p class="muted" style="margin:-4px 0 0;font-size:12.5px">Back-dating the start lets you log earlier days. After the end date the habit is no longer asked for.</p>
     ${(() => { const r = Object.assign({ on: false, mode: 'time', time: '18:00', every: 60, from: '09:00', until: '21:00' }, base.rem || {}); return `<div class="f remf"><label class="srow" style="cursor:pointer;padding:0"><div><b>Remind me</b><small>Rings with the reminder tune and lets you mark it done. Works while Bloom is open.</small></div><input type="checkbox" id="f-rem-on" ${r.on ? 'checked' : ''}></label>
     <div id="f-rem-box" style="display:grid;gap:8px;margin-top:8px"><label class="f">How<select id="f-rem-mode"><option value="time" ${r.mode === 'time' ? 'selected' : ''}>At a specific time</option><option value="every" ${r.mode === 'every' ? 'selected' : ''}>Every few minutes</option></select></label>
     <label class="f" id="f-rem-t">Time<input type="time" id="f-rem-time" value="${esc(r.time)}"></label>
@@ -2192,7 +2227,9 @@ function saveHabitForm() {
   const target = F.type === 'check' ? 1 : Number($('#f-target').value);
   if (F.type !== 'check' && !(target > 0)) { err.textContent = 'Set a goal above zero.'; $('#f-target').focus(); return; }
   const start = $('#f-start').value || todayStr();
-  const o = { opt: !!($('#f-opt') && $('#f-opt').getAttribute('aria-pressed') === 'true'), name, icon: F.icon, color: F.color, cat: $('#f-cat').value, tod: $('#f-tod').value, type: F.type, target, unit: $('#f-unit').value.trim(), step: Number($('#f-step').value) || 1, start, why: $('#f-why').value.trim(), sched: { mode: F.mode, days: F.days.length ? F.days : [1, 2, 3, 4, 5], perWeek: clamp(parseInt($('#f-perweek').value) || 3, 1, 7) } , rem: remFromForm() };
+  const endOn = $('#f-end').value || '';
+  if (endOn && endOn < start) { err.textContent = 'The end date has to be on or after the start date.'; $('#f-end').focus(); return; }
+  const o = { endOn, opt: !!($('#f-opt') && $('#f-opt').getAttribute('aria-pressed') === 'true'), name, icon: F.icon, color: F.color, cat: $('#f-cat').value, tod: $('#f-tod').value, type: F.type, target, unit: $('#f-unit').value.trim(), step: Number($('#f-step').value) || 1, start, why: $('#f-why').value.trim(), sched: { mode: F.mode, days: F.days.length ? F.days : [1, 2, 3, 4, 5], perWeek: clamp(parseInt($('#f-perweek').value) || 3, 1, 7) } , rem: remFromForm() };
   if (F.id) {
     const h = S.habits.find(x => x.id === F.id); Object.assign(h, o); h.sample = h.sample && false; touchH(h); toast('Habit updated.');
   } else {
@@ -6062,8 +6099,8 @@ const hhmm = s => { const [h, m] = s.split(':').map(Number), ap = h >= 12 ? 'pm'
 const DAYS7 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function remindCard() {
   const rem = remList(), tm = [...tmGet().map(x => ({ ...x, sync: false })), ...tmrList().map(x => ({ ...x, at: tmrNext(x), sync: true }))].sort((a, b) => a.at - b.at), perm = 'Notification' in window ? Notification.permission : 'unsupported';
-  const calUrl = r => { const t = todayStr().replace(/-/g, ''), [h, m] = r.time.split(':'), tot = (Number(h) * 60 + Number(m) + 10) % 1440, e = pad(Math.floor(tot / 60)) + pad(tot % 60); return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(r.title)}&dates=${t}T${h}${m}00/${t}T${e}00&recur=${encodeURIComponent('RRULE:FREQ=' + ((r.days || []).length && r.days.length < 7 ? 'WEEKLY;BYDAY=' + r.days.map(i => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][i]).join(',') : 'DAILY'))}`; };
-  const li = r => `<li class="evli"><label class="switch" title="On or off"><input type="checkbox" data-pl="remtog" data-id="${r.id}" ${r.on !== false ? 'checked' : ''}></label><div class="evtxt"><b>${esc(r.title)}</b><small class="muted">${tuneName(r.tune || 'chime')} · ${hhmm(r.time)}${r.every ? ' → ' + hhmm(r.until || '22:00') + ', every ' + r.every + ' min' : ''} · ${!(r.days || []).length || r.days.length === 7 ? 'every day' : r.days.map(i => DAYS7[i]).join(', ')}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${calUrl(r)}" title="Adds it to Google Calendar so your phone alerts you even when Bloom is closed">Phone alert</a><button type="button" class="iconbtn" data-pl="remdel" data-id="${r.id}" aria-label="Delete reminder">${ico('close', 'sm')}</button></li>`;
+  const calUrl = r => { const t = (r.from > todayStr() ? r.from : todayStr()).replace(/-/g, ''), [h, m] = r.time.split(':'), tot = (Number(h) * 60 + Number(m) + 10) % 1440, e = pad(Math.floor(tot / 60)) + pad(tot % 60); return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(r.title)}&dates=${t}T${h}${m}00/${t}T${e}00&recur=${encodeURIComponent('RRULE:FREQ=' + ((r.days || []).length && r.days.length < 7 ? 'WEEKLY;BYDAY=' + r.days.map(i => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][i]).join(',') : 'DAILY') + (r.to ? ';UNTIL=' + r.to.replace(/-/g, '') + 'T235959Z' : ''))}`; };
+  const li = r => `<li class="evli"><label class="switch" title="On or off"><input type="checkbox" data-pl="remtog" data-id="${r.id}" ${r.on !== false ? 'checked' : ''}></label><div class="evtxt"><b>${esc(r.title)}</b><small class="muted">${tuneName(r.tune || 'chime')} · ${hhmm(r.time)}${r.every ? ' → ' + hhmm(r.until || '22:00') + ', every ' + r.every + ' min' : ''} · ${!(r.days || []).length || r.days.length === 7 ? 'every day' : r.days.map(i => DAYS7[i]).join(', ')}${r.from ? ' · from ' + fmtShort(r.from) : ''}${r.to ? ' · until ' + fmtShort(r.to) + (r.to < realToday() ? ' (ended)' : '') : ''}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${calUrl(r)}" title="Adds it to Google Calendar so your phone alerts you even when Bloom is closed">Phone alert</a><button type="button" class="iconbtn" data-pl="remdel" data-id="${r.id}" aria-label="Delete reminder">${ico('close', 'sm')}</button></li>`;
   return `<div class="card" id="remcard"><h3>Reminders and sound</h3>
   <p class="sub">Reminders ring with a chime, a banner and, if you allow it, a system notification. <b>They only fire while Bloom is open</b> in a browser tab or installed app, because a web page cannot wake itself when closed. For a reminder that also works when Bloom is closed, tap <b>Phone alert</b> on it: that adds it to Google Calendar, which notifies you on its own.</p>
   <div class="srow"><div><b>Notifications</b><small>${perm === 'granted' ? 'Allowed. You will see a system notification.' : perm === 'denied' ? 'Blocked in this browser. Allow notifications for this site in the address bar settings.' : perm === 'unsupported' ? 'Not supported here. The chime and banner still work.' : 'Not allowed yet. Allow them so reminders show even when you are on another tab.'}</small></div>${perm === 'default' ? '<button class="btn sm" type="button" data-pl="perm">Allow</button>' : ''}</div>
@@ -6082,7 +6119,7 @@ function remindCard() {
   <p class="sub" style="margin:0 0 6px">Set these inside each habit (Edit habit, Remind me). They ring with the same repeating tune and offer Mark done, Snooze, Stop sound and Stop for today.</p>
   ${S.habits.filter(h => !h.sample).length ? `<ul class="evul">${S.habits.filter(h => !h.sample).sort((a, b) => a.order - b.order).map(h => `<li class="evli">${h.rem ? `<label class="switch" title="On or off"><input type="checkbox" data-pl="hremtog" data-id="${h.id}" ${h.rem.on ? 'checked' : ''}></label>` : '<span style="width:38px"></span>'}<div class="evtxt"><b>${esc(h.icon + ' ' + h.name)}</b><small class="muted">${h.rem ? remText(h.rem) : 'No reminder'}</small></div><button type="button" class="btn sm" data-pl="habedit" data-id="${h.id}">${h.rem ? 'Edit' : 'Add reminder'}</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Add a habit first, then give it a reminder.</p>'}
   <h4 style="margin:16px 0 6px">Daily reminders</h4>
-  <form class="evform" data-pl="remadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Take a walk" aria-label="What to remind" required><input type="time" name="time" value="18:00" aria-label="Time" required><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min</span><span class="muted" style="align-self:center">until</span><input type="time" name="until" value="22:00" aria-label="Repeat until"><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button>
+  <form class="evform" data-pl="remadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Take a walk" aria-label="What to remind" required><input type="time" name="time" value="18:00" aria-label="Time" required><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min</span><span class="muted" style="align-self:center">until</span><input type="time" name="until" value="22:00" aria-label="Repeat until"><label class="f evtl">Starts (optional)<input type="date" name="from"></label><label class="f evtl">Ends (optional)<input type="date" name="to"></label><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button>
    <div class="dchips" role="group" aria-label="Days">${DAYS7.map((n, i) => `<label><input type="checkbox" name="d${i}" checked><span>${n[0]}<small>${n.slice(1)}</small></span></label>`).join('')}</div><button class="btn primary" type="submit">Add</button></form>
   ${rem.length ? `<ul class="evul">${rem.map(li).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No daily reminders yet.</p>'}</div>`;
 }
@@ -6138,7 +6175,7 @@ function remTick() {
   const now = new Date(), key = realToday(), mins = now.getHours() * 60 + now.getMinutes(), dow = (now.getDay() + 6) % 7;
   let changed = habitRemTick(now, key, mins);
   remList().forEach(r => {
-    if (r.on === false) return; const days = r.days || []; if (days.length && days.length < 7 && !days.includes(dow)) return;
+    if (r.on === false || (r.from && key < r.from) || (r.to && key > r.to)) return; const days = r.days || []; if (days.length && days.length < 7 && !days.includes(dow)) return;
     const [h, m] = r.time.split(':').map(Number), tgt = h * 60 + m, fk = r.id + key;
     if (r.every) {
       const [uh, um] = (r.until || '22:00').split(':').map(Number), end = uh * 60 + um, last = REMFIRED[fk] || 0;
@@ -6172,7 +6209,7 @@ document.addEventListener('submit', e => {
   const f = e.target.closest && e.target.closest('form[data-pl]'); if (!f) return; e.preventDefault();
   const fd = new FormData(f), k = f.dataset.pl;
   if (k === 'evadd') { const title = String(fd.get('title') || '').trim(), date = String(fd.get('date') || ''); if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; const tm = /^\d{2}:\d{2}$/.test(String(fd.get('time') || '')) ? String(fd.get('time')) : ''; evSave([...(S.settings.events || []), { id: uid(), title: title.slice(0, 80), date, note: String(fd.get('note') || '').trim().slice(0, 120), time: tm, tune: String(fd.get('tune') || 'chime'), cd: !!fd.get('cd') }]); if (tm && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); toast(`Marked ${fmtShort(date)}.`); }
-  else if (k === 'remadd') { const title = String(fd.get('title') || '').trim(); if (!title) return; const days = DAYS7.map((_, i) => fd.get('d' + i) ? i : -1).filter(i => i >= 0); if (!days.length) { toast('Pick at least one day.'); return; } if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => render()); S.settings.rem = [...remList(), { id: uid(), title: title.slice(0, 80), time: String(fd.get('time') || '18:00'), days: days.length === 7 ? [] : days, on: true, tune: String(fd.get('tune') || 'chime'), ...(Number(fd.get('every')) > 0 ? { every: Math.min(720, Math.floor(Number(fd.get('every')))), until: String(fd.get('until') || '22:00') } : {}) }]; touchS(); commit({ noAch: true }); acx(); }
+  else if (k === 'remadd') { const title = String(fd.get('title') || '').trim(); if (!title) return; const days = DAYS7.map((_, i) => fd.get('d' + i) ? i : -1).filter(i => i >= 0); if (!days.length) { toast('Pick at least one day.'); return; } const from = String(fd.get('from') || ''), to = String(fd.get('to') || ''); if (to && (to < (from || realToday()))) { toast('The end date has to be on or after the start date.'); return; } if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => render()); S.settings.rem = [...remList(), { id: uid(), title: title.slice(0, 80), time: String(fd.get('time') || '18:00'), days: days.length === 7 ? [] : days, on: true, from, to, tune: String(fd.get('tune') || 'chime'), ...(Number(fd.get('every')) > 0 ? { every: Math.min(720, Math.floor(Number(fd.get('every')))), until: String(fd.get('until') || '22:00') } : {}) }]; touchS(); commit({ noAch: true }); acx(); }
   else if (k === 'tmadd') { const min = Math.max(1, Math.min(720, Number(fd.get('min')) || 3)), title = String(fd.get('title') || 'Reminder').trim() || 'Reminder'; const ev = Number(fd.get('every')) > 0 ? Math.min(720, Math.floor(Number(fd.get('every')))) : 0; const tn = String(fd.get('tune') || 'chime'); if (ev) { S.settings.tmr = [...tmrList(), { id: uid(), title, tune: tn, first: Date.now() + min * 60000, every: ev }]; touchS(); commit({ noAch: true }); } else tmSet([...tmGet(), { id: uid(), title, tune: tn, at: Date.now() + min * 60000 }]); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); acx(); toast(`I will remind you in ${min} ${min === 1 ? 'minute' : 'minutes'}${ev ? ', then every ' + ev + ' min' : ''}, while Bloom is open.`); render(); }
 });
 document.addEventListener('click', e => {
@@ -6284,18 +6321,19 @@ const CAL_RR = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 /* the event id comes from the reminder id, so every device writes to the same event and nothing is doubled */
 const calId = (p, id) => 'bloom' + p + [...String(id)].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
 const calLocal = (key, hhmm, plusMin) => { const [y, mo, d] = key.split('-').map(Number), [h, mi] = String(hhmm || '09:00').split(':').map(Number); const t = new Date(y, mo - 1, d, h || 0, (mi || 0) + (plusMin || 0)); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}:00`; };
-function calTimed(id, summary, desc, hhmm, rrule) {
-  const tz = calTZ(), t = todayStr();
+function calTimed(id, summary, desc, hhmm, rrule, from, to) {
+  const tz = calTZ(), t = from > todayStr() ? from : todayStr();
+  if (rrule && to) rrule += ';UNTIL=' + to.replace(/-/g, '') + 'T235959Z';
   return { id, summary, description: desc || '', start: { dateTime: calLocal(t, hhmm, 0), timeZone: tz }, end: { dateTime: calLocal(t, hhmm, 10), timeZone: tz }, recurrence: rrule ? ['RRULE:' + rrule] : undefined, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] } };
 }
 const CAL_SUN = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];   // habit days count from Sunday, reminder days from Monday
 const calDaysRule = (days, sunFirst) => (!days || !days.length || days.length >= 7) ? 'FREQ=DAILY' : 'FREQ=WEEKLY;BYDAY=' + [...days].map(i => (sunFirst ? CAL_SUN : CAL_RR)[i]).join(',');
 function calDesired() {
   const out = [];
-  (S.settings.rem || []).filter(r => r.on !== false && r.time).forEach(r => out.push(calTimed(calId('r', r.id), '⏰ ' + r.title, r.every ? `Bloom repeats this every ${r.every} min until ${r.until || '22:00'}.` : 'From Bloom.', r.time, calDaysRule(r.days))));
-  S.habits.filter(h => h.rem && h.rem.on && !h.sample).forEach(h => {
+  (S.settings.rem || []).filter(r => r.on !== false && r.time && !(r.to && r.to < todayStr())).forEach(r => out.push(calTimed(calId('r', r.id), '⏰ ' + r.title, r.every ? `Bloom repeats this every ${r.every} min until ${r.until || '22:00'}.` : 'From Bloom.', r.time, calDaysRule(r.days), r.from, r.to)));
+  S.habits.filter(h => h.rem && h.rem.on && !h.sample && !(h.endOn && h.endOn < todayStr())).forEach(h => {
     const r = h.rem, every = r.mode === 'every', hm = every ? r.from : r.time, days = h.sched && h.sched.mode === 'days' ? h.sched.days : null;
-    out.push(calTimed(calId('h', h.id), (h.icon || '') + ' ' + h.name, every ? `Bloom repeats this every ${r.every} min, ${r.from} to ${r.until}.` : 'Habit reminder from Bloom.', hm, calDaysRule(days, true)));
+    out.push(calTimed(calId('h', h.id), (h.icon || '') + ' ' + h.name, every ? `Bloom repeats this every ${r.every} min, ${r.from} to ${r.until}.` : 'Habit reminder from Bloom.', hm, calDaysRule(days, true), h.start, h.endOn));
   });
   (S.settings.events || []).forEach(ev => { if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) return; out.push({ id: calId('e', ev.id), summary: '✕ ' + ev.title, description: ev.note || 'Important date from Bloom.', start: { date: ev.date }, end: { date: addDays(ev.date, 1) }, reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 900 }, { method: 'popup', minutes: 9540 }] } }); });
   return out;
@@ -8971,6 +9009,443 @@ document.addEventListener('change', e => {
 try {
   if (!localStorage.getItem(FRK) && !localStorage.getItem('tally.v1')) { FR.on = true; FR.every = 'day'; frSave(); }
 } catch (e) { /* storage unavailable */ }
+</script>
+<script>
+'use strict';
+/* ============ Bloom festivals: dates are worked out here from the sun and moon, so every year is covered, even offline.
+   Hindu dates follow the common North and West Indian reckoning for India time; a local panchang can differ by a day.
+   Christian dates follow the Western (Gregorian) calendar. ============ */
+const FE_RAD = Math.PI / 180, fe360 = x => ((x % 360) + 360) % 360;
+/* t is a JavaScript time. Sun and moon longitudes in degrees (Meeus, shortened). */
+function feSun(t) {
+  const T = (t / 864e5 + 2440587.5 - 2451545) / 36525, M = (357.52911 + 35999.05029 * T) * FE_RAD;
+  return fe360(280.46646 + 36000.76983 * T + (1.914602 - .004817 * T) * Math.sin(M) + .019993 * Math.sin(2 * M) + .000289 * Math.sin(3 * M) - .00569);
+}
+function feMoon(t) {
+  const T = (t / 864e5 + 2440587.5 - 2451545) / 36525;
+  const L = 218.3164477 + 481267.88123421 * T, D = (297.8501921 + 445267.1114034 * T) * FE_RAD, M = (357.5291092 + 35999.0502909 * T) * FE_RAD, m = (134.9633964 + 477198.8675055 * T) * FE_RAD, F = (93.272095 + 483202.0175233 * T) * FE_RAD;
+  const terms = [[6.288774, m], [1.274027, 2 * D - m], [.658314, 2 * D], [.213618, 2 * m], [-.185116, M], [-.114332, 2 * F], [.058793, 2 * D - 2 * m], [.057066, 2 * D - M - m], [.053322, 2 * D + m], [.045758, 2 * D - M], [-.040923, M - m], [-.03472, D], [-.030383, M + m], [.015327, 2 * D - 2 * F], [-.012528, m + 2 * F], [.01098, m - 2 * F], [.010675, 4 * D - m], [.010034, 3 * m]];
+  return fe360(L + terms.reduce((a, [k, x]) => a + k * Math.sin(x), 0));
+}
+const feAyan = t => 23.853 + .013969 * ((t / 864e5 - 10957) / 365.25);
+const feSid = (lon, t) => fe360(lon - feAyan(t));
+const fePhase = t => fe360(feMoon(t) - feSun(t));
+/* time of day in India (hours after midnight IST) for a yyyy-mm-dd day */
+const feAt = (d, h) => Date.parse(d + 'T00:00:00Z') + (h - 5.5) * 36e5;
+function feNewMoonBefore(t) {
+  let x = t - fePhase(t) / 12.19 * 864e5;
+  for (let i = 0; i < 5; i++) { let p = fePhase(x); if (p > 180) p -= 360; x -= p / 12.19 * 864e5; }
+  return x;
+}
+const FE_MONTHS = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashwina', 'Kartika', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
+/* lunar month that contains the moment: named by the sun's sign at the new moon that opened it */
+function feMonth(t) {
+  let a = feNewMoonBefore(t); if (a > t) a = feNewMoonBefore(a - 2 * 864e5);
+  const b = feNewMoonBefore(a + 32 * 864e5), sa = Math.floor(feSid(feSun(a), a) / 30), sb = Math.floor(feSid(feSun(b), b) / 30);
+  return { m: (sa + 1) % 12, adhik: sa === sb };
+}
+/* [name, month (0 = Chaitra), tithi 1-30 (16-30 is the dark half), hour checked, emoji, theme] */
+const FE_HINDU = [
+  ['Gudi Padwa / Ugadi', 0, 1, 7, '🚩', 'newyear'], ['Ram Navami', 0, 9, 12, '🏹', 'saffron'], ['Hanuman Jayanti', 0, 15, 7, '🐒', 'saffron'], ['Akshaya Tritiya', 1, 3, 10, '🪙', 'gold'], ['Narasimha Jayanti', 1, 14, 18, '🦁', 'saffron'], ['Shani Jayanti', 1, 30, 12, '🪐', 'calm'],
+  ['Ganga Dussehra', 2, 10, 8, '🌊', 'water'], ['Vat Purnima', 2, 15, 11, '🌳', 'green'], ['Jagannath Rath Yatra', 3, 2, 8, '🛕', 'saffron'], ['Ashadhi Ekadashi', 3, 11, 7, '🙏', 'saffron'], ['Guru Purnima', 3, 15, 9, '📿', 'gold'],
+  ['Hariyali Teej', 4, 3, 9, '🌿', 'green'], ['Nag Panchami', 4, 5, 9, '🐍', 'green'], ['Raksha Bandhan', 4, 15, 7, '🎀', 'rose'], ['Krishna Janmashtami', 4, 23, 7, '🦚', 'peacock'],
+  ['Hartalika Teej', 5, 3, 7, '🌺', 'green'], ['Ganesh Chaturthi', 5, 4, 12, '🐘', 'ganesh'], ['Rishi Panchami', 5, 5, 12, '🌾', 'green'], ['Anant Chaturdashi (Ganesh Visarjan)', 5, 14, 9, '🌊', 'ganesh'], ['Sarva Pitru Amavasya', 5, 30, 14, '🕯️', 'calm'],
+  ['Navratri begins', 6, 1, 7, '🔱', 'navratri'], ['Durga Ashtami', 6, 8, 8, '🌺', 'navratri'], ['Maha Navami', 6, 9, 13, '🌺', 'navratri'], ['Dussehra (Vijayadashami)', 6, 10, 14, '🏹', 'victory'], ['Sharad Purnima', 6, 15, 24, '🌕', 'moon'], ['Karva Chauth', 6, 19, 20.5, '🌙', 'moon'], ['Dhanteras', 6, 28, 18.5, '🪙', 'gold'], ['Naraka Chaturdashi', 6, 29, 5, '🪔', 'diwali'], ['Diwali (Lakshmi Puja)', 6, 30, 18.5, '🪔', 'diwali'],
+  ['Govardhan Puja', 7, 1, 7, '⛰️', 'diwali'], ['Bhai Dooj', 7, 2, 13, '🤝', 'rose'], ['Chhath Puja', 7, 6, 17.5, '🌅', 'sun'], ['Devuthani Ekadashi', 7, 11, 7, '🌿', 'green'], ['Tulsi Vivah', 7, 12, 17, '🌱', 'green'], ['Dev Diwali (Tripuri Purnima)', 7, 15, 18.5, '🪔', 'diwali'],
+  ['Gita Jayanti', 8, 11, 7, '📖', 'gold'], ['Datta Jayanti', 8, 15, 18, '🙏', 'saffron'], ['Vasant Panchami', 10, 5, 10, '🌼', 'spring'], ['Ratha Saptami', 10, 7, 7, '☀️', 'sun'], ['Maha Shivaratri', 10, 29, 24, '🔱', 'shiva'], ['Holika Dahan', 11, 15, 18.5, '🔥', 'victory']
+];
+function feEaster(y) {
+  const a = y % 19, b = y / 100 | 0, c = y % 100, h = (19 * a + b - (b / 4 | 0) - ((b - ((b + 8) / 25 | 0) + 1) / 3 | 0) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * (c / 4 | 0) - h - c % 4) % 7, m = (a + 11 * h + 22 * l) / 451 | 0, n = h + l - 7 * m + 114;
+  return `${y}-${pad(n / 31 | 0)}-${pad(n % 31 + 1)}`;
+}
+const FE_CACHE = {};
+function festivalsOf(y) {
+  if (FE_CACHE[y]) return FE_CACHE[y];
+  const out = [], add = (d, name, emoji, theme) => out.push({ d, name, emoji, theme });
+  /* Hindu lunar festivals: the first day that shows the tithi at its hour; if the tithi slips between two days, the earlier one */
+  const first = `${y}-01-01`, last = `${y}-12-31`, got = new Set(), monthAt = new Map();
+  const monthOf = t => { const k = Math.round(feNewMoonBefore(t) / 864e5); if (!monthAt.has(k)) monthAt.set(k, feMonth(t)); return monthAt.get(k); };
+  for (let d = first; d <= last; d = addDays(d, 1)) {
+    FE_HINDU.forEach(([name, month, tithi, hour, emoji, theme]) => {
+      if (got.has(name)) return;
+      const t = feAt(d, hour), now = Math.floor(fePhase(t) / 12) + 1, next = Math.floor(fePhase(feAt(addDays(d, 1), hour)) / 12) + 1;
+      const hit = now === tithi, skip = !hit && now === (tithi === 1 ? 30 : tithi - 1) && next === (tithi % 30) + 1;
+      if (!hit && !skip) return;
+      const mo = monthOf(hit ? t : t + 18 * 36e5); if (mo.adhik || mo.m !== month) return;
+      got.add(name); add(d, name, emoji, theme);
+      if (name === 'Holika Dahan') add(addDays(d, 1), 'Holi', '🎨', 'holi');
+      if (name === 'Krishna Janmashtami') add(addDays(d, 1), 'Dahi Handi', '🏺', 'peacock');
+    });
+    /* solar days: the sun entering Makara (Capricorn) and Mesha (Aries), and Onam's star */
+    const s0 = Math.floor(feSid(feSun(feAt(d, -6)), feAt(d, -6)) / 30), s1 = Math.floor(feSid(feSun(feAt(d, 18)), feAt(d, 18)) / 30);
+    if (s0 !== s1 && s1 === 9) { add(addDays(d, -1), 'Lohri', '🔥', 'victory'); add(d, 'Makar Sankranti / Pongal', '🪁', 'kites'); }
+    if (s0 !== s1 && s1 === 0) add(d, 'Baisakhi', '🌾', 'sun');
+    const tm = feAt(d, 9), tn = tm + 864e5, star = x => Math.floor(feSid(feMoon(x), x) / (360 / 27));
+    if (!got.has('Onam') && Math.floor(feSid(feSun(tm), tm) / 30) === 4 && (star(tm) === 21 || (star(tm) === 20 && star(tn) === 22))) { got.add('Onam'); add(d, 'Onam', '🌸', 'spring'); }
+  }
+  const E = feEaster(y), easter = (n, name, emoji, theme) => add(addDays(E, n), name, emoji, theme), fixed = (md, name, emoji, theme) => add(`${y}-${md}`, name, emoji, theme);
+  easter(-46, 'Ash Wednesday', '✝️', 'calm'); easter(-7, 'Palm Sunday', '🌿', 'green'); easter(-3, 'Maundy Thursday', '🍞', 'calm'); easter(-2, 'Good Friday', '✝️', 'calm'); easter(-1, 'Holy Saturday', '🕯️', 'calm'); easter(0, 'Easter Sunday', '🐣', 'easter'); easter(1, 'Easter Monday', '🐣', 'easter'); easter(39, 'Ascension Day', '☁️', 'light'); easter(49, 'Pentecost', '🕊️', 'victory'); easter(56, 'Trinity Sunday', '✝️', 'light'); easter(60, 'Corpus Christi', '🍞', 'light');
+  fixed('01-01', "New Year's Day", '🎆', 'fireworks'); fixed('01-06', 'Epiphany', '⭐', 'light'); fixed('02-02', 'Candlemas', '🕯️', 'light'); fixed('02-14', "St Valentine's Day", '💝', 'rose'); fixed('03-25', 'Annunciation', '🕊️', 'light'); fixed('08-06', 'Transfiguration', '✨', 'light'); fixed('08-15', 'Assumption of Mary', '💐', 'light'); fixed('09-08', 'Nativity of Mary', '💐', 'light'); fixed('11-01', "All Saints' Day", '🕯️', 'light'); fixed('11-02', "All Souls' Day", '🕯️', 'calm'); fixed('12-06', 'St Nicholas Day', '🎁', 'christmas'); fixed('12-08', 'Immaculate Conception', '💐', 'light');
+  const xmas = `${y}-12-25`; add(addDays(xmas, -(dowOf(xmas) || 7) - 21), 'First Sunday of Advent', '🕯️', 'christmas');
+  fixed('12-24', 'Christmas Eve', '🎄', 'christmas'); fixed('12-25', 'Christmas', '🎄', 'christmas'); fixed('12-26', "St Stephen's Day", '🎁', 'christmas'); fixed('12-31', "New Year's Eve", '🎇', 'countdown');
+  return FE_CACHE[y] = out.filter(x => x.d >= first && x.d <= last).sort((a, b) => a.d.localeCompare(b.d));
+}
+const festOn = d => festivalsOf(Number(d.slice(0, 4))).filter(x => x.d === d);
+
+/* ---------- how each kind of day looks: accent colour, what floats across the screen, and the greeting ---------- */
+const FE_LOOK = {
+  fireworks: ['#ffcc4d', 'fireworks', [], 'Wishing you a bright and happy year!'], countdown: ['#b794ff', 'fireworks', [], 'The year is almost over. Finish it smiling!'],
+  diwali: ['#ffb02e', 'fireworks', ['🪔'], 'Light a diya, and may your home glow.'], holi: ['#ff4fa3', 'colours', [], 'Bura na mano, Holi hai! Play with colours.'],
+  christmas: ['#e5484d', 'fall', ['❄️', '❄️', '❄️', '🎄', '⭐', '🎁'], 'Merry and bright to you and yours.'], easter: ['#8fd14f', 'fall', ['🐣', '🥚', '🌷', '🌸'], 'Joy and new beginnings to you.'],
+  ganesh: ['#ff7a1a', 'fall', ['🌺', '🌼', '🌸'], 'Ganpati Bappa Morya!'], navratri: ['#ff5b7f', 'fall', ['🌺', '🌼', '✨'], 'May these nights bring strength and dance.'],
+  victory: ['#ff8a1f', 'rise', ['✨', '🔥', '✨'], 'May good win over what troubles you.'], kites: ['#3fb6ff', 'rise', ['🪁', '🪁', '☁️'], 'Fly high. Til-gul ghya, god god bola!'],
+  saffron: ['#ff8c2b', 'fall', ['🌼', '🌸'], 'Blessings and peace to you today.'], gold: ['#e8b931', 'fall', ['✨', '🪙', '🌼'], 'May this day bring lasting good things.'],
+  green: ['#4caf6d', 'fall', ['🍃', '🌿'], 'A fresh and gentle day to you.'], water: ['#3fa7d6', 'rise', ['💧', '🌊', '🪷'], 'May the day wash your worries away.'],
+  rose: ['#ff6f91', 'rise', ['💗', '🎀', '🌹'], 'A day for the people you love.'], peacock: ['#2bb3a3', 'fall', ['🦚', '🪈', '🌸'], 'Hare Krishna! Joy to your home.'],
+  moon: ['#9db8ff', 'fall', ['✨', '🌙', '⭐'], 'May the moon bring you calm and love.'], sun: ['#ffb347', 'rise', ['☀️', '🌾', '✨'], 'Warmth and plenty to you.'],
+  shiva: ['#7c8cff', 'rise', ['🕉️', '✨', '🌿'], 'Har Har Mahadev.'], spring: ['#f4c430', 'fall', ['🌼', '🌸', '🌻'], 'Spring is here. Bloom with it.'],
+  newyear: ['#ff9933', 'fall', ['🚩', '🌼', '🍃'], 'A happy new year to you!'], light: ['#8ab4ff', 'rise', ['✨'], 'A blessed day to you.'], calm: ['#9aa7bd', '', [], 'A quiet day for reflection.']
+};
+const feStore = () => { try { return JSON.parse(localStorage.getItem('bloom.fest') || '{}'); } catch (e) { return {}; } };
+const feSet = p => { try { localStorage.setItem('bloom.fest', JSON.stringify(Object.assign(feStore(), p))); } catch (e) { /* ignore */ } };
+let FEPREVIEW = null;
+/* the festival to dress the app for right now; the grandest one wins when two share a day */
+function feToday() {
+  if (FEPREVIEW) return FEPREVIEW;
+  const list = festOn(realToday()), rank = ['countdown', 'fireworks', 'diwali', 'holi', 'christmas', 'ganesh', 'navratri', 'easter'];
+  return [...list].sort((a, b) => (rank.indexOf(a.theme) + 1 || 50) - (rank.indexOf(b.theme) + 1 || 50))[0] || null;
+}
+
+/* ---------- the moving layer ---------- */
+const FFX = { c: null, x: null, parts: [], raf: 0, kind: '', emo: [], next: 0, burst: 0 };
+const FE_STILL = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function feBoom(n = 1) {
+  for (let b = 0; b < n; b++) {
+    const x = innerWidth * (.12 + Math.random() * .76), y = innerHeight * (.1 + Math.random() * .45), hue = Math.random() * 360;
+    for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, v = 1.4 + Math.random() * 3.2; FFX.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .035, life: 80 + Math.random() * 30, col: `hsl(${hue + Math.random() * 40},95%,65%)`, r: 2.2 }); }
+  }
+}
+function feSpawn(now) {
+  if (now < FFX.next || FFX.parts.length > 420) return;
+  if (FFX.kind === 'fireworks') { FFX.next = now + 700 + Math.random() * 900; feBoom(1); if (FFX.emo.length) FFX.parts.push({ x: Math.random() * innerWidth, y: innerHeight + 30, vx: 0, vy: -.9, life: 900, e: FFX.emo[0], s: 26 }); }
+  else if (FFX.kind === 'colours') { FFX.next = now + 450; const x = Math.random() * innerWidth, y = Math.random() * innerHeight, hue = Math.random() * 360; for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, v = Math.random() * 3; FFX.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .02, life: 70, col: `hsl(${hue},90%,58%)`, r: 3 + Math.random() * 6 }); } }
+  else { FFX.next = now + 420; const up = FFX.kind === 'rise'; FFX.parts.push({ x: Math.random() * innerWidth, y: up ? innerHeight + 30 : -30, vx: (Math.random() - .5) * .7, vy: (up ? -1 : 1) * (.6 + Math.random() * .9), life: 1400, e: FFX.emo[Math.random() * FFX.emo.length | 0], s: 16 + Math.random() * 14, sway: Math.random() * 6 }); }
+}
+function feFrame(now) {
+  if (!FFX.kind && !FFX.parts.length) { FFX.raf = 0; if (FFX.c) FFX.c.remove(); FFX.c = null; return; }
+  const c = FFX.c, x = FFX.x; if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
+  x.clearRect(0, 0, c.width, c.height); if (FFX.kind) feSpawn(now);
+  FFX.parts = FFX.parts.filter(p => p.life-- > 0 && p.y > -60 && p.y < innerHeight + 60);
+  FFX.parts.forEach(p => {
+    p.x += p.vx + (p.sway != null ? Math.sin((p.y + p.sway * 90) / 60) * .5 : 0); p.y += p.vy; if (p.g) p.vy += p.g;
+    x.globalAlpha = Math.min(1, p.life / 40) * .9;
+    if (p.e) { x.font = `${p.s}px sans-serif`; x.fillText(p.e, p.x, p.y); } else { x.fillStyle = p.col; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.29); x.fill(); }
+  });
+  x.globalAlpha = 1; FFX.raf = requestAnimationFrame(feFrame);
+}
+function feStart(kind, emo) {
+  FFX.kind = kind; FFX.emo = emo;
+  if (!kind) return;
+  if (!FFX.c) { FFX.c = document.createElement('canvas'); FFX.c.id = 'festfx'; FFX.c.setAttribute('aria-hidden', 'true'); document.body.appendChild(FFX.c); FFX.x = FFX.c.getContext('2d'); }
+  if (!FFX.raf) FFX.raf = requestAnimationFrame(feFrame);
+}
+
+/* ---------- dress the whole app ---------- */
+const feLeft = () => { const n = new Date(), end = new Date(n.getFullYear() + 1, 0, 1); let s = Math.max(0, Math.floor((end - n) / 1000)); return { y: n.getFullYear() + 1, t: `${pad(s / 3600 | 0)}:${pad(s % 3600 / 60 | 0)}:${pad(s % 60)}` }; };
+let FEKEY = '';
+function feDress() {
+  const f = feStore().off && !FEPREVIEW ? null : feToday(), root = document.documentElement;
+  const key = f ? f.d + f.name + (feStore().calm ? 'c' : '') : '';
+  if (key === FEKEY && (!f || document.getElementById('festbar'))) return;
+  FEKEY = key;
+  let bar = document.getElementById('festbar'), st = document.getElementById('festvars');
+  if (!f) { if (bar) bar.remove(); if (st) st.remove(); root.removeAttribute('data-fest'); FFX.kind = ''; FFX.parts = []; return; }
+  const [accent, fx, emo, wish] = FE_LOOK[f.theme] || FE_LOOK.light;
+  if (!st) { st = document.createElement('style'); st.id = 'festvars'; document.head.appendChild(st); }
+  st.textContent = `:root[data-fest][data-fest]{--accent:${accent} !important}`; root.setAttribute('data-fest', f.theme);
+  if (!bar) { bar = document.createElement('div'); bar.id = 'festbar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  const calm = feStore().calm || FE_STILL();
+  bar.innerHTML = `<span aria-hidden="true">${f.emoji}</span><span class="festtxt"><b>${esc(f.theme === 'countdown' ? 'New Year countdown' : f.name === "New Year's Day" ? 'Happy New Year ' + f.d.slice(0, 4) + '!' : f.theme === 'calm' ? f.name : 'Happy ' + f.name.replace(/ \(.*\)| \/.*| begins$/g, '') + '!')}</b><small>${f.theme === 'countdown' ? `<span class="festcd"></span>` : esc(wish)}</small></span>${fx ? `<button type="button" data-fest="calm">${calm ? 'Play' : 'Pause'}</button>` : ''}<button type="button" data-fest="close" aria-label="Hide the banner">×</button>`;
+  bar.hidden = feStore().hidden === key && !FEPREVIEW;
+  FFX.parts = []; feStart(calm ? '' : fx, emo);
+  feCount();
+}
+function feCount() {
+  const l = feLeft(); document.querySelectorAll('.festcd').forEach(e => { e.textContent = `${l.t} to go until ${l.y}`; });
+}
+let FEYEAR = new Date().getFullYear();
+setInterval(() => {
+  const y = new Date().getFullYear(); feDress(); feCount();
+  if (y !== FEYEAR) { FEYEAR = y; if (!feStore().off && !feStore().calm && !FE_STILL()) { feStart('fireworks', []); feBoom(8); [600, 1300, 2200, 3200].forEach(ms => setTimeout(() => feBoom(4), ms)); } toast(`Happy New Year ${y}!`); render(); }
+}, 1000);
+setTimeout(feDress, 2300);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-fest]'); if (!b || b === document.documentElement) return;
+  const k = b.dataset.fest;
+  if (k === 'calm') { feSet({ calm: !feStore().calm }); FEKEY = ''; feDress(); }
+  else if (k === 'close') { if (FEPREVIEW) { FEPREVIEW = null; FEKEY = ''; feDress(); } else { feSet({ hidden: FEKEY }); b.parentElement.hidden = true; } }
+  else if (k === 'preview') { FEPREVIEW = festivalsOf(Number(b.dataset.d.slice(0, 4))).find(x => x.d === b.dataset.d && x.name === b.dataset.n) || null; FEKEY = ''; feDress(); clearTimeout(FFX.burst); FFX.burst = setTimeout(() => { FEPREVIEW = null; FEKEY = ''; feDress(); }, 12000); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'fe-on') { feSet({ off: !e.target.checked, hidden: '' }); FEKEY = 'x'; feDress(); } });
+
+/* ---------- Today and Calendar ---------- */
+function feTodayCard() {
+  const d = realToday(); if (UI.sel !== todayStr() || feStore().off) return '';
+  if (d.endsWith('-12-31')) { const l = feLeft(); return `<div class="card festcard"><h3>🎇 ${l.y} is coming</h3><p class="festbig festcd">${l.t} to go until ${l.y}</p><p class="muted" style="margin:0">Write one thing you are proud of from this year in your journal.</p></div>`; }
+  return '';
+}
+function feCalCard(month) {
+  const y = Number(month.slice(0, 4)), inMonth = festivalsOf(y).filter(x => x.d.startsWith(month)), t = realToday();
+  const next = [...festivalsOf(Number(t.slice(0, 4))), ...festivalsOf(Number(t.slice(0, 4)) + 1)].filter(x => x.d >= t).slice(0, 6);
+  const row = x => `<li class="evli"><span aria-hidden="true">${x.emoji}</span><div class="evtxt"><b>${esc(x.name)}</b><small class="muted">${esc(fmtFull(x.d))}</small></div><button type="button" class="btn sm" data-fest="preview" data-d="${x.d}" data-n="${esc(x.name)}">Preview</button></li>`;
+  return `<div class="card"><h3>Festivals</h3><p class="sub">Hindu and Christian festivals, worked out for every year. A local panchang may differ by a day.</p>
+  <label class="srow" style="cursor:pointer"><div><b>Celebrate festivals</b><small>Colours, a greeting and animation on the day.</small></div><input type="checkbox" id="fe-on" ${feStore().off ? '' : 'checked'}></label>
+  <h4 style="margin:12px 0 4px">Coming up</h4><ul class="evul">${next.map(row).join('')}</ul>
+  <details class="more" style="margin-top:10px"><summary>All in ${MONTHS[Number(month.slice(5)) - 1]} ${y} (${inMonth.length})</summary><ul class="evul">${inMonth.map(row).join('') || '<li class="muted">None this month.</li>'}</ul></details>
+  <details class="more" style="margin-top:6px"><summary>The whole of ${y} (${festivalsOf(y).length})</summary><ul class="evul">${festivalsOf(y).map(row).join('')}</ul></details></div>`;
+}
+{
+  const cal = viewCalendar; viewCalendar = function () {
+    let h = cal.apply(this, arguments);
+    h = h.replace(/<button type="button" class="day [^>]*data-act="caldate" data-d="(\d{4}-\d{2}-\d{2})"[^>]*>/g, (m, d) => { const f = festOn(d); return f.length ? m + `<span class="fmark" title="${esc(f.map(x => x.name).join(', '))}">${f[0].emoji}</span>` : m; });
+    const at = h.indexOf('<div class="card" id="evcard">'), card = feCalCard(UI.calMonth);
+    return at < 0 ? h + card : h.slice(0, at) + card + h.slice(at);
+  };
+  const today = viewToday; viewToday = function () { const h = today.apply(this, arguments), at = h.indexOf('<div class="pagehead">'), c = feTodayCard(); return at < 0 ? c + h : h.slice(0, at) + c + h.slice(at); };
+}
+</script>
+<script>
+'use strict';
+/* ============ Bloom diary to PDF: every page is painted here on a canvas in the chosen diary style and packed into a PDF,
+   on this device. Nothing is uploaded. ============ */
+/* paper, ink, second ink, ruled line, binding colours, fonts, hand size, motif */
+const BK = {
+  classic: { paper: '#ffffff', ink: '#1c2030', ink2: '#667085', rule: '#e4e7ee', cover: ['#3b4a6b', '#1c2438'], gold: '#e8ecf6', head: "'Bricolage Grotesque', sans-serif", hand: "'Instrument Sans', sans-serif", size: 30, motif: 'plain' },
+  leather: { paper: '#f7eed9', ink: '#1f2a44', ink2: '#6b533b', rule: 'rgba(90,120,170,.33)', cover: ['#6b3a22', '#3d1f10'], gold: '#e8c684', head: "Lora, serif", hand: "Caveat, cursive", size: 40, motif: 'stitch' },
+  spiral: { paper: '#fdfdfb', ink: '#14338f', ink2: '#4a5570', rule: 'rgba(70,140,215,.38)', cover: ['#2f6fb0', '#173a63'], gold: '#ffffff', head: "Kalam, cursive", hand: "Kalam, cursive", size: 34, motif: 'rings' },
+  paper: { paper: '#f0ddb2', ink: '#3b2410', ink2: '#6e5030', rule: 'rgba(110,75,35,.22)', cover: ['#b48a52', '#6f4c24'], gold: '#fff0c9', head: "'Homemade Apple', cursive", hand: "'Homemade Apple', cursive", size: 27, motif: 'stains' },
+  sakura: { paper: '#fff3f7', ink: '#6d1f46', ink2: '#a2557a', rule: 'rgba(214,100,145,.28)', cover: ['#f59ab8', '#a94d77'], gold: '#fff4f8', head: "'Dancing Script', cursive", hand: "'Dancing Script', cursive", size: 38, motif: 'petals' },
+  night: { paper: '#131d42', ink: '#e9f0ff', ink2: '#a9bbe8', rule: 'rgba(160,190,255,.2)', cover: ['#2c3870', '#0b1026'], gold: '#ffe9a8', head: "'Gochi Hand', cursive", hand: "'Gochi Hand', cursive", size: 35, motif: 'stars' },
+  scrap: { paper: '#d8b58a', ink: '#2f2014', ink2: '#5b4330', rule: 'rgba(70,45,20,.24)', cover: ['#c0946a', '#8a6440'], gold: '#fbf1de', head: "'Indie Flower', cursive", hand: "'Indie Flower', cursive", size: 35, motif: 'tape' },
+  royal: { paper: '#fbf4dc', ink: '#2b1a3f', ink2: '#7a5c1e', rule: 'rgba(176,138,46,.3)', cover: ['#5b1620', '#2f0a12'], gold: '#d9b45a', head: "Parisienne, cursive", hand: "Parisienne, cursive", size: 40, motif: 'ornament' },
+  graph: { paper: '#fbfdfb', ink: '#16324f', ink2: '#3f6b5c', rule: 'rgba(70,160,130,.3)', cover: ['#1f6f63', '#113f38'], gold: '#e6fff6', head: "'Patrick Hand', cursive", hand: "'Patrick Hand', cursive", size: 35, motif: 'grid' },
+  garden: { paper: '#f6f8e8', ink: '#243b1c', ink2: '#4f7a3c', rule: 'rgba(79,122,60,.26)', cover: ['#4f7a3c', '#24401c'], gold: '#f2f7d8', head: "'Shadows Into Light', cursive", hand: "'Shadows Into Light', cursive", size: 36, motif: 'leaves' },
+  wizard: { paper: '#eed9a8', ink: '#3b2410', ink2: '#6e4a22', rule: 'rgba(0,0,0,0)', cover: ['#3a2016', '#140b14'], gold: '#d9b45a', head: "'Pirata One', serif", hand: "'IM Fell English', serif", size: 34, motif: 'seal' }
+};
+const PW = 1240, PH2 = 1754;
+const bkRand = seed => { let a = seed | 0 || 7; return () => ((a = Math.imul(a ^ a >>> 15, 0x2c1b3c6d) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; };
+function bkShape(x, cx, cy, fill, rot, draw) { x.save(); x.translate(cx, cy); x.rotate(rot); x.fillStyle = fill; x.strokeStyle = fill; x.beginPath(); draw(); x.restore(); }
+const bkStar = (x, cx, cy, r, c) => bkShape(x, cx, cy, c, 0, () => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * .3 : r; x.lineTo(Math.cos(a) * q, Math.sin(a) * q); } x.fill(); });
+const bkPetal = (x, cx, cy, r, c, rot) => bkShape(x, cx, cy, c, rot, () => { x.ellipse(0, -r, r * .45, r, 0, 0, 7); x.fill(); });
+const bkFlower = (x, cx, cy, r, c) => { for (let i = 0; i < 5; i++) bkPetal(x, cx, cy, r, c, i * 1.2566); bkShape(x, cx, cy, '#ffd86b', 0, () => { x.arc(0, 0, r * .35, 0, 7); x.fill(); }); };
+const bkLeaf = (x, cx, cy, r, c, rot) => bkShape(x, cx, cy, c, rot, () => { x.moveTo(0, 0); x.quadraticCurveTo(r * .5, -r * .55, r, 0); x.quadraticCurveTo(r * .5, r * .55, 0, 0); x.fill(); });
+/* the little touches that make each style itself; kept to the edges so writing stays clear */
+function bkMotif(x, k, st, cover, seed) {
+  const R = bkRand(seed), m = st.motif;
+  if (m === 'stitch') { x.strokeStyle = cover ? st.gold : 'rgba(107,83,59,.45)'; x.lineWidth = 4; x.setLineDash([18, 12]); x.strokeRect(34, 34, PW - 68, PH2 - 68); x.setLineDash([]); if (!cover) { x.fillStyle = 'rgba(196,70,60,.55)'; x.fillRect(128, 0, 3, PH2); } }
+  else if (m === 'rings') { for (let y = 90; y < PH2 - 60; y += 82) { x.fillStyle = '#2b2b33'; x.beginPath(); x.arc(64, y, 11, 0, 7); x.fill(); x.strokeStyle = '#9aa0ab'; x.lineWidth = 8; x.beginPath(); x.ellipse(34, y - 4, 36, 15, -.15, 0, 7); x.stroke(); } if (!cover) { x.fillStyle = 'rgba(225,75,90,.6)'; x.fillRect(128, 0, 3, PH2); } }
+  else if (m === 'stains') { for (let i = 0; i < 5; i++) { x.strokeStyle = 'rgba(120,70,25,.13)'; x.lineWidth = 6 + R() * 12; x.beginPath(); x.arc(i % 2 ? PW - 90 - R() * 90 : 90 + R() * 90, R() * PH2, 40 + R() * 80, 0, 4 + R() * 2.3); x.stroke(); } }
+  else if (m === 'petals') { for (let i = 0; i < (cover ? 70 : 14); i++) { const edge = !cover, cx = edge ? (R() < .5 ? R() * 90 : PW - R() * 90) : R() * PW; bkPetal(x, cx, R() * PH2, 10 + R() * 12, cover ? 'rgba(255,240,246,.55)' : 'rgba(245,154,184,.45)', R() * 6); } bkFlower(x, PW - 110, 100, 34, '#f59ab8'); bkFlower(x, PW - 190, 70, 22, '#f8b4cb'); }
+  else if (m === 'stars') { for (let i = 0; i < (cover ? 130 : 36); i++) bkStar(x, cover ? R() * PW : (R() < .5 ? R() * 100 : PW - R() * 100), R() * PH2, 4 + R() * 11, st.gold); x.fillStyle = st.gold; x.beginPath(); x.arc(PW - 150, 150, 62, 0, 7); x.fill(); x.fillStyle = cover ? st.cover[0] : st.paper; x.beginPath(); x.arc(PW - 122, 128, 56, 0, 7); x.fill(); }
+  else if (m === 'tape') { [[40, 40, -.7, 'rgba(110,180,165,.85)'], [PW - 40, PH2 - 40, -.7, 'rgba(226,122,110,.85)']].forEach(([cx, cy, r, c]) => bkShape(x, cx, cy, c, r, () => { x.fillRect(-140, -30, 280, 60); })); }
+  else if (m === 'ornament') { x.strokeStyle = st.gold; x.lineWidth = 6; x.strokeRect(40, 40, PW - 80, PH2 - 80); x.lineWidth = 2; x.strokeRect(56, 56, PW - 112, PH2 - 112); [[56, 56, 1, 1], [PW - 56, 56, -1, 1], [56, PH2 - 56, 1, -1], [PW - 56, PH2 - 56, -1, -1]].forEach(([cx, cy, sx, sy]) => { x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy + 90 * sy); x.bezierCurveTo(cx + 10 * sx, cy + 20 * sy, cx + 20 * sx, cy + 10 * sy, cx + 90 * sx, cy); x.stroke(); bkStar(x, cx + 34 * sx, cy + 34 * sy, 14, st.gold); }); }
+  else if (m === 'grid') { x.strokeStyle = cover ? 'rgba(255,255,255,.14)' : 'rgba(70,160,130,.18)'; x.lineWidth = 1.5; for (let i = 0; i < PW; i += 36) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, PH2); x.stroke(); } for (let i = 0; i < PH2; i += 36) { x.beginPath(); x.moveTo(0, i); x.lineTo(PW, i); x.stroke(); } }
+  else if (m === 'leaves') { for (let i = 0; i < (cover ? 90 : 18); i++) { const left = i % 2, y = cover ? R() * PH2 : PH2 - R() * R() * 700, cx = left ? R() * (cover ? 260 : 90) : PW - R() * (cover ? 260 : 90); bkLeaf(x, cx, y, 30 + R() * 30, cover ? 'rgba(214,234,170,.6)' : 'rgba(95,139,70,.55)', (left ? -.6 : 3.7) + R()); } }
+  else if (m === 'seal') { if (!cover) { const g = x.createRadialGradient(PW / 2, PH2 / 2, PW * .3, PW / 2, PH2 / 2, PH2 * .62); g.addColorStop(0, 'rgba(120,75,25,0)'); g.addColorStop(1, 'rgba(120,75,25,.5)'); x.fillStyle = g; x.fillRect(0, 0, PW, PH2); } else { x.strokeStyle = st.gold; x.lineWidth = 5; x.strokeRect(52, 52, PW - 104, PH2 - 104); for (let i = 0; i < 40; i++) bkStar(x, 90 + R() * (PW - 180), 90 + R() * (PH2 - 180), 4 + R() * 9, st.gold); } }
+  else if (cover) { x.strokeStyle = st.gold; x.lineWidth = 3; x.strokeRect(70, 70, PW - 140, PH2 - 140); }
+}
+function bkCover(x, k, title, sub, owner) {
+  const st = BK[k], g = x.createLinearGradient(0, 0, PW, PH2); g.addColorStop(0, st.cover[0]); g.addColorStop(1, st.cover[1]); x.fillStyle = g; x.fillRect(0, 0, PW, PH2);
+  bkMotif(x, k, st, true, 11);
+  /* name plate */
+  const px = 170, py = 560, pw = PW - 340, ph = 520;
+  x.fillStyle = st.paper; x.beginPath(); x.roundRect(px, py, pw, ph, 28); x.fill(); x.strokeStyle = st.gold; x.lineWidth = 8; x.stroke(); x.lineWidth = 2; x.beginPath(); x.roundRect(px + 20, py + 20, pw - 40, ph - 40, 18); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = st.ink;
+  let size = 110; do { x.font = `700 ${size}px ${st.head}`; size -= 4; } while (x.measureText(title).width > pw - 90 && size > 34);
+  x.fillText(title, PW / 2, py + 220);
+  x.font = `400 46px ${st.hand}`; x.fillStyle = st.ink2; x.fillText(sub, PW / 2, py + 330); if (owner) x.fillText(owner, PW / 2, py + 420);
+  if (st.motif === 'seal') { x.fillStyle = '#8d1f24'; x.beginPath(); x.arc(PW / 2, 1270, 90, 0, 7); x.fill(); x.fillStyle = st.gold; x.font = `400 96px 'Pirata One', serif`; x.fillText('B', PW / 2, 1304); }
+  x.fillStyle = st.gold; x.font = "600 34px 'Instrument Sans', sans-serif"; x.fillText('Bloom', PW / 2, PH2 - 130); x.textAlign = 'left';
+}
+function bkWrap(x, text, width) {
+  const out = [];
+  String(text).replace(/\r/g, '').split('\n').forEach(par => {
+    let line = '';
+    par.split(' ').forEach(word => {
+      const test = line ? line + ' ' + word : word;
+      if (x.measureText(test).width <= width) { line = test; return; }
+      if (line) out.push(line);
+      line = '';
+      for (const ch of word) { if (x.measureText(line + ch).width > width) { out.push(line); line = ''; } line += ch; }
+    });
+    out.push(line);
+  });
+  return out;
+}
+function bkData(d, o) {
+  const e = S.journal[d] && !S.journal[d].sample ? S.journal[d] : null;
+  const notes = o.notes ? S.habits.filter(h => !h.sample && h.notes[d]).map(h => `${h.icon} ${h.name}: ${h.notes[d]}`) : [];
+  const times = o.notes ? diaryTimes(d) : { wake: '', sleep: '' };
+  const photos = o.photos && e ? pslots(d) : [];
+  return { e, notes, times, photos, any: !!(e && (e.text || e.title || e.mood || photos.length || e.yt)) || !!notes.length };
+}
+/* paints one day; calls page() each time a sheet is full */
+async function bkDay(x, d, o, data, page, no) {
+  const st = Object.assign({}, BK[o.style]); st.size = Math.round(st.size * 1.3); const left = st.motif === 'stitch' || st.motif === 'rings' ? 170 : 110, right = PW - 110, width = right - left, lh = Math.round(st.size * 1.65), bottom = PH2 - 170;
+  let y = 0, sheet = 0;
+  const open = () => {
+    x.fillStyle = st.paper; x.fillRect(0, 0, PW, PH2); bkMotif(x, o.style, st, false, no * 31 + sheet);
+    const dt = parse(d);
+    x.textAlign = 'left'; x.fillStyle = st.ink2; x.font = `400 40px ${st.hand}`; x.fillText(dt.toLocaleDateString(undefined, { weekday: 'long' }) + (sheet ? ' (continued)' : ''), left, 110);
+    x.fillStyle = st.ink; x.font = `700 52px ${st.head}`; x.fillText(dt.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }), left, 180);
+    x.strokeStyle = st.ink2; x.lineWidth = 2; x.beginPath(); x.moveTo(left, 215); x.lineTo(right, 215); x.stroke(); y = 280;
+  };
+  const close = async () => { x.fillStyle = st.ink2; x.font = `400 30px ${st.hand}`; x.textAlign = 'center'; x.fillText(`— ${no} —`, PW / 2, PH2 - 70); x.textAlign = 'left'; await page(); };
+  const room = async h => { if (y + h > bottom) { await close(); sheet++; open(); } };
+  const para = async (text, font, colour, step = lh, ruled = false) => {
+    x.font = font; const lines = bkWrap(x, text, width);
+    for (const line of lines) {
+      await room(step); x.font = font; x.fillStyle = colour;
+      if (ruled) { x.strokeStyle = st.rule; x.lineWidth = 2; x.beginPath(); x.moveTo(left, y + 12); x.lineTo(right, y + 12); x.stroke(); }
+      x.fillText(line, left, y); y += step;
+    }
+  };
+  open();
+  const small = `400 ${Math.round(st.size * .82)}px ${st.hand}`, e = data.e || {};
+  if (data.times.wake) await para(data.times.wake, small, st.ink2);
+  if (e.title) await para(e.title, `700 ${Math.round(st.size * 1.35)}px ${st.head}`, st.ink, Math.round(st.size * 2));
+  if (e.mood) await para(`Feeling ${moodName(e.mood).toLowerCase()} ${DY_MOOD[e.mood - 1]}`, small, st.ink2);
+  if (e.text) await para(e.text, `400 ${st.size}px ${st.hand}`, st.ink, lh, true);
+  else if (!data.any) await para('Nothing written for this day.', small, st.ink2);
+  for (const slot of data.photos) {
+    let rec = null; try { rec = await pGet(pkey(d, slot)); } catch (err) { /* photo not on this device */ }
+    if (!rec) continue;
+    const img = await decodeImage(rec.full), w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight, k = Math.min((width - 40) / w0, 640 / h0, 1.4), w = w0 * k, h = h0 * k;
+    await room(h + 70); x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#fff'; x.fillRect(left + (width - w) / 2 - 16, y - 16, w + 32, h + 32); x.restore();
+    x.drawImage(img, left + (width - w) / 2, y, w, h); y += h + 80;
+  }
+  if (e.place) await para('📍 ' + e.place, small, st.ink2);
+  if (e.yt) await para('▶ https://youtu.be/' + e.yt, small, st.ink2);
+  for (const n of data.notes) await para(n, small, st.ink2);
+  if (data.times.sleep) { await room(lh * 2); y = Math.max(y + 20, bottom - lh); await para(data.times.sleep, small, st.ink2); }
+  await close();
+}
+/* a small PDF writer: one JPEG per A5 page */
+function bkPdf(jpegs) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = v => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); len += b.length; };
+  const obj = (n, body, stream) => { offs[n] = len; put(`${n} 0 obj\n${body}\n`); if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); } put('endobj\n'); };
+  const n = jpegs.length;
+  put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Count ${n} /Kids [${jpegs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
+  jpegs.forEach((jpg, i) => {
+    const p = 3 + i * 3, content = 'q 420 0 0 595 0 0 cm /Im Do Q';
+    obj(p, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 595] /Resources << /XObject << /Im ${p + 1} 0 R >> >> /Contents ${p + 2} 0 R >>`);
+    obj(p + 1, `<< /Type /XObject /Subtype /Image /Width ${PW} /Height ${PH2} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`, jpg);
+    obj(p + 2, `<< /Length ${content.length} >>`, enc.encode(content));
+  });
+  const xref = len, total = 3 + n * 3;
+  put(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let i = 1; i < total; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function bkFonts(keys) {
+  const all = new Set(); keys.forEach(k => [BK[k].head, BK[k].hand].forEach(f => all.add(f))); all.add("'Instrument Sans', sans-serif");
+  await Promise.all([...all].map(f => document.fonts.load(`40px ${f}`).catch(() => null))).catch(() => {});
+}
+const bkJpeg = c => new Promise((res, rej) => c.toBlob(async b => (b ? res(new Uint8Array(await b.arrayBuffer())) : rej(new Error('image'))), 'image/jpeg', .84));
+let BKRUN = null;
+async function bkBuild(o, progress) {
+  const c = document.createElement('canvas'); c.width = PW; c.height = PH2; const x = c.getContext('2d'), pages = [];
+  await bkFonts([o.style, o.cover]);
+  const days = [];
+  for (let d = o.from; d <= o.to; d = addDays(d, 1)) if (o.blank || bkData(d, o).any) days.push(d);
+  if (!days.length) return { pages: 0 };
+  const span = o.from.slice(0, 4) === o.to.slice(0, 4) && o.from.endsWith('01-01') && o.to.endsWith('12-31') ? o.from.slice(0, 4) : `${fmtShort(o.from)} ${o.from.slice(0, 4)} to ${fmtShort(o.to)} ${o.to.slice(0, 4)}`;
+  bkCover(x, o.cover, o.title, span, o.owner); pages.push(await bkJpeg(c));
+  let no = 0;
+  const page = async () => { pages.push(await bkJpeg(c)); };
+  for (let i = 0; i < days.length; i++) {
+    if (o.stop && o.stop()) return { pages: 0, stopped: true };
+    await bkDay(x, days[i], o, bkData(days[i], o), page, ++no);
+    if (progress) progress(i + 1, days.length);
+    if (i % 4 === 3) await sleep(0);
+  }
+  return { pages: pages.length, blob: bkPdf(pages), days: days.length };
+}
+
+/* ---------- the dialog ---------- */
+function bkOptions() {
+  const f = document.getElementById('bkexp'); if (!f) return null; const g = n => f.elements[n];
+  const year = g('year').value;
+  return { style: g('style').value, cover: g('cover').value === 'match' ? g('style').value : g('cover').value, title: g('title').value.trim() || 'My Diary', owner: g('owner').value.trim(), from: year === 'custom' ? g('from').value : year + '-01-01', to: year === 'custom' ? g('to').value : year + '-12-31', blank: g('blank').checked, photos: g('photos').checked, notes: g('notes').checked };
+}
+async function bkPreview() {
+  const o = bkOptions(), box = document.getElementById('bkprev'); if (!o || !box) return;
+  await bkFonts([o.style, o.cover]); if (!document.getElementById('bkprev')) return;
+  const make = draw => { const big = document.createElement('canvas'); big.width = PW; big.height = PH2; const x = big.getContext('2d'); return Promise.resolve(draw(x)).then(() => big.toDataURL('image/jpeg', .7)); };
+  const cover = await make(x => bkCover(x, o.cover, o.title, o.from.slice(0, 4), o.owner));
+  const sample = Object.keys(S.journal).filter(d => d >= o.from && d <= o.to && bkData(d, o).any).sort().pop() || o.from;
+  let first = null;
+  const big = document.createElement('canvas'); big.width = PW; big.height = PH2;
+  await bkDay(big.getContext('2d'), sample, o, bkData(sample, o), async () => { if (!first) first = big.toDataURL('image/jpeg', .7); }, 1);
+  const now = document.getElementById('bkprev'); if (now) now.innerHTML = `<figure><img src="${cover}" alt="Cover preview"><figcaption>Cover</figcaption></figure><figure><img src="${first}" alt="Page preview"><figcaption>A page</figcaption></figure>`;
+}
+function bkDialog() {
+  if (jLocked()) { toast('Unlock the journal first.'); return; }
+  const t = todayStr(), years = [...new Set([t.slice(0, 4), ...Object.keys(S.journal).map(d => d.slice(0, 4))])].sort().reverse();
+  const styles = sel => DY_STYLES.map(([k, n]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${n}</option>`).join('');
+  openDialog(`<form class="dlg" id="bkexp"><header><h2>Save my diary as a PDF</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
+   <div class="f2"><label class="f">Which days<select name="year">${years.map(y => `<option value="${y}">The year ${y}</option>`).join('')}<option value="custom">Choose a range</option></select></label><label class="f">Page style<select name="style">${styles(diaryStyle())}</select></label></div>
+   <div class="f2" id="bkrange" hidden><label class="f">From<input type="date" name="from" value="${t.slice(0, 4)}-01-01"></label><label class="f">To<input type="date" name="to" value="${t}"></label></div>
+   <div class="f2"><label class="f">Cover<select name="cover"><option value="match">Match the page style</option>${styles('')}</select></label><label class="f">Cover title<input type="text" name="title" maxlength="40" value="My Diary"></label></div>
+   <label class="f">Name on the cover (optional)<input type="text" name="owner" maxlength="40" value="${esc(S.settings.name || '')}"></label>
+   <label class="budrow"><input type="checkbox" name="photos" checked>Include photos</label><label class="budrow"><input type="checkbox" name="notes" checked>Include habit notes, wake and sleep times</label><label class="budrow"><input type="checkbox" name="blank">Give every day a page, even with nothing written (365 pages for a year)</label>
+   <div id="bkprev" class="bkprev"><span class="muted">Making a preview…</span></div><p class="muted" id="bkmsg" role="status" style="margin:0;font-size:13px">Made on this device. Nothing is uploaded.</p></div>
+   <footer><button class="btn" type="button" data-fa="close">Close</button><button class="btn primary" type="button" id="bkgo">Download PDF</button></footer></form>`, true);
+  bkPreview();
+}
+document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('#bkexp'); if (!f) return; document.getElementById('bkrange').hidden = f.elements.year.value !== 'custom'; bkPreview(); });
+document.addEventListener('click', async e => {
+  if (e.target.closest && e.target.closest('[data-bkx]')) { bkDialog(); return; }
+  if (e.target.id !== 'bkgo' || BKRUN) return;
+  const o = bkOptions(), msg = t => { const m = document.getElementById('bkmsg'); if (m) m.textContent = t; };
+  if (!o.from || !o.to || o.from > o.to) { msg('Choose a start date that is before the end date.'); return; }
+  if (daysBetween(o.from, o.to) > 1100) { msg('Choose at most three years at a time.'); return; }
+  o.to = o.to > todayStr() ? todayStr() : o.to;
+  if (o.from > o.to) { msg('Those days have not happened yet.'); return; }
+  const btn = e.target; BKRUN = o; btn.disabled = true; o.stop = () => !document.getElementById('bkexp') || !document.getElementById('dlg').open;
+  try {
+    const r = await bkBuild(o, (i, n) => msg(`Painting page ${i} of ${n}…`));
+    if (r.stopped) toast('PDF export cancelled.');
+    else if (!r.pages) msg('There is nothing written in those days. Tick "Give every day a page" to export them anyway.');
+    else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = `bloom-diary-${o.from}-to-${o.to}.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      msg(`Done: ${r.pages} pages, ${Math.max(1, Math.round(r.blob.size / 1048576))} MB. Check your downloads.`);
+    }
+  } catch (err) { msg('Could not make the PDF. Try a shorter range.'); }
+  BKRUN = null; btn.disabled = false;
+});
+{ const diary = viewDiary; viewDiary = function () { return diary.apply(this, arguments).replace('<div class="tools">', `<div class="tools"><button class="btn primary" type="button" data-bkx>${ico('download', 'sm')}Export PDF</button>`); }; }
+
+/* ============ About, footer and version ============ */
+const feContact = 'sumeetsharma1914@gmail.com';
+const driveNote = () => `<p class="banner" style="margin:10px 0">For anything about Gmail (Google Drive) sync connections, please email <a href="mailto:${feContact}">${feContact}</a>.</p>`;
+function viewAbout() {
+  return `<div class="pagehead"><div><h1>About Bloom</h1><p>A calm place for your habits, health, diary and days.</p></div></div>
+  <div class="card" style="max-width:640px"><h3>Created by Sumeet Sharma</h3><p>Contact: <a href="mailto:${feContact}">${feContact}</a></p>${driveNote()}<p class="muted" style="margin:0">Version v${BLOOM_VERSION} · updated ${esc(BLOOM_UPDATED)}</p></div>
+  <div class="card" style="max-width:640px;margin-top:14px"><h3>What changed</h3><ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:6px">${BLOOM_CHANGES.map(([v, t]) => `<li><b>v${v}</b> ${esc(t)}</li>`).join('')}</ul></div>`;
+}
+window.EXTRA_VIEWS.about = viewAbout;
+{
+  const drive = driveCard; driveCard = function () { const h = drive.apply(this, arguments); return h ? h.replace('</p>', () => '</p>' + driveNote()) : h; };
+  const draw = render; render = function () {
+    draw.apply(this, arguments);
+    const m = document.getElementById('main'); if (m && !m.querySelector('.bfoot') && !m.classList.contains('boardmode')) m.insertAdjacentHTML('beforeend', `<footer class="bfoot"><button type="button" data-act="nav" data-v="about">About</button><span>Bloom v${BLOOM_VERSION}</span></footer>`);
+  };
+  const tag = document.createElement('button'); tag.type = 'button'; tag.id = 'vtag'; tag.dataset.act = 'nav'; tag.dataset.v = 'about'; tag.textContent = 'v' + BLOOM_VERSION; tag.title = 'Bloom version. Tap for About.'; document.body.appendChild(tag);
+}
 </script>
 <script>
 'use strict';
