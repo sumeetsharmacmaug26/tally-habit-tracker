@@ -872,6 +872,7 @@ html[data-theme=dark] .brand b{color:#ffc4de}
 #jyt{width:100%}
 .ytcard{position:relative;display:block;margin:10px 0 2px;max-width:420px;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#111 linear-gradient(135deg,#2b2b33,#101015);box-shadow:0 0 0 1px var(--line)}
 .ytcard img{width:100%;height:100%;object-fit:cover;display:block}
+.yttitle{margin:6px 0 2px;max-width:420px;font-weight:600;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.yttitle:empty{display:none}
 .ytbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:9px;padding:8px 12px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 35%);color:#fff;font-size:13px}
 .ytplay{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:7px;background:#ff0033;color:#fff;font-size:11px;flex:none}
 .ytbar small{margin-left:auto;opacity:.75;font-size:11px}
@@ -1161,13 +1162,13 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
 .exsearch{width:100%;margin-bottom:12px}
 .lkgrid,.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .lkcard,.bkcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}.lkcard{padding:12px}.lkcard[hidden]{display:none}
-.lkgo{display:block;padding:14px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.45);overflow-wrap:anywhere}.lkgo b{display:block;font-size:17px}.lkgo small{display:block;opacity:.92;margin-top:2px}
+.lkgo{display:block;padding:14px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.lkgo:hover{background:var(--surface2);border-color:var(--accent)}.lkgo:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.lkgo b{display:block;font-size:17px}.lkgo small{display:block;opacity:.92;margin-top:2px}
 .lkact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .bkpic{display:block;height:150px;background:var(--surface2);cursor:pointer}.bkpic img{width:100%;height:100%;object-fit:cover}.bkpic span{display:grid;place-content:center;justify-items:center;height:100%;font-size:34px}.bkpic small{font-size:12px;color:var(--ink2)}
 .bkbody{padding:12px;overflow-wrap:anywhere}.bkbody p{margin:4px 0;font-size:14px}.bkcard.done b{text-decoration:line-through;opacity:.75}
 .dmset{margin-bottom:14px}.dmtitle{background:none;border:0;color:var(--ink);font:inherit;font-size:17px;cursor:pointer;padding:4px 0}
 .dmbar{height:8px;border-radius:6px;background:var(--surface2);margin:8px 0 12px;overflow:hidden}.dmbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
-.dmrow{display:flex;flex-wrap:wrap;gap:10px;padding:4px 0}
+.dmrow{display:flex;flex-wrap:wrap;gap:12px;padding:4px 0}.dmcell{display:grid;justify-items:center;gap:10px;width:132px}.dmcell textarea{width:100%;min-width:0;resize:vertical;font-size:12.5px;padding:6px 8px;line-height:1.35}
 .domino{width:58px;min-height:96px;border-radius:10px;border:2px solid #1c1c22;background:#fbfaf6;color:#17171c;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;cursor:pointer;padding:4px;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .25s,background .25s;transform-origin:bottom center}
 .domino b{font-size:15px;overflow-wrap:anywhere;line-height:1.1;text-align:center}.domino small{font-size:11px;border-top:2px solid currentColor;width:100%;text-align:center;padding-top:6px}
 .domino.fell{transform:rotate(14deg);background:#1f7a4d;color:#fff;border-color:#0f4a2d;box-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -1299,7 +1300,22 @@ function ytId(v) {
 }
 function ytThumb(id) {
   if (!id) return '';
-  return `<a class="ytcard" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" aria-label="Play this video on YouTube (opens a new tab)"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="Video thumbnail" loading="lazy" onerror="this.style.display='none'"><span class="ytbar"><span class="ytplay" aria-hidden="true">▶</span><b>Play on YouTube</b><small>opens in a new tab</small></span></a>`;
+  return `<a class="ytcard" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer" aria-label="Play this video on YouTube (opens a new tab)"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="Video thumbnail" loading="lazy" onerror="this.style.display='none'"><span class="ytbar"><span class="ytplay" aria-hidden="true">▶</span><b>Play on YouTube</b><small>opens in a new tab</small></span></a><p class="yttitle" data-yt="${id}">${esc(ytTitle(id))}</p>`;
+}
+const YTT = (() => { try { return JSON.parse(localStorage.getItem('bloom.yt') || '{}'); } catch (e) { return {}; } })(), YTBUSY = new Set();
+/* the name comes from YouTube once, then is remembered on this device */
+function ytTitle(id) {
+  if (YTT[id]) return YTT[id];
+  if (!YTBUSY.has(id) && navigator.onLine !== false) {
+    YTBUSY.add(id);
+    fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(r => r.ok ? r.json() : null).then(j => {
+      const t = String((j && j.title) || '').slice(0, 200); if (!t) return;
+      YTT[id] = t; try { localStorage.setItem('bloom.yt', JSON.stringify(YTT)); } catch (e) { /* ignore */ }
+      document.querySelectorAll('.yttitle[data-yt="' + id + '"]').forEach(p => { p.textContent = t; });
+      YTBUSY.delete(id);
+    }).catch(() => { setTimeout(() => YTBUSY.delete(id), 60000); });
+  }
+  return '';
 }
 function normHabit(h) {
   const o = Object.assign({
@@ -7700,6 +7716,48 @@ async function artPage(src, title, own) {
     toast(own && lines.ink > .35 ? 'Ready, but this looks like a photo. Black line drawings on white paper work best.' : 'Ready to colour. Tap an area to fill it, or paint with any brush.');
   } catch (e) { toast('Could not read that picture.'); } finally { ART.loading = false; if (done) artUI(); }
 }
+/* a random drawing from Wikimedia Commons. Pictures that are photos or heavily coloured are skipped. */
+const NETART = { queue: [], busy: false, seen: new Set() };
+async function artNetList() {
+  const q = new URLSearchParams({ action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: 'incategory:"Coloring pages"', gsrnamespace: '6', gsrsort: 'random', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', iiurlwidth: '1280' });
+  const r = await fetch('https://commons.wikimedia.org/w/api.php?' + q); if (!r.ok) throw new Error('search ' + r.status);
+  return Object.values(((await r.json()).query || {}).pages || {}).map(p => ({ t: p.title, i: (p.imageinfo || [])[0] }))
+    .filter(x => x.i && x.i.thumburl && /^image\/(png|jpeg|gif|svg\+xml)$/.test(x.i.mime) && x.i.width >= 300 && !NETART.seen.has(x.t));
+}
+/* a clean outline drawing: nearly no colour, mostly light, and not finely hatched like an old engraving */
+async function artLooksDrawn(url) {
+  const img = await artPic(url), c = artCanvas(64, 64), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.drawImage(img, 0, 0, 64, 64);
+  const d = x.getImageData(0, 0, 64, 64).data; let light = 0, colour = 0;
+  for (let i = 0; i < d.length; i += 4) { const hi = Math.max(d[i], d[i + 1], d[i + 2]), lo = Math.min(d[i], d[i + 1], d[i + 2]); if (lo > 190) light++; if (hi - lo > 60) colour++; }
+  if (!(light / 4096 > .6 && colour / 4096 < .08)) return false;
+  const k = 400 / Math.max(img.naturalWidth, img.naturalHeight), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k), L = artLines(img, img.naturalWidth, img.naturalHeight, w, h);
+  const a = L.c.getContext('2d').getImageData(0, 0, w, h).data; let edges = 0;
+  for (let y = 0; y < h; y++) for (let q = 1; q < w; q++) if ((a[(y * w + q) * 4 + 3] > 128) !== (a[(y * w + q - 1) * 4 + 3] > 128)) edges++;
+  return L.ink > .005 && L.ink < .18 && edges / (w * h) < .065;
+}
+async function artNet() {
+  if (NETART.busy || ART.loading) return;
+  if (navigator.onLine === false) { toast('You are offline. The built-in pages still work.'); return; }
+  NETART.busy = true; toast('Looking for a new drawing…');
+  try {
+    let found = false;
+    for (let n = 0; n < 12 && !found; n++) {
+      if (!NETART.queue.length) NETART.queue = await artNetList();
+      const item = NETART.queue.shift(); if (!item) continue; NETART.seen.add(item.t);
+      let url = '';
+      try {
+        const res = await fetch(item.i.thumburl); if (!res.ok) continue; url = URL.createObjectURL(await res.blob());
+        if (!await artLooksDrawn(url)) continue;
+        const name = item.t.replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/_/g, ' ').slice(0, 60);
+        await artPage(url, name, false); found = true;
+        const m = item.i.extmetadata || {}, by = frText((m.Artist || {}).value).slice(0, 40), lic = frText((m.LicenseShortName || {}).value).slice(0, 20);
+        toast('Drawing from Wikimedia Commons' + (by ? ', by ' + by : '') + (lic ? ' (' + lic + ')' : ''), 'Source', () => window.open(item.i.descriptionurl, '_blank', 'noopener'));
+      } catch (e) { /* try the next one */ } finally { if (url) URL.revokeObjectURL(url); }
+    }
+    if (!found) toast('No suitable drawing came up this time. Try again.');
+  } catch (e) { toast('Could not reach the drawing library. Try again in a little while.'); }
+  finally { NETART.busy = false; }
+}
 /* painting never lands on the protected lines: it goes to the nearest layer that is free */
 function artFree() {
   if (!ART.layers[ART.cur].lock) return true; let i = ART.cur - 1; while (i >= 0 && ART.layers[i].lock) i--; if (i < 0) i = ART.layers.findIndex(l => !l.lock);
@@ -7776,7 +7834,7 @@ async function artPanel(name) {
     box.innerHTML = head('Brush library') + ART_SETS.map(([set, list]) => `<h4>${set}</h4><div class="artgrid">${list.map(b => `<button type="button" data-art="brush" data-v="${b.id}" class="artbr${(b.erase ? ART.tool === 'erase' && ART.eraser === b.id : ART.tool !== 'erase' && ART.brush === b.id) ? ' on' : ''}"><canvas width="140" height="40" data-b="${b.id}"></canvas><span>${b.name}</span></button>`).join('')}</div>`).join('');
     box.querySelectorAll('canvas[data-b]').forEach(c => artPreview(c, ART_BY[c.dataset.b], '#e5488b'));
   } else if (name === 'colour') {
-    box.innerHTML = head('Colouring pages') + `<button type="button" data-art="ownpage" class="artwide">⬆ Import your own drawing</button><p class="muted" style="margin:0 0 8px;font-size:12.5px">A picture or a clear photo of a black line drawing. Bloom keeps only the lines, ready to colour.</p><div class="artgrid">${CP.keys.map(k => `<button type="button" data-art="page" data-v="${k}" class="artcp"><img src="${CP.uri(k, 200)}" alt=""><span>${CP.name(k)}</span></button>`).join('')}</div>`;
+    box.innerHTML = head('Colouring pages') + `<button type="button" data-art="netpage" class="artwide">🎲 New drawing from the internet</button><p class="muted" style="margin:0 0 8px;font-size:12.5px">A random free drawing from Wikimedia Commons. Tap again for another.</p><button type="button" data-art="ownpage" class="artwide">⬆ Import your own drawing</button><p class="muted" style="margin:0 0 8px;font-size:12.5px">A picture or a clear photo of a black line drawing. Bloom keeps only the lines, ready to colour.</p><div class="artgrid">${CP.keys.map(k => `<button type="button" data-art="page" data-v="${k}" class="artcp"><img src="${CP.uri(k, 200)}" alt=""><span>${CP.name(k)}</span></button>`).join('')}</div>`;
   } else if (name === 'stroke') {
     const chk = (k, t, s) => `<label class="artopt"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" data-c="${k}" ${ART[k] ? 'checked' : ''}></label>`;
     box.innerHTML = head('Pressure and smoothing') + `<div class="artopt"><span><b>Pen feel</b><small>How hard you need to press</small></span><select data-r="curve">${[[.45, 'Very soft'], [.7, 'Soft'], [1, 'Normal'], [1.5, 'Firm'], [2.2, 'Very firm']].map(([v, l]) => `<option value="${v}" ${ART.curve === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` + chk('psize', 'Pressure changes size', 'Press harder for a thicker line') + chk('popa', 'Pressure changes strength', 'Press harder for a darker line') + chk('speed', 'Speed feel for finger and mouse', 'Draw fast for thinner, slow for thicker') + chk('finger', 'Let fingers draw too', 'Off: only a stylus or mouse draws, and fingers move and zoom') + `<div class="artopt"><span><b>Smoothing</b><small>Steadies shaky lines</small></span><input type="range" data-r="stab" min="0" max="90" step="5" value="${Number(ART.stab) || 0}"></div>`;
@@ -7950,6 +8008,7 @@ async function artClick(e) {
   else if (a === 'paper') { ART.paper = v; artChanged(); artPanel('paper'); }
   else if (a === 'import') { $a('.artfile').click(); return; }
   else if (a === 'ownpage') { $a('.artown').click(); return; }
+  else if (a === 'netpage') { artNet(); return; }
   else if (a === 'page') { await artPage(CP.uri(v, 1400), CP.name(v)); return; }
   else if (a === 'clear') { if (!artFree()) return; artPush(); ART.layers[ART.cur].x.clearRect(0, 0, ART.w, ART.h); artChanged(); toast('Layer cleared. Undo brings it back.'); }
   else if (a === 'new') { await artSave(); artNew(); artPanel(''); }
@@ -8704,7 +8763,7 @@ function viewDominos() {
       <div class="tools"><button type="button" class="btn sm" data-ex="dmedit" data-id="${s.id}">${edit ? 'Done naming' : 'Rename'}</button><button type="button" class="btn sm" data-ex="dmadd" data-id="${s.id}">+1</button><button type="button" class="btn sm" data-ex="dmdel" data-id="${s.id}">Delete</button></div></div>
       <div class="dmbar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${s.items.length}"><i style="width:${s.items.length ? done / s.items.length * 100 : 0}%"></i></div>
       ${!open ? '' : edit ? `<label class="f">Folder name<input data-exch="dmname" data-id="${s.id}" maxlength="40" value="${esc(s.name)}"></label><div class="dmedit">${s.items.map((x, i) => `<label>${i + 1}<input data-exch="dmlabel" data-id="${s.id}" data-i="${i}" maxlength="30" value="${esc(x.n)}" placeholder="${i + 1}"></label>`).join('')}</div>${s.items.length > 1 ? `<button type="button" class="btn sm" data-ex="dmpop" data-id="${s.id}">Remove the last one</button>` : ''}`
-      : `<div class="dmrow">${s.items.map((x, i) => `<button type="button" class="domino${x.done ? ' fell' : ''}" data-ex="dmtap" data-id="${s.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${x.done ? 'Done ' + esc(fmtShort(x.done)) + '. Tap to undo' : 'Tap when done'}"><b>${esc(x.n || String(i + 1))}</b><small>${x.done ? '✓ ' + esc(fmtShort(x.done)) : '• •'}</small></button>`).join('')}</div>`}
+      : `<div class="dmrow">${s.items.map((x, i) => `<div class="dmcell"><button type="button" class="domino${x.done ? ' fell' : ''}" data-ex="dmtap" data-id="${s.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${x.done ? 'Done ' + esc(fmtShort(x.done)) + '. Tap to undo' : 'Tap when done'}"><b>${esc(x.n || String(i + 1))}</b><small>${x.done ? '✓ ' + esc(fmtShort(x.done)) : '• •'}</small></button><textarea rows="2" maxlength="200" data-exch="dmnote" data-id="${s.id}" data-i="${i}" placeholder="e.g. 10 of 20 done" aria-label="Notes for ${esc(x.n || String(i + 1))}">${esc(x.note || '')}</textarea></div>`).join('')}</div>`}
       ${s.items.length && done === s.items.length ? '<p class="dmwin">All dominos down. Well done!</p>' : ''}</section>`;
   };
   return exHead('Dominos', 'Make a folder, split it into steps, and knock each one down as you finish it.') + `<form class="card exform" data-ex="dmform">
@@ -8776,6 +8835,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target, k = t.dataset && t.dataset.exch; if (!k) return;
+  if (k === 'dmnote') { scheduleFlush(); return; }
   if (k === 'dmname' || k === 'dmlabel') {
     const s = exRead('dominos').find(x => x.id === t.dataset.id); if (!s) return;
     if (k === 'dmname') s.name = t.value.trim() || s.name; else s.items[+t.dataset.i].n = t.value.trim();
@@ -8789,6 +8849,7 @@ document.addEventListener('change', async e => {
   } catch (err) { toast('Could not read that photo. Try a JPG or PNG.'); }
 });
 document.addEventListener('input', e => {
+  const n = e.target; if (n.dataset && n.dataset.exch === 'dmnote') { const set = exRead('dominos').find(x => x.id === n.dataset.id), it = set && set.items[+n.dataset.i]; if (it) { it.note = n.value; touchS(); lsSave(); } return; }
   if (e.target.id !== 'ex-lkq') return; UI.lkq = e.target.value; const q = UI.lkq.toLowerCase();
   document.querySelectorAll('.lkcard').forEach(c => { c.hidden = !c.dataset.hay.includes(q); });
 });
