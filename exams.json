@@ -120,7 +120,14 @@
      "https://www.upsc.gov.in/examination-calendar/"
     ]
    ],
-   "note": "UPSC says calendar dates can change."
+   "note": "UPSC says calendar dates can change.",
+   "about": "India's main exam for senior government service. It selects officers for the IAS, IPS, IFS, IRS and about twenty other central services, who go on to run districts, police forces, embassies and ministries.",
+   "posts": "IAS, IPS, IFS, IRS and other Group A and B services",
+   "stages": [
+    "Prelims: two objective papers (General Studies and CSAT); CSAT is qualifying",
+    "Mains: nine written papers, including an essay and one optional subject",
+    "Personality test (interview)"
+   ]
   },
   {
    "id": "nda",
@@ -174,7 +181,14 @@
      "https://www.upsc.gov.in/examination-calendar/"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "The route into the armed forces straight after school. Those selected train at the National Defence Academy or Naval Academy and are commissioned as officers.",
+   "posts": "Officer cadets for the Army, Navy and Air Force",
+   "stages": [
+    "Written exam: Mathematics and General Ability Test",
+    "SSB interview over several days",
+    "Medical examination"
+   ]
   },
   {
    "id": "cds",
@@ -228,7 +242,14 @@
      "https://www.upsc.gov.in/examination-calendar/"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "For graduates who want to become officers in the armed forces. It fills seats at the military, naval and air force academies and the Officers' Training Academy.",
+   "posts": "Army, Navy and Air Force officers",
+   "stages": [
+    "Written exam: English, General Knowledge and Elementary Mathematics (no maths for the Officers' Training Academy)",
+    "SSB interview",
+    "Medical examination"
+   ]
   },
   {
    "id": "afcat",
@@ -261,7 +282,14 @@
      "https://afcat.edcil.co.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "The Indian Air Force's own entrance test for officers in the flying and ground duty branches, held twice a year.",
+   "posts": "Flying Officer in flying, technical and non-technical ground duty branches",
+   "stages": [
+    "Online test: general awareness, English, reasoning, numerical and military aptitude",
+    "AFSB interview",
+    "Medical examination"
+   ]
   },
   {
    "id": "ssc-cgl",
@@ -293,7 +321,14 @@
      "https://ssc.gov.in"
     ]
    ],
-   "note": "SSC had not published its 2027-28 calendar when this was checked."
+   "note": "SSC had not published its 2027-28 calendar when this was checked.",
+   "about": "One of the biggest graduate-level exams for office jobs in central government ministries and departments.",
+   "posts": "Assistant Section Officer, Income Tax Inspector, Excise Inspector, Auditor, Accountant and more",
+   "stages": [
+    "Tier 1: objective screening test",
+    "Tier 2: main objective papers with a computer skill test",
+    "Document verification"
+   ]
   },
   {
    "id": "ssc-chsl",
@@ -325,7 +360,14 @@
      "https://ssc.gov.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "The central government clerical exam for those who have passed 12th.",
+   "posts": "Lower Division Clerk, Junior Secretariat Assistant, Data Entry Operator",
+   "stages": [
+    "Tier 1: objective test",
+    "Tier 2: objective paper with a typing or skill test",
+    "Document verification"
+   ]
   },
   {
    "id": "ssc-gd",
@@ -358,7 +400,14 @@
      "https://ssc.gov.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "Recruits constables to the central armed police forces after 10th.",
+   "posts": "Constable in BSF, CISF, CRPF, ITBP, SSB and other forces",
+   "stages": [
+    "Computer-based test",
+    "Physical efficiency and standard tests",
+    "Medical examination and document verification"
+   ]
   },
   {
    "id": "ibps-po",
@@ -396,7 +445,14 @@
      "https://www.ibps.in"
     ]
    ],
-   "note": "IBPS usually publishes its calendar in January."
+   "note": "IBPS usually publishes its calendar in January.",
+   "about": "A common exam that hires officer trainees for most public sector banks (State Bank of India runs its own).",
+   "posts": "Probationary Officer or Management Trainee, leading to branch manager roles",
+   "stages": [
+    "Prelims: English, quantitative aptitude, reasoning",
+    "Mains: objective and descriptive papers",
+    "Interview"
+   ]
   },
   {
    "id": "ibps-clerk",
@@ -435,7 +491,14 @@
      "https://www.ibps.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "A common exam for front-desk and clerical staff in public sector banks.",
+   "posts": "Customer Service Associate (clerk)",
+   "stages": [
+    "Prelims: English, numerical ability, reasoning",
+    "Mains: adds general and financial awareness",
+    "Local language proficiency test"
+   ]
   },
   {
    "id": "sbi-po",
@@ -467,7 +530,14 @@
      "https://sbi.bank.in/web/careers"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "State Bank of India's own officer recruitment, among the most sought-after bank jobs.",
+   "posts": "Probationary Officer at SBI",
+   "stages": [
+    "Prelims",
+    "Mains: objective and descriptive papers",
+    "Psychometric test, group exercise and interview"
+   ]
   },
   {
    "id": "rrb-groupd",
@@ -505,7 +575,14 @@
      "https://www.rrbapply.gov.in"
     ]
    ],
-   "note": "A short notice was reported on 28 December 2026. Confirm it on the RRB website."
+   "note": "A short notice was reported on 28 December 2026. Confirm it on the RRB website.",
+   "about": "Recruits for Level 1 jobs on Indian Railways, the entry grade that keeps tracks, workshops and stations running.",
+   "posts": "Track maintainer, assistant in workshops and technical departments, pointsman",
+   "stages": [
+    "Computer-based test: maths, reasoning, science and general awareness",
+    "Physical efficiency test",
+    "Document verification and medical"
+   ]
   },
   {
    "id": "rrb-ntpc",
@@ -543,7 +620,14 @@
      "https://www.rrbapply.gov.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "Railway recruitment for non-technical station, commercial and office posts, at both 12th and graduate level.",
+   "posts": "Station Master, Goods Guard, Commercial and Ticket Clerk, Junior Accounts Assistant",
+   "stages": [
+    "CBT 1: screening",
+    "CBT 2: main test",
+    "Aptitude or typing test for some posts, then documents and medical"
+   ]
   },
   {
    "id": "jee-main",
@@ -584,7 +668,14 @@
      "https://jeemain.nta.nic.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "The national entrance for engineering degrees. It admits to NITs, IIITs and many colleges, and is the gateway to JEE Advanced for the IITs.",
+   "posts": "B.E., B.Tech, B.Arch and B.Planning admissions",
+   "stages": [
+    "Computer-based test in Physics, Chemistry and Mathematics",
+    "Two sessions a year; the better score counts",
+    "Counselling through JoSAA and state bodies"
+   ]
   },
   {
    "id": "neet-ug",
@@ -616,7 +707,14 @@
      "https://neet.nta.nic.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "The single national entrance for medical courses in India.",
+   "posts": "MBBS, BDS, AYUSH and related admissions",
+   "stages": [
+    "One pen-and-paper exam: Physics, Chemistry and Biology",
+    "All India Rank and qualifying percentile",
+    "Counselling for all-India and state quota seats"
+   ]
   },
   {
    "id": "cuet-ug",
@@ -648,7 +746,13 @@
      "https://cuet.nta.nic.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "A common entrance for undergraduate courses at central universities and many others, such as Delhi University and BHU.",
+   "posts": "BA, BSc, BCom and other first degrees",
+   "stages": [
+    "Computer-based test: languages, chosen subjects and a general test",
+    "Each university publishes its own merit list"
+   ]
   },
   {
    "id": "gate",
@@ -693,7 +797,13 @@
      "https://gate2027.iitm.ac.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "Tests how well you know your engineering or science subject. The score is used for M.Tech admission with stipend and for jobs in public sector companies.",
+   "posts": "M.Tech and PhD admission, PSU recruitment (IOCL, NTPC, ONGC and others)",
+   "stages": [
+    "One three-hour computer-based paper in your subject",
+    "Score is valid for three years"
+   ]
   },
   {
    "id": "cat",
@@ -731,7 +841,13 @@
      "https://iimcat.ac.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "The entrance test for management studies at the IIMs and many other business schools.",
+   "posts": "MBA and PGDM admissions",
+   "stages": [
+    "Computer-based test: verbal ability and reading, data interpretation and logic, quantitative ability",
+    "Shortlisted candidates face interviews and written tasks"
+   ]
   },
   {
    "id": "ugc-net",
@@ -764,7 +880,14 @@
      "https://ugcnet.nta.nic.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "Decides who can teach at college level and who gets a research fellowship.",
+   "posts": "Assistant Professor eligibility, Junior Research Fellowship, PhD admission",
+   "stages": [
+    "Paper 1: teaching and research aptitude",
+    "Paper 2: your subject",
+    "Both taken together on computer"
+   ]
   },
   {
    "id": "ctet",
@@ -796,7 +919,14 @@
      "https://ctet.nic.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "A qualifying certificate to teach classes 1 to 8 in central government and many other schools. Passing does not by itself give a job.",
+   "posts": "Eligibility for Kendriya Vidyalaya, Navodaya and other school teacher posts",
+   "stages": [
+    "Paper I for classes 1 to 5, Paper II for classes 6 to 8",
+    "Objective questions; no negative marking",
+    "Certificate is valid for life"
+   ]
   },
   {
    "id": "mpsc",
@@ -829,7 +959,14 @@
      "https://mpsc.gov.in"
     ]
    ],
-   "note": ""
+   "note": "",
+   "about": "Maharashtra's exam for senior posts in the state administration.",
+   "posts": "Deputy Collector, Deputy Superintendent of Police, Tehsildar and other state officers",
+   "stages": [
+    "Prelims: two objective papers; CSAT is qualifying",
+    "Mains: descriptive papers",
+    "Interview"
+   ]
   }
  ]
 }

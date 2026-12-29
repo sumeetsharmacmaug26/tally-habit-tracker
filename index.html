@@ -1227,9 +1227,10 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 38;
-const BLOOM_UPDATED = '2026-12-29';
+const BLOOM_VERSION = 39;
+const BLOOM_UPDATED = '2026-12-30';
 const BLOOM_CHANGES = [
+  [39, 'A new Music page and drop-down player with song picking, favourites and animations, an explanation for every exam, and over 360 more Indian and Marathi foods.'],
   [38, 'New Exams page with government exam updates and exam news, a YouTube Music player on every page, better dictation in notes, and Links now sits under Habits.'],
   [37, 'Choose your news topics, 15 new tunes, email reminders, clearer rest days, a new mark for important dates, and a Stop button for festival effects.'],
   [36, 'Reminder and habit end dates, diary to PDF with covers, festival celebrations, About page and version number.'],
@@ -2008,7 +2009,7 @@ function render() {
   destroyCharts(); hideTip();
   const nav = $('#nav');
   const VN = Object.fromEntries(VIEWS), nb = k => `<button type="button" data-act="nav" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}>${ico(k)}<span>${VN[k]}</span></button>`;
-  nav.innerHTML = S.settings.ui === 'mac' ? [['Daily', ['today', 'habits', 'links', 'todos', 'dominos', 'calendar', 'news', 'exams', 'blogs']], ['Body', ['food', 'health', 'metrics', 'photos']], ['Write', ['journal', 'diary', 'notes', 'board', 'canvas']], ['Review', ['bucket', 'insights', 'report', 'awards']], ['Bloom', ['prefs']]].map(([g, ks]) => `<div class="ngroup">${g}</div>` + ks.map(nb).join('')).join('') : VIEWS.map(([k]) => nb(k)).join('');
+  nav.innerHTML = S.settings.ui === 'mac' ? [['Daily', ['today', 'habits', 'links', 'todos', 'dominos', 'calendar', 'news', 'exams', 'music', 'blogs']], ['Body', ['food', 'health', 'metrics', 'photos']], ['Write', ['journal', 'diary', 'notes', 'board', 'canvas']], ['Review', ['bucket', 'insights', 'report', 'awards']], ['Bloom', ['prefs']]].map(([g, ks]) => `<div class="ngroup">${g}</div>` + ks.map(nb).join('')).join('') : VIEWS.map(([k]) => nb(k)).join('');
   const g = agg();
   $('#lvl').innerHTML = `<div class="row"><b>Level ${g.level}</b><span class="muted">${levelName(g.level)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((g.xp - g.lo) / (g.hi - g.lo) * 100)}"><i style="width:${(g.xp - g.lo) / (g.hi - g.lo) * 100}%"></i></div><div class="row muted"><span class="mono">${g.xp} XP</span><span class="mono">next ${g.hi}</span></div>`;
   const main = $('#main');
@@ -3975,7 +3976,7 @@ setInterval(() => { const c = lockCfg(); if (!c || !LK.open || !/^\d+$/.test(c.a
    They are NOT lab data. Edit any row in the app to use your own numbers.
    Format: name | aliases (comma separated) | serving | kcal | protein g | carbs g | fat g | V veg, E egg, N non-veg | category */
 const FDB_RAW = `
-Poha|pohe,flattened rice,kanda poha|1 plate (200 g)|270|5|45|8|V|Breakfast
+Poha|pohe,flattened rice,kanda poha,kande pohe|1 plate (200 g)|270|5|45|8|V|Breakfast
 Upma|rava upma,suji upma,semolina|1 plate (200 g)|250|6|38|8|V|Breakfast
 Idli|steamed rice cake|1 piece (40 g)|58|2|12|0.4|V|South Indian
 Plain dosa|dosa,sada dosa|1 piece (100 g)|170|4|29|4|V|South Indian
@@ -4233,6 +4234,372 @@ Radish|mooli|100 g|16|0.7|3.4|0.1|V|Vegetables
 Drumstick|moringa,sahjan|100 g|37|2.1|8.5|0.2|V|Vegetables
 Sweet corn boiled|corn,bhutta|100 g|96|3.4|21|1.5|V|Vegetables
 Salad|cucumber onion tomato salad|1 plate (150 g)|40|1.5|8|0.3|V|Vegetables
+Batata poha|batata pohe|1 plate (200 g)|297|5|49|9|V|Maharashtrian
+Dadpe pohe|dadape pohe|1 plate (150 g)|232|4|36|8|V|Maharashtrian
+Dahi pohe|curd poha|1 bowl (200 g)|243|7|38|7|V|Maharashtrian
+Sabudana khichdi|sabudana khichadi|1 plate (200 g)|404|5|60|16|V|Maharashtrian
+Sabudana vada|sabudana wada|2 pieces (100 g)|286|4|36|14|V|Maharashtrian
+Sabudana thalipeeth||1 piece (100 g)|253|3|40|9|V|Maharashtrian
+Upvas batata bhaji|fasting potato sabzi|1 katori (150 g)|196|3|28|8|V|Maharashtrian
+Vari tandul bhat|bhagar,varai bhat,samo rice|1 katori (150 g)|176|3|32|4|V|Maharashtrian
+Shengdana amti|danyachi amti|1 katori (150 ml)|159|6|9|11|V|Maharashtrian
+Thalipeeth|bhajani thalipeeth|1 piece (100 g)|237|7|32|9|V|Maharashtrian
+Kakdi thalipeeth|cucumber thalipeeth|1 piece (100 g)|204|5|28|8|V|Maharashtrian
+Ghavan|ghavne|2 pieces (100 g)|188|4|34|4|V|Maharashtrian
+Amboli||2 pieces (120 g)|195|6|36|3|V|Maharashtrian
+Dhirde|besan dhirde,tomato omelette|2 pieces (120 g)|200|8|24|8|V|Maharashtrian
+Puneri misal||1 plate (300 g)|446|16|55|18|V|Maharashtrian
+Kolhapuri misal||1 plate (300 g)|500|16|55|24|V|Maharashtrian
+Usal pav|matki usal pav|1 plate with 2 pav|412|14|62|12|V|Maharashtrian
+Matki usal|moth bean usal|1 katori (150 g)|178|9|22|6|V|Maharashtrian
+Moong usal|mugachi usal|1 katori (150 g)|169|9|22|5|V|Maharashtrian
+Chawli usal|chavli usal,lobia usal|1 katori (150 g)|177|9|24|5|V|Maharashtrian
+Vatana usal|white peas usal|1 katori (150 g)|189|9|27|5|V|Maharashtrian
+Kala vatana sambar|black peas curry|1 katori (150 ml)|175|8|20|7|V|Maharashtrian
+Pavta usal|field beans usal|1 katori (150 g)|166|8|20|6|V|Maharashtrian
+Valachi usal|val usal,dalimbi usal|1 katori (150 g)|187|9|22|7|V|Maharashtrian
+Kulith pithla|horse gram pithla|1 katori (150 g)|167|8|18|7|V|Maharashtrian
+Pithla|pithle,zunka pithla|1 katori (150 g)|194|8|18|10|V|Maharashtrian
+Zunka|jhunka|1 katori (100 g)|223|9|22|11|V|Maharashtrian
+Zunka bhakar|zunka bhakri|1 plate|426|15|60|14|V|Maharashtrian
+Varan bhaat|varan bhat,waran bhaat|1 plate (250 g)|323|10|55|7|V|Maharashtrian
+Sadha varan|plain varan,toor varan|1 katori (150 ml)|119|7|16|3|V|Maharashtrian
+Katachi amti||1 katori (150 ml)|135|4|14|7|V|Maharashtrian
+Gola amti||1 katori (150 g)|185|8|18|9|V|Maharashtrian
+Amsul saar|kokum saar|1 katori (150 ml)|50|1|7|2|V|Maharashtrian
+Tomato saar||1 katori (150 ml)|71|1|10|3|V|Maharashtrian
+Taak kadhi|takachi kadhi|1 katori (150 ml)|88|4|9|4|V|Maharashtrian
+Masale bhat|masale bhaat,masala bhat|1 plate (200 g)|306|6|48|10|V|Maharashtrian
+Vangi bhat|brinjal rice|1 plate (200 g)|294|5|46|10|V|Maharashtrian
+Tondli bhat||1 plate (200 g)|285|5|46|9|V|Maharashtrian
+Phodnicha bhat|fodnicha bhat,tempered rice|1 plate (200 g)|309|5|52|9|V|Maharashtrian
+Matki bhat||1 plate (200 g)|296|8|48|8|V|Maharashtrian
+Gola bhat||1 plate (250 g)|386|10|55|14|V|Maharashtrian
+Jowar bhakri|jwarichi bhakri,jondhla bhakri|1 piece (70 g)|125|3.5|26|0.8|V|Maharashtrian
+Bajra bhakri|bajrichi bhakri|1 piece (70 g)|130|3.5|25|1.8|V|Maharashtrian
+Nachni bhakri|ragi bhakri,nachanichi bhakri|1 piece (70 g)|120|2.5|26|0.7|V|Maharashtrian
+Tandlachi bhakri|rice bhakri|1 piece (60 g)|119|2|27|0.3|V|Maharashtrian
+Ghadichi poli|poli,layered chapati|1 piece (45 g)|130|3.5|20|4|V|Maharashtrian
+Puran poli|puranpoli|1 piece (100 g)|321|8|52|9|V|Maharashtrian
+Gul poli|gulachi poli,tilgul poli|1 piece (80 g)|302|5|48|10|V|Maharashtrian
+Tel poli||1 piece (90 g)|316|6|46|12|V|Maharashtrian
+Vade malvani|komdi vade,malvani vada|2 pieces (80 g)|246|5|34|10|V|Maharashtrian
+Bharli vangi|bharleli vangi,stuffed brinjal|1 katori (150 g)|194|3|14|14|V|Maharashtrian
+Vangyache bharit|khandeshi bharit|1 katori (150 g)|137|2|12|9|V|Maharashtrian
+Batata rassa bhaji|batata rassa|1 katori (150 g)|163|3|22|7|V|Maharashtrian
+Batata suki bhaji|potato dry bhaji|1 katori (100 g)|151|2|20|7|V|Maharashtrian
+Flower rassa|cauliflower rassa|1 katori (150 g)|123|3|12|7|V|Maharashtrian
+Shevga shengachi amti|drumstick amti|1 katori (150 ml)|133|6|16|5|V|Maharashtrian
+Shevgyachi bhaji|drumstick curry|1 katori (150 g)|135|4|14|7|V|Maharashtrian
+Aluchi patal bhaji|alu cha fadfada|1 katori (150 g)|123|4|11|7|V|Maharashtrian
+Palak patal bhaji||1 katori (150 g)|118|5|11|6|V|Maharashtrian
+Methichi bhaji|methi sukhi bhaji|1 katori (100 g)|102|4|8|6|V|Maharashtrian
+Shepu bhaji|dill sabzi|1 katori (100 g)|98|3|8|6|V|Maharashtrian
+Ambadi bhaji|gongura bhaji|1 katori (100 g)|97|3|10|5|V|Maharashtrian
+Gawar bhaji|gavar bhaji,cluster beans|1 katori (100 g)|110|3|11|6|V|Maharashtrian
+Dodka bhaji|ridge gourd sabzi|1 katori (150 g)|98|2|9|6|V|Maharashtrian
+Padwal bhaji|snake gourd sabzi|1 katori (150 g)|98|2|9|6|V|Maharashtrian
+Tondli bhaji|tindora sabzi|1 katori (100 g)|94|2|8|6|V|Maharashtrian
+Farasbi bhaji|beans bhaji|1 katori (100 g)|106|3|10|6|V|Maharashtrian
+Kobi bhaji|cabbage bhaji|1 katori (100 g)|98|2|9|6|V|Maharashtrian
+Phanasachi bhaji|raw jackfruit sabzi|1 katori (150 g)|171|3|24|7|V|Maharashtrian
+Kelphulachi bhaji|banana flower sabzi|1 katori (100 g)|123|3|12|7|V|Maharashtrian
+Surnachi bhaji|yam sabzi,suran sabzi|1 katori (150 g)|191|2|30|7|V|Maharashtrian
+Alu vadi|aloo wadi,patra|4 pieces (100 g)|207|5|22|11|V|Maharashtrian
+Kothimbir vadi|kothimbir wadi|4 pieces (100 g)|236|8|24|12|V|Maharashtrian
+Sandan|jackfruit idli|1 piece (80 g)|146|2|30|2|V|Maharashtrian
+Batata vada|batata wada|1 piece (80 g)|193|4|24|9|V|Maharashtrian
+Mirchi bhaji|mirchi bajji|3 pieces (90 g)|196|4|18|12|V|Maharashtrian
+Matar karanji|green peas karanji|2 pieces (100 g)|284|5|30|16|V|Maharashtrian
+Bhakarwadi|bakarwadi|6 pieces (30 g)|162|3|15|10|V|Maharashtrian
+Chakli|chakali|2 pieces (30 g)|165|3|18|9|V|Maharashtrian
+Kadboli|kadakni|3 pieces (30 g)|151|4|18|7|V|Maharashtrian
+Shankarpali|shankarpale,shakarpara|1 katori (40 g)|206|3|26|10|V|Maharashtrian
+Karanji|gujiya marathi|1 piece (50 g)|219|3|27|11|V|Maharashtrian
+Ukadiche modak|steamed modak|1 piece (60 g)|144|2|24|4.5|V|Maharashtrian
+Talniche modak|fried modak|1 piece (45 g)|170|2.5|22|8|V|Maharashtrian
+Besan ladoo|besan ladu|1 piece (40 g)|194|4|22|10|V|Maharashtrian
+Rava ladoo|rava ladu|1 piece (40 g)|184|3|25|8|V|Maharashtrian
+Motichoor ladoo|motichur ladu|1 piece (40 g)|176|2|24|8|V|Maharashtrian
+Dink ladoo|dink ladu,gond ladoo|1 piece (40 g)|187|4|18|11|V|Maharashtrian
+Methi ladoo|methi ladu|1 piece (40 g)|182|4|19|10|V|Maharashtrian
+Shengdana ladoo|peanut ladoo,danyacha ladu|1 piece (35 g)|169|5|17|9|V|Maharashtrian
+Tilgul|til ladoo,tilache ladu|2 pieces (30 g)|156|4|17|8|V|Maharashtrian
+Shengdana chikki||1 piece (30 g)|156|5|16|8|V|Maharashtrian
+Shrikhand|shreekhand|1 katori (100 g)|260|7|40|8|V|Maharashtrian
+Amrakhand||1 katori (100 g)|264|6|42|8|V|Maharashtrian
+Basundi|basundi sweet|1 katori (150 ml)|284|8|36|12|V|Maharashtrian
+Aamras|amras,mango pulp|1 katori (150 g)|140|1|33|0.5|V|Maharashtrian
+Satyanarayan prasad|sheera prasad|1 katori (100 g)|302|4|40|14|V|Maharashtrian
+Kharvas|cheek sweet|1 piece (100 g)|175|8|20|7|V|Maharashtrian
+Narali bhaat|narali bhat,coconut sweet rice|1 katori (150 g)|317|3|56|9|V|Maharashtrian
+Anarse|anarsa|2 pieces (50 g)|218|2|30|10|V|Maharashtrian
+Shevayachi kheer|vermicelli kheer|1 katori (150 ml)|215|6|32|7|V|Maharashtrian
+Gavhachi kheer|wheat kheer|1 katori (150 ml)|214|6|34|6|V|Maharashtrian
+Sol kadhi|solkadhi|1 glass (200 ml)|121|2|8|9|V|Maharashtrian
+Kokum sharbat|kokum juice|1 glass (250 ml)|112|0|28|0|V|Maharashtrian
+Kairi panhe|panha,aam panna|1 glass (250 ml)|122|0.5|30|0|V|Maharashtrian
+Piyush||1 glass (200 ml)|214|6|34|6|V|Maharashtrian
+Matha|masala taak|1 glass (250 ml)|71|4|7|3|V|Maharashtrian
+Thecha|hirvi mirchi thecha,kharda|1 tbsp (15 g)|48|1|2|4|V|Maharashtrian
+Shengdana chutney|peanut chutney dry,danyachi chutney|1 tbsp (15 g)|91|4|3|7|V|Maharashtrian
+Lasun chutney|garlic chutney dry|1 tbsp (15 g)|82|2|5|6|V|Maharashtrian
+Javas chutney|flaxseed chutney|1 tbsp (15 g)|82|3|4|6|V|Maharashtrian
+Karale chutney|niger seed chutney|1 tbsp (15 g)|78|3|3|6|V|Maharashtrian
+Metkut|metkoot|1 tbsp (10 g)|36|2|6|0.5|V|Maharashtrian
+Koshimbir|kakdi koshimbir|1 katori (100 g)|72|3|6|4|V|Maharashtrian
+Gajar koshimbir|carrot koshimbir|1 katori (100 g)|75|2|10|3|V|Maharashtrian
+Lonche|mango pickle marathi,kairi lonche|1 tbsp (20 g)|59|0.4|3|5|V|Maharashtrian
+Kurdai|kurdaya fried|2 pieces (20 g)|114|1|14|6|V|Maharashtrian
+Sandge|sandage|1 tbsp (15 g)|76|3|7|4|V|Maharashtrian
+Kolhapuri tambda rassa|tambda rassa|1 katori (200 ml)|198|12|6|14|N|Maharashtrian
+Pandhra rassa||1 katori (200 ml)|181|10|6|13|N|Maharashtrian
+Kolhapuri chicken|chicken kolhapuri|1 katori (200 g)|324|28|8|20|N|Maharashtrian
+Malvani chicken|malvani chicken curry|1 katori (200 g)|311|27|8|19|N|Maharashtrian
+Saoji chicken||1 katori (200 g)|356|28|7|24|N|Maharashtrian
+Chicken sukka|chicken sukha|1 plate (150 g)|262|28|6|14|N|Maharashtrian
+Mutton sukka|mutton sukha|1 plate (150 g)|320|30|5|20|N|Maharashtrian
+Mutton rassa|matan rassa|1 katori (200 g)|322|25|6|22|N|Maharashtrian
+Kheema pav|keema pav|1 plate with 2 pav|518|28|52|22|N|Maharashtrian
+Surmai fry|king fish fry,surmai tawa fry|1 piece (120 g)|219|26|4|11|N|Maharashtrian
+Paplet fry|pomfret fry|1 piece (150 g)|254|27|5|14|N|Maharashtrian
+Bombil fry|bombay duck fry|3 pieces (120 g)|252|18|18|12|N|Maharashtrian
+Bangda fry|mackerel fry|1 piece (120 g)|243|24|3|15|N|Maharashtrian
+Kolambi fry|prawn koliwada,prawn fry|1 plate (100 g)|210|20|10|10|N|Maharashtrian
+Kolambi bhat|prawns pulao|1 plate (300 g)|470|24|62|14|N|Maharashtrian
+Malvani fish curry|fish curry malvani|1 katori (200 g)|242|22|7|14|N|Maharashtrian
+Tisrya masala|clam masala|1 katori (150 g)|194|18|8|10|N|Maharashtrian
+Sukat chutney|jawla chutney,dried prawn chutney|2 tbsp (30 g)|102|9|3|6|N|Maharashtrian
+Aloo puri|puri bhaji|3 puri with bhaji|482|9|62|22|V|Breakfast
+Chole kulche||2 kulcha with chole|574|18|85|18|V|Breakfast
+Bedmi puri||2 puri with sabzi|440|10|55|20|V|Breakfast
+Sattu paratha||1 piece (120 g)|289|10|42|9|V|Breakfast
+Sattu drink|sattu sharbat|1 glass (250 ml)|154|8|26|2|V|Breakfast
+Methi thepla||2 pieces (80 g)|233|6|32|9|V|Breakfast
+Mooli paratha|radish paratha|1 piece (130 g)|241|5|35|9|V|Breakfast
+Methi paratha||1 piece (100 g)|233|6|32|9|V|Breakfast
+Palak paratha||1 piece (100 g)|229|6|31|9|V|Breakfast
+Onion paratha|pyaz paratha|1 piece (110 g)|254|5|36|10|V|Breakfast
+Dal paratha||1 piece (110 g)|248|8|36|8|V|Breakfast
+Oats chilla||2 pieces (120 g)|207|8|28|7|V|Breakfast
+Ragi porridge|nachni satva,ragi malt|1 bowl (250 ml)|205|6|34|5|V|Breakfast
+Jowar porridge|jowar kanji|1 bowl (250 ml)|166|5|32|2|V|Breakfast
+Sevai upma|shevai upma,semiya upma|1 plate (200 g)|281|6|44|9|V|Breakfast
+Vegetable poha|veg pohe|1 plate (220 g)|298|6|46|10|V|Breakfast
+Indori poha||1 plate (200 g)|340|6|52|12|V|Breakfast
+Bread upma||1 plate (180 g)|270|7|38|10|V|Breakfast
+Bread pakora|bread pakoda|1 piece (100 g)|270|6|30|14|V|Breakfast
+Handvo||1 piece (120 g)|242|8|30|10|V|Breakfast
+Khakhra||1 piece (25 g)|103|3|16|3|V|Breakfast
+Sprouted moong chaat|sprouts chaat|1 bowl (150 g)|146|10|22|2|V|Breakfast
+Ragi dosa|nachni dosa|1 piece (100 g)|173|4|28|5|V|South Indian
+Oats dosa||1 piece (100 g)|161|5|24|5|V|South Indian
+Onion uttapam||1 piece (140 g)|223|6|34|7|V|South Indian
+Mysore masala dosa||1 piece (200 g)|393|8|52|17|V|South Indian
+Paneer dosa||1 piece (180 g)|356|13|40|16|V|South Indian
+Cheese dosa||1 piece (160 g)|354|12|36|18|V|South Indian
+Ghee roast dosa|ghee dosa|1 piece (120 g)|278|4|34|14|V|South Indian
+Rava idli|sooji idli|2 pieces (120 g)|209|7|34|5|V|South Indian
+Thatte idli||1 piece (120 g)|165|5|34|1|V|South Indian
+Idli sambar|idli sambhar|2 idli with sambar|232|9|40|4|V|South Indian
+Medu vada sambar|vada sambar|2 vada with sambar|363|12|36|19|V|South Indian
+Paniyaram|appe,paddu|6 pieces (150 g)|244|7|36|8|V|South Indian
+Idiyappam|string hoppers|2 pieces (100 g)|160|3|36|0.5|V|South Indian
+Sweet pongal|sakkarai pongal|1 katori (150 g)|318|5|52|10|V|South Indian
+Coconut rice||1 plate (200 g)|329|5|48|13|V|South Indian
+Avial||1 katori (150 g)|141|3|12|9|V|South Indian
+Poriyal|thoran|1 katori (100 g)|89|2|9|5|V|South Indian
+Kootu||1 katori (150 g)|133|6|16|5|V|South Indian
+Parotta|malabar parotta,kerala paratha|1 piece (80 g)|238|5|32|10|V|South Indian
+Akki roti||1 piece (100 g)|218|3|38|6|V|South Indian
+Lachha paratha||1 piece (90 g)|272|5|36|12|V|Rice & breads
+Bhatura|bhature|1 piece (90 g)|267|6|36|11|V|Rice & breads
+Kuttu roti|buckwheat roti|1 piece (50 g)|111|3|18|3|V|Rice & breads
+Ghee rice||1 plate (200 g)|324|4|50|12|V|Rice & breads
+Matar pulao|peas pulao|1 plate (200 g)|288|6|48|8|V|Rice & breads
+Kashmiri pulao||1 plate (200 g)|318|5|52|10|V|Rice & breads
+Soya chunk pulao|soyabean pulao|1 plate (250 g)|361|16|54|9|V|Rice & breads
+Dal khichdi tadka|masala khichdi|1 plate (250 g)|313|10|48|9|V|Rice & breads
+Sabut anaj khichdi|millet khichdi|1 plate (250 g)|279|10|44|7|V|Rice & breads
+Fried rice veg||1 plate (250 g)|368|7|58|12|V|Rice & breads
+Moong dal tadka|yellow moong dal|1 katori (150 ml)|141|7|17|5|V|Dal & legumes
+Panchmel dal|panchratna dal|1 katori (150 ml)|158|8|18|6|V|Dal & legumes
+Dal palak|palak dal|1 katori (150 ml)|141|8|16|5|V|Dal & legumes
+Lauki chana dal|doodhi dal|1 katori (150 g)|137|7|16|5|V|Dal & legumes
+Kala chana curry|black chickpea curry,harbhara usal|1 katori (150 g)|194|9|26|6|V|Dal & legumes
+Lobia curry|black eyed peas curry|1 katori (150 g)|186|9|24|6|V|Dal & legumes
+Soya chunks curry|meal maker curry,soyabean bhaji|1 katori (150 g)|176|14|12|8|V|Dal & legumes
+Sprouts usal|mixed sprouts curry|1 katori (150 g)|173|10|22|5|V|Dal & legumes
+Amti|toor amti,maharashtrian dal|1 katori (150 ml)|133|6|16|5|V|Dal & legumes
+Aloo palak||1 katori (150 g)|160|4|18|8|V|Veg curries
+Aloo methi||1 katori (150 g)|177|4|20|9|V|Veg curries
+Aloo beans||1 katori (150 g)|151|3|19|7|V|Veg curries
+Parwal sabzi|parvar bhaji|1 katori (150 g)|115|3|10|7|V|Veg curries
+Karela fry|karle bhaji|1 katori (100 g)|121|2|8|9|V|Veg curries
+Kaddu sabzi|lal bhopla bhaji,pumpkin curry|1 katori (150 g)|118|2|14|6|V|Veg curries
+Beetroot sabzi|beet bhaji|1 katori (100 g)|97|2|11|5|V|Veg curries
+Gajar matar|carrot peas sabzi|1 katori (150 g)|143|4|16|7|V|Veg curries
+Veg kolhapuri||1 katori (200 g)|244|5|20|16|V|Veg curries
+Veg jalfrezi||1 katori (200 g)|187|4|18|11|V|Veg curries
+Lauki kofta|doodhi kofta|1 katori (200 g)|238|6|22|14|V|Veg curries
+Undhiyu||1 katori (150 g)|238|6|22|14|V|Veg curries
+Sev tomato|sev tamatar sabzi|1 katori (150 g)|209|5|18|13|V|Veg curries
+Dum aloo||1 katori (200 g)|283|5|32|15|V|Veg curries
+Bharwa bhindi|stuffed okra|1 katori (100 g)|142|3|10|10|V|Veg curries
+Corn capsicum sabzi||1 katori (150 g)|176|4|22|8|V|Veg curries
+Paneer tikka masala||1 katori (200 g)|340|17|14|24|V|Paneer & dairy
+Paneer pakora|paneer pakoda|4 pieces (100 g)|288|11|16|20|V|Paneer & dairy
+Malai paneer||1 katori (200 g)|360|15|12|28|V|Paneer & dairy
+Buffalo milk|mhashiche doodh|1 glass (250 ml)|245|10|13|17|V|Paneer & dairy
+Skimmed milk|double toned milk|1 glass (250 ml)|91|8.5|12|1|V|Paneer & dairy
+Mishti doi|sweet curd|1 katori (100 g)|152|5|24|4|V|Paneer & dairy
+Malai|cream from milk|1 tbsp (15 g)|49|0.4|0.6|5|V|Paneer & dairy
+Chaas plain|buttermilk salted|1 glass (250 ml)|58|4|6|2|V|Paneer & dairy
+Khoya|mawa,khava|50 g|216|7|11|16|V|Paneer & dairy
+Chicken handi||1 katori (200 g)|324|28|8|20|N|Non-veg
+Chicken korma||1 katori (200 g)|347|26|9|23|N|Non-veg
+Chicken tikka masala||1 katori (200 g)|340|30|10|20|N|Non-veg
+Chicken lollipop||4 pieces (160 g)|332|22|16|20|N|Non-veg
+Chilli chicken||1 plate (200 g)|346|28|18|18|N|Non-veg
+Mutton korma||1 katori (200 g)|384|25|8|28|N|Non-veg
+Goan fish curry||1 katori (200 g)|264|22|8|16|N|Non-veg
+Bengali fish curry|macher jhol|1 katori (200 g)|233|22|7|13|N|Non-veg
+Fish biryani||1 plate (350 g)|530|28|64|18|N|Non-veg
+Prawn biryani||1 plate (350 g)|521|26|66|17|N|Non-veg
+Crab masala|khekda curry,chimbori rassa|1 katori (200 g)|228|22|8|12|N|Non-veg
+Grilled chicken||150 g|214|40|0|6|N|Non-veg
+Egg curry anda rassa|anda rassa|2 eggs with gravy|258|15|9|18|E|Eggs
+Masala omelette|anda omelette|2 eggs|190|13|3|14|E|Eggs
+Half fry egg|sunny side up,anda half fry|1 egg|89|6|0.4|7|E|Eggs
+Egg white|boiled egg white|1 white|16|3.6|0.2|0.1|E|Eggs
+Egg pav|anda pav,egg bun maska|2 pav with 2 eggs|460|20|50|20|E|Eggs
+Egg fried rice||1 plate (250 g)|398|12|56|14|E|Eggs
+Egg paratha|anda paratha|1 piece (130 g)|298|11|32|14|E|Eggs
+Veg cutlet|cutlet|2 pieces (100 g)|211|4|24|11|V|Snacks
+Sabudana chivda|upvas chivda|1 katori (30 g)|153|1|17|9|V|Snacks
+Aloo bhujia|bhujia|1 katori (30 g)|172|3|13|12|V|Snacks
+Sev|besan sev|1 katori (30 g)|171|4|14|11|V|Snacks
+Mathri|mathi|2 pieces (30 g)|153|2|16|9|V|Snacks
+Namak pare||1 katori (30 g)|152|3|17|8|V|Snacks
+Banana chips|kele wafers|1 katori (30 g)|161|0.7|17|10|V|Snacks
+Potato chips|wafers|1 small pack (30 g)|162|2|16|10|V|Snacks
+Kurmura|murmura,puffed rice|1 katori (20 g)|75|1.3|17|0.2|V|Snacks
+Peanut roasted|bhajke shengdane,shengdane|1 handful (30 g)|180|7.5|6|14|V|Snacks
+Boiled peanuts|ukadlele shengdane|1 katori (80 g)|258|11|13|18|V|Snacks
+Khari biscuit|khari|2 pieces (30 g)|162|2|16|10|V|Snacks
+Toast rusk|rusk|2 pieces (25 g)|108|2.5|19|2.5|V|Snacks
+Nankhatai||2 pieces (30 g)|161|2|18|9|V|Snacks
+Cream roll||1 piece (50 g)|216|3|24|12|V|Snacks
+Bun maska|maska pav|1 bun|330|7|44|14|V|Snacks
+Ragda pattice|ragda patties|1 plate (250 g)|372|12|54|12|V|Street food
+Ragda puri||1 plate (250 g)|351|11|52|11|V|Street food
+Samosa chaat||1 plate (250 g)|440|10|55|20|V|Street food
+Aloo chaat||1 plate (200 g)|258|4|38|10|V|Street food
+Dabeli|kutchi dabeli|1 piece|287|7|40|11|V|Street food
+Kutchi kacchi||1 plate (150 g)|238|5|32|10|V|Street food
+Chole tikki||1 plate (250 g)|400|12|52|16|V|Street food
+Masala pav||2 pav|388|9|52|16|V|Street food
+Tawa pulao||1 plate (300 g)|439|8|68|15|V|Street food
+Cheese pav bhaji||1 plate with 2 pav|622|18|70|30|V|Street food
+Vada usal pav||1 plate|576|18|72|24|V|Street food
+Samosa pav||1 piece|359|8|48|15|V|Street food
+Bhaji pav|pakoda pav|1 piece|297|7|38|13|V|Street food
+Kanda lachha|onion salad|1 katori (50 g)|23|0.5|5|0.1|V|Street food
+Corn chaat||1 bowl (150 g)|185|5|30|5|V|Street food
+Sandwich veg grilled|bombay grilled sandwich|1 sandwich|350|10|46|14|V|Street food
+Frankie paneer|paneer roll|1 roll|416|15|44|20|V|Street food
+Momos fried|fried momos|6 pieces|336|8|40|16|V|Street food
+Malai kulfi|matka kulfi|1 piece (70 g)|169|4|18|9|V|Street food
+Ice gola|barf gola|1 piece|120|0|30|0|V|Street food
+Falooda|royal falooda|1 glass (300 ml)|388|8|62|12|V|Street food
+Coconut barfi|naralachi vadi|1 piece (35 g)|147|1|20|7|V|Sweets
+Mysore pak||1 piece (40 g)|214|2|20|14|V|Sweets
+Moong dal halwa||1 katori (100 g)|360|7|38|20|V|Sweets
+Doodhi halwa|lauki halwa|1 katori (120 g)|234|4|32|10|V|Sweets
+Rice kheer|tandalachi kheer|1 katori (150 ml)|223|6|34|7|V|Sweets
+Sabudana kheer||1 katori (150 ml)|222|4|38|6|V|Sweets
+Phirni||1 katori (120 g)|203|5|30|7|V|Sweets
+Rabri|rabdi|1 katori (100 g)|270|8|28|14|V|Sweets
+Malpua||1 piece (60 g)|221|3|32|9|V|Sweets
+Imarti|jangiri|1 piece (40 g)|175|2|26|7|V|Sweets
+Balushahi|badushah|1 piece (50 g)|258|3|30|14|V|Sweets
+Chyawanprash||1 tbsp (20 g)|59|0.3|13|0.6|V|Sweets
+Cutting chai|cutting tea|1 small glass (60 ml)|43|1|7|1.2|V|Drinks
+Lemon tea||1 cup (150 ml)|36|0|9|0|V|Drinks
+Haldi doodh|turmeric milk,golden milk|1 glass (200 ml)|159|6|18|7|V|Drinks
+Sweet lassi|meethi lassi|1 glass (300 ml)|268|9|40|8|V|Drinks
+Thandai||1 glass (250 ml)|255|7|32|11|V|Drinks
+Rose sharbat|rooh afza|1 glass (250 ml)|120|0|30|0|V|Drinks
+Jeera water|jira pani|1 glass (250 ml)|7|0.3|1|0.2|V|Drinks
+Amla juice|awla juice|1 small glass (50 ml)|21|0.3|5|0|V|Drinks
+Custard apple|sitaphal|1 fruit (150 g)|156|3|35|0.5|V|Fruits
+Jamun|jambhul|1 katori (100 g)|69|0.7|16|0.2|V|Fruits
+Ber|bor,indian jujube|1 katori (100 g)|86|1|20|0.2|V|Fruits
+Amla|avla,indian gooseberry|2 fruits (60 g)|29|0.5|6|0.3|V|Fruits
+Jackfruit ripe|phanas,kathal|100 g|104|1.7|23|0.6|V|Fruits
+Karvanda|karonda|1 katori (100 g)|70|1|12|2|V|Fruits
+Fig fresh|anjeer fresh,anjir|2 fruits (100 g)|82|0.8|19|0.3|V|Fruits
+Ice apple|tadgola,taadgola|3 pieces (100 g)|48|0.8|11|0.1|V|Fruits
+Star fruit|kamrakh|1 fruit (100 g)|35|1|7|0.3|V|Fruits
+Bael|bel fruit|100 g|134|1.8|31|0.3|V|Fruits
+Sweet lime|mosambi|1 fruit (150 g)|60|1|13|0.4|V|Fruits
+Raw mango|kairi|100 g|66|0.7|15|0.3|V|Fruits
+Tamarind|chinch,imli|1 tbsp (15 g)|38|0.4|9|0.1|V|Fruits
+Dry dates|kharik,chuara|2 pieces (20 g)|63|0.5|15|0.1|V|Dry fruits
+Dry coconut|khobra,sukha nariyal|2 tbsp (15 g)|108|1|3.5|10|V|Dry fruits
+Fresh coconut|ola naral,khobra fresh|2 tbsp (30 g)|112|1|4.5|10|V|Dry fruits
+Charoli|chironji|1 tbsp (10 g)|67|2|1.2|6|V|Dry fruits
+Sunflower seeds||1 tbsp (10 g)|61|2|2|5|V|Dry fruits
+Pumpkin seeds|bhoplyachya biya|1 tbsp (10 g)|63|3|1.5|5|V|Dry fruits
+Chia seeds||1 tbsp (12 g)|64|2|5|4|V|Dry fruits
+Sesame seeds|til,teel|1 tbsp (10 g)|61|1.8|2.3|5|V|Dry fruits
+Flax seeds|javas,alsi|1 tbsp (10 g)|55|1.8|3|4|V|Dry fruits
+Sabja seeds|basil seeds,tukmaria|1 tbsp (10 g)|40|1.5|5|1.5|V|Dry fruits
+Fenugreek leaves|methi leaves|100 g|50|4.4|6|0.9|V|Vegetables
+Amaranth leaves|math,tandulja,chaulai|100 g|44|4|6|0.5|V|Vegetables
+Dill leaves|shepu,suva|100 g|51|3.5|7|1|V|Vegetables
+Colocasia leaves|alu leaves|100 g|70|4|10|1.5|V|Vegetables
+Sorrel leaves|ambadi leaves,gongura|100 g|56|1.7|10|1|V|Vegetables
+Coriander leaves|kothimbir,dhania|1 katori (20 g)|7|0.6|1|0.1|V|Vegetables
+Curry leaves|kadipatta|2 tbsp (5 g)|6|0.3|0.9|0.1|V|Vegetables
+Ridge gourd|dodka,turai|100 g|20|1.2|3.4|0.2|V|Vegetables
+Sponge gourd|ghosale,gilki|100 g|23|1.2|4|0.2|V|Vegetables
+Snake gourd|padwal,chichinda|100 g|18|0.5|3.3|0.3|V|Vegetables
+Ivy gourd|tondli,tindora,kundru|100 g|18|1.2|3|0.1|V|Vegetables
+Pointed gourd|parwal,parvar|100 g|27|2|4|0.3|V|Vegetables
+Ash gourd|kohala,petha|100 g|15|0.4|3|0.2|V|Vegetables
+Yam|suran,jimikand|100 g|120|1.5|28|0.2|V|Vegetables
+Colocasia root|arbi,alu kanda|100 g|112|1.5|26|0.2|V|Vegetables
+Raw banana|kachha kela,kacchi keli|100 g|137|1.3|32|0.4|V|Vegetables
+Raw papaya|kacchi papai|100 g|41|0.6|9|0.3|V|Vegetables
+Spring onion|kandyachi paat|100 g|37|1.8|7|0.2|V|Vegetables
+Garlic|lasun,lahsun|5 cloves (15 g)|25|1|5|0.1|V|Vegetables
+Ginger|ale,adrak|1 tbsp (10 g)|9|0.2|1.8|0.1|V|Vegetables
+Green chilli|hirvi mirchi|3 pieces (15 g)|8|0.3|1.4|0.1|V|Vegetables
+Veg thali maharashtrian|marathi thali,maharashtrian thali|1 thali|908|24|140|28|V|Restaurant
+Gujarati thali||1 thali|956|22|145|32|V|Restaurant
+South Indian meals|south indian thali|1 meal|840|20|145|20|V|Restaurant
+Punjabi thali|north indian thali|1 thali|994|28|135|38|V|Restaurant
+Hakka veg noodles||1 plate (300 g)|464|10|70|16|V|Restaurant
+Schezwan fried rice||1 plate (300 g)|486|9|72|18|V|Restaurant
+Paneer chilli|chilli paneer|1 plate (200 g)|360|16|20|24|V|Restaurant
+Veg crispy||1 plate (150 g)|324|4|32|20|V|Restaurant
+Manchow soup||1 bowl (250 ml)|113|3|14|5|V|Restaurant
+Tomato soup||1 bowl (250 ml)|137|3|20|5|V|Restaurant
+Sweet corn soup||1 bowl (250 ml)|131|4|22|3|V|Restaurant
+Groundnut oil|shengdana tel|1 tbsp (14 g)|126|0|0|14|V|Basics
+Mustard oil|sarson tel|1 tbsp (14 g)|126|0|0|14|V|Basics
+Coconut oil|khobrel tel|1 tbsp (14 g)|126|0|0|14|V|Basics
+Wheat flour|atta,gahu peeth|100 g|350|12|71|2|V|Basics
+Jowar flour|jwari peeth|100 g|346|10|72|2|V|Basics
+Bajra flour|bajri peeth|100 g|357|11|67|5|V|Basics
+Ragi flour|nachni peeth|100 g|330|7|72|1.5|V|Basics
+Gram flour|besan,chana peeth|100 g|383|22|58|7|V|Basics
+Rice flour|tandul peeth,tandlache peeth|100 g|357|6|80|1.4|V|Basics
+Rava raw|sooji,semolina raw|100 g|349|12|73|1|V|Basics
+Toor dal raw|tur dal dry|100 g|342|22|60|1.5|V|Basics
+Moong dal raw|mug dal dry|100 g|347|24|60|1.2|V|Basics
+Goda masala|kala masala|1 tsp (3 g)|10|0.3|1.4|0.4|V|Basics
 `;
 
 </script>
@@ -4247,7 +4614,7 @@ FDB_RAW.trim().split('\n').forEach(l => {
   e.id = fkey(e.name); FDB.push(e);
   [e.name].concat(e.al).forEach(n => { const k = fkey(n); if (!FDB_MAP.has(k)) FDB_MAP.set(k, e); });
 });
-const FCATS = ['Breakfast', 'South Indian', 'Rice & breads', 'Dal & legumes', 'Veg curries', 'Paneer & dairy', 'Non-veg', 'Eggs', 'Snacks', 'Street food', 'Sweets', 'Drinks', 'Fruits', 'Dry fruits', 'Vegetables', 'Restaurant', 'Basics'];
+const FCATS = ['Breakfast', 'Maharashtrian', 'South Indian', 'Rice & breads', 'Dal & legumes', 'Veg curries', 'Paneer & dairy', 'Non-veg', 'Eggs', 'Snacks', 'Street food', 'Sweets', 'Drinks', 'Fruits', 'Dry fruits', 'Vegetables', 'Restaurant', 'Basics'];
 const TLAB = { V: 'Veg', E: 'Egg', N: 'Non-veg' };
 const kc = n => Math.round(n).toLocaleString('en-IN');
 const g1 = n => (Math.round(n * 10) / 10).toString();
@@ -9553,17 +9920,100 @@ html.mac .xmside{top:calc(var(--mb) + 10px)}
 @media (max-width:900px){.xmwrap{grid-template-columns:1fr}.xmside{position:static;max-height:420px}.xmwrap.picked #xm-main{order:-1}}
 html.mac .nav button[data-v=exams]{--tile:#00897b}
 html.mac .nav button[data-v=links]{--tile:#0a84ff}
-/* Music player */
-#mutab{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:55;max-width:60vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding:4px 14px 5px;border-radius:0 0 12px 12px;border:1px solid var(--line);border-top:0;background:var(--surface-solid,var(--surface));color:var(--ink);box-shadow:0 3px 10px rgb(0 0 0/.18)}
-#mupanel{position:fixed;top:0;left:50%;z-index:65;width:min(380px,calc(100vw - 16px));max-height:calc(100dvh - 40px);overflow:auto;display:grid;gap:8px;padding:10px;border-radius:0 0 16px 16px;border:1px solid var(--line);border-top:0;background:var(--surface-solid,var(--surface));color:var(--ink);box-shadow:0 12px 34px rgb(0 0 0/.28);transform:translate(-50%,calc(-100% - 80px));visibility:hidden;transition:transform .3s,visibility .3s}
+/* Music: shared pieces */
+#mupanel,.muhero{--mt:#fff;--md:#a9adb8;color:var(--mt);color-scheme:dark;isolation:isolate}
+.muglow{position:absolute;inset:-60px;z-index:-1;background-size:cover;background-position:center;filter:blur(46px) saturate(1.8);opacity:.42;transition:background-image .6s;pointer-events:none}
+.mub{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:inherit;background:transparent;border:0;font:700 13px var(--body);flex:none;transition:transform .15s,background .2s}
+.mub svg{width:28px;height:28px}.mub:hover{background:rgb(255 255 255/.12)}.mub:active{transform:scale(.9)}
+.mub.musm{width:38px;height:38px}.mub.musm svg{width:20px;height:20px}
+.mub.muplay{width:64px;height:64px;background:rgb(255 255 255/.16)}.mub.muplay svg{width:32px;height:32px}
+.mub[aria-pressed=true]{color:#ff5c72;background:rgb(255 92 114/.16)}
+.mub[data-one="1"]{position:relative}.mub[data-one="1"]::after{content:"1";position:absolute;right:4px;top:2px;font-size:10px}
+.muheart.is svg,.muchip.is svg{fill:#ff3355;color:#ff3355}
+.muctl{display:flex;align-items:center;justify-content:center;gap:10px}
+.muart{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,#ff3d68,#6a2cff);color:#fff;font-size:28px;flex:none}
+.muart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.muart img[hidden]{display:none}
+.museek,.muvol{display:flex;align-items:center;gap:10px;font:600 12px var(--body);color:var(--md);font-variant-numeric:tabular-nums}
+.muvol svg{width:18px;height:18px;flex:none}
+#mupanel input[type=range],.muhero input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:18px;background:transparent;padding:0;border:0;box-shadow:none;min-width:0;--f:0%}
+#mupanel input[type=range]::-webkit-slider-runnable-track,.muhero input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#fff var(--f),rgb(255 255 255/.18) var(--f))}
+#mupanel input[type=range]::-webkit-slider-thumb,.muhero input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;margin-top:-3.5px;box-shadow:0 0 10px rgb(255 255 255/.7)}
+#mupanel input[type=range]::-moz-range-track,.muhero input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:rgb(255 255 255/.18)}
+#mupanel input[type=range]::-moz-range-progress,.muhero input[type=range]::-moz-range-progress{height:5px;border-radius:5px;background:#fff}
+.mueq{display:inline-flex;align-items:flex-end;gap:2px;height:14px;flex:none}
+.mueq i{width:3px;height:100%;border-radius:2px;background:linear-gradient(#ff8a5c,#ff2d6f);transform-origin:bottom;transform:scaleY(.2);transition:transform .3s}
+body.muplaying .mueq i{animation:mueq var(--s) ease-in-out var(--d) infinite alternate}
+@keyframes mueq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+/* drop-down player */
+#mutab{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;max-width:min(60vw,300px);font:600 12px var(--body);padding:6px 16px 7px;border-radius:0 0 16px 16px;border:0;background:#0b0c10;color:#fff;box-shadow:0 6px 18px rgb(0 0 0/.35)}
+#mutab[hidden]{display:none}#mutab>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mupanel{position:fixed;top:8px;left:50%;z-index:65;width:min(520px,calc(100vw - 16px));max-height:calc(100dvh - 20px);overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:18px 18px 4px;border-radius:30px;border:1px solid rgb(255 255 255/.14);background:linear-gradient(180deg,rgb(4 5 8/.97),rgb(22 26 38/.93));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:0 24px 60px rgb(0 0 0/.5),inset 0 1px 0 rgb(255 255 255/.08);transform:translate(-50%,calc(-100% - 90px)) scale(.92);visibility:hidden;transition:transform .45s cubic-bezier(.2,1.2,.3,1),visibility .45s}
 #mupanel.open{transform:translate(-50%,0);visibility:visible}
-html.mac #mutab,html.mac #mupanel{top:var(--mb)}
-.muhead{display:flex;gap:8px}.muhead select{flex:1;min-width:0}
-.muvid{height:200px;border-radius:10px;overflow:hidden;background:#000}.muvid iframe{display:block;width:100%;height:200px;border:0}
-#mu-title{margin:0;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mubtns{display:flex;justify-content:center;gap:6px}
-.muvol{display:flex;align-items:center;gap:8px}.muvol input{flex:1}
-@media (prefers-reduced-motion:reduce){#mupanel{transition:none}}
+html.mac #mutab{top:var(--mb)}html.mac #mupanel{top:calc(var(--mb) + 8px);max-height:calc(100dvh - var(--mb) - 20px)}
+.mumin{display:flex;align-items:center;gap:14px}.mumin .muart{width:66px}
+.munow{flex:1;min-width:0;display:grid;gap:2px}.munow b,.munow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.munow b{font:700 20px var(--body)}.munow small{font-size:16px;color:var(--md)}
+.muytm{align-self:flex-start;width:36px;height:36px;border-radius:10px;border:0;background:#fff;display:grid;place-items:center;flex:none}
+.muytm span{width:26px;height:26px;border-radius:50%;background:#f01c3c;box-shadow:inset 0 0 0 4px #f01c3c,inset 0 0 0 5.500px #fff;position:relative}
+.muytm span::after{content:"";position:absolute;left:10px;top:8px;border:5px solid transparent;border-left:8px solid #fff;border-right:0}
+.muvolwrap,.mudrawer{display:none}#mupanel.volon .muvolwrap{display:block}
+#mupanel.list .mudrawer{display:flex;flex-direction:column;gap:8px;min-height:0}
+.mudrawer select{width:100%;background:rgb(255 255 255/.1)!important;color:#fff!important;flex:none}.mudrawer select option{color:#000}
+.mudrawer .mulist{max-height:min(280px,calc(100dvh - 330px))}
+.mugrip{border:0;background:transparent;padding:6px 0 8px;display:grid;place-items:center;flex:none}
+.mugrip i{width:44px;height:5px;border-radius:5px;background:rgb(255 255 255/.28)}
+/* the video, only when asked for */
+#mu-host{position:fixed;left:-9999px;bottom:0;width:320px;height:200px;z-index:64}
+#mu-host iframe{display:block;width:320px;height:200px;border:0;border-radius:14px}
+#mu-host>button{display:none}
+#mu-host.show{left:auto;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));box-shadow:0 16px 40px rgb(0 0 0/.45);border-radius:14px;background:#000}
+#mu-host.show>button{display:block;position:absolute;right:-6px;top:-10px;width:26px;height:26px;border-radius:50%;border:0;background:#111;color:#fff;z-index:1}
+/* Music page */
+.mupage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.muhero{grid-column:1/-1;position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(18px,3vw,36px);border-radius:28px;background:radial-gradient(120% 140% at 0 0,#3a1150 0,#12101f 45%,#07080d 100%);box-shadow:0 24px 60px rgb(0 0 0/.35)}
+.mustage{position:relative;flex:1 1 240px;max-width:340px}
+.mustage .muart{width:86%;border-radius:20px;font-size:80px;box-shadow:0 20px 50px rgb(0 0 0/.55);z-index:1}
+.mudisc{position:absolute;right:0;top:4%;width:80%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#101014 0 3px,#23232b 3px 4px);box-shadow:0 10px 30px rgb(0 0 0/.5);transition:transform .6s}
+.mudisc img{width:38%;height:38%;border-radius:50%;object-fit:cover}
+body.muplaying .mudisc{transform:translateX(7%);animation:muspin 4s linear infinite}
+@keyframes muspin{from{transform:translateX(7%) rotate(0)}to{transform:translateX(7%) rotate(360deg)}}
+.munotes i{position:absolute;bottom:10%;left:var(--x,10%);font-style:normal;font-size:22px;color:#ff9ab5;opacity:0;z-index:2;pointer-events:none}
+.munotes i:nth-child(2){--x:30%;animation-delay:.9s!important;color:#9ec5ff}.munotes i:nth-child(3){--x:55%;animation-delay:1.7s!important;color:#ffd28a}.munotes i:nth-child(4){--x:74%;animation-delay:2.4s!important}.munotes i:nth-child(5){--x:88%;animation-delay:3.1s!important;color:#b9f3c8}
+body.muplaying .munotes i{animation:munote 3.8s ease-out infinite}
+@keyframes munote{0%{transform:translateY(0) rotate(-12deg);opacity:0}20%{opacity:.95}100%{transform:translateY(-240px) rotate(18deg);opacity:0}}
+.mudeck{flex:999 1 380px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.mukick{font:700 11px var(--body);letter-spacing:.22em;color:#ff7a96}
+.mudeck h1{margin:0;font-size:clamp(22px,3vw,34px);line-height:1.15;color:#fff;text-shadow:none;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mudeck p{margin:-6px 0 0;color:var(--md);font-size:16px}
+.mudeck>.mueq{height:44px;width:100%;gap:3px}.mudeck>.mueq i{flex:1;width:auto}
+.muextra{display:flex;flex-wrap:wrap;gap:8px}
+.muchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid rgb(255 255 255/.18);background:rgb(255 255 255/.07);color:#fff;font:600 12.500px var(--body)}
+.muchip svg{width:15px;height:15px}.muchip[aria-pressed=true]{background:rgb(255 92 114/.28)}
+.muchip select{width:auto!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:inherit}.muchip option{color:#000}
+.mulib,.musongs{display:grid;gap:10px;align-content:start;min-width:0;margin:0}
+.muadd{display:grid;gap:8px}
+.mucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.mucard{position:relative}.mucard>button:first-child{display:grid;gap:4px;width:100%;text-align:left;background:transparent;border:0;color:var(--ink);padding:6px;border-radius:14px}
+.mucard.on>button:first-child,.mucard>button:first-child:hover{background:var(--accent-soft)}
+.mucover{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;overflow:hidden;font-size:34px;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 80% 55%),hsl(calc(var(--h) + 60) 75% 38%));transition:transform .2s}
+.mucover img{width:100%;height:100%;object-fit:cover}.mucard:hover .mucover{transform:translateY(-3px)}
+.mucard b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mucard small{font-size:11.500px;color:var(--ink3)}
+.mux{position:absolute;right:2px;top:2px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:11px}
+.mutabs{display:flex;gap:6px;flex-wrap:wrap}.mutabs button{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:600 13px var(--body)}
+.mutabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mulist{overflow-y:auto;max-height:520px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.murow{display:flex;align-items:center;gap:4px;border-radius:12px;flex:none}.murow[hidden]{display:none}
+.murow:hover{background:color-mix(in srgb,currentColor 8%,transparent)}.murow.on{background:color-mix(in srgb,#ff3d68 18%,transparent)}
+.murowgo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:inherit;text-align:left;padding:6px}
+.murowgo img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none}
+.mun{width:24px;text-align:right;font-size:11.500px;opacity:.55;flex:none}
+.murow .mueq{display:none;width:24px;justify-content:flex-end}.murow.on .mueq{display:inline-flex}.murow.on .mun{display:none}
+.mutx{min-width:0;display:grid}.mutx b,.mutx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mutx b{font-size:13.500px}.mutx small{font-size:12px;opacity:.65}
+.muempty{font-size:13px;opacity:.7;padding:10px}
+html.mac .nav button[data-v=music]{--tile:#ff2d55}
+@media (max-width:900px){.mupage{grid-template-columns:minmax(0,1fr)}.muhero{flex-direction:column;align-items:center;gap:18px}.mustage{flex:none;width:100%;max-width:260px}.mudeck{flex:none;width:100%;text-align:center}.muextra{justify-content:center}.mudeck .muctl{gap:2px}.mudeck .mub{width:40px;height:40px}.mudeck .mub.musm{width:34px;height:34px}.mudeck .mub.muplay{width:58px;height:58px}}
+@media (prefers-reduced-motion:reduce){#mupanel{transition:none}body.muplaying .mueq i,body.muplaying .mudisc,body.muplaying .munotes i{animation:none}}
 </style>
 <script>
 'use strict';
@@ -9624,6 +10074,7 @@ function xmDetail(x) {
   return `<button type="button" class="btn sm" data-xm="back">← Exam news</button>
   <div class="card xmdetail"><h2>${esc(x.name)}</h2><p class="muted">${esc(x.full)} · ${esc(x.org)}</p>
   <em class="xmbadge ${xmStatus(x).c}">${esc(xmStatus(x).t)}</em>
+  ${x.about ? `<h3>What is this exam?</h3><p>${esc(x.about)}</p>` : ''}${x.posts ? `<p><b>Leads to:</b> ${esc(x.posts)}</p>` : ''}${x.stages ? `<h3>How selection works</h3><ol>${x.stages.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="muted xmnote">The pattern can change between years; the notification has the current one.</p>` : ''}
   <h3>Important dates</h3><table class="xmtable"><tbody>${x.dates.map(d => `<tr class="${d.from && (d.to || d.from) < t ? 'past' : ''}"><th scope="row">${esc(d.l)}</th><td>${when(d)}</td><td><span class="xmsure ${d.s}">${XM_SURE[d.s] || 'Expected'}</span></td></tr>`).join('')}</tbody></table>
   <h3>Eligibility</h3><ul>${x.eligibility.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
   ${x.note ? `<p class="xmnote">${esc(x.note)}</p>` : ''}
@@ -9668,14 +10119,25 @@ document.addEventListener('change', e => { if (e.target.id === 'xm-cat') { XM.ca
 </script>
 <script>
 'use strict';
-/* ============ Bloom Music: a YouTube player that stays on every page.
-   It lives outside <main>, so changing pages never stops the song. Playback is YouTube's own embedded player. ============ */
-const MU_KEY = 'bloom.music';
+/* ============ Bloom Music: a drop-down player and a Music page, sharing one YouTube player.
+   The player sits outside <main>, so changing pages never stops the song. ============ */
+const MU_KEY = 'bloom.music', MU_META = 'bloom.ytmeta', MU_RECENT = 'bloom.murecent';
 const MU_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
-const MU = { on: false, vol: 60, cur: '', mine: [], open: false, player: null, ready: false, token: '', exp: 0, tm: 0, busy: false };
-try { const c = JSON.parse(localStorage.getItem(MU_KEY) || '{}'); MU.on = !!c.on; MU.vol = c.vol >= 0 ? Math.min(100, c.vol) : 60; MU.cur = c.cur || ''; MU.mine = Array.isArray(c.mine) ? c.mine : []; } catch (e) { /* start fresh */ }
-const muSave = () => { try { localStorage.setItem(MU_KEY, JSON.stringify({ on: MU.on, vol: MU.vol, cur: MU.cur, mine: MU.mine })); } catch (e) { /* storage full */ } };
+IC.music = '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+VIEWS.splice(VIEWS.findIndex(v => v[0] === 'exams') + 1, 0, ['music', 'Music']);
+const muRead = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
+const muCfg = muRead(MU_KEY, {});
+const MU = { on: !!muCfg.on, vol: muCfg.vol >= 0 ? Math.min(100, muCfg.vol) : 60, cur: muCfg.cur || '', mine: Array.isArray(muCfg.mine) ? muCfg.mine : [],
+  shuffle: !!muCfg.shuffle, repeat: muCfg.repeat || 'off', video: false, open: false, list: false, volOpen: false,
+  player: null, ready: false, token: '', exp: 0, busy: false, queue: [], idx: -1, id: '', tab: 'queue', q: '', drag: false, sleep: 0, sleepTm: 0,
+  meta: muRead(MU_META, {}), recent: muRead(MU_RECENT, []), want: [], fetching: 0 };
+const muSave = () => { try { localStorage.setItem(MU_KEY, JSON.stringify({ on: MU.on, vol: MU.vol, cur: MU.cur, mine: MU.mine.map(({ ids, ...x }) => x), shuffle: MU.shuffle, repeat: MU.repeat })); } catch (e) { /* storage full */ } };
 const muItems = () => [...exRead('music'), ...MU.mine];
+const muFavs = () => exRead('musicFav');
+const muArt = id => id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '';
+const muClean = t => String(t || '').replace(/\s*[\(\[][^)\]]*(official|video|audio|lyric|visuali[sz]er)[^)\]]*[\)\]]/ig, '').trim();
+const muBy = a => String(a || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
+const muTime = s => { s = Math.max(0, Math.floor(s || 0)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
 
 /* a YouTube or YouTube Music link: a song (v), a playlist (list), or both */
 function muParse(v) {
@@ -9687,6 +10149,30 @@ function muParse(v) {
   return vid || list ? { v: vid.length === 11 ? vid : '', list } : null;
 }
 
+/* ---------- song names ---------- */
+function muRemember(id, t, a) {
+  if (!id || !t) return; MU.meta[id] = { t: String(t).slice(0, 200), a: String(a || '').slice(0, 100) };
+  const keys = Object.keys(MU.meta); if (keys.length > 1500) delete MU.meta[keys[0]];
+  clearTimeout(MU.metaTm); MU.metaTm = setTimeout(() => { try { localStorage.setItem(MU_META, JSON.stringify(MU.meta)); } catch (e) { /* storage full */ } }, 800);
+}
+/* looked up only for the rows on screen, four at a time */
+function muWant(ids) {
+  ids.forEach(id => { if (!MU.meta[id] && !MU.want.includes(id)) MU.want.push(id); }); muPump();
+}
+function muPump() {
+  while (MU.fetching < 4 && MU.want.length && navigator.onLine !== false) {
+    const id = MU.want.shift(); if (MU.meta[id]) continue; MU.fetching++;
+    fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
+      .then(r => r.ok ? r.json() : null).then(j => muRemember(id, j && j.title || 'Unavailable song', j && j.author_name)).catch(() => {})
+      .finally(() => { MU.fetching--; muRow(id); muPump(); });
+  }
+}
+function muRow(id) {
+  const m = MU.meta[id]; if (!m) return;
+  document.querySelectorAll(`.murow[data-v="${id}"]`).forEach(r => { r.querySelector('b').textContent = muClean(m.t); r.querySelector('small').textContent = muBy(m.a); r.dataset.hay = (m.t + ' ' + m.a).toLowerCase(); r.hidden = !!MU.q && !r.dataset.hay.includes(MU.q.toLowerCase()); });
+}
+
+/* ---------- the one YouTube player ---------- */
 let muApi = null;
 function muLoadApi() {
   if (window.YT && YT.Player) return Promise.resolve();
@@ -9699,81 +10185,195 @@ function muLoadApi() {
 }
 async function muPlayer() {
   if (MU.ready) return MU.player;
-  await muLoadApi();
+  muBuild(); await muLoadApi();
   if (!MU.player) MU.player = new Promise(res => {
-    const p = new YT.Player('mu-yt', { width: '100%', height: '200', playerVars: { playsinline: 1, rel: 0 }, events: {
+    const p = new YT.Player('mu-yt', { width: '320', height: '200', playerVars: { playsinline: 1, rel: 0 }, events: {
       onReady: () => { MU.ready = true; MU.player = p; p.setVolume(MU.vol); res(p); },
-      onStateChange: muTick,
+      onStateChange: e => { if (e.data === 1) { if (MU.applyShuffle) { MU.applyShuffle = false; p.setShuffle(true); } p.setLoop(MU.repeat === 'all'); } muSync(); },
       onError: () => { toast('That song cannot be played outside YouTube. Skipping.'); muStep(1); }
     } });
   });
   return MU.player;
 }
+function muStarted() {
+  /* some phones refuse to start a hidden video: show it so one tap can start it */
+  clearTimeout(MU.startTm); MU.startTm = setTimeout(() => { if (MU.ready && [-1, 5].includes(MU.player.getPlayerState())) { MU.video = true; muSync(); toast('Tap play inside the small video once to start the music.'); } }, 4000);
+}
 async function muPlay(id, autoplay = true) {
   const item = muItems().find(x => x.id === id); if (!item) return;
-  MU.cur = id; muSave(); muPaint();
+  MU.cur = id; muSave(); muSync();
   try {
     const p = await muPlayer(); let ids = item.ids;
     if (item.mine && !ids) ids = item.ids = await muTracks(item.list);
+    MU.applyShuffle = MU.shuffle;
     if (ids) { if (!ids.length) { toast('That playlist has no songs that can be played.'); return; } p[autoplay ? 'loadPlaylist' : 'cuePlaylist'](ids); }
     else if (item.list) p[autoplay ? 'loadPlaylist' : 'cuePlaylist']({ listType: 'playlist', list: item.list });
     else p[autoplay ? 'loadVideoById' : 'cueVideoById'](item.v);
+    if (autoplay) muStarted();
   } catch (e) { toast(e.message === 'yt' ? 'Could not reach YouTube. Check your connection.' : e.message); }
 }
-/* next and back move inside a playlist; with single songs they move through your saved ones */
+/* play one chosen song: jump inside the queue, or load the list it was picked from */
+async function muPick(vid, from) {
+  const p = await muPlayer().catch(() => null); if (!p) { toast('Could not reach YouTube. Check your connection.'); return; }
+  const at = (p.getPlaylist() || []).indexOf(vid);
+  if (from === 'queue' && at >= 0) p.playVideoAt(at);
+  else { const ids = (from === 'fav' ? muFavs() : MU.recent).map(x => x.id); p.loadPlaylist(ids, Math.max(0, ids.indexOf(vid))); }
+  muStarted();
+}
 function muStep(dir) {
   if (!MU.ready) return;
   const list = MU.player.getPlaylist && MU.player.getPlaylist();
-  if (list && list.length > 1) { dir > 0 ? MU.player.nextVideo() : MU.player.previousVideo(); return; }
+  if (list && list.length > 1) { const i = MU.player.getPlaylistIndex(); MU.player.playVideoAt((i + dir + list.length) % list.length); return; }
   const all = muItems(); if (all.length < 2) return;
   muPlay(all[(all.findIndex(x => x.id === MU.cur) + dir + all.length) % all.length].id);
 }
+function muToggle() {
+  if (!MU.ready) { if (MU.cur) muPlay(MU.cur); else toast('Add or choose a playlist first.'); return; }
+  if (MU.player.getPlayerState() === 1) MU.player.pauseVideo();
+  else if ((MU.player.getVideoData() || {}).video_id) { MU.player.playVideo(); muStarted(); }
+  else if (MU.cur) muPlay(MU.cur); else toast('Add or choose a playlist first.');
+}
+function muSeekBy(s) { if (MU.ready) MU.player.seekTo(Math.max(0, MU.player.getCurrentTime() + s), true); }
+function muFav(vid) {
+  if (!vid) return; const list = exList('musicFav'), i = list.findIndex(x => x.id === vid), m = MU.meta[vid] || {};
+  if (i >= 0) list.splice(i, 1); else list.unshift({ id: vid, t: m.t || '', a: m.a || '' });
+  touchS(); commit({ noAch: true, quiet: true }); lsSave(); muSync(); muPaintList(true);
+}
 
-/* ---------- the panel that drops from the top ---------- */
+/* ---------- pieces shared by the drop-down and the page ---------- */
+const MUI = {
+  prev: '<path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/>', next: '<path d="M15.6 5H18v14h-2.4zM4 5l10.500 7L4 19z"/>', play: '<path d="M7 4.500l13 7.500-13 7.500z"/>', pause: '<path d="M6 4h4.200v16H6zM13.800 4H18v16h-4.200z"/>',
+  shuffle: '<path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h3c5 0 7 12 12 12h3m-3-3l3 3-3 3M3 18h3c2 0 3.500-2 4.700-4M13.300 10C14.500 8 16 6 18 6h3m-3-3l3 3-3 3"/>',
+  repeat: '<path fill="none" stroke="currentColor" stroke-width="2" d="M4 11V9a3 3 0 013-3h12m-3-3l3 3-3 3M20 13v2a3 3 0 01-3 3H5m3 3l-3-3 3-3"/>',
+  vol: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11"/>',
+  list: '<path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M4 6h16M4 12h10M4 18h7"/><path d="M15 13l7 4-7 4z"/>',
+  heart: '<path fill="none" stroke="currentColor" stroke-width="2" d="M12 20S4 15 4 9.500A4.300 4.300 0 0112 7a4.300 4.300 0 018 2.500C20 15 12 20 12 20z"/>'
+};
+const mui = n => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${MUI[n]}</svg>`;
+const muBtn = (k, icon, label, cls = '') => `<button type="button" class="mub ${cls}" data-mu="${k}" aria-label="${label}" title="${label}">${icon}</button>`;
+const muEq = n => `<span class="mueq" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--d:${(i * 137 % 90) / 100}s;--s:${.55 + (i * 53 % 60) / 100}s"></i>`).join('')}</span>`;
+const muImg = () => `<span class="muart"><span aria-hidden="true">♫</span><img data-mub="art" alt="" hidden></span>`;
+const muSeek = () => `<div class="museek"><span data-mub="cur">00:00</span><input type="range" data-mub="seek" min="0" max="1000" value="0" aria-label="Position in the song"><span data-mub="dur">00:00</span></div>`;
+const muVol = () => `<label class="muvol">${mui('vol')}<input type="range" data-mub="vol" min="0" max="100" value="${MU.vol}" aria-label="Volume"><span data-mub="volv">${MU.vol}</span></label>`;
+
+function muRows(tab) {
+  const fav = new Set(muFavs().map(x => x.id));
+  const src = tab === 'fav' ? muFavs() : tab === 'recent' ? MU.recent : MU.queue.map(id => ({ id }));
+  if (!src.length) return `<p class="muempty">${tab === 'fav' ? 'Tap the heart on a song to keep it here.' : tab === 'recent' ? 'Songs you play show up here.' : 'Choose a playlist and its songs appear here.'}</p>`;
+  const q = MU.q.toLowerCase();
+  const html = src.map((x, i) => {
+    if (x.t && !MU.meta[x.id]) MU.meta[x.id] = { t: x.t, a: x.a };
+    const m = MU.meta[x.id], hay = m ? (m.t + ' ' + m.a).toLowerCase() : '';
+    return `<div class="murow${x.id === MU.id ? ' on' : ''}" data-v="${esc(x.id)}" data-hay="${esc(hay)}" ${q && !hay.includes(q) ? 'hidden' : ''}>
+      <button type="button" class="murowgo" data-mu="pick" data-v="${esc(x.id)}" data-from="${tab}"><span class="mun">${i + 1}</span><img src="${muArt(x.id)}" alt="" loading="lazy">${muEq(4)}<span class="mutx"><b>${esc(m ? muClean(m.t) : 'Loading…')}</b><small>${esc(m ? muBy(m.a) : '')}</small></span></button>
+      ${muBtn('fav', mui('heart'), 'Favourite', 'muheart' + (fav.has(x.id) ? ' is' : ''))}</div>`;
+  }).join('');
+  setTimeout(() => muWant(src.map(x => x.id)), 0);
+  return html;
+}
+function muPaintList(force) {
+  const key = MU.queue.join() + '|' + MU.tab;
+  document.querySelectorAll('[data-mulist]').forEach(el => {
+    if (el.closest('#mupanel') && !(MU.open && MU.list)) return;
+    const k = el.dataset.mulist === 'mini' ? key.replace(/\|.*/, '') : key;
+    if (!force && el.dataset.k === k) return;
+    const top = el.scrollTop; el.dataset.k = k; el.innerHTML = muRows(el.dataset.mulist === 'mini' ? 'queue' : MU.tab); el.scrollTop = top;
+  });
+}
+
+/* ---------- keep every button, bar and picture in step ---------- */
+function muSync() {
+  muBuild();
+  const p = MU.ready ? MU.player : null, state = p ? p.getPlayerState() : -1, playing = state === 1;
+  const d = (p && p.getVideoData && p.getVideoData()) || {};
+  const q = (p && p.getPlaylist && p.getPlaylist()) || (d.video_id ? [d.video_id] : []);
+  if (p) MU.queue = q;
+  if (d.video_id && d.title) {
+    muRemember(d.video_id, d.title, d.author);
+    if (MU.id !== d.video_id) {
+      MU.id = d.video_id; muRow(MU.id);
+      document.querySelectorAll('.murow').forEach(r => r.classList.toggle('on', r.dataset.v === MU.id));
+    }
+    if (playing && (MU.recent[0] || {}).id !== d.video_id) { MU.recent = [{ id: d.video_id, t: d.title, a: d.author }, ...MU.recent.filter(x => x.id !== d.video_id)].slice(0, 30); try { localStorage.setItem(MU_RECENT, JSON.stringify(MU.recent)); } catch (e) { /* storage full */ } }
+  }
+  const m = MU.meta[MU.id] || {}, cur = p && p.getCurrentTime ? p.getCurrentTime() || 0 : 0, dur = p && p.getDuration ? p.getDuration() || 0 : 0;
+  const set = (name, fn) => document.querySelectorAll(`[data-mub="${name}"]`).forEach(fn);
+  const text = (name, v) => set(name, e => { if (e.textContent !== v) e.textContent = v; });
+  text('title', m.t ? muClean(m.t) : 'Nothing playing'); text('artist', m.t ? muBy(m.a) : 'Choose a playlist to begin');
+  text('cur', muTime(cur)); text('dur', muTime(dur)); text('volv', String(MU.vol));
+  set('art', e => { const src = muArt(MU.id); e.hidden = !src; if (src && e.getAttribute('src') !== src) e.src = src; });
+  set('glow', e => { const bg = MU.id ? `url("${muArt(MU.id)}")` : 'none'; if (e.dataset.bg !== bg) { e.dataset.bg = bg; e.style.backgroundImage = bg; } });
+  if (!MU.drag) set('seek', e => { e.value = dur ? Math.round(cur / dur * 1000) : 0; e.style.setProperty('--f', (dur ? cur / dur * 100 : 0) + '%'); });
+  set('vol', e => { e.value = MU.vol; e.style.setProperty('--f', MU.vol + '%'); });
+  document.querySelectorAll('[data-mu="play"]').forEach(b => { if (b.dataset.s !== String(playing)) { b.dataset.s = String(playing); b.innerHTML = mui(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); b.title = playing ? 'Pause' : 'Play'; } });
+  document.querySelectorAll('[data-mu="shuffle"]').forEach(b => b.setAttribute('aria-pressed', MU.shuffle));
+  document.querySelectorAll('[data-mu="repeat"]').forEach(b => { b.setAttribute('aria-pressed', MU.repeat !== 'off'); b.dataset.one = MU.repeat === 'one' ? '1' : ''; b.title = 'Repeat: ' + MU.repeat; });
+  document.querySelectorAll('[data-mu="video"]').forEach(b => b.setAttribute('aria-pressed', MU.video));
+  document.querySelectorAll('[data-mub="favnow"]').forEach(b => b.classList.toggle('is', muFavs().some(x => x.id === MU.id)));
+  document.querySelectorAll('[data-mub="src"]').forEach(s => { const items = muItems(), key = items.map(x => x.id + x.name).join() + '|' + MU.cur; if (s.dataset.k === key) return; s.dataset.k = key; s.innerHTML = items.length ? '<option value="">Choose a playlist</option>' + items.map(x => `<option value="${esc(x.id)}"${x.id === MU.cur ? ' selected' : ''}>${esc(x.name)}</option>`).join('') : '<option value="">No playlists yet</option>'; });
+  document.body.classList.toggle('muplaying', playing);
+  const panel = document.getElementById('mupanel'), tab = document.getElementById('mutab'), open = MU.on && MU.open && UI.view !== 'music';
+  panel.classList.toggle('open', open); panel.inert = !open; panel.classList.toggle('list', MU.list); panel.classList.toggle('volon', MU.volOpen);
+  tab.hidden = !MU.on || open || UI.view === 'music';
+  document.getElementById('mu-host').classList.toggle('show', MU.video);
+  if (p && MU.repeat === 'one' && playing && dur && dur - cur < .8) p.seekTo(0, true);
+  muPaintList(false);
+}
+
+/* ---------- the drop-down player ---------- */
 function muBuild() {
   if (document.getElementById('mupanel')) return;
-  document.body.insertAdjacentHTML('beforeend', `<button type="button" id="mutab" data-mu="open" aria-label="Show music player" hidden><span aria-hidden="true">🎵</span> <span id="mu-tabt">Music</span></button>
+  document.body.insertAdjacentHTML('beforeend', `<button type="button" id="mutab" data-mu="open" aria-label="Show music player" hidden>${muEq(4)}<span data-mub="title">Music</span></button>
   <section id="mupanel" aria-label="Music player">
-    <div class="muhead"><select id="mu-sel" aria-label="Playlist or song"></select><button type="button" class="btn sm" data-mu="hide">Hide ▲</button></div>
-    <div class="muvid"><div id="mu-yt"></div></div>
-    <p id="mu-title">Pick something to play</p>
-    <div class="mubtns">
-      <button type="button" class="btn" data-mu="prev" aria-label="Previous song">⏮</button>
-      <button type="button" class="btn" data-mu="back" aria-label="Back 10 seconds">−10s</button>
-      <button type="button" class="btn primary" data-mu="play" id="mu-play" aria-label="Play">▶</button>
-      <button type="button" class="btn" data-mu="fwd" aria-label="Forward 10 seconds">+10s</button>
-      <button type="button" class="btn" data-mu="next" aria-label="Next song">⏭</button></div>
-    <label class="muvol"><span aria-hidden="true">🔉</span><input type="range" id="mu-vol" min="0" max="100" aria-label="Volume"><span id="mu-volv" class="mono"></span></label>
-    <button type="button" class="btn sm" data-mu="settings">Add playlists in Settings</button>
-  </section>`);
-}
-function muPaint() {
-  muBuild();
-  const panel = document.getElementById('mupanel'), tab = document.getElementById('mutab'), sel = document.getElementById('mu-sel');
-  const open = MU.on && MU.open;
-  panel.classList.toggle('open', open); panel.inert = !open; tab.hidden = !MU.on || open;
-  const items = muItems();
-  sel.innerHTML = items.length ? `<option value="">Choose what to play</option>` + items.map(x => `<option value="${esc(x.id)}"${x.id === MU.cur ? ' selected' : ''}>${esc(x.name)}</option>`).join('') : '<option value="">Nothing added yet</option>';
-  document.getElementById('mu-vol').value = MU.vol; document.getElementById('mu-volv').textContent = MU.vol;
-}
-function muTick() {
-  if (!MU.ready) return;
-  const playing = MU.player.getPlayerState() === 1, b = document.getElementById('mu-play');
-  b.textContent = playing ? '⏸' : '▶'; b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-  const d = MU.player.getVideoData ? MU.player.getVideoData() : null;
-  if (d && d.title) { document.getElementById('mu-title').textContent = d.title; document.getElementById('mu-tabt').textContent = (playing ? '♪ ' : '') + d.title.slice(0, 24); }
+    <div class="muglow" data-mub="glow" aria-hidden="true"></div>
+    <div class="mumin">${muImg()}<div class="munow"><b data-mub="title">Nothing playing</b><small data-mub="artist"></small></div>
+      <button type="button" class="muytm" data-mu="page" aria-label="Open the Music page" title="Open the Music page"><span></span></button></div>
+    ${muSeek()}
+    <div class="muctl">${muBtn('volopen', mui('vol'), 'Volume', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('next', mui('next'), 'Next song')}${muBtn('list', mui('list'), 'Songs in this playlist', 'musm')}</div>
+    <div class="muvolwrap">${muVol()}</div>
+    <div class="mudrawer"><select data-mub="src" aria-label="Playlist"></select><div class="mulist" data-mulist="mini"></div></div>
+    <button type="button" class="mugrip" data-mu="hide" aria-label="Hide the player" title="Hide"><i></i></button>
+  </section>
+  <div id="mu-host"><button type="button" data-mu="video" aria-label="Close video">✕</button><div id="mu-yt"></div></div>`);
 }
 function muOpen(open) {
-  MU.open = open; muPaint();
+  MU.open = open; if (!open) { MU.list = false; MU.volOpen = false; } muSync();
   if (open && !MU.ready && MU.cur) muPlay(MU.cur, false);
   else if (open) muPlayer().catch(() => toast('Could not reach YouTube. Check your connection.'));
 }
+
+/* ---------- the Music page ---------- */
+function muAddForm() {
+  return `<form class="muadd" id="mu-form"><input name="url" required placeholder="Paste a YouTube Music playlist or song link" aria-label="YouTube Music link"><input name="name" maxlength="50" placeholder="Name, e.g. Study mix" aria-label="Name"><button class="btn primary" type="submit">Add</button></form>`;
+}
+function viewMusic() {
+  setTimeout(() => { muSync(); muPaintList(true); if (!MU.ready && MU.cur) muPlay(MU.cur, false); }, 0);
+  const lib = muItems().map(x => `<div class="mucard${x.id === MU.cur ? ' on' : ''}"><button type="button" data-mu="source" data-id="${esc(x.id)}"><span class="mucover" style="--h:${[...x.id].reduce((a, c) => a + c.charCodeAt(0), 0) * 47 % 360}">${x.v ? `<img src="${muArt(x.v)}" alt="">` : '♫'}</span><b>${esc(x.name)}</b><small>${x.mine ? 'From your account' : x.list ? 'Playlist' : 'Song'}</small></button>${x.mine ? '' : `<button type="button" class="mux" data-mu="del" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>`}</div>`).join('');
+  return `<div class="mupage">
+  <section class="muhero" aria-label="Now playing"><div class="muglow" data-mub="glow" aria-hidden="true"></div>
+    <div class="mustage"><div class="mudisc" aria-hidden="true"><img data-mub="art" alt="" hidden></div>${muImg()}<div class="munotes" aria-hidden="true"><i>♪</i><i>♫</i><i>♩</i><i>♬</i><i>♪</i></div></div>
+    <div class="mudeck"><span class="mukick">NOW PLAYING</span><h1 data-mub="title">Nothing playing</h1><p data-mub="artist"></p>
+      ${muEq(36)}
+      ${muSeek()}
+      <div class="muctl">${muBtn('shuffle', mui('shuffle'), 'Shuffle', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('back', '−10', 'Back 10 seconds', 'musm')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('fwd', '+10', 'Forward 10 seconds', 'musm')}${muBtn('next', mui('next'), 'Next song')}${muBtn('repeat', mui('repeat'), 'Repeat', 'musm')}</div>
+      ${muVol()}
+      <div class="muextra"><button type="button" class="muchip" data-mu="favnow" data-mub="favnow">${mui('heart')} Favourite</button>
+        <button type="button" class="muchip" data-mu="video">▣ Video</button>
+        <label class="muchip">⏾ <select id="mu-sleep" aria-label="Sleep timer">${[[0, 'Sleep off'], [15, '15 min'], [30, '30 min'], [60, '1 hour']].map(([v, n]) => `<option value="${v}"${MU.sleep === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+        <button type="button" class="muchip" data-mu="ytm">Open in YouTube Music ↗</button></div></div></section>
+  <section class="card mulib"><h3>Your playlists</h3>${muAddForm()}<div class="mucards">${lib || '<p class="muted">In YouTube Music, open a playlist, press Share, copy the link and paste it above.</p>'}</div>
+    <div class="tools"><button type="button" class="btn sm" data-mu="connect">${MU.mine.length ? 'Refresh my account playlists' : 'Connect my Google account'}</button><button type="button" class="btn sm" data-mu="settings">Music settings</button></div></section>
+  <section class="card musongs"><div class="mutabs" role="group" aria-label="Song lists">${[['queue', 'Up next'], ['fav', 'Favourites'], ['recent', 'Recently played']].map(([k, n]) => `<button type="button" data-mu="tab" data-v="${k}" aria-pressed="${MU.tab === k}">${n}</button>`).join('')}</div>
+    <input type="text" inputmode="search" id="mu-q" placeholder="Search these songs" aria-label="Search these songs" value="${esc(MU.q)}">
+    <div class="mulist" data-mulist="page"></div></section></div>`;
+}
+window.EXTRA_VIEWS.music = viewMusic;
 
 /* ---------- your own playlists, through Google sign-in (read only) ---------- */
 async function muToken(ask) {
   if (MU.token && Date.now() < MU.exp) return MU.token;
   const old = tokLoad('yt'); if (old) { MU.token = old.token; MU.exp = old.exp; return MU.token; }
-  if (!ask) throw new Error('Press "Refresh my playlists" in Settings to sign in again.');
+  if (!ask) throw new Error('Press "Refresh my account playlists" to sign in again.');
   await loadGIS();
   return new Promise((resolve, reject) => {
     google.accounts.oauth2.initTokenClient({ client_id: driveClientId(), scope: MU_SCOPE, ...gHintOpt(),
@@ -9791,8 +10391,9 @@ async function muApiGet(path, ask) {
 async function muTracks(list) {
   const ids = []; let page = '';
   for (let i = 0; i < 4; i++) {
-    const j = await muApiGet(`playlistItems?part=contentDetails&maxResults=50&playlistId=${encodeURIComponent(list)}${page ? '&pageToken=' + page : ''}`);
-    (j.items || []).forEach(x => ids.push(x.contentDetails.videoId)); page = j.nextPageToken; if (!page) break;
+    const j = await muApiGet(`playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=${encodeURIComponent(list)}${page ? '&pageToken=' + page : ''}`);
+    (j.items || []).forEach(x => { const id = x.contentDetails.videoId, s = x.snippet || {}; if (/^(Private|Deleted) video$/.test(s.title)) return; ids.push(id); muRemember(id, s.title, s.videoOwnerChannelTitle); });
+    page = j.nextPageToken; if (!page) break;
   }
   return ids;
 }
@@ -9804,7 +10405,7 @@ async function muConnect() {
     if (likes) mine.push({ id: 'yt-' + likes, list: likes, name: 'Liked videos', mine: true });
     const pl = await muApiGet('playlists?part=snippet&mine=true&maxResults=50');
     (pl.items || []).forEach(x => mine.push({ id: 'yt-' + x.id, list: x.id, name: x.snippet.title, mine: true }));
-    MU.mine = mine; MU.on = true; muSave(); muPaint(); toast(mine.length ? `Found ${plural(mine.length, 'playlist')}.` : 'No playlists on this account yet.');
+    MU.mine = mine; MU.on = true; muSave(); toast(mine.length ? `Found ${plural(mine.length, 'playlist')}.` : 'No playlists on this account yet.');
   } catch (e) { toast(e.message); }
   MU.busy = false; render();
 }
@@ -9813,9 +10414,9 @@ async function muConnect() {
 function musicCard() {
   const saved = exRead('music');
   return `<div class="card"><h3>YouTube Music</h3>
-    <div class="srow"><div><b>Show the music player</b><small>A 🎵 tab at the top of every page. It drops down when you tap it.</small></div><input type="checkbox" id="mu-on" aria-label="Show the music player" ${MU.on ? 'checked' : ''}></div>
+    <div class="srow"><div><b>Show the drop-down player</b><small>A small tab at the top of every page. It drops down when you tap it.</small></div><input type="checkbox" id="mu-on" aria-label="Show the drop-down player" ${MU.on ? 'checked' : ''}></div>
     <p class="sub">In YouTube Music, open a playlist or song, press Share, copy the link and paste it here. Public and unlisted playlists work this way, with no sign-in.</p>
-    <form class="exform" id="mu-form"><input name="url" required placeholder="https://music.youtube.com/playlist?list=…" aria-label="YouTube Music link"><input name="name" maxlength="50" placeholder="Name, e.g. Study mix" aria-label="Name"><button class="btn primary" type="submit">Add</button></form>
+    ${muAddForm()}
     ${saved.map(x => `<div class="srow"><div><b>${esc(x.name)}</b></div><button type="button" class="btn sm" data-mu="del" data-id="${esc(x.id)}">Remove</button></div>`).join('')}
     <div class="srow"><div><b>Connect your Google account</b><small>Lists your own playlists, private ones too. Bloom can only read them.${MU.mine.length ? ` ${plural(MU.mine.length, 'playlist')} found.` : ''}</small></div>
       <div class="tools"><button type="button" class="btn sm" data-mu="connect">${MU.mine.length ? 'Refresh my playlists' : 'Connect'}</button>${MU.mine.length ? '<button type="button" class="btn sm" data-mu="disconnect">Disconnect</button>' : ''}</div></div>
@@ -9827,24 +10428,42 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-mu]'); if (!b) return; const k = b.dataset.mu;
   if (k === 'open') muOpen(true);
   else if (k === 'hide') muOpen(false);
+  else if (k === 'page') { muOpen(false); go('music'); }
   else if (k === 'settings') { muOpen(false); prefsOpen('music'); }
   else if (k === 'connect') muConnect();
-  else if (k === 'disconnect') { MU.mine = []; MU.token = ''; tokDrop('yt'); muSave(); muPaint(); render(); }
-  else if (k === 'del') { S.settings.music = exRead('music').filter(x => x.id !== b.dataset.id); exSave(); muPaint(); }
-  else if (!MU.ready) { if (MU.cur) muPlay(MU.cur); else toast('Choose a playlist or song first.'); }
-  else if (k === 'play') { if (MU.player.getPlayerState() === 1) MU.player.pauseVideo(); else if (MU.player.getVideoData().video_id) MU.player.playVideo(); else if (MU.cur) muPlay(MU.cur); else toast('Choose a playlist or song first.'); }
+  else if (k === 'disconnect') { MU.mine = []; MU.token = ''; tokDrop('yt'); muSave(); render(); }
+  else if (k === 'del') { S.settings.music = exRead('music').filter(x => x.id !== b.dataset.id); exSave(); muSync(); }
+  else if (k === 'source') { muPlay(b.dataset.id); MU.tab = 'queue'; render(); }
+  else if (k === 'tab') { MU.tab = b.dataset.v; document.querySelectorAll('[data-mu="tab"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === MU.tab)); muPaintList(true); }
+  else if (k === 'pick') muPick(b.dataset.v, b.dataset.from);
+  else if (k === 'fav') muFav(b.closest('.murow').dataset.v);
+  else if (k === 'favnow') muFav(MU.id);
+  else if (k === 'list') { MU.list = !MU.list; muSync(); muPaintList(true); }
+  else if (k === 'volopen') { MU.volOpen = !MU.volOpen; muSync(); }
+  else if (k === 'video') { MU.video = !MU.video; muSync(); if (MU.video) muPlayer().catch(() => {}); }
+  else if (k === 'ytm') { const x = muItems().find(i => i.id === MU.cur); window.open('https://music.youtube.com/' + (MU.id ? 'watch?v=' + MU.id + (x && x.list ? '&list=' + encodeURIComponent(x.list) : '') : x && x.list ? 'playlist?list=' + encodeURIComponent(x.list) : ''), '_blank', 'noopener'); if (MU.ready) MU.player.pauseVideo(); }
+  else if (k === 'shuffle') { MU.shuffle = !MU.shuffle; muSave(); if (MU.ready) MU.player.setShuffle(MU.shuffle); muSync(); }
+  else if (k === 'repeat') { MU.repeat = { off: 'all', all: 'one', one: 'off' }[MU.repeat]; muSave(); if (MU.ready) MU.player.setLoop(MU.repeat === 'all'); muSync(); toast('Repeat: ' + MU.repeat); }
+  else if (k === 'play') muToggle();
   else if (k === 'prev') muStep(-1);
   else if (k === 'next') muStep(1);
-  else if (k === 'back' || k === 'fwd') MU.player.seekTo(Math.max(0, MU.player.getCurrentTime() + (k === 'fwd' ? 10 : -10)), true);
+  else if (k === 'back' || k === 'fwd') muSeekBy(k === 'fwd' ? 10 : -10);
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'mu-sel' && e.target.value) muPlay(e.target.value);
-  else if (e.target.id === 'mu-on') { MU.on = e.target.checked; if (!MU.on) { MU.open = false; if (MU.ready) MU.player.pauseVideo(); } muSave(); muPaint(); }
+  const t = e.target;
+  if (t.dataset && t.dataset.mub === 'src' && t.value) muPlay(t.value);
+  else if (t.dataset && t.dataset.mub === 'seek') { MU.drag = false; if (MU.ready) MU.player.seekTo(t.value / 1000 * MU.player.getDuration(), true); }
+  else if (t.id === 'mu-on') { MU.on = t.checked; if (!MU.on) { MU.open = false; if (MU.ready) MU.player.pauseVideo(); } muSave(); muSync(); }
+  else if (t.id === 'mu-sleep') { clearTimeout(MU.sleepTm); MU.sleep = Number(t.value); if (MU.sleep) { MU.sleepTm = setTimeout(() => { MU.sleep = 0; if (MU.ready) MU.player.pauseVideo(); toast('Sleep timer: music paused.'); }, MU.sleep * 60000); toast(`Music will pause in ${MU.sleep} minutes.`); } }
 });
 document.addEventListener('input', e => {
-  if (e.target.id !== 'mu-vol') return;
-  MU.vol = Number(e.target.value); document.getElementById('mu-volv').textContent = MU.vol; muSave();
-  if (MU.ready) { MU.player.unMute(); MU.player.setVolume(MU.vol); }
+  const t = e.target, k = t.dataset && t.dataset.mub;
+  if (k === 'seek') { MU.drag = true; t.style.setProperty('--f', t.value / 10 + '%'); }
+  else if (k === 'vol') { MU.vol = Number(t.value); muSave(); if (MU.ready) { MU.player.unMute(); MU.player.setVolume(MU.vol); } muSync(); }
+  else if (t.id === 'mu-q') { MU.q = t.value; const q = MU.q.toLowerCase(); document.querySelectorAll('[data-mulist="page"] .murow').forEach(r => { r.hidden = !!q && !r.dataset.hay.includes(q); }); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== ' ' || UI.view !== 'music' || e.target !== document.body) return; e.preventDefault(); muToggle();
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'mu-form') return; e.preventDefault();
@@ -9853,10 +10472,11 @@ document.addEventListener('submit', e => {
   if (/^(LM|LL|WL)$/.test(got.list)) { toast('Liked and Watch later lists are private. Use Connect for liked videos.'); return; }
   const name = String(fd.get('name') || '').trim() || (got.list ? 'Playlist ' : 'Song ') + (exRead('music').length + 1);
   const item = Object.assign({ id: uid(), name }, got);
-  exList('music').push(item); MU.on = true; muSave(); exSave(); muPaint(); toast('Added. Tap 🎵 at the top to play it.');
+  exList('music').push(item); MU.on = true; muSave(); exSave(); muSync(); toast('Added.');
 });
-setInterval(() => { if (MU.ready) muTick(); }, 1000);
-setTimeout(muPaint, 0);
+window.addEventListener('hashchange', () => setTimeout(muSync, 0));
+setInterval(() => { if (MU.ready) muSync(); }, 500);
+setTimeout(muSync, 0);
 </script>
 <script>
 'use strict';
