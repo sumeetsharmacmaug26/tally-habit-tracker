@@ -1,0 +1,835 @@
+{
+ "asOf": "2026-12-29",
+ "updates": [
+  {
+   "d": "2026-12-28",
+   "exam": "rrb-groupd",
+   "t": "Short notice for the 2027 Group D recruitment reported; full notification expected 5 January."
+  },
+  {
+   "d": "2026-12-26",
+   "exam": "neet-ug",
+   "t": "Exam date and information bulletin still not announced."
+  },
+  {
+   "d": "2026-12-26",
+   "exam": "ibps-po",
+   "t": "IBPS 2027-28 calendar still awaited."
+  },
+  {
+   "d": "2026-12-25",
+   "exam": "ctet",
+   "t": "No official date yet for the next CTET."
+  },
+  {
+   "d": "2026-12-23",
+   "exam": "cat",
+   "t": "CAT 2026 result declared. Download your scorecard."
+  },
+  {
+   "d": "2026-12-22",
+   "exam": "nda",
+   "t": "NDA I 2027 applications closed. Exam on 11 April."
+  },
+  {
+   "d": "2026-12-22",
+   "exam": "cds",
+   "t": "CDS I 2027 applications closed. Exam on 11 April."
+  },
+  {
+   "d": "2026-12-19",
+   "exam": "gate",
+   "t": "Admit card date still to be announced; city allotment due 4 January."
+  },
+  {
+   "d": "2026-12-18",
+   "exam": "afcat",
+   "t": "AFCAT 01/2027 applications closed. Exam on 31 January."
+  },
+  {
+   "d": "2026-12-15",
+   "exam": "ssc-cgl",
+   "t": "SSC 2027-28 exam calendar not yet published."
+  },
+  {
+   "d": "2026-12-15",
+   "exam": "ssc-gd",
+   "t": "GD Constable 2027 notice not yet published."
+  },
+  {
+   "d": "2026-10-26",
+   "exam": "jee-main",
+   "t": "Revised NTA calendar: Session 1 from 20 to 28 January 2027."
+  },
+  {
+   "d": "2026-05-20",
+   "exam": "upsc-cse",
+   "t": "UPSC 2027 calendar out: notification 13 January, Prelims 23 May."
+  }
+ ],
+ "exams": [
+  {
+   "id": "upsc-cse",
+   "name": "UPSC Civil Services",
+   "full": "Civil Services Examination 2027 (IAS, IPS, IFS and more)",
+   "cat": "UPSC",
+   "org": "Union Public Service Commission",
+   "eligibility": [
+    "Any bachelor's degree (final year students can apply)",
+    "Age 21 to 32 on the cut-off date; relaxation for OBC, SC, ST and others",
+    "General category: 6 attempts"
+   ],
+   "dates": [
+    {
+     "l": "Notification",
+     "k": "other",
+     "s": "o",
+     "from": "2027-01-13"
+    },
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "o",
+     "from": "2027-01-13",
+     "to": "2027-02-02"
+    },
+    {
+     "l": "Prelims",
+     "k": "exam",
+     "s": "o",
+     "from": "2027-05-23"
+    },
+    {
+     "l": "Mains begin",
+     "k": "exam",
+     "s": "o",
+     "from": "2027-08-20"
+    }
+   ],
+   "links": [
+    [
+     "Apply online (UPSC)",
+     "https://upsconline.nic.in"
+    ],
+    [
+     "Official website",
+     "https://upsc.gov.in"
+    ],
+    [
+     "Exam calendar",
+     "https://www.upsc.gov.in/examination-calendar/"
+    ]
+   ],
+   "note": "UPSC says calendar dates can change."
+  },
+  {
+   "id": "nda",
+   "name": "NDA & NA",
+   "full": "National Defence Academy and Naval Academy 2027",
+   "cat": "Defence",
+   "org": "Union Public Service Commission",
+   "eligibility": [
+    "12th pass or appearing (Physics and Maths needed for Air Force and Navy)",
+    "Unmarried candidates, about 16.5 to 19.5 years old"
+   ],
+   "dates": [
+    {
+     "l": "NDA I registration",
+     "k": "apply",
+     "s": "r",
+     "from": "2026-12-02",
+     "to": "2026-12-22"
+    },
+    {
+     "l": "NDA I exam",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-04-11"
+    },
+    {
+     "l": "NDA II registration",
+     "k": "apply",
+     "s": "r",
+     "from": "2027-05-12",
+     "to": "2027-06-01"
+    },
+    {
+     "l": "NDA II exam",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-09-19"
+    }
+   ],
+   "links": [
+    [
+     "Apply online (UPSC)",
+     "https://upsconline.nic.in"
+    ],
+    [
+     "Official website",
+     "https://upsc.gov.in"
+    ],
+    [
+     "Exam calendar",
+     "https://www.upsc.gov.in/examination-calendar/"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "cds",
+   "name": "CDS",
+   "full": "Combined Defence Services 2027",
+   "cat": "Defence",
+   "org": "Union Public Service Commission",
+   "eligibility": [
+    "Bachelor's degree (engineering for Naval Academy; Physics and Maths at 12th for Air Force)",
+    "About 19 to 25 years old, depending on the academy"
+   ],
+   "dates": [
+    {
+     "l": "CDS I registration",
+     "k": "apply",
+     "s": "r",
+     "from": "2026-12-02",
+     "to": "2026-12-22"
+    },
+    {
+     "l": "CDS I exam",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-04-11"
+    },
+    {
+     "l": "CDS II registration",
+     "k": "apply",
+     "s": "r",
+     "from": "2027-05-12",
+     "to": "2027-06-01"
+    },
+    {
+     "l": "CDS II exam",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-09-19"
+    }
+   ],
+   "links": [
+    [
+     "Apply online (UPSC)",
+     "https://upsconline.nic.in"
+    ],
+    [
+     "Official website",
+     "https://upsc.gov.in"
+    ],
+    [
+     "Exam calendar",
+     "https://www.upsc.gov.in/examination-calendar/"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "afcat",
+   "name": "AFCAT",
+   "full": "Air Force Common Admission Test 01/2027",
+   "cat": "Defence",
+   "org": "Indian Air Force",
+   "eligibility": [
+    "Bachelor's degree (Flying branch also needs Physics and Maths at 12th)",
+    "Flying branch about 20 to 24; ground duty about 20 to 26"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "r",
+     "from": "2026-11-12",
+     "to": "2026-12-18"
+    },
+    {
+     "l": "Exam",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-01-31"
+    }
+   ],
+   "links": [
+    [
+     "Apply and admit card",
+     "https://afcat.edcil.co.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "ssc-cgl",
+   "name": "SSC CGL",
+   "full": "Combined Graduate Level 2027",
+   "cat": "SSC",
+   "org": "Staff Selection Commission",
+   "eligibility": [
+    "Any bachelor's degree",
+    "Age 18 to 32, depending on the post"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Expected around May 2027"
+    },
+    {
+     "l": "Tier 1",
+     "k": "exam",
+     "s": "e",
+     "t": "Expected mid to late 2027"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices (SSC)",
+     "https://ssc.gov.in"
+    ]
+   ],
+   "note": "SSC had not published its 2027-28 calendar when this was checked."
+  },
+  {
+   "id": "ssc-chsl",
+   "name": "SSC CHSL",
+   "full": "Combined Higher Secondary Level 2027",
+   "cat": "SSC",
+   "org": "Staff Selection Commission",
+   "eligibility": [
+    "12th pass",
+    "Age 18 to 27"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Expected around April 2027"
+    },
+    {
+     "l": "Tier 1",
+     "k": "exam",
+     "s": "e",
+     "t": "Expected July to September 2027"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices (SSC)",
+     "https://ssc.gov.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "ssc-gd",
+   "name": "SSC GD Constable",
+   "full": "Constable (General Duty) 2027",
+   "cat": "SSC",
+   "org": "Staff Selection Commission",
+   "eligibility": [
+    "10th pass",
+    "Age 18 to 23",
+    "Physical and medical standards apply"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Notice awaited"
+    },
+    {
+     "l": "Exam",
+     "k": "exam",
+     "s": "e",
+     "t": "Listed for January to March 2027, likely to move"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices (SSC)",
+     "https://ssc.gov.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "ibps-po",
+   "name": "IBPS PO",
+   "full": "Probationary Officer 2027-28 (public sector banks)",
+   "cat": "Banking",
+   "org": "IBPS",
+   "eligibility": [
+    "Any bachelor's degree",
+    "Age 20 to 30"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Expected July 2027"
+    },
+    {
+     "l": "Prelims",
+     "k": "exam",
+     "s": "e",
+     "t": "Expected August 2027"
+    },
+    {
+     "l": "Mains",
+     "k": "exam",
+     "s": "e",
+     "t": "Expected October 2027"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices (IBPS)",
+     "https://www.ibps.in"
+    ]
+   ],
+   "note": "IBPS usually publishes its calendar in January."
+  },
+  {
+   "id": "ibps-clerk",
+   "name": "IBPS Clerk",
+   "full": "Customer Service Associate 2027-28",
+   "cat": "Banking",
+   "org": "IBPS",
+   "eligibility": [
+    "Any bachelor's degree",
+    "Age 20 to 28",
+    "Local language of the state you apply for"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Expected August 2027"
+    },
+    {
+     "l": "Prelims",
+     "k": "exam",
+     "s": "e",
+     "t": "Expected October 2027"
+    },
+    {
+     "l": "Mains",
+     "k": "exam",
+     "s": "e",
+     "t": "Expected December 2027"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices (IBPS)",
+     "https://www.ibps.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "sbi-po",
+   "name": "SBI PO",
+   "full": "State Bank of India Probationary Officer 2027",
+   "cat": "Banking",
+   "org": "State Bank of India",
+   "eligibility": [
+    "Any bachelor's degree",
+    "Age 21 to 30"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Expected around June 2027"
+    },
+    {
+     "l": "Prelims",
+     "k": "exam",
+     "s": "e",
+     "t": "Not announced"
+    }
+   ],
+   "links": [
+    [
+     "SBI careers",
+     "https://sbi.bank.in/web/careers"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "rrb-groupd",
+   "name": "RRB Group D",
+   "full": "Railway Level 1 posts 2027",
+   "cat": "Railway",
+   "org": "Railway Recruitment Boards",
+   "eligibility": [
+    "10th pass or ITI",
+    "Age about 18 to 33"
+   ],
+   "dates": [
+    {
+     "l": "Full notification",
+     "k": "other",
+     "s": "e",
+     "from": "2027-01-05"
+    },
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Dates come with the full notification"
+    },
+    {
+     "l": "Computer test",
+     "k": "exam",
+     "s": "e",
+     "t": "Not announced"
+    }
+   ],
+   "links": [
+    [
+     "Apply online (RRB)",
+     "https://www.rrbapply.gov.in"
+    ]
+   ],
+   "note": "A short notice was reported on 28 December 2026. Confirm it on the RRB website."
+  },
+  {
+   "id": "rrb-ntpc",
+   "name": "RRB NTPC",
+   "full": "Non-Technical Popular Categories",
+   "cat": "Railway",
+   "org": "Railway Recruitment Boards",
+   "eligibility": [
+    "12th pass for undergraduate posts, a degree for graduate posts",
+    "Age about 18 to 33, depending on the post"
+   ],
+   "dates": [
+    {
+     "l": "Graduate CBT 1",
+     "k": "exam",
+     "s": "e",
+     "t": "Planned from late December 2026"
+    },
+    {
+     "l": "Undergraduate CBT 1",
+     "k": "exam",
+     "s": "e",
+     "t": "Not dated yet, early 2027 expected"
+    },
+    {
+     "l": "Next notification",
+     "k": "apply",
+     "s": "e",
+     "t": "Awaiting the 2027 railway calendar"
+    }
+   ],
+   "links": [
+    [
+     "Apply online (RRB)",
+     "https://www.rrbapply.gov.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "jee-main",
+   "name": "JEE Main",
+   "full": "Joint Entrance Examination (Main) 2027",
+   "cat": "Engineering",
+   "org": "National Testing Agency",
+   "eligibility": [
+    "12th pass or appearing with Physics and Maths",
+    "No age limit"
+   ],
+   "dates": [
+    {
+     "l": "Session 1 registration",
+     "k": "apply",
+     "s": "r",
+     "from": "2026-10-24",
+     "to": "2026-11-22"
+    },
+    {
+     "l": "Session 1",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-01-20",
+     "to": "2027-01-28"
+    },
+    {
+     "l": "Session 2",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-04-02",
+     "to": "2027-04-07"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices",
+     "https://jeemain.nta.nic.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "neet-ug",
+   "name": "NEET UG",
+   "full": "National Eligibility cum Entrance Test 2027",
+   "cat": "Medical",
+   "org": "National Testing Agency",
+   "eligibility": [
+    "12th pass or appearing with Physics, Chemistry and Biology",
+    "At least 17 years old by 31 December of the admission year"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Not announced"
+    },
+    {
+     "l": "Exam",
+     "k": "exam",
+     "s": "e",
+     "t": "Not announced (usually first Sunday of May)"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices",
+     "https://neet.nta.nic.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "cuet-ug",
+   "name": "CUET UG",
+   "full": "Common University Entrance Test 2027",
+   "cat": "University",
+   "org": "National Testing Agency",
+   "eligibility": [
+    "12th pass or appearing",
+    "Subject rules are set by each university"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Not announced"
+    },
+    {
+     "l": "Exam",
+     "k": "exam",
+     "s": "e",
+     "t": "Not announced"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices",
+     "https://cuet.nta.nic.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "gate",
+   "name": "GATE",
+   "full": "Graduate Aptitude Test in Engineering 2027",
+   "cat": "Engineering",
+   "org": "IIT Madras",
+   "eligibility": [
+    "Third year or later of a bachelor's degree, or already graduated",
+    "No age limit"
+   ],
+   "dates": [
+    {
+     "l": "City allotment",
+     "k": "other",
+     "s": "r",
+     "from": "2027-01-04"
+    },
+    {
+     "l": "Admit card",
+     "k": "other",
+     "s": "e",
+     "t": "Date not announced"
+    },
+    {
+     "l": "Exam days: 6, 7, 13, 14, 20, 21 Feb",
+     "k": "exam",
+     "s": "r",
+     "from": "2027-02-06",
+     "to": "2027-02-21"
+    },
+    {
+     "l": "Result",
+     "k": "other",
+     "s": "r",
+     "from": "2027-03-19"
+    }
+   ],
+   "links": [
+    [
+     "GATE 2027 website",
+     "https://gate2027.iitm.ac.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "cat",
+   "name": "CAT",
+   "full": "Common Admission Test (IIM and MBA admissions)",
+   "cat": "Management",
+   "org": "Indian Institutes of Management",
+   "eligibility": [
+    "Bachelor's degree with 50% (45% for SC, ST, PwD), or final year",
+    "No age limit"
+   ],
+   "dates": [
+    {
+     "l": "CAT 2026 exam",
+     "k": "exam",
+     "s": "r",
+     "from": "2026-11-29"
+    },
+    {
+     "l": "CAT 2026 result",
+     "k": "other",
+     "s": "r",
+     "from": "2026-12-23"
+    },
+    {
+     "l": "CAT 2027 registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Expected August 2027"
+    }
+   ],
+   "links": [
+    [
+     "Scorecard and notices",
+     "https://iimcat.ac.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "ugc-net",
+   "name": "UGC NET",
+   "full": "National Eligibility Test (Assistant Professor and JRF)",
+   "cat": "Teaching",
+   "org": "National Testing Agency",
+   "eligibility": [
+    "Master's degree with 55% (50% for reserved categories); some 4-year degree holders qualify for PhD",
+    "JRF has an age limit of 30; none for Assistant Professor"
+   ],
+   "dates": [
+    {
+     "l": "December 2026 exam",
+     "k": "exam",
+     "s": "r",
+     "from": "2026-12-14",
+     "to": "2026-12-21"
+    },
+    {
+     "l": "June 2027 registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Not announced"
+    }
+   ],
+   "links": [
+    [
+     "Apply and notices",
+     "https://ugcnet.nta.nic.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "ctet",
+   "name": "CTET",
+   "full": "Central Teacher Eligibility Test",
+   "cat": "Teaching",
+   "org": "CBSE",
+   "eligibility": [
+    "Paper I (classes 1 to 5): 12th with a diploma in elementary education or equivalent",
+    "Paper II (classes 6 to 8): degree with D.El.Ed or B.Ed"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Next session not announced"
+    },
+    {
+     "l": "Exam",
+     "k": "exam",
+     "s": "e",
+     "t": "Not announced"
+    }
+   ],
+   "links": [
+    [
+     "CTET website",
+     "https://ctet.nic.in"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": "mpsc",
+   "name": "MPSC Rajyaseva",
+   "full": "Maharashtra State Services 2027",
+   "cat": "State",
+   "org": "Maharashtra Public Service Commission",
+   "eligibility": [
+    "Any bachelor's degree",
+    "Age about 19 to 38 (relaxation for reserved categories)",
+    "Knowledge of Marathi"
+   ],
+   "dates": [
+    {
+     "l": "Registration",
+     "k": "apply",
+     "s": "e",
+     "t": "Not announced"
+    },
+    {
+     "l": "Prelims",
+     "k": "exam",
+     "s": "e",
+     "t": "Expected April to June 2027"
+    }
+   ],
+   "links": [
+    [
+     "MPSC website",
+     "https://mpsc.gov.in"
+    ]
+   ],
+   "note": ""
+  }
+ ]
+}
