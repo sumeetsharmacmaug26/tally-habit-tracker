@@ -1213,7 +1213,10 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
 /* diary export */
 #bkrange[hidden]{display:none}#bkexp{max-width:100%}#bkexp .f2>*{min-width:0}#bkexp select,#bkexp input:not([type=checkbox]){max-width:100%;min-width:0}
 .bkprev{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0}.bkprev figure{margin:0;text-align:center;font-size:12px}.bkprev img{width:150px;border-radius:8px;box-shadow:0 8px 22px -8px rgba(0,0,0,.6);display:block}
-@media print{#vtag,#festbar,#festfx{display:none}}
+#vgear{position:fixed;top:3px;right:54px;z-index:60;width:28px;height:28px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+#vgear .ico{width:16px;height:16px}
+html.drawfull #vgear{display:none}
+@media print{#vgear,#vtag,#festbar,#festfx{display:none}}
 
 /* rest day: clearly marked instead of faded away */
 .hrow{overflow:visible}.hrow::before{border-radius:14px 0 0 14px}.hrow:has(.pop){z-index:30}
@@ -1227,9 +1230,10 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 40;
+const BLOOM_VERSION = 41;
 const BLOOM_UPDATED = '2026-12-30';
 const BLOOM_CHANGES = [
+  [41, 'A settings button at the top, beside the version number.'],
   [40, 'Search songs and playlists, lyrics, the drop-down player closes when you tap outside it, and an alphabetical menu with an A to Z slider.'],
   [39, 'A new Music page and drop-down player with song picking, favourites and animations, an explanation for every exam, and over 360 more Indian and Marathi foods.'],
   [38, 'New Exams page with government exam updates and exam news, a YouTube Music player on every page, better dictation in notes, and Links now sits under Habits.'],
@@ -9895,6 +9899,7 @@ window.EXTRA_VIEWS.about = viewAbout;
     const m = document.getElementById('main'); if (m && !m.querySelector('.bfoot') && !m.classList.contains('boardmode')) m.insertAdjacentHTML('beforeend', `<footer class="bfoot"><button type="button" data-act="nav" data-v="about">About</button><span>Bloom v${BLOOM_VERSION}</span></footer>`);
   };
   const tag = document.createElement('button'); tag.type = 'button'; tag.id = 'vtag'; tag.dataset.act = 'nav'; tag.dataset.v = 'about'; tag.textContent = 'v' + BLOOM_VERSION; tag.title = 'Bloom version. Tap for About.'; document.body.appendChild(tag);
+  const gear = document.createElement('button'); gear.type = 'button'; gear.id = 'vgear'; gear.dataset.act = 'nav'; gear.dataset.v = 'prefs'; gear.innerHTML = '<svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>'; gear.title = 'Settings'; gear.setAttribute('aria-label', 'Settings'); document.body.appendChild(gear);
 }
 </script>
 <style>
