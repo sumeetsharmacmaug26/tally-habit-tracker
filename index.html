@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 41;
+const BLOOM_VERSION = 42;
 const BLOOM_UPDATED = '2026-12-30';
 const BLOOM_CHANGES = [
+  [42, 'A new white spectrum animation in the music player and on the Music page.'],
   [41, 'A settings button at the top, beside the version number.'],
   [40, 'Search songs and playlists, lyrics, the drop-down player closes when you tap outside it, and an alphabetical menu with an A to Z slider.'],
   [39, 'A new Music page and drop-down player with song picking, favourites and animations, an explanation for every exam, and over 360 more Indian and Marathi foods.'],
@@ -9991,7 +9992,7 @@ body.muplaying .munotes i{animation:munote 3.8s ease-out infinite}
 .mukick{font:700 11px var(--body);letter-spacing:.22em;color:#ff7a96}
 .mudeck h1{margin:0;font-size:clamp(22px,3vw,34px);line-height:1.15;color:#fff;text-shadow:none;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mudeck p{margin:-6px 0 0;color:var(--md);font-size:16px}
-.mudeck>.mueq{height:44px;width:100%;gap:3px}.mudeck>.mueq i{flex:1;width:auto}
+.muwave{display:block;width:100%;height:40px;flex:none}.mudeck .muwave{height:72px}
 .muextra{display:flex;flex-wrap:wrap;gap:8px}
 .muchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid rgb(255 255 255/.18);background:rgb(255 255 255/.07);color:#fff;font:600 12.500px var(--body)}
 .muchip svg{width:15px;height:15px}.muchip[aria-pressed=true]{background:rgb(255 92 114/.28)}
@@ -10027,7 +10028,7 @@ body.muplaying .munotes i{animation:munote 3.8s ease-out infinite}
 .musave{flex:none;border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;border-radius:20px;padding:4px 10px;font:600 12px var(--body);margin-right:6px}
 .mupane{display:none;flex-direction:column;gap:8px;min-height:0}
 #mupanel.d-songs .p-songs,#mupanel.d-lyrics .p-lyrics,#mupanel.d-search .p-search{display:flex}
-#mupanel .mupane .mulist,#mupanel .mulyrics{max-height:min(280px,calc(100dvh - 380px));min-height:80px}
+#mupanel .mupane .mulist,#mupanel .mulyrics{max-height:min(280px,calc(100dvh - 430px));min-height:80px}
 .mulyrics{overflow-x:hidden;overflow-y:auto;max-height:520px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;text-align:center;position:relative}
 .mulyrics[hidden],.mulist[hidden]{display:none}
 .muline{flex:none;background:transparent;border:0;color:inherit;opacity:.45;font:600 16px/1.45 var(--body);padding:5px 8px;text-align:center;transition:opacity .25s,transform .25s}
@@ -10351,7 +10352,7 @@ function muSync() {
   tab.hidden = !MU.on || open || UI.view === 'music';
   document.getElementById('mu-host').classList.toggle('show', MU.video);
   if (p && MU.repeat === 'one' && playing && dur && dur - cur < .8) p.seekTo(0, true);
-  muPaintList(false); if (typeof muLyricsTick === 'function') muLyricsTick();
+  muPaintList(false); if (typeof muLyricsTick === 'function') muLyricsTick(); if (typeof muWaveKick === 'function') muWaveKick();
 }
 
 /* ---------- the drop-down player ---------- */
@@ -10362,6 +10363,7 @@ function muBuild() {
     <div class="muglow" data-mub="glow" aria-hidden="true"></div>
     <div class="mumin">${muImg()}<div class="munow"><b data-mub="title">Nothing playing</b><small data-mub="artist"></small></div>
       <button type="button" class="muytm" data-mu="page" aria-label="Open the Music page" title="Open the Music page"><span></span></button></div>
+    <canvas class="muwave" aria-hidden="true"></canvas>
     ${muSeek()}
     <div class="muctl">${muBtn('volopen', mui('vol'), 'Volume', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('next', mui('next'), 'Next song')}${muBtn('list', mui('list'), 'Songs in this playlist', 'musm')}</div>
     <div class="muvolwrap">${muVol()}</div>
@@ -10399,7 +10401,7 @@ function viewMusic() {
   <section class="muhero" aria-label="Now playing"><div class="muglow" data-mub="glow" aria-hidden="true"></div>
     <div class="mustage"><div class="mudisc" aria-hidden="true"><img data-mub="art" alt="" hidden></div>${muImg()}<div class="munotes" aria-hidden="true"><i>♪</i><i>♫</i><i>♩</i><i>♬</i><i>♪</i></div></div>
     <div class="mudeck"><span class="mukick">NOW PLAYING</span><h1 data-mub="title">Nothing playing</h1><p data-mub="artist"></p>
-      ${muEq(36)}
+      <canvas class="muwave" aria-hidden="true"></canvas>
       ${muSeek()}
       <div class="muctl">${muBtn('shuffle', mui('shuffle'), 'Shuffle', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('back', '−10', 'Back 10 seconds', 'musm')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('fwd', '+10', 'Forward 10 seconds', 'musm')}${muBtn('next', mui('next'), 'Next song')}${muBtn('repeat', mui('repeat'), 'Repeat', 'musm')}</div>
       ${muVol()}
@@ -10672,6 +10674,42 @@ document.addEventListener('input', e => {
   if (!e.target.dataset || e.target.dataset.mus !== 'q') return;
   MUS.q = e.target.value; clearTimeout(MUS.tm); if (MUS.q.trim().length >= 3) MUS.tm = setTimeout(muSearch, 900);
 });
+</script>
+<script>
+'use strict';
+/* ============ Bloom Music: the white spectrum bars. They move while a song plays (the page cannot hear YouTube's audio). ============ */
+const MUW = { raf: 0, last: 0, state: new WeakMap() };
+const muWaveOn = () => document.body.classList.contains('muplaying') && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+const muWaves = () => [...document.querySelectorAll('canvas.muwave')].filter(c => c.clientWidth && !c.closest('#mupanel:not(.open)'));
+function muWaveDraw(c, t, on) {
+  const w = c.clientWidth, h = c.clientHeight, k = Math.min(2, window.devicePixelRatio || 1);
+  if (c.width !== Math.round(w * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); }
+  const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
+  const step = 6, n = Math.max(12, Math.min(64, Math.floor(w * .82 / step))), left = (w - n * step) / 2;
+  let st = MUW.state.get(c); if (!st || st.length !== n) { st = Array(n).fill(.06); MUW.state.set(c, st); }
+  let moving = false;
+  x.fillStyle = '#fff';
+  for (let i = 0; i < n; i++) {
+    /* a few slow waves make the hills, a quick ripple makes each bar flicker */
+    const hill = .42 + .26 * Math.sin(i * .23 - t * 2.3) + .18 * Math.sin(i * .57 + t * 3.7), ripple = .22 * Math.sin(i * 2.9 + t * 9.1) * Math.sin(i * 1.3 - t * 5.3);
+    const edge = .45 + .55 * Math.sin(Math.PI * (i + .5) / n), goal = on ? Math.max(.08, Math.min(1, (hill + ripple) * edge * 1.15)) : .08;
+    st[i] += (goal - st[i]) * .22; if (Math.abs(goal - st[i]) > .005) moving = true;
+    const bh = Math.max(2, st[i] * (h - 4)); x.fillRect(left + i * step, h - 2 - bh, 3, bh);
+  }
+  for (let i = 0; i < 14; i++) {
+    x.globalAlpha = on ? .12 + .3 * Math.abs(Math.sin(t * 1.4 + i * 2.2)) : .15;
+    x.fillRect((i * 97.3 + 11) % w, (i * 41.7 + 5) % h, 1.5, 1.5);
+  }
+  x.globalAlpha = 1;
+  return moving;
+}
+function muWaveFrame(now) {
+  MUW.raf = 0; const on = muWaveOn(); let again = on;
+  muWaves().forEach(c => { if (muWaveDraw(c, now / 1000, on)) again = true; });
+  if (again && muWaves().length) MUW.raf = requestAnimationFrame(muWaveFrame);
+}
+function muWaveKick() { if (!MUW.raf && muWaves().length) MUW.raf = requestAnimationFrame(muWaveFrame); }
+setInterval(muWaveKick, 500);
 </script>
 <script>
 'use strict';
