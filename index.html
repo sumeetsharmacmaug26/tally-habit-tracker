@@ -1227,9 +1227,10 @@ html.mac main.boardmode{height:calc(100vh - 28px);height:calc(100dvh - 28px)}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 39;
+const BLOOM_VERSION = 40;
 const BLOOM_UPDATED = '2026-12-30';
 const BLOOM_CHANGES = [
+  [40, 'Search songs and playlists, lyrics, the drop-down player closes when you tap outside it, and an alphabetical menu with an A to Z slider.'],
   [39, 'A new Music page and drop-down player with song picking, favourites and animations, an explanation for every exam, and over 360 more Indian and Marathi foods.'],
   [38, 'New Exams page with government exam updates and exam news, a YouTube Music player on every page, better dictation in notes, and Links now sits under Habits.'],
   [37, 'Choose your news topics, 15 new tunes, email reminders, clearer rest days, a new mark for important dates, and a Stop button for festival effects.'],
@@ -2009,7 +2010,7 @@ function render() {
   destroyCharts(); hideTip();
   const nav = $('#nav');
   const VN = Object.fromEntries(VIEWS), nb = k => `<button type="button" data-act="nav" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}>${ico(k)}<span>${VN[k]}</span></button>`;
-  nav.innerHTML = S.settings.ui === 'mac' ? [['Daily', ['today', 'habits', 'links', 'todos', 'dominos', 'calendar', 'news', 'exams', 'music', 'blogs']], ['Body', ['food', 'health', 'metrics', 'photos']], ['Write', ['journal', 'diary', 'notes', 'board', 'canvas']], ['Review', ['bucket', 'insights', 'report', 'awards']], ['Bloom', ['prefs']]].map(([g, ks]) => `<div class="ngroup">${g}</div>` + ks.map(nb).join('')).join('') : VIEWS.map(([k]) => nb(k)).join('');
+  nav.innerHTML = VIEWS.map(([k]) => nb(k)).join('');
   const g = agg();
   $('#lvl').innerHTML = `<div class="row"><b>Level ${g.level}</b><span class="muted">${levelName(g.level)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((g.xp - g.lo) / (g.hi - g.lo) * 100)}"><i style="width:${(g.xp - g.lo) / (g.hi - g.lo) * 100}%"></i></div><div class="row muted"><span class="mono">${g.xp} XP</span><span class="mono">next ${g.hi}</span></div>`;
   const main = $('#main');
@@ -10011,6 +10012,33 @@ body.muplaying .munotes i{animation:munote 3.8s ease-out infinite}
 .mutx{min-width:0;display:grid}.mutx b,.mutx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mutx b{font-size:13.500px}.mutx small{font-size:12px;opacity:.65}
 .muempty{font-size:13px;opacity:.7;padding:10px}
+/* search, lyrics and the drawer tabs */
+.mufind{grid-column:1/-1;display:grid;gap:10px;margin:0}
+.musearch{display:grid;gap:8px;min-width:0}.musearch form{display:flex;gap:8px}.musearch form input{flex:1;min-width:0}
+.mufind .mulist{max-height:380px}
+#mupanel .musearch input{background:rgb(255 255 255/.1)!important;color:#fff!important}
+#mupanel .mutabs button{color:#fff;border-color:rgb(255 255 255/.2);padding:5px 12px}
+#mupanel .mutabs button[aria-pressed=true]{background:#fff;border-color:#fff;color:#000}
+.musave{flex:none;border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;border-radius:20px;padding:4px 10px;font:600 12px var(--body);margin-right:6px}
+.mupane{display:none;flex-direction:column;gap:8px;min-height:0}
+#mupanel.d-songs .p-songs,#mupanel.d-lyrics .p-lyrics,#mupanel.d-search .p-search{display:flex}
+#mupanel .mupane .mulist,#mupanel .mulyrics{max-height:min(280px,calc(100dvh - 380px));min-height:80px}
+.mulyrics{overflow-x:hidden;overflow-y:auto;max-height:520px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;text-align:center;position:relative}
+.mulyrics[hidden],.mulist[hidden]{display:none}
+.muline{flex:none;background:transparent;border:0;color:inherit;opacity:.45;font:600 16px/1.45 var(--body);padding:5px 8px;text-align:center;transition:opacity .25s,transform .25s}
+.muline.on{opacity:1;color:#ff5c7c;transform:scale(1.07)}
+.muplain{white-space:pre-wrap;line-height:1.7;padding:6px}
+/* A to Z slider on the left edge */
+#azbar{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;width:18px;padding:6px 0;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--surface-solid,var(--surface)) 80%,transparent);touch-action:none;user-select:none;-webkit-user-select:none}
+#azbar span{display:grid;place-items:center;height:min(17px,2.6dvh);font:700 10px var(--body);color:var(--ink);cursor:pointer}
+#azbar span.none{opacity:.3}#azbar span.on{background:var(--accent);color:var(--accent-ink);border-radius:50%}
+#azpop{position:fixed;left:26px;top:50%;transform:translateY(-50%);z-index:56;display:grid;gap:6px;justify-items:start;padding:10px;border-radius:14px;background:var(--surface-solid,var(--surface));color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgb(0 0 0/.3)}
+#azpop[hidden]{display:none}#azpop b{font:800 30px var(--body);justify-self:center}
+.nav button.azhit{box-shadow:inset 0 0 0 2px var(--accent)}
+.rail{padding-left:22px}html.mac .rail{padding-left:22px}
+@media (max-width:820px){.rail{padding-left:8px}main{padding-left:24px!important}}
+html.drawfull #azbar,html.drawfull #azpop{display:none}
+@media print{#azbar,#azpop{display:none}}
 html.mac .nav button[data-v=music]{--tile:#ff2d55}
 @media (max-width:900px){.mupage{grid-template-columns:minmax(0,1fr)}.muhero{flex-direction:column;align-items:center;gap:18px}.mustage{flex:none;width:100%;max-width:260px}.mudeck{flex:none;width:100%;text-align:center}.muextra{justify-content:center}.mudeck .muctl{gap:2px}.mudeck .mub{width:40px;height:40px}.mudeck .mub.musm{width:34px;height:34px}.mudeck .mub.muplay{width:58px;height:58px}}
 @media (prefers-reduced-motion:reduce){#mupanel{transition:none}body.muplaying .mueq i,body.muplaying .mudisc,body.muplaying .munotes i{animation:none}}
@@ -10127,11 +10155,11 @@ IC.music = '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx=
 VIEWS.splice(VIEWS.findIndex(v => v[0] === 'exams') + 1, 0, ['music', 'Music']);
 const muRead = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
 const muCfg = muRead(MU_KEY, {});
-const MU = { on: !!muCfg.on, vol: muCfg.vol >= 0 ? Math.min(100, muCfg.vol) : 60, cur: muCfg.cur || '', mine: Array.isArray(muCfg.mine) ? muCfg.mine : [],
-  shuffle: !!muCfg.shuffle, repeat: muCfg.repeat || 'off', video: false, open: false, list: false, volOpen: false,
+const MU = { on: muCfg.v === 2 ? !!muCfg.on : true, vol: muCfg.vol >= 0 ? Math.min(100, muCfg.vol) : 60, cur: muCfg.cur || '', mine: Array.isArray(muCfg.mine) ? muCfg.mine : [],
+  shuffle: !!muCfg.shuffle, repeat: muCfg.repeat || 'off', video: false, open: false, list: false, drawer: 'songs', volOpen: false,
   player: null, ready: false, token: '', exp: 0, busy: false, queue: [], idx: -1, id: '', tab: 'queue', q: '', drag: false, sleep: 0, sleepTm: 0,
   meta: muRead(MU_META, {}), recent: muRead(MU_RECENT, []), want: [], fetching: 0 };
-const muSave = () => { try { localStorage.setItem(MU_KEY, JSON.stringify({ on: MU.on, vol: MU.vol, cur: MU.cur, mine: MU.mine.map(({ ids, ...x }) => x), shuffle: MU.shuffle, repeat: MU.repeat })); } catch (e) { /* storage full */ } };
+const muSave = () => { try { localStorage.setItem(MU_KEY, JSON.stringify({ v: 2, on: MU.on, vol: MU.vol, cur: MU.cur, mine: MU.mine.map(({ ids, ...x }) => x), shuffle: MU.shuffle, repeat: MU.repeat })); } catch (e) { /* storage full */ } };
 const muItems = () => [...exRead('music'), ...MU.mine];
 const muFavs = () => exRead('musicFav');
 const muArt = id => id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '';
@@ -10275,6 +10303,7 @@ function muPaintList(force) {
   const key = MU.queue.join() + '|' + MU.tab;
   document.querySelectorAll('[data-mulist]').forEach(el => {
     if (el.closest('#mupanel') && !(MU.open && MU.list)) return;
+    if (el.dataset.mulist === 'page' && MU.tab === 'lyrics') return;
     const k = el.dataset.mulist === 'mini' ? key.replace(/\|.*/, '') : key;
     if (!force && el.dataset.k === k) return;
     const top = el.scrollTop; el.dataset.k = k; el.innerHTML = muRows(el.dataset.mulist === 'mini' ? 'queue' : MU.tab); el.scrollTop = top;
@@ -10313,11 +10342,11 @@ function muSync() {
   document.querySelectorAll('[data-mub="src"]').forEach(s => { const items = muItems(), key = items.map(x => x.id + x.name).join() + '|' + MU.cur; if (s.dataset.k === key) return; s.dataset.k = key; s.innerHTML = items.length ? '<option value="">Choose a playlist</option>' + items.map(x => `<option value="${esc(x.id)}"${x.id === MU.cur ? ' selected' : ''}>${esc(x.name)}</option>`).join('') : '<option value="">No playlists yet</option>'; });
   document.body.classList.toggle('muplaying', playing);
   const panel = document.getElementById('mupanel'), tab = document.getElementById('mutab'), open = MU.on && MU.open && UI.view !== 'music';
-  panel.classList.toggle('open', open); panel.inert = !open; panel.classList.toggle('list', MU.list); panel.classList.toggle('volon', MU.volOpen);
+  panel.classList.toggle('open', open); panel.inert = !open; panel.classList.toggle('list', MU.list); ['songs', 'lyrics', 'search'].forEach(k => panel.classList.toggle('d-' + k, MU.drawer === k)); panel.classList.toggle('volon', MU.volOpen);
   tab.hidden = !MU.on || open || UI.view === 'music';
   document.getElementById('mu-host').classList.toggle('show', MU.video);
   if (p && MU.repeat === 'one' && playing && dur && dur - cur < .8) p.seekTo(0, true);
-  muPaintList(false);
+  muPaintList(false); if (typeof muLyricsTick === 'function') muLyricsTick();
 }
 
 /* ---------- the drop-down player ---------- */
@@ -10331,7 +10360,10 @@ function muBuild() {
     ${muSeek()}
     <div class="muctl">${muBtn('volopen', mui('vol'), 'Volume', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('next', mui('next'), 'Next song')}${muBtn('list', mui('list'), 'Songs in this playlist', 'musm')}</div>
     <div class="muvolwrap">${muVol()}</div>
-    <div class="mudrawer"><select data-mub="src" aria-label="Playlist"></select><div class="mulist" data-mulist="mini"></div></div>
+    <div class="mudrawer"><div class="mutabs" role="group" aria-label="Show">${[['songs', 'Songs'], ['lyrics', 'Lyrics'], ['search', 'Search']].map(([k, n]) => `<button type="button" data-mu="drawer" data-v="${k}" aria-pressed="${k === 'songs'}">${n}</button>`).join('')}</div>
+      <div class="mupane p-songs"><select data-mub="src" aria-label="Playlist"></select><div class="mulist" data-mulist="mini"></div></div>
+      <div class="mupane p-lyrics"><div class="mulyrics" data-mulyrics></div></div>
+      <div class="mupane p-search"></div></div>
     <button type="button" class="mugrip" data-mu="hide" aria-label="Hide the player" title="Hide"><i></i></button>
   </section>
   <div id="mu-host"><button type="button" data-mu="video" aria-label="Close video">✕</button><div id="mu-yt"></div></div>`);
@@ -10342,12 +10374,21 @@ function muOpen(open) {
   else if (open) muPlayer().catch(() => toast('Could not reach YouTube. Check your connection.'));
 }
 
+/* what the drop-down shows under its controls */
+function muDrawer() {
+  muSync(); document.querySelectorAll('[data-mu="drawer"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === MU.drawer));
+  if (!MU.list) return;
+  if (MU.drawer === 'songs') muPaintList(true);
+  else if (MU.drawer === 'lyrics') { muLyricsPaint(); MUL.at = -1; muSync(); }
+  else { const box = document.querySelector('#mupanel .p-search'); if (!box.firstChild) box.innerHTML = muSearchBox(); else muSearchPaint(); }
+}
+
 /* ---------- the Music page ---------- */
 function muAddForm() {
   return `<form class="muadd" id="mu-form"><input name="url" required placeholder="Paste a YouTube Music playlist or song link" aria-label="YouTube Music link"><input name="name" maxlength="50" placeholder="Name, e.g. Study mix" aria-label="Name"><button class="btn primary" type="submit">Add</button></form>`;
 }
 function viewMusic() {
-  setTimeout(() => { muSync(); muPaintList(true); if (!MU.ready && MU.cur) muPlay(MU.cur, false); }, 0);
+  setTimeout(() => { muSync(); muPaintList(true); muLyricsPaint(); if (!MU.ready && MU.cur) muPlay(MU.cur, false); }, 0);
   const lib = muItems().map(x => `<div class="mucard${x.id === MU.cur ? ' on' : ''}"><button type="button" data-mu="source" data-id="${esc(x.id)}"><span class="mucover" style="--h:${[...x.id].reduce((a, c) => a + c.charCodeAt(0), 0) * 47 % 360}">${x.v ? `<img src="${muArt(x.v)}" alt="">` : '♫'}</span><b>${esc(x.name)}</b><small>${x.mine ? 'From your account' : x.list ? 'Playlist' : 'Song'}</small></button>${x.mine ? '' : `<button type="button" class="mux" data-mu="del" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>`}</div>`).join('');
   return `<div class="mupage">
   <section class="muhero" aria-label="Now playing"><div class="muglow" data-mub="glow" aria-hidden="true"></div>
@@ -10361,11 +10402,13 @@ function viewMusic() {
         <button type="button" class="muchip" data-mu="video">▣ Video</button>
         <label class="muchip">⏾ <select id="mu-sleep" aria-label="Sleep timer">${[[0, 'Sleep off'], [15, '15 min'], [30, '30 min'], [60, '1 hour']].map(([v, n]) => `<option value="${v}"${MU.sleep === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <button type="button" class="muchip" data-mu="ytm">Open in YouTube Music ↗</button></div></div></section>
+  <section class="card mufind"><h3>Search</h3>${muSearchBox()}</section>
   <section class="card mulib"><h3>Your playlists</h3>${muAddForm()}<div class="mucards">${lib || '<p class="muted">In YouTube Music, open a playlist, press Share, copy the link and paste it above.</p>'}</div>
     <div class="tools"><button type="button" class="btn sm" data-mu="connect">${MU.mine.length ? 'Refresh my account playlists' : 'Connect my Google account'}</button><button type="button" class="btn sm" data-mu="settings">Music settings</button></div></section>
-  <section class="card musongs"><div class="mutabs" role="group" aria-label="Song lists">${[['queue', 'Up next'], ['fav', 'Favourites'], ['recent', 'Recently played']].map(([k, n]) => `<button type="button" data-mu="tab" data-v="${k}" aria-pressed="${MU.tab === k}">${n}</button>`).join('')}</div>
-    <input type="text" inputmode="search" id="mu-q" placeholder="Search these songs" aria-label="Search these songs" value="${esc(MU.q)}">
-    <div class="mulist" data-mulist="page"></div></section></div>`;
+  <section class="card musongs"><div class="mutabs" role="group" aria-label="Song lists">${[['queue', 'Up next'], ['lyrics', 'Lyrics'], ['fav', 'Favourites'], ['recent', 'Recently played']].map(([k, n]) => `<button type="button" data-mu="tab" data-v="${k}" aria-pressed="${MU.tab === k}">${n}</button>`).join('')}</div>
+    <input type="text" inputmode="search" id="mu-q" placeholder="Filter this list" aria-label="Filter this list" value="${esc(MU.q)}" ${MU.tab === 'lyrics' ? 'hidden' : ''}>
+    <div class="mulist" data-mulist="page" ${MU.tab === 'lyrics' ? 'hidden' : ''}></div>
+    <div class="mulyrics" data-mulyrics ${MU.tab === 'lyrics' ? '' : 'hidden'}></div></section></div>`;
 }
 window.EXTRA_VIEWS.music = viewMusic;
 
@@ -10418,6 +10461,9 @@ function musicCard() {
     <p class="sub">In YouTube Music, open a playlist or song, press Share, copy the link and paste it here. Public and unlisted playlists work this way, with no sign-in.</p>
     ${muAddForm()}
     ${saved.map(x => `<div class="srow"><div><b>${esc(x.name)}</b></div><button type="button" class="btn sm" data-mu="del" data-id="${esc(x.id)}">Remove</button></div>`).join('')}
+    <p class="sub" style="margin-top:12px"><b>Search inside Bloom</b> needs a free YouTube API key (or the Google connection below). It stays on this device.</p>
+    <form class="exform" id="mu-keyform"><input name="key" type="password" autocomplete="off" placeholder="Paste your YouTube API key" aria-label="YouTube API key" value="${esc(ytKey())}"><button class="btn primary" type="submit">Save key</button></form>
+    <details><summary>How to get the key</summary><ol class="muted"><li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">YouTube Data API v3</a> and press Enable.</li><li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credentials</a>, choose Create credentials, then API key.</li><li>Edit the key: limit it to YouTube Data API v3 and to your Bloom website address.</li><li>Copy it, paste it above and press Save key.</li></ol><p class="muted">The free allowance is about 100 searches a day.</p></details>
     <div class="srow"><div><b>Connect your Google account</b><small>Lists your own playlists, private ones too. Bloom can only read them.${MU.mine.length ? ` ${plural(MU.mine.length, 'playlist')} found.` : ''}</small></div>
       <div class="tools"><button type="button" class="btn sm" data-mu="connect">${MU.mine.length ? 'Refresh my playlists' : 'Connect'}</button>${MU.mine.length ? '<button type="button" class="btn sm" data-mu="disconnect">Disconnect</button>' : ''}</div></div>
     <details><summary>If Connect shows an error</summary><p class="muted">In Google Cloud Console, in the project that owns your sign-in Client ID: turn on “YouTube Data API v3”, add the scope youtube.readonly on the consent screen, and add yourself as a test user.</p></details>
@@ -10434,11 +10480,17 @@ document.addEventListener('click', e => {
   else if (k === 'disconnect') { MU.mine = []; MU.token = ''; tokDrop('yt'); muSave(); render(); }
   else if (k === 'del') { S.settings.music = exRead('music').filter(x => x.id !== b.dataset.id); exSave(); muSync(); }
   else if (k === 'source') { muPlay(b.dataset.id); MU.tab = 'queue'; render(); }
-  else if (k === 'tab') { MU.tab = b.dataset.v; document.querySelectorAll('[data-mu="tab"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === MU.tab)); muPaintList(true); }
+  else if (k === 'tab') { MU.tab = b.dataset.v; render(); }
+  else if (k === 'drawer') { MU.drawer = b.dataset.v; muDrawer(); }
+  else if (k === 'kind') { MUS.kind = b.dataset.v; muSearchPaint(); muSearch(); }
+  else if (k === 'found') muPlayFound(b.dataset.id);
+  else if (k === 'save') muSaveFound(b.dataset.id);
+  else if (k === 'line') { if (MU.ready) MU.player.seekTo(Number(b.dataset.s), true); }
+  else if (k === 'lyretry') { MUL.id = ''; muSync(); }
   else if (k === 'pick') muPick(b.dataset.v, b.dataset.from);
   else if (k === 'fav') muFav(b.closest('.murow').dataset.v);
   else if (k === 'favnow') muFav(MU.id);
-  else if (k === 'list') { MU.list = !MU.list; muSync(); muPaintList(true); }
+  else if (k === 'list') { MU.list = !MU.list; muDrawer(); }
   else if (k === 'volopen') { MU.volOpen = !MU.volOpen; muSync(); }
   else if (k === 'video') { MU.video = !MU.video; muSync(); if (MU.video) muPlayer().catch(() => {}); }
   else if (k === 'ytm') { const x = muItems().find(i => i.id === MU.cur); window.open('https://music.youtube.com/' + (MU.id ? 'watch?v=' + MU.id + (x && x.list ? '&list=' + encodeURIComponent(x.list) : '') : x && x.list ? 'playlist?list=' + encodeURIComponent(x.list) : ''), '_blank', 'noopener'); if (MU.ready) MU.player.pauseVideo(); }
@@ -10462,6 +10514,10 @@ document.addEventListener('input', e => {
   else if (k === 'vol') { MU.vol = Number(t.value); muSave(); if (MU.ready) { MU.player.unMute(); MU.player.setVolume(MU.vol); } muSync(); }
   else if (t.id === 'mu-q') { MU.q = t.value; const q = MU.q.toLowerCase(); document.querySelectorAll('[data-mulist="page"] .murow').forEach(r => { r.hidden = !!q && !r.dataset.hay.includes(q); }); }
 });
+document.addEventListener('pointerdown', e => {
+  if (MU.open && e.target.closest && !e.target.closest('#mupanel,#mutab,#mu-host,#toasts')) muOpen(false);
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && MU.open) muOpen(false); });
 document.addEventListener('keydown', e => {
   if (e.key !== ' ' || UI.view !== 'music' || e.target !== document.body) return; e.preventDefault(); muToggle();
 });
@@ -10477,6 +10533,180 @@ document.addEventListener('submit', e => {
 window.addEventListener('hashchange', () => setTimeout(muSync, 0));
 setInterval(() => { if (MU.ready) muSync(); }, 500);
 setTimeout(muSync, 0);
+</script>
+<script>
+'use strict';
+/* ============ Bloom Music: search YouTube, and lyrics from LRCLIB ============ */
+const MU_APIKEY = 'bloom.ytkey';
+const ytKey = () => { try { return localStorage.getItem(MU_APIKEY) || ''; } catch (e) { return ''; } };
+const MUS = { q: '', kind: 'video', items: [], busy: false, err: '', need: false, tm: 0, cache: {}, seq: 0 };
+const muText = s => { const t = document.createElement('textarea'); t.innerHTML = String(s || ''); return t.value; };
+const muWebSearch = () => 'https://music.youtube.com/search?q=' + encodeURIComponent(MUS.q);
+
+/* YouTube only answers searches that carry your API key or your Google sign-in */
+async function muSearch() {
+  const q = MUS.q.trim(), kind = MUS.kind, seq = ++MUS.seq; clearTimeout(MUS.tm);
+  MUS.err = ''; MUS.need = false;
+  if (q.length < 2) { MUS.items = []; MUS.busy = false; muSearchPaint(); return; }
+  const link = muParse(q);
+  if (link) { MUS.items = [{ kind: link.list ? 'playlist' : 'video', id: link.list || link.v, t: 'Play this link', a: 'YouTube' }]; muSearchPaint(); return; }
+  const ck = kind + '|' + q.toLowerCase();
+  if (MUS.cache[ck]) { MUS.items = MUS.cache[ck]; MUS.busy = false; muSearchPaint(); return; }
+  const key = ytKey(), signed = MU.token && Date.now() < MU.exp || tokLoad('yt');
+  if (!key && !signed) { MUS.items = []; MUS.need = true; muSearchPaint(); return; }
+  MUS.busy = true; muSearchPaint();
+  try {
+    const path = `search?part=snippet&maxResults=25&q=${encodeURIComponent(q)}&type=${kind}` + (kind === 'video' ? '&videoCategoryId=10&videoEmbeddable=true' : '');
+    let j;
+    if (key) {
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}&key=${encodeURIComponent(key)}`); j = await r.json();
+      if (!r.ok) throw new Error(/quota/i.test(j.error && j.error.message) ? 'Today\u2019s free searches are used up. They reset tomorrow.' : 'YouTube did not accept the search: ' + muText((j.error && j.error.message) || r.status).replace(/<[^>]*>/g, '').slice(0, 160));
+    } else j = await muApiGet(path);
+    const items = (j.items || []).map(x => ({ kind, id: kind === 'video' ? x.id.videoId : x.id.playlistId, t: muText(x.snippet.title), a: muText(x.snippet.channelTitle), img: ((x.snippet.thumbnails || {}).medium || {}).url || '' })).filter(x => x.id);
+    MUS.cache[ck] = items; if (kind === 'video') items.forEach(x => muRemember(x.id, x.t, x.a));
+    if (seq !== MUS.seq) return; MUS.items = items;
+  } catch (e) { if (seq !== MUS.seq) return; MUS.err = e.message; MUS.items = []; }
+  MUS.busy = false; muSearchPaint();
+}
+function muSearchRows() {
+  if (MUS.need) return `<div class="muempty">To show results here, add a free YouTube API key in Settings, or connect your Google account.<div class="tools" style="margin-top:8px"><button type="button" class="btn sm" data-mu="settings">Set up search</button><a class="btn sm" href="${esc(muWebSearch())}" target="_blank" rel="noopener noreferrer">Search on YouTube Music ↗</a></div></div>`;
+  if (MUS.busy) return '<p class="muempty">Searching…</p>';
+  if (MUS.err) return `<p class="muempty">${esc(MUS.err)} <a href="${esc(muWebSearch())}" target="_blank" rel="noopener noreferrer">Search on YouTube Music ↗</a></p>`;
+  if (!MUS.items.length) return `<p class="muempty">${MUS.q.trim().length < 2 ? 'Type a song, artist or playlist name.' : 'Nothing found.'}</p>`;
+  return MUS.items.map(x => `<div class="murow${x.id === MU.id ? ' on' : ''}" data-v="${x.kind === 'video' ? esc(x.id) : ''}">
+    <button type="button" class="murowgo" data-mu="found" data-id="${esc(x.id)}"><img src="${esc(x.img || (x.kind === 'video' ? muArt(x.id) : ''))}" alt="" loading="lazy">${muEq(4)}<span class="mutx"><b>${esc(x.t)}</b><small>${x.kind === 'playlist' ? 'Playlist · ' : ''}${esc(x.a)}</small></span></button>
+    ${x.kind === 'playlist' ? `<button type="button" class="musave" data-mu="save" data-id="${esc(x.id)}">+ Save</button>` : ''}</div>`).join('');
+}
+function muSearchBox() {
+  return `<div class="musearch"><form data-mus="form" autocomplete="off"><input type="text" inputmode="search" enterkeyhint="search" data-mus="q" maxlength="200" placeholder="Search songs or playlists" aria-label="Search songs or playlists" value="${esc(MUS.q)}"><button type="submit" class="btn sm primary">Search</button></form>
+    <div class="mutabs" role="group" aria-label="What to search">${[['video', 'Songs'], ['playlist', 'Playlists']].map(([k, n]) => `<button type="button" data-mu="kind" data-v="${k}" aria-pressed="${MUS.kind === k}">${n}</button>`).join('')}</div>
+    <div class="mulist" data-musres>${muSearchRows()}</div></div>`;
+}
+function muSearchPaint() {
+  document.querySelectorAll('[data-musres]').forEach(el => { el.innerHTML = muSearchRows(); });
+  document.querySelectorAll('[data-mu="kind"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === MUS.kind));
+}
+async function muPlayFound(id) {
+  const x = MUS.items.find(i => i.id === id); if (!x) return;
+  const p = await muPlayer().catch(() => null); if (!p) { toast('Could not reach YouTube. Check your connection.'); return; }
+  MU.on = true; MU.applyShuffle = MU.shuffle;
+  if (x.kind === 'playlist') p.loadPlaylist({ listType: 'playlist', list: x.id });
+  else { const ids = MUS.items.filter(i => i.kind === 'video').map(i => i.id); p.loadPlaylist(ids, Math.max(0, ids.indexOf(id))); }
+  muStarted(); muSync();
+}
+function muSaveFound(id) {
+  const x = MUS.items.find(i => i.id === id); if (!x) return;
+  if (exRead('music').some(i => i.list === id)) { toast('Already in your playlists.'); return; }
+  exList('music').push({ id: uid(), name: x.t.slice(0, 50), v: '', list: id }); muSave(); exSave(); muSync(); toast('Saved to your playlists.');
+}
+
+/* ---------- lyrics (from lrclib.net, a free community lyrics library) ---------- */
+const MUL = { id: '', state: '', lines: [], plain: '', cache: {}, at: -1 };
+function muSongKey(m) {
+  let t = muClean(m.t).split(/\s*[|｜]\s*/)[0].replace(/\s*\(?\b(feat|ft)\b\.?.*$/i, '').replace(/\s*[\(\[][^)\]]*[\)\]]/g, '').trim(), a = muBy(m.a);
+  const dash = t.split(/\s+[-–—]\s+/); if (dash.length > 1) { a = dash[0]; t = dash[1]; }
+  return { t: t || muClean(m.t), a };
+}
+async function muLyricsLoad(id, m, dur) {
+  MUL.id = id; MUL.at = -1;
+  if (MUL.cache[id]) { Object.assign(MUL, MUL.cache[id]); muLyricsPaint(); return; }
+  MUL.state = 'load'; MUL.lines = []; MUL.plain = ''; muLyricsPaint();
+  const k = muSongKey(m), get = async qs => { const r = await fetch('https://lrclib.net/api/search?' + qs); if (!r.ok) throw new Error('lyrics'); return r.json(); };
+  try {
+    let list = await get(`track_name=${encodeURIComponent(k.t)}&artist_name=${encodeURIComponent(k.a)}`);
+    if (!list.length) list = await get('q=' + encodeURIComponent(k.t + ' ' + k.a));
+    if (!list.length) list = await get('track_name=' + encodeURIComponent(k.t));
+    /* the same title can be several songs, so the length of the track decides */
+    const near = x => dur ? Math.abs((x.duration || 0) - dur) : 0;
+    const best = list.filter(x => (x.syncedLyrics || x.plainLyrics) && near(x) <= 25).sort((x, y) => (!!y.syncedLyrics - !!x.syncedLyrics) || near(x) - near(y))[0];
+    const out = { state: 'none', lines: [], plain: '' };
+    if (best) {
+      if (best.syncedLyrics && near(best) <= 6) out.lines = best.syncedLyrics.split('\n').map(l => { const g = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(l); return g ? { s: +g[1] * 60 + +g[2], x: g[3] } : null; }).filter(Boolean);
+      out.plain = best.plainLyrics || ''; out.state = out.lines.length || out.plain ? 'ok' : 'none';
+    }
+    MUL.cache[id] = out; if (MUL.id !== id) return; Object.assign(MUL, out);
+  } catch (e) { if (MUL.id !== id) return; MUL.state = 'err'; }
+  muLyricsPaint();
+}
+function muLyricsHtml() {
+  if (!MU.id) return '<p class="muempty">Play a song to see its lyrics.</p>';
+  if (MUL.state === 'load') return '<p class="muempty">Looking for lyrics…</p>';
+  if (MUL.state === 'err') return '<p class="muempty">Could not reach the lyrics service. <button type="button" class="btn sm" data-mu="lyretry">Try again</button></p>';
+  if (MUL.lines.length) return MUL.lines.map((l, i) => `<button type="button" class="muline${i === MUL.at ? ' on' : ''}" data-mu="line" data-s="${l.s}" data-i="${i}">${esc(l.x || '♪')}</button>`).join('');
+  if (MUL.plain) return `<div class="muplain">${esc(MUL.plain)}</div>`;
+  return '<p class="muempty">No lyrics found for this song.</p>';
+}
+const muLyricsBoxes = () => [...document.querySelectorAll('[data-mulyrics]')].filter(el => el.offsetParent !== null || el.closest('#mupanel.open.d-lyrics'));
+function muLyricsPaint() { document.querySelectorAll('[data-mulyrics]').forEach(el => { el.innerHTML = muLyricsHtml(); el.scrollTop = 0; }); }
+/* called twice a second: fetch when the song changes, then follow the line being sung */
+function muLyricsTick() {
+  const boxes = muLyricsBoxes(); if (!boxes.length || !MU.id) return;
+  const m = MU.meta[MU.id], dur = MU.ready ? MU.player.getDuration() || 0 : 0;
+  if (MUL.id !== MU.id) { if (m && dur) muLyricsLoad(MU.id, m, dur); return; }
+  if (!MUL.lines.length || !MU.ready) return;
+  const now = MU.player.getCurrentTime() + .3; let at = -1; while (at + 1 < MUL.lines.length && MUL.lines[at + 1].s <= now) at++;
+  if (at === MUL.at) return; MUL.at = at;
+  boxes.forEach(el => {
+    el.querySelectorAll('.muline.on').forEach(x => x.classList.remove('on'));
+    const line = el.querySelector(`.muline[data-i="${at}"]`); if (!line) return; line.classList.add('on');
+    el.scrollTo({ top: line.offsetTop - el.clientHeight / 2 + line.offsetHeight / 2, behavior: 'smooth' });
+  });
+}
+
+document.addEventListener('submit', e => {
+  if (e.target.dataset && e.target.dataset.mus === 'form') { e.preventDefault(); muSearch(); }
+  else if (e.target.id === 'mu-keyform') {
+    e.preventDefault(); const v = String(new FormData(e.target).get('key') || '').trim();
+    if (v && !/^[\w-]{20,}$/.test(v)) { toast('That does not look like an API key.'); return; }
+    try { if (v) localStorage.setItem(MU_APIKEY, v); else localStorage.removeItem(MU_APIKEY); } catch (x) { toast('This device could not keep the key.'); return; }
+    MUS.cache = {}; toast(v ? 'Search is ready.' : 'API key removed.'); render();
+  }
+});
+/* results appear as you pause; each new search uses one of the day's free searches */
+document.addEventListener('input', e => {
+  if (!e.target.dataset || e.target.dataset.mus !== 'q') return;
+  MUS.q = e.target.value; clearTimeout(MUS.tm); if (MUS.q.trim().length >= 3) MUS.tm = setTimeout(muSearch, 900);
+});
+</script>
+<script>
+'use strict';
+/* ============ Menu order (Today, Habits, Links, then A to Z) and the A to Z slider ============ */
+{
+  const first = ['today', 'habits', 'links'], rank = v => { const i = first.indexOf(v[0]); return i < 0 ? first.length : i; };
+  VIEWS.sort((a, b) => rank(a) - rank(b) || a[1].localeCompare(b[1]));
+}
+(() => {
+  const bar = document.createElement('div'), pop = document.createElement('div'); let down = false, last = '', tm = 0;
+  bar.id = 'azbar'; bar.setAttribute('aria-label', 'Jump through the menu by letter'); pop.id = 'azpop'; pop.hidden = true;
+  const have = new Set(VIEWS.map(v => v[1][0].toUpperCase()));
+  bar.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => `<span data-az="${c}" class="${have.has(c) ? '' : 'none'}">${c}</span>`).join('');
+  document.body.append(bar, pop);
+  /* the pages from D onwards are found under "D"; a letter with no page goes to the next one */
+  const rest = () => VIEWS.filter(v => !['today', 'habits', 'links'].includes(v[0]));
+  function jump(letter) {
+    const all = rest(), exact = VIEWS.filter(v => v[1][0].toUpperCase() === letter);
+    const target = all.find(v => v[1][0].toUpperCase() >= letter) || exact[0] || all[all.length - 1]; if (!target) return;
+    const list = exact.length ? exact : [target];
+    bar.querySelectorAll('span').forEach(s => s.classList.toggle('on', s.dataset.az === letter));
+    pop.innerHTML = `<b>${letter}</b>${list.map(v => `<button type="button" class="btn sm" data-act="nav" data-v="${v[0]}">${esc(v[1])}</button>`).join('')}`; pop.hidden = false;
+    document.querySelectorAll('.nav button.azhit').forEach(b => b.classList.remove('azhit'));
+    list.forEach(v => { const b = document.querySelector(`.nav button[data-v="${v[0]}"]`); if (b) b.classList.add('azhit'); });
+    const b = document.querySelector(`.nav button[data-v="${list[0][0]}"]`); if (!b) return;
+    for (let box = b.parentElement; box && box !== document.body; box = box.parentElement) {
+      const br = b.getBoundingClientRect(), r = box.getBoundingClientRect(), o = getComputedStyle(box);
+      if (/auto|scroll/.test(o.overflowY) && box.scrollHeight > box.clientHeight + 1) box.scrollTop += br.top - r.top;
+      if (/auto|scroll/.test(o.overflowX) && box.scrollWidth > box.clientWidth + 1) box.scrollLeft += br.left - r.left - 8;
+    }
+  }
+  const hide = () => { pop.hidden = true; bar.querySelectorAll('span.on').forEach(s => s.classList.remove('on')); document.querySelectorAll('.nav button.azhit').forEach(b => b.classList.remove('azhit')); };
+  const at = e => { const el = document.elementFromPoint(9, e.clientY); const c = el && el.dataset && el.dataset.az; if (c && c !== last) { last = c; jump(c); } };
+  bar.addEventListener('pointerdown', e => { e.preventDefault(); down = true; last = ''; clearTimeout(tm); try { bar.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } at(e); });
+  bar.addEventListener('pointermove', e => { if (down) at(e); });
+  const up = () => { if (!down) return; down = false; clearTimeout(tm); tm = setTimeout(hide, 2500); };
+  bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && e.target.closest && !e.target.closest('#azbar,#azpop')) hide(); });
+  pop.addEventListener('click', () => setTimeout(hide, 0));
+})();
 </script>
 <script>
 'use strict';
