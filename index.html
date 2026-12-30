@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 42;
+const BLOOM_VERSION = 43;
 const BLOOM_UPDATED = '2026-12-30';
 const BLOOM_CHANGES = [
+  [43, 'New Maintenance page with repeat reminders and calendar marks, a Fitness coach with workouts and diet, and a smaller glassy music drop-down.'],
   [42, 'A new white spectrum animation in the music player and on the Music page.'],
   [41, 'A settings button at the top, beside the version number.'],
   [40, 'Search songs and playlists, lyrics, the drop-down player closes when you tap outside it, and an alphabetical menu with an A to Z slider.'],
@@ -10034,6 +10035,19 @@ body.muplaying .munotes i{animation:munote 3.8s ease-out infinite}
 .muline{flex:none;background:transparent;border:0;color:inherit;opacity:.45;font:600 16px/1.45 var(--body);padding:5px 8px;text-align:center;transition:opacity .25s,transform .25s}
 .muline.on{opacity:1;color:#ff5c7c;transform:scale(1.07)}
 .muplain{white-space:pre-wrap;line-height:1.7;padding:6px}
+/* compact glass drop-down */
+#mupanel{width:min(364px,calc(100vw - 16px));gap:5px;padding:11px 12px 0;border-radius:22px;background:linear-gradient(180deg,rgb(20 22 34/.46),rgb(20 22 34/.58));-webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);border:1px solid rgb(255 255 255/.26);box-shadow:0 14px 38px rgb(0 0 0/.32),inset 0 1px 0 rgb(255 255 255/.22);text-shadow:0 1px 3px rgb(0 0 0/.45)}
+#mupanel .muglow{opacity:.2}#mupanel{--md:#e2e4ec}
+#mupanel .mumin{gap:10px}#mupanel .mumin .muart{width:46px;border-radius:11px;font-size:20px}
+#mupanel .munow b{font-size:14.500px}#mupanel .munow small{font-size:12.500px}
+#mupanel .muytm{width:28px;height:28px;border-radius:8px}#mupanel .muytm span{transform:scale(.76);flex:none}
+#mupanel .muwave{height:24px}#mupanel .museek{font-size:11px;gap:8px}
+#mupanel .muctl{gap:8px}#mupanel .mub{width:36px;height:36px}#mupanel .mub svg{width:21px;height:21px}
+#mupanel .mub.musm{width:32px;height:32px}#mupanel .mub.musm svg{width:17px;height:17px}
+#mupanel .mub.muplay{width:44px;height:44px;background:rgb(255 255 255/.2)}#mupanel .mub.muplay svg{width:23px;height:23px}
+#mupanel .mugrip{padding:2px 0 6px}#mupanel .mugrip i{width:34px;height:4px}
+#mupanel .mupane .mulist,#mupanel .mulyrics{max-height:min(240px,calc(100dvh - 330px))}
+#mupanel .muline{font-size:14px}#mupanel .murowgo img{width:34px;height:34px}
 /* A to Z slider on the left edge */
 #azbar{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;width:18px;padding:6px 0;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--surface-solid,var(--surface)) 80%,transparent);touch-action:none;user-select:none;-webkit-user-select:none}
 #azbar span{display:grid;place-items:center;height:min(17px,2.6dvh);font:700 10px var(--body);color:var(--ink);cursor:pointer}
@@ -10711,6 +10725,348 @@ function muWaveFrame(now) {
 function muWaveKick() { if (!MUW.raf && muWaves().length) MUW.raf = requestAnimationFrame(muWaveFrame); }
 setInterval(muWaveKick, 500);
 </script>
+<script>
+'use strict';
+/* ============ Bloom Maintenance: things that need looking after on a fixed cycle. Saved with settings, so they sync. ============ */
+IC.maint = '<path d="M14.7 6.3a4 4 0 00-5.4 5.2L3.5 17.3a2 2 0 002.8 2.8l5.800-5.800a4 4 0 005.200-5.400l-2.600 2.600-2.600-.6-.6-2.600z"/>';
+VIEWS.push(['maint', 'Maintenance']);
+const MX_UNITS = { days: 'day', weeks: 'week', months: 'month', years: 'year' };
+const MX_QUICK = [['🚗', 'Car service', 6, 'months'], ['🏍️', 'Bike service', 3, 'months'], ['❄️', 'AC service', 6, 'months'], ['💧', 'Water purifier filter', 6, 'months'], ['📄', 'Vehicle insurance', 1, 'years'], ['🌿', 'PUC certificate', 6, 'months'], ['🔥', 'Gas stove and chimney', 1, 'years'], ['💻', 'Laptop cleaning', 6, 'months']];
+const mxAll = () => (S.settings.maint || []);
+const mxUi = { edit: '', pre: null };
+/* the k-th due date after the first one; month-ends stay month-ends */
+function mxStep(first, every, unit, k) {
+  if (unit === 'days' || unit === 'weeks') return addDays(first, k * every * (unit === 'weeks' ? 7 : 1));
+  const [y, m, d] = first.split('-').map(Number), months = k * every * (unit === 'years' ? 12 : 1);
+  const t = new Date(y, m - 1 + months, 1), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(Math.min(d, dim))}`;
+}
+/* due dates that fall inside a span */
+function mxDates(x, from, to) {
+  const out = [];
+  for (let k = 0; k < 2000; k++) { const d = mxStep(x.due, x.every, x.unit, k); if (d > to) break; if (d >= from) out.push(d); }
+  return out;
+}
+const mxOn = d => mxAll().filter(x => mxDates(x, d, d).length);
+const mxEvery = x => `Every ${x.every === 1 ? MX_UNITS[x.unit] : x.every + ' ' + x.unit}`;
+function mxLeft(x) { const n = daysBetween(todayStr(), x.due); return n < 0 ? { c: 'late', t: `Overdue by ${plural(-n, 'day')}` } : n === 0 ? { c: 'late', t: 'Due today' } : n <= 7 ? { c: 'soon', t: `Due in ${plural(n, 'day')}` } : { c: 'ok', t: `Due in ${n} days` }; }
+function mxSave(list) { S.settings.maint = list; touchS(); commit({ noAch: true }); }
+
+function viewMaint() {
+  const list = [...mxAll()].sort((a, b) => a.due.localeCompare(b.due)), ed = mxAll().find(x => x.id === mxUi.edit), v = ed || mxUi.pre || { icon: '🔧', name: '', every: 6, unit: 'months', note: '', last: '', due: '' };
+  const card = x => { const s = mxLeft(x), upcoming = [1, 2, 3].map(k => fmtShort(mxStep(x.due, x.every, x.unit, k))).join(', ');
+    return `<article class="card mxcard ${s.c}"><div class="mxtop"><span class="mxico" aria-hidden="true">${esc(x.icon)}</span><div><h3>${esc(x.name)}</h3><small class="muted">${mxEvery(x)}${x.last ? ' · last done ' + esc(fmtShort(x.last)) : ''}</small></div><em class="mxbadge">${s.t}</em></div>
+    <p><b>Next: ${esc(fmtFull(x.due))}</b><br><small class="muted">Then ${esc(upcoming)}</small></p>${x.note ? `<p class="muted">${esc(x.note)}</p>` : ''}
+    ${(x.log || []).length ? `<details class="more"><summary>History (${x.log.length})</summary><ul class="evul">${[...x.log].reverse().map(h => `<li>${esc(fmtFull(h.d))}${h.cost ? ' · ₹' + esc(String(h.cost)) : ''}</li>`).join('')}</ul></details>` : ''}
+    <div class="tools"><button type="button" class="btn sm primary" data-mx="done" data-id="${esc(x.id)}">✓ Mark done</button><button type="button" class="btn sm" data-mx="edit" data-id="${esc(x.id)}">Edit</button><button type="button" class="btn sm" data-mx="del" data-id="${esc(x.id)}">Delete</button></div></article>`; };
+  return `<div class="pagehead"><div><h1>Maintenance</h1><p>Car, AC, filters, insurance: set the cycle once and get reminded every time it comes round.</p></div></div>
+  <div class="card">${mailRow()}</div>
+  <div class="card mxadd"><h3>${ed ? 'Edit maintenance' : 'Add a maintenance'}</h3>
+    ${ed ? '' : `<div class="mxquick">${MX_QUICK.map((q, i) => `<button type="button" class="btn sm" data-mx="quick" data-i="${i}">${q[0]} ${q[1]}</button>`).join('')}</div>`}
+    <form id="mx-form" class="mxform" autocomplete="off">
+      <label class="f">Icon<input name="icon" maxlength="4" value="${esc(v.icon)}"></label>
+      <label class="f mxwide">What needs maintenance?<input name="name" required maxlength="60" placeholder="e.g. Car service" value="${esc(v.name)}"></label>
+      <label class="f">Repeat every<input type="number" name="every" min="1" max="365" required value="${v.every}"></label>
+      <label class="f">Period<select name="unit">${Object.keys(MX_UNITS).map(u => `<option value="${u}"${v.unit === u ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
+      <label class="f">Last done (optional)<input type="date" name="last" max="${todayStr()}" value="${esc(v.last || '')}"></label>
+      <label class="f">Next due (optional)<input type="date" name="due" value="${esc(v.due || '')}"></label>
+      <label class="f mxwide">Note<input name="note" maxlength="160" placeholder="Garage number, part to change…" value="${esc(v.note || '')}"></label>
+      <div class="tools"><button class="btn primary" type="submit">${ed ? 'Save changes' : 'Add'}</button>${ed ? '<button class="btn" type="button" data-mx="cancel">Cancel</button>' : ''}</div>
+    </form><p class="muted" style="font-size:12.5px;margin:8px 0 0">Leave “Next due” empty and it is counted from the last time it was done, or from today.</p></div>
+  ${list.length ? `<div class="mxgrid">${list.map(card).join('')}</div>` : '<div class="empty">Nothing added yet.</div>'}`;
+}
+window.EXTRA_VIEWS.maint = viewMaint;
+
+/* an M on every day something is due */
+const mxBaseCalendar = viewCalendar;
+viewCalendar = function () {
+  return mxBaseCalendar().replace(/<button type="button" class="day [^>]*data-act="caldate" data-d="(\d{4}-\d{2}-\d{2})"[^>]*>/g, (m, d) => { const due = mxOn(d); return due.length ? m + `<span class="mxmark" data-mx="mark" data-d="${d}" title="${esc('Maintenance: ' + due.map(x => x.name).join(', '))}">M</span>` : m; });
+};
+function mxShow(d) {
+  openDialog(`<div class="dlg"><header><h2>Maintenance on ${esc(fmtFull(d))}</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">${mxOn(d).map(x => `<div class="srow"><div><b>${esc(x.icon)} ${esc(x.name)}</b><small>${mxEvery(x)}${x.note ? ' · ' + esc(x.note) : ''}</small></div></div>`).join('')}</div><footer><button class="btn primary" type="button" data-mx="open">Open Maintenance</button></footer></div>`);
+}
+/* the mark sits inside the day button, so it is caught before the day is */
+document.addEventListener('click', e => { const m = e.target.closest && e.target.closest('.mxmark'); if (m) { e.preventDefault(); e.stopPropagation(); mxShow(m.dataset.d); } }, true);
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('button[data-mx]'); if (!b) return; const k = b.dataset.mx, x = mxAll().find(i => i.id === b.dataset.id);
+  if (k === 'quick') { const q = MX_QUICK[+b.dataset.i]; mxUi.pre = { icon: q[0], name: q[1], every: q[2], unit: q[3], note: '', last: '', due: '' }; render(); }
+  else if (k === 'edit') { mxUi.edit = b.dataset.id; render(); window.scrollTo(0, 0); }
+  else if (k === 'cancel') { mxUi.edit = ''; render(); }
+  else if (k === 'open') { closeDialog(); go('maint'); }
+  else if (k === 'done' && x) { const t = todayStr(); x.log = (x.log || []).concat({ d: t }).slice(-30); x.last = t; x.due = mxStep(t, x.every, x.unit, 1); mxSave(mxAll()); toast(`Done. Next one is ${fmtShort(x.due)}.`); }
+  else if (k === 'del' && x) { if (await confirmDlg('Delete this maintenance?', `"${x.name}" and its reminders will be removed.`, 'Delete', true)) mxSave(mxAll().filter(i => i.id !== x.id)); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'mx-form') return; e.preventDefault();
+  const fd = new FormData(e.target), g = n => String(fd.get(n) || '').trim(), name = g('name'); if (!name) return;
+  const every = clamp(Math.round(Number(g('every'))) || 1, 1, 365), unit = MX_UNITS[g('unit')] ? g('unit') : 'months', last = g('last');
+  let due = g('due');
+  if (!due) { due = last ? mxStep(last, every, unit, 1) : todayStr(); for (let k = 2; due < todayStr() && k < 2000; k++) due = mxStep(last, every, unit, k); }
+  const old = mxAll().find(i => i.id === mxUi.edit), data = { icon: g('icon') || '🔧', name, every, unit, last, due, note: g('note') };
+  mxSave(old ? mxAll().map(i => i === old ? Object.assign({}, old, data) : i) : mxAll().concat(Object.assign({ id: uid(), log: [] }, data)));
+  mxUi.edit = ''; mxUi.pre = null; render(); toast(old ? 'Saved.' : `Added. First due ${fmtShort(due)}.`);
+});
+
+/* Google Calendar: one repeating all-day event each, which is what sends the emails */
+function mxRule(x) {
+  const F = { days: 'DAILY', weeks: 'WEEKLY', months: 'MONTHLY', years: 'YEARLY' }[x.unit], d = Number(x.due.slice(8));
+  let r = `RRULE:FREQ=${F};INTERVAL=${x.every}`;
+  if (x.unit === 'months' && d > 28) r += `;BYMONTHDAY=${Array.from({ length: d - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1`;
+  return r;
+}
+const mxBaseDesired = calDesired;
+calDesired = function () {
+  return mxBaseDesired().concat(mxAll().filter(x => x.cal !== false && /^\d{4}-\d{2}-\d{2}$/.test(x.due)).map(x => ({ id: calId('m', x.id), summary: '🔧 Maintenance: ' + x.name, description: (x.note ? x.note + '\n' : '') + mxEvery(x) + '. From Bloom.', start: { date: x.due }, end: { date: addDays(x.due, 1) }, recurrence: [mxRule(x)], reminders: { useDefault: false, overrides: calWays(900, 9540) } })));
+};
+/* deleted in Google Calendar: stop putting it back, but keep it in Bloom */
+const mxBaseDelete = calApplyDelete;
+calApplyDelete = function (id) {
+  const [p, orig] = calOrig(id); if (p !== 'm') return mxBaseDelete(id);
+  const x = mxAll().find(i => i.id === orig); if (!x || x.cal === false) return false; x.cal = false; touchS(); return true;
+};
+</script>
+<style>
+.mxadd,.mxgrid{margin-top:14px}.mxquick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mxform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.mxform .mxwide{grid-column:span 2}.mxform input,.mxform select{width:100%}
+.mxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.mxcard{margin:0;border-left:4px solid var(--accent)}.mxcard.soon{border-left-color:#e8920c}.mxcard.late{border-left-color:#e5484d}
+.mxtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mxtop>div{flex:1;min-width:0}.mxtop h3{margin:0}.mxico{font-size:28px}
+.mxbadge{font-style:normal;font-size:11.500px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--surface2)}
+.mxcard.soon .mxbadge{background:#ffe2c7;color:#8a3b00}.mxcard.late .mxbadge{background:#ffd9d9;color:#9b1c1c}
+.cal .day{position:relative}
+.mxmark{position:absolute;left:3px;bottom:3px;z-index:2;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#00897b;color:#fff;font:800 10px var(--body);cursor:pointer;box-shadow:0 0 0 1.500px rgb(255 255 255/.8)}
+@media (max-width:700px){.mxform{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+'use strict';
+/* ============ Bloom Fitness: intake, a weekly plan, today's workout with tracking, and a day of Indian food.
+   All rules run on this device. It is general guidance, not medical advice. ============ */
+IC.fitness = '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>';
+VIEWS.push(['fitness', 'Fitness']);
+const ftStore = () => (S.settings.fit || (S.settings.fit = {}));
+const ftUi = { tab: 'today', edit: false, day: null };
+const ftSave = (quiet) => { touchS(); commit({ noAch: true, quiet: true }); lsSave(); if (!quiet) render(); };
+
+const FT_GOALS = { lose: 'Lose fat', muscle: 'Build muscle', strength: 'Get stronger', gain: 'Gain weight', fit: 'General fitness', stamina: 'Stamina and endurance', mobility: 'Flexibility and mobility' };
+const FT_PLACE = { gym: 'Gym', db: 'Home with dumbbells', bw: 'Home, no equipment' };
+const FT_ACT = { 1.2: 'Sitting most of the day', 1.375: 'Lightly active', 1.55: 'On my feet a lot', 1.725: 'Very physical work' };
+const FT_DIET = { veg: 'Vegetarian', egg: 'Eggetarian', non: 'Non-vegetarian', vegan: 'Vegan' };
+const FT_COND = { knee: 'Knee pain', back: 'Lower back pain', shoulder: 'Shoulder pain', bp: 'High blood pressure', heart: 'Heart condition', diabetes: 'Diabetes', asthma: 'Asthma', pregnant: 'Pregnant or recently delivered' };
+const FT_ALLERGY = { dairy: 'Dairy', nuts: 'Nuts and peanuts', gluten: 'Wheat or gluten' };
+
+/* [name, gym machine or equipment, home dumbbell version, no-equipment version, joints it loads, how to] */
+const FT_EX = {
+  squat: [['Squat', 'Leg press machine', 'Goblet squat', 'Bodyweight squat', 'knee', 'Sit back and down, knees following toes.'], ['Squat', 'Smith machine squat', 'Dumbbell front squat', 'Pause squat', 'knee back', 'Chest up, push through mid-foot.']],
+  lunge: [['Lunge', 'Smith machine split squat', 'Dumbbell walking lunge', 'Reverse lunge', 'knee', 'Long step, back knee toward the floor.'], ['Step up', 'Step-up on a box', 'Dumbbell step-up', 'Stair step-up', 'knee', 'Drive through the top foot.']],
+  hinge: [['Hinge', 'Romanian deadlift (barbell)', 'Dumbbell Romanian deadlift', 'Single-leg hip hinge', 'back', 'Push hips back, back flat.'], ['Hamstrings', 'Lying leg curl machine', 'Dumbbell leg curl', 'Sliding leg curl', '', 'Curl slowly, hips down.']],
+  glute: [['Glutes', 'Hip thrust machine', 'Dumbbell hip thrust', 'Glute bridge', '', 'Squeeze at the top for a second.'], ['Hips', 'Hip abductor machine', 'Side-lying dumbbell leg raise', 'Clamshell', '', 'Move from the hip, not the back.']],
+  calf: [['Calves', 'Standing calf raise machine', 'Dumbbell calf raise', 'Single-leg calf raise', '', 'Full stretch, full rise.']],
+  hpush: [['Chest press', 'Chest press machine', 'Dumbbell floor press', 'Push-up (knees down if needed)', 'shoulder', 'Elbows about 45 degrees from the body.'], ['Upper chest', 'Incline bench press', 'Incline dumbbell press', 'Incline push-up', 'shoulder', 'Lower with control.'], ['Chest fly', 'Pec deck machine', 'Dumbbell fly', 'Wide push-up', 'shoulder', 'Soft elbows, hug the air.']],
+  vpush: [['Shoulder press', 'Shoulder press machine', 'Seated dumbbell press', 'Pike push-up', 'shoulder', 'Do not arch the lower back.'], ['Side delts', 'Cable lateral raise', 'Dumbbell lateral raise', 'Arm circles', 'shoulder', 'Raise to shoulder height only.']],
+  hpull: [['Row', 'Seated cable row', 'One-arm dumbbell row', 'Table row', '', 'Pull elbows back, squeeze shoulder blades.'], ['Rear delts', 'Reverse pec deck', 'Bent-over reverse fly', 'Prone Y-T raise', '', 'Light weight, slow.']],
+  vpull: [['Pull down', 'Lat pulldown machine', 'Dumbbell pullover', 'Towel door pull', '', 'Lead with the elbows.'], ['Pull up', 'Assisted pull-up machine', 'Two-arm dumbbell row', 'Superman pull', '', 'Start from a full hang or stretch.']],
+  bi: [['Biceps', 'Cable curl', 'Dumbbell curl', 'Backpack curl', '', 'Elbows stay by your sides.']],
+  tri: [['Triceps', 'Cable push-down', 'Overhead dumbbell extension', 'Chair dip', 'shoulder', 'Straighten fully.'], ['Triceps', 'Rope push-down', 'Dumbbell kickback', 'Close-grip push-up', '', 'Upper arm still.']],
+  core: [['Core', 'Cable crunch', 'Dumbbell dead bug', 'Plank (seconds)', '', 'Brace as if someone will poke your belly.'], ['Core', 'Pallof press', 'Dumbbell side bend', 'Side plank (seconds)', '', 'Stay tall, do not twist.'], ['Core', 'Captain\u2019s chair knee raise', 'Weighted sit-up', 'Bird dog', 'back', 'Slow and controlled.']],
+  cardio: [['Cardio', 'Treadmill incline walk', 'Skipping or brisk walk', 'Brisk walk or march in place', '', 'You can talk but not sing.'], ['Cardio', 'Stationary cycle', 'Dumbbell-free step-ups', 'Low-impact jumping jacks', '', 'Steady, even breathing.'], ['Intervals', 'Rowing machine intervals', 'Skipping intervals', 'Mountain climber intervals', 'knee shoulder', '30 seconds hard, 60 seconds easy.'], ['Cardio', 'Cross-trainer (elliptical)', 'Shadow boxing', 'Shadow boxing', '', 'Keep moving.']],
+  mobility: [['Mobility', 'Cat-cow', 'Cat-cow', 'Cat-cow', '', 'Move with your breath.'], ['Mobility', 'World\u2019s greatest stretch', 'World\u2019s greatest stretch', 'World\u2019s greatest stretch', '', 'Both sides.'], ['Mobility', 'Child\u2019s pose', 'Child\u2019s pose', 'Child\u2019s pose', '', 'Relax and breathe.'], ['Mobility', 'Hamstring stretch', 'Hamstring stretch', 'Hamstring stretch', '', 'No bouncing.'], ['Mobility', 'Doorway chest stretch', 'Doorway chest stretch', 'Doorway chest stretch', '', 'Gentle pull.'], ['Mobility', 'Hip flexor stretch', 'Hip flexor stretch', 'Hip flexor stretch', '', 'Tuck the pelvis.']]
+};
+/* which movements each kind of day is built from */
+const FT_DAYS = {
+  'Full body A': ['squat', 'hpush', 'hpull', 'glute', 'core', 'calf'], 'Full body B': ['hinge', 'vpush', 'vpull', 'lunge', 'core', 'bi'], 'Full body C': ['squat', 'hpush', 'vpull', 'hinge', 'tri', 'core'],
+  'Upper body': ['hpush', 'hpull', 'vpush', 'vpull', 'bi', 'tri'], 'Lower body': ['squat', 'hinge', 'lunge', 'glute', 'calf', 'core'],
+  'Push (chest, shoulders, triceps)': ['hpush', 'hpush', 'vpush', 'vpush', 'tri', 'tri'], 'Pull (back, biceps)': ['vpull', 'hpull', 'vpull', 'hpull', 'bi', 'core'], 'Legs and core': ['squat', 'hinge', 'lunge', 'glute', 'calf', 'core'],
+  'Cardio and core': ['cardio', 'cardio', 'cardio', 'core', 'core', 'core'], 'Mobility and stretch': ['mobility', 'mobility', 'mobility', 'mobility', 'mobility', 'mobility']
+};
+const FT_SPLIT = { 2: ['Full body A', 'Full body B'], 3: ['Full body A', 'Full body B', 'Full body C'], 4: ['Upper body', 'Lower body', 'Upper body', 'Lower body'], 5: ['Push (chest, shoulders, triceps)', 'Pull (back, biceps)', 'Legs and core', 'Upper body', 'Lower body'], 6: ['Push (chest, shoulders, triceps)', 'Pull (back, biceps)', 'Legs and core', 'Push (chest, shoulders, triceps)', 'Pull (back, biceps)', 'Legs and core'] };
+/* training days across a week, Monday = 0 */
+const FT_WHEN = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
+
+function ftNumbers(p) {
+  const h = p.height / 100, bmi = p.weight / (h * h), bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'm' ? 5 : -161), tdee = bmr * (Number(p.activity) + p.days * .025);
+  const minor = p.age < 18, care = p.cond.includes('pregnant'), floor = p.sex === 'm' ? 1500 : 1200, warn = [];
+  let kcal = tdee, goal = p.goal;
+  if (goal === 'lose' && (bmi < 18.5 || minor || care)) { warn.push(bmi < 18.5 ? 'Your weight is already below the healthy range, so this plan does not cut calories. Please speak to a doctor about your goal.' : minor ? 'Under 18, growing comes first, so this plan does not cut calories.' : 'During pregnancy and recovery this plan does not cut calories.'); goal = 'fit'; }
+  if (goal === 'lose') kcal = Math.max(floor, tdee - Math.min(500, tdee * .2));
+  else if (goal === 'muscle') kcal = tdee + 250; else if (goal === 'gain') kcal = tdee + 400;
+  const protein = Math.round(Math.min(p.weight, 25 * h * h) * (['muscle', 'strength', 'lose', 'gain'].includes(goal) ? 1.6 : 1.2)), fat = Math.round(kcal * .27 / 9), carbs = Math.round((kcal - protein * 4 - fat * 9) / 4);
+  const healthyLow = 18.5 * h * h, healthyHigh = 23 * h * h;
+  let target = p.target || 0;
+  if (target && target < healthyLow) { warn.push(`A target of ${target} kg is under the healthy range for your height. Aim for at least ${Math.ceil(healthyLow)} kg.`); target = Math.ceil(healthyLow); }
+  const weeks = target && ((goal === 'lose' && target < p.weight) || (['gain', 'muscle'].includes(goal) && target > p.weight)) ? Math.ceil(Math.abs(p.weight - target) / (goal === 'lose' ? .5 : .25)) : 0;
+  if (p.cond.some(c => ['heart', 'bp', 'pregnant'].includes(c))) warn.push('Please get your doctor\u2019s approval before starting. This plan keeps the effort moderate and you should stop if you feel chest pain, dizziness or breathlessness.');
+  if (p.cond.includes('diabetes')) warn.push('With diabetes, agree the food plan with your doctor and carry something sweet when you exercise.');
+  if (p.cond.includes('asthma')) warn.push('Keep your inhaler with you and warm up slowly.');
+  if (p.cond.some(c => ['knee', 'back', 'shoulder'].includes(c))) warn.push('Moves that load the painful area are swapped out. If something still hurts, stop and see a physiotherapist.');
+  return { bmi, band: bmi < 18.5 ? 'Underweight' : bmi < 23 ? 'Healthy' : bmi < 25 ? 'Overweight' : 'Obese', bmr, tdee, kcal: Math.round(kcal / 10) * 10, protein, fat, carbs, water: Math.round(p.weight * 35 / 100) / 10, healthyLow, healthyHigh, weeks, warn, goal };
+}
+function ftReps(p, goal, key) {
+  if (key === 'mobility') return '2 rounds × 45 sec';
+  if (key === 'cardio') return `${Math.round(p.minutes / (goal === 'stamina' ? 4 : 5))} min`;
+  const gentle = p.cond.some(c => ['heart', 'bp', 'pregnant'].includes(c)), sets = gentle || p.level === 'beginner' ? 2 : p.level === 'advanced' ? 4 : 3;
+  if (key === 'core') return `${sets} sets × 12 to 15 (or 30 sec)`;
+  if (gentle) return `${sets} sets × 12 to 15, easy weight`;
+  return `${sets} sets × ${goal === 'strength' ? '4 to 6' : goal === 'muscle' || goal === 'gain' ? '8 to 12' : goal === 'stamina' ? '15 to 20' : '10 to 15'}`;
+}
+/* the seven days of the week, Monday first */
+function ftWeek(p, goal) {
+  let days = Math.min(6, Math.max(2, p.days)); if (p.level === 'beginner' && days > 4) days = 4;
+  if (p.cond.some(c => ['heart', 'pregnant'].includes(c))) days = Math.min(days, 3);
+  let split = FT_SPLIT[days].slice();
+  if (goal === 'mobility') split = split.map((d, i) => i % 2 ? 'Full body A' : 'Mobility and stretch');
+  if (goal === 'stamina' && days >= 3) split = split.map((d, i) => i % 2 ? 'Cardio and core' : d);
+  const week = Array(7).fill(null); FT_WHEN[days].forEach((d, i) => week[d] = split[i]); return week;
+}
+function ftWorkout(p, goal, name, dow) {
+  const bad = p.cond.filter(c => ['knee', 'back', 'shoulder'].includes(c)), gentle = p.cond.some(c => ['heart', 'bp', 'pregnant'].includes(c)), col = p.place === 'gym' ? 1 : p.place === 'db' ? 2 : 3;
+  const used = {}, out = [], max = p.minutes <= 30 ? 4 : p.minutes <= 45 ? 5 : 6;
+  FT_DAYS[name].concat(/Cardio|Mobility/.test(name) ? [] : ['glute', 'core', 'hinge', 'calf']).forEach(key => {
+    if (out.length >= max) return;
+    const pool = FT_EX[key].filter(e => !bad.some(c => e[4].includes(c)) && !(gentle && e[0] === 'Intervals'));
+    const list = pool.length ? pool : []; if (!list.length) return;
+    const n = used[key] = (used[key] || 0) + 1, e = list[(n - 1 + (dow > 2 ? 1 : 0)) % list.length];
+    if (out.some(o => o.n === e[col])) return;
+    out.push({ n: e[col], part: e[0], how: e[5], reps: ftReps(p, goal, key), weighted: !['core', 'cardio', 'mobility'].includes(key) && col !== 3 });
+  });
+  if (['lose', 'stamina', 'fit'].includes(goal) && !/Cardio|Mobility/.test(name)) { const c = FT_EX.cardio[dow % 2]; out.push({ n: c[col], part: c[0], how: c[5], reps: `${p.minutes <= 30 ? 8 : 15} min`, weighted: false }); }
+  return out;
+}
+
+/* ---------- food for the day, built from Bloom's own food table ---------- */
+const FT_MEALS = {
+  breakfast: [['Kanda poha', 'Milk'], ['Moong dal chilla', 'Curd'], ['Idli', 'Sambar'], ['Upma', 'Boiled egg'], ['Besan chilla', 'Curd'], ['Thalipeeth', 'Curd'], ['Ragi porridge', 'Banana'], ['Masala omelette', 'Roti'], ['Sprouted moong chaat', 'Banana'], ['Plain dosa', 'Sambar']],
+  lunch: [['Roti', 'Matki usal', 'Koshimbir'], ['Varan bhaat', 'Gawar bhaji', 'Curd'], ['Jowar bhakri', 'Pithla', 'Koshimbir'], ['Roti', 'Rajma', 'Salad'], ['Rice', 'Chicken curry', 'Salad'], ['Roti', 'Paneer bhurji', 'Salad'], ['Dal khichdi', 'Curd', 'Salad'], ['Roti', 'Egg curry anda rassa', 'Salad']],
+  snack: [['Roasted chana', 'Chaas plain'], ['Banana', 'Peanut roasted'], ['Sprouted moong chaat'], ['Makhana roasted', 'Green tea'], ['Apple', 'Almonds'], ['Boiled egg', 'Apple'], ['Sattu drink']],
+  dinner: [['Roti', 'Moong usal', 'Salad'], ['Jowar bhakri', 'Methichi bhaji', 'Sadha varan'], ['Moong dal khichdi', 'Curd'], ['Roti', 'Paneer bhurji', 'Salad'], ['Roti', 'Grilled chicken', 'Salad'], ['Rice', 'Malvani fish curry', 'Salad'], ['Roti', 'Soya chunks curry', 'Koshimbir']]
+};
+const FT_SHARE = { breakfast: .25, lunch: .32, snack: .13, dinner: .30 };
+function ftAllowed(name, p) {
+  const e = calInfo(name); if (!e) return false;
+  const n = name.toLowerCase(), t = e.t;
+  if (p.diet === 'veg' && t !== 'V') return false; if (p.diet === 'egg' && t === 'N') return false;
+  if (p.diet === 'vegan' && (t !== 'V' || /milk|curd|paneer|chaas|dahi|khoya|shrikhand/.test(n))) return false;
+  if (p.allergy.includes('dairy') && /milk|curd|paneer|chaas|dahi/.test(n)) return false;
+  if (p.allergy.includes('nuts') && /peanut|almond|shengdana|sabudana/.test(n)) return false;
+  if (p.allergy.includes('gluten') && /roti|upma|chapati|porridge|daliya/.test(n) && !/ragi|jowar|bajra/.test(n)) return false;
+  return true;
+}
+function ftDiet(p, num, offset) {
+  const item = (name, q) => { const e = calInfo(name); return { name: e.name, q, serving: e.serving, kcal: e.kcal * q, p: e.p * q }; };
+  const meals = Object.keys(FT_MEALS).map(slot => {
+    const ok = FT_MEALS[slot].filter(m => m.every(x => ftAllowed(x, p)));
+    if (!ok.length) return { slot, items: [] };
+    const meal = ok[offset % ok.length], base = meal.reduce((a, x) => a + calInfo(x).kcal, 0), k = num.kcal * FT_SHARE[slot] * .9 / base;
+    /* small pieces such as idli or roti can be eaten in greater numbers than a full bowl */
+    return { slot, items: meal.map(x => item(x, clamp(Math.round(k * 2) / 2, .5, calInfo(x).kcal < 130 ? 4 : 2))) };
+  });
+  const total = key => meals.reduce((a, m) => a + m.items.reduce((t, i) => t + i[key], 0), 0);
+  const add = (slot, name) => { const m = meals.find(x => x.slot === slot), had = m.items.find(i => i.name === calInfo(name).name); if (had) Object.assign(had, item(name, had.q + 1)); else m.items.push(item(name, 1)); };
+  /* first make up the protein, then any calories still missing */
+  const boost = ['Grilled chicken', 'Boiled egg', 'Soya chunks curry', 'Paneer', 'Sprouted moong chaat', 'Roasted chana'].filter(x => ftAllowed(x, p));
+  const slots = ['lunch', 'dinner', 'snack', 'breakfast'];
+  for (let i = 0; i < 6 && boost.length && total('p') < num.protein * .92; i++) { const x = boost[i % Math.min(3, boost.length)]; if (total('kcal') + calInfo(x).kcal > num.kcal * 1.08) break; add(slots[i % 4], x); }
+  const fill = ['Banana', 'Milk', 'Peanut roasted', 'Roasted chana', 'Sweet potato'].filter(x => ftAllowed(x, p));
+  for (let i = 0; i < 5 && fill.length && total('kcal') < num.kcal * .92; i++) { const x = fill[i % fill.length]; if (total('kcal') + calInfo(x).kcal > num.kcal * 1.06) continue; add(slots[(i + 2) % 4], x); }
+  return meals.map(m => ({ ...m, kcal: m.items.reduce((a, i) => a + i.kcal, 0), p: m.items.reduce((a, i) => a + i.p, 0) }));
+}
+
+/* ---------- the page ---------- */
+function ftForm(p) {
+  const v = p || { sex: 'm', age: '', height: '', weight: '', target: '', waist: '', activity: 1.375, level: 'beginner', goal: 'fit', days: 3, minutes: 45, place: 'gym', diet: 'veg', sleep: 7, cond: [], allergy: [] };
+  const sel = (n, opts, cur) => `<select name="${n}">${Object.entries(opts).map(([k, t]) => `<option value="${k}"${String(cur) === k ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const num = (n, label, min, max, req, step = '1') => `<label class="f">${label}<input type="number" inputmode="decimal" name="${n}" min="${min}" max="${max}" step="${step}" value="${v[n] || ''}" ${req ? 'required' : ''}></label>`;
+  const ticks = (n, opts, cur) => `<div class="ftticks">${Object.entries(opts).map(([k, t]) => `<label><input type="checkbox" name="${n}" value="${k}" ${cur.includes(k) ? 'checked' : ''}>${t}</label>`).join('')}</div>`;
+  return `<form id="ft-form" class="card ftform" autocomplete="off"><h3>Tell your coach about you</h3><p class="sub">Everything stays with your Bloom data. You can change it any time.</p>
+    <h4>About you</h4><div class="ftgrid">${num('age', 'Age', 13, 90, true)}<label class="f">Sex (for calorie maths)${sel('sex', { m: 'Male', f: 'Female' }, v.sex)}</label>${num('height', 'Height (cm)', 120, 230, true)}${num('weight', 'Weight (kg)', 30, 250, true, '0.1')}${num('target', 'Target weight (kg, optional)', 30, 250, false, '0.1')}${num('waist', 'Waist (cm, optional)', 40, 200, false)}</div>
+    <h4>Your goal and routine</h4><div class="ftgrid"><label class="f">Main goal${sel('goal', FT_GOALS, v.goal)}</label><label class="f">Experience${sel('level', { beginner: 'Beginner', intermediate: 'Intermediate (6+ months)', advanced: 'Advanced (2+ years)' }, v.level)}</label><label class="f">Where you train${sel('place', FT_PLACE, v.place)}</label><label class="f">Days a week${sel('days', { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6' }, v.days)}</label><label class="f">Time per session${sel('minutes', { 30: '30 minutes', 45: '45 minutes', 60: '60 minutes', 75: '75 minutes' }, v.minutes)}</label><label class="f">Daily activity${sel('activity', FT_ACT, v.activity)}</label>${num('sleep', 'Sleep (hours a night)', 3, 12, false, '0.5')}<label class="f">Food preference${sel('diet', FT_DIET, v.diet)}</label></div>
+    <h4>Health: tick anything that applies</h4>${ticks('cond', FT_COND, v.cond)}<h4>Food you avoid</h4>${ticks('allergy', FT_ALLERGY, v.allergy)}
+    <div class="tools" style="margin-top:14px"><button class="btn primary" type="submit">Make my plan</button>${p ? '<button class="btn" type="button" data-ft="cancel">Cancel</button>' : ''}</div>
+    <p class="muted" style="font-size:12.5px">This is general fitness guidance, not medical advice.</p></form>`;
+}
+const ftDow = d => (dowOf(d) + 6) % 7;
+const FT_DOW = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+function ftStreak(f, week) { let n = 0, d = todayStr(); for (let i = 0; i < 120; i++, d = addDays(d, -1)) { if (!week[ftDow(d)]) continue; const l = (f.log || {})[d]; if (l && l.done && l.done.length) n++; else if (i) break; } return n; }
+function ftExList(p, goal, name, date, live) {
+  const f = ftStore(), l = (f.log || {})[date] || { done: [], kg: {} }, list = ftWorkout(p, goal, name, ftDow(date));
+  return `<ol class="ftex">${list.map((x, i) => { const done = l.done.includes(x.n); return `<li class="${done ? 'done' : ''}">${live ? `<input type="checkbox" data-ftdone="${esc(x.n)}" ${done ? 'checked' : ''} aria-label="Done: ${esc(x.n)}">` : `<span class="ftno">${i + 1}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.part)} · ${esc(x.reps)}</small><small class="muted">${esc(x.how)} <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + x.n + ' proper form')}" target="_blank" rel="noopener noreferrer">Watch form ↗</a></small></div>${live && x.weighted ? `<label class="ftkg">kg<input type="number" min="0" max="500" step="0.5" data-ftkg="${esc(x.n)}" value="${l.kg[x.n] || ''}" placeholder="${ftLast(x.n, date) || ''}"></label>` : ''}</li>`; }).join('')}</ol>`;
+}
+function ftLast(name, before) { const log = ftStore().log || {}; const d = Object.keys(log).filter(k => k < before && log[k].kg && log[k].kg[name]).sort().pop(); return d ? log[d].kg[name] : ''; }
+function ftChart(list) {
+  if (list.length < 2) return '<p class="muted">Log your weight on two different days to see the trend.</p>';
+  const v = list.map(x => x.kg), lo = Math.min(...v) - 1, hi = Math.max(...v) + 1, pts = list.map((x, i) => `${(i / (list.length - 1) * 300).toFixed(1)},${(90 - (x.kg - lo) / (hi - lo) * 80).toFixed(1)}`).join(' ');
+  return `<svg class="ftchart" viewBox="-4 0 308 100" preserveAspectRatio="none" role="img" aria-label="Weight trend"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.500" vector-effect="non-scaling-stroke"/></svg><div class="tools" style="justify-content:space-between"><small class="muted">${esc(fmtShort(list[0].d))}: ${list[0].kg} kg</small><small class="muted">${esc(fmtShort(list[list.length - 1].d))}: ${list[list.length - 1].kg} kg</small></div>`;
+}
+function viewFitness() {
+  const f = ftStore(), p = f.profile;
+  const head = `<div class="pagehead"><div><h1>Fitness</h1><p>Your coach: a plan for your body and goal, today’s workout and what to eat.</p></div>${p && !ftUi.edit ? '<div class="tools"><button class="btn" type="button" data-ft="edit">Edit my details</button></div>' : ''}</div>`;
+  if (!p || ftUi.edit) return head + ftForm(p);
+  const n = ftNumbers(p), week = ftWeek(p, n.goal), t = todayStr(), name = week[ftDow(t)], tab = ftUi.tab;
+  const stats = `<div class="grid g4 ftstats"><div class="tile"><span class="k">BMI</span><span class="v">${n.bmi.toFixed(1)}</span><span class="d">${n.band} (Indian cut-offs)</span></div><div class="tile"><span class="k">Eat per day</span><span class="v">${n.kcal}</span><span class="d">kcal · you burn about ${Math.round(n.tdee / 10) * 10}</span></div><div class="tile"><span class="k">Protein</span><span class="v">${n.protein} g</span><span class="d">carbs ${n.carbs} g · fat ${n.fat} g</span></div><div class="tile"><span class="k">Water</span><span class="v">${n.water} L</span><span class="d">sleep 7 to 9 hours${p.sleep && p.sleep < 7 ? ' (you get ' + p.sleep + ')' : ''}</span></div></div>`;
+  const warns = n.warn.map(w => `<p class="banner">⚠ ${esc(w)}</p>`).join('');
+  const tabs = `<div class="seg fttabs" role="group" aria-label="Fitness sections">${[['today', 'Today'], ['week', 'My week'], ['diet', 'Diet'], ['progress', 'Progress']].map(([k, x]) => `<button type="button" data-ft="tab" data-v="${k}" aria-pressed="${tab === k}">${x}</button>`).join('')}</div>`;
+  let body = '';
+  if (tab === 'today') {
+    const l = (f.log || {})[t], total = name ? ftWorkout(p, n.goal, name, ftDow(t)).length : 0, done = l ? l.done.length : 0;
+    const next = [1, 2, 3, 4, 5, 6, 7].map(i => addDays(t, i)).find(d => week[ftDow(d)]);
+    body = name ? `<div class="card"><h3>Today: ${esc(name)}</h3><p class="sub">${FT_PLACE[p.place]} · about ${p.minutes} minutes · ${done} of ${total} done · ${plural(ftStreak(f, week), 'session')} in a row</p><div class="dmbar"><i style="width:${total ? Math.min(100, done / total * 100) : 0}%"></i></div>
+      <p><b>Warm up (5 to 8 min):</b> easy walk or cycle, arm circles, leg swings, one light set of the first move.</p>${ftExList(p, n.goal, name, t, true)}<p><b>Cool down (5 min):</b> slow walk and stretch what you trained. Rest 60 to 90 seconds between sets.</p></div>`
+      : `<div class="card"><h3>Rest day</h3><p>Muscles grow while you rest. A 20 to 30 minute walk or some light stretching is plenty.</p><p class="muted">Next workout: ${esc(FT_DOW[ftDow(next)])}, ${esc(week[ftDow(next)])}.</p></div>`;
+  } else if (tab === 'week') {
+    body = `<div class="ftweek">${week.map((w, i) => `<details class="card" ${i === ftDow(t) ? 'open' : ''}><summary><b>${FT_DOW[i]}</b> <span class="muted">${w ? esc(w) : 'Rest'}</span></summary>${w ? ftExList(p, n.goal, w, addDays(t, i - ftDow(t)), false) : '<p class="muted">Rest, walk, stretch.</p>'}</details>`).join('')}</div>
+    <p class="muted">Add a little weight or a rep or two each week when the last set feels comfortable. Every 6 to 8 weeks, take an easier week.</p>`;
+  } else if (tab === 'diet') {
+    const off = ftUi.day == null ? ftDow(t) : ftUi.day, meals = ftDiet(p, n, off), sum = meals.reduce((a, m) => a + m.kcal, 0), pro = meals.reduce((a, m) => a + m.p, 0);
+    body = `<div class="card"><div class="tools" style="justify-content:space-between"><h3>Suggested food for the day</h3><button class="btn sm" type="button" data-ft="shuffle">Show another day</button></div><p class="sub">${FT_DIET[p.diet]} · about ${Math.round(sum / 10) * 10} kcal and ${Math.round(pro)} g protein (target ${n.kcal} kcal, ${n.protein} g)</p>
+      ${meals.map(m => `<div class="ftmeal"><h4>${m.slot[0].toUpperCase() + m.slot.slice(1)} <span class="muted">${Math.round(m.kcal)} kcal</span></h4>${m.items.length ? `<ul>${m.items.map(i => `<li><b>${esc(i.name)}</b> <span class="muted">${i.q} × ${esc(i.serving)}</span></li>`).join('')}</ul>` : '<p class="muted">Nothing suitable in this list. Choose your own.</p>'}</div>`).join('')}
+      ${pro < n.protein * .85 ? `<p class="banner">Protein is short by about ${Math.round(n.protein - pro)} g. Add ${p.diet === 'vegan' ? 'soya chunks, tofu, sprouts or chana' : p.diet === 'veg' ? 'paneer, curd, soya chunks, sprouts or chana' : p.diet === 'egg' ? 'eggs, paneer, curd or soya chunks' : 'chicken, fish, eggs or paneer'}, or ask your doctor about a protein supplement.</p>` : ''}
+      <p class="muted" style="font-size:12.5px">Cook with little oil, fill half the plate with vegetables, and limit sugar, fried snacks and soft drinks.</p></div>`;
+  } else {
+    const w = f.weights || [], wk = Object.keys(f.log || {}).filter(d => d > addDays(t, -7) && f.log[d].done.length).length;
+    body = `<div class="card"><h3>Progress</h3><p class="sub">${wk} of ${week.filter(Boolean).length} workouts in the last 7 days.${n.weeks ? ` At a steady pace your target is about ${n.weeks} weeks away.` : ''} Healthy weight for your height: ${Math.round(n.healthyLow)} to ${Math.round(n.healthyHigh)} kg.</p>
+      <form id="ft-weigh" class="tools" style="margin-bottom:12px"><input type="number" name="kg" step="0.1" min="30" max="250" required placeholder="Today’s weight (kg)" aria-label="Today's weight in kg" style="max-width:200px"><button class="btn primary" type="submit">Log weight</button></form>${ftChart(w)}</div>`;
+  }
+  return head + warns + stats + tabs + body;
+}
+window.EXTRA_VIEWS.fitness = viewFitness;
+
+document.addEventListener('submit', e => {
+  if (e.target.id === 'ft-form') {
+    e.preventDefault(); const fd = new FormData(e.target), num = k => Number(fd.get(k)) || 0;
+    const p = { sex: fd.get('sex') === 'f' ? 'f' : 'm', age: num('age'), height: num('height'), weight: num('weight'), target: num('target'), waist: num('waist'), sleep: num('sleep'), activity: num('activity') || 1.375, days: num('days') || 3, minutes: num('minutes') || 45, goal: String(fd.get('goal')), level: String(fd.get('level')), place: String(fd.get('place')), diet: String(fd.get('diet')), cond: fd.getAll('cond'), allergy: fd.getAll('allergy') };
+    if (!(p.age >= 13 && p.height >= 120 && p.weight >= 30)) { toast('Please fill in age, height and weight.'); return; }
+    const f = ftStore(); f.profile = p; f.log = f.log || {}; f.weights = f.weights || []; if (!f.weights.length) f.weights.push({ d: todayStr(), kg: p.weight });
+    ftUi.edit = false; ftUi.tab = 'today'; ftSave(); window.scrollTo(0, 0); toast('Your plan is ready.');
+  } else if (e.target.id === 'ft-weigh') {
+    e.preventDefault(); const kg = Number(new FormData(e.target).get('kg')); if (!(kg >= 30 && kg <= 250)) return;
+    const f = ftStore(), t = todayStr(); f.weights = (f.weights || []).filter(x => x.d !== t).concat({ d: t, kg }).slice(-200); f.profile.weight = kg; ftSave(); toast('Weight saved.');
+  }
+});
+const ftLog = () => { const f = ftStore(), t = todayStr(); f.log = f.log || {}; return f.log[t] || (f.log[t] = { done: [], kg: {} }); };
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.dataset) return;
+  if (t.dataset.ftdone) { const l = ftLog(); l.done = l.done.filter(x => x !== t.dataset.ftdone); if (t.checked) l.done.push(t.dataset.ftdone); ftSave(); if (t.checked && t.closest('.ftex').querySelectorAll('input[type=checkbox]:not(:checked)').length === 0) confetti(); }
+  else if (t.dataset.ftkg) { ftLog().kg[t.dataset.ftkg] = Number(t.value) || 0; ftSave(true); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button[data-ft]'); if (!b) return; const k = b.dataset.ft;
+  if (k === 'edit') ftUi.edit = true; else if (k === 'cancel') ftUi.edit = false; else if (k === 'tab') ftUi.tab = b.dataset.v;
+  else if (k === 'shuffle') ftUi.day = (ftUi.day == null ? ftDow(todayStr()) : ftUi.day) + 1;
+  render();
+});
+</script>
+<style>
+.ftform h4{margin:16px 0 8px}.ftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;align-items:end}.ftgrid input,.ftgrid select{width:100%}
+.ftticks{display:flex;flex-wrap:wrap;gap:8px}.ftticks label{display:flex;gap:6px;align-items:center;padding:6px 11px;border:1px solid var(--line);border-radius:20px;cursor:pointer}
+.ftstats{margin-bottom:14px}.fttabs{margin-bottom:12px;flex-wrap:wrap}
+.ftex{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.ftex li{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px}.ftex li.done{opacity:.55}.ftex li>div{flex:1;min-width:0;display:grid;gap:2px}
+.ftex input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px}.ftno{width:22px;text-align:center;opacity:.6}
+.ftkg{display:flex;align-items:center;gap:5px;font-size:12px}.ftkg input{width:74px!important}
+.ftweek{display:grid;gap:8px}.ftweek details{margin:0}.ftweek summary{cursor:pointer}
+.ftmeal h4{margin:12px 0 4px}.ftmeal ul{margin:0;padding-left:18px}
+.ftchart{width:100%;height:120px}
+</style>
 <script>
 'use strict';
 /* ============ Menu order (Today, Habits, Links, then A to Z) and the A to Z slider ============ */
