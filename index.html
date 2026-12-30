@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 43;
+const BLOOM_VERSION = 44;
 const BLOOM_UPDATED = '2026-12-30';
 const BLOOM_CHANGES = [
+  [44, 'A simpler layout for phones held upright, exercise animations in Fitness, letter keys that jump through the menu, and a fix so the days you pick show in your plan.'],
   [43, 'New Maintenance page with repeat reminders and calendar marks, a Fitness coach with workouts and diet, and a smaller glassy music drop-down.'],
   [42, 'A new white spectrum animation in the music player and on the Music page.'],
   [41, 'A settings button at the top, beside the version number.'],
@@ -10536,7 +10537,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'mu-q') { MU.q = t.value; const q = MU.q.toLowerCase(); document.querySelectorAll('[data-mulist="page"] .murow').forEach(r => { r.hidden = !!q && !r.dataset.hay.includes(q); }); }
 });
 document.addEventListener('pointerdown', e => {
-  if (MU.open && e.target.closest && !e.target.closest('#mupanel,#mutab,#mu-host,#toasts')) muOpen(false);
+  if (MU.open && e.target.closest && !e.target.closest('#mupanel,#mutab,#mu-host,#toasts,[data-vx=music]')) muOpen(false);
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && MU.open) muOpen(false); });
 document.addEventListener('keydown', e => {
@@ -10877,7 +10878,7 @@ const FT_DAYS = {
   'Full body A': ['squat', 'hpush', 'hpull', 'glute', 'core', 'calf'], 'Full body B': ['hinge', 'vpush', 'vpull', 'lunge', 'core', 'bi'], 'Full body C': ['squat', 'hpush', 'vpull', 'hinge', 'tri', 'core'],
   'Upper body': ['hpush', 'hpull', 'vpush', 'vpull', 'bi', 'tri'], 'Lower body': ['squat', 'hinge', 'lunge', 'glute', 'calf', 'core'],
   'Push (chest, shoulders, triceps)': ['hpush', 'hpush', 'vpush', 'vpush', 'tri', 'tri'], 'Pull (back, biceps)': ['vpull', 'hpull', 'vpull', 'hpull', 'bi', 'core'], 'Legs and core': ['squat', 'hinge', 'lunge', 'glute', 'calf', 'core'],
-  'Cardio and core': ['cardio', 'cardio', 'cardio', 'core', 'core', 'core'], 'Mobility and stretch': ['mobility', 'mobility', 'mobility', 'mobility', 'mobility', 'mobility']
+  'Cardio and core': ['cardio', 'cardio', 'cardio', 'core', 'core', 'core'], 'Easy cardio and mobility': ['cardio', 'mobility', 'mobility', 'mobility', 'core', 'mobility'], 'Mobility and stretch': ['mobility', 'mobility', 'mobility', 'mobility', 'mobility', 'mobility']
 };
 const FT_SPLIT = { 2: ['Full body A', 'Full body B'], 3: ['Full body A', 'Full body B', 'Full body C'], 4: ['Upper body', 'Lower body', 'Upper body', 'Lower body'], 5: ['Push (chest, shoulders, triceps)', 'Pull (back, biceps)', 'Legs and core', 'Upper body', 'Lower body'], 6: ['Push (chest, shoulders, triceps)', 'Pull (back, biceps)', 'Legs and core', 'Push (chest, shoulders, triceps)', 'Pull (back, biceps)', 'Legs and core'] };
 /* training days across a week, Monday = 0 */
@@ -10910,12 +10911,14 @@ function ftReps(p, goal, key) {
   return `${sets} sets × ${goal === 'strength' ? '4 to 6' : goal === 'muscle' || goal === 'gain' ? '8 to 12' : goal === 'stamina' ? '15 to 20' : '10 to 15'}`;
 }
 /* the seven days of the week, Monday first */
+/* the number of days you pick is the number you get; where full strength work would be too much, the extra days are lighter */
+const ftStrengthMax = (p) => p.cond.some(c => ['heart', 'pregnant'].includes(c)) ? 3 : p.level === 'beginner' ? 4 : 6;
 function ftWeek(p, goal) {
-  let days = Math.min(6, Math.max(2, p.days)); if (p.level === 'beginner' && days > 4) days = 4;
-  if (p.cond.some(c => ['heart', 'pregnant'].includes(c))) days = Math.min(days, 3);
-  let split = FT_SPLIT[days].slice();
+  const days = Math.min(6, Math.max(2, p.days)), hard = Math.min(days, ftStrengthMax(p));
+  let split = FT_SPLIT[hard].slice();
   if (goal === 'mobility') split = split.map((d, i) => i % 2 ? 'Full body A' : 'Mobility and stretch');
-  if (goal === 'stamina' && days >= 3) split = split.map((d, i) => i % 2 ? 'Cardio and core' : d);
+  if (goal === 'stamina' && hard >= 3) split = split.map((d, i) => i % 2 ? 'Cardio and core' : d);
+  for (let i = split.length; i < days; i++) split.splice(Math.min(split.length, 2 + (i - hard) * 3), 0, 'Easy cardio and mobility');
   const week = Array(7).fill(null); FT_WHEN[days].forEach((d, i) => week[d] = split[i]); return week;
 }
 function ftWorkout(p, goal, name, dow) {
@@ -10989,7 +10992,7 @@ const FT_DOW = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturda
 function ftStreak(f, week) { let n = 0, d = todayStr(); for (let i = 0; i < 120; i++, d = addDays(d, -1)) { if (!week[ftDow(d)]) continue; const l = (f.log || {})[d]; if (l && l.done && l.done.length) n++; else if (i) break; } return n; }
 function ftExList(p, goal, name, date, live) {
   const f = ftStore(), l = (f.log || {})[date] || { done: [], kg: {} }, list = ftWorkout(p, goal, name, ftDow(date));
-  return `<ol class="ftex">${list.map((x, i) => { const done = l.done.includes(x.n); return `<li class="${done ? 'done' : ''}">${live ? `<input type="checkbox" data-ftdone="${esc(x.n)}" ${done ? 'checked' : ''} aria-label="Done: ${esc(x.n)}">` : `<span class="ftno">${i + 1}</span>`}<div><b>${esc(x.n)}</b><small>${esc(x.part)} · ${esc(x.reps)}</small><small class="muted">${esc(x.how)} <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + x.n + ' proper form')}" target="_blank" rel="noopener noreferrer">Watch form ↗</a></small></div>${live && x.weighted ? `<label class="ftkg">kg<input type="number" min="0" max="500" step="0.5" data-ftkg="${esc(x.n)}" value="${l.kg[x.n] || ''}" placeholder="${ftLast(x.n, date) || ''}"></label>` : ''}</li>`; }).join('')}</ol>`;
+  return `<ol class="ftex">${list.map((x, i) => { const done = l.done.includes(x.n); return `<li class="${done ? 'done' : ''}">${live ? `<input type="checkbox" data-ftdone="${esc(x.n)}" ${done ? 'checked' : ''} aria-label="Done: ${esc(x.n)}">` : `<span class="ftno">${i + 1}</span>`}<button type="button" class="mvthumb" data-mv="${esc(x.n)}" data-reps="${esc(x.reps)}" aria-label="Show how to do ${esc(x.n)}">${mvSvg(x.n, 'mvmini')}<span>▶ How to</span></button><div><b>${esc(x.n)}</b><small>${esc(x.part)} · ${esc(x.reps)}</small><small class="muted">${esc(x.how)} <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + x.n + ' proper form')}" target="_blank" rel="noopener noreferrer">Watch form ↗</a></small></div>${live && x.weighted ? `<label class="ftkg">kg<input type="number" min="0" max="500" step="0.5" data-ftkg="${esc(x.n)}" value="${l.kg[x.n] || ''}" placeholder="${ftLast(x.n, date) || ''}"></label>` : ''}</li>`; }).join('')}</ol>`;
 }
 function ftLast(name, before) { const log = ftStore().log || {}; const d = Object.keys(log).filter(k => k < before && log[k].kg && log[k].kg[name]).sort().pop(); return d ? log[d].kg[name] : ''; }
 function ftChart(list) {
@@ -11003,6 +11006,7 @@ function viewFitness() {
   if (!p || ftUi.edit) return head + ftForm(p);
   const n = ftNumbers(p), week = ftWeek(p, n.goal), t = todayStr(), name = week[ftDow(t)], tab = ftUi.tab;
   const stats = `<div class="grid g4 ftstats"><div class="tile"><span class="k">BMI</span><span class="v">${n.bmi.toFixed(1)}</span><span class="d">${n.band} (Indian cut-offs)</span></div><div class="tile"><span class="k">Eat per day</span><span class="v">${n.kcal}</span><span class="d">kcal · you burn about ${Math.round(n.tdee / 10) * 10}</span></div><div class="tile"><span class="k">Protein</span><span class="v">${n.protein} g</span><span class="d">carbs ${n.carbs} g · fat ${n.fat} g</span></div><div class="tile"><span class="k">Water</span><span class="v">${n.water} L</span><span class="d">sleep 7 to 9 hours${p.sleep && p.sleep < 7 ? ' (you get ' + p.sleep + ')' : ''}</span></div></div>`;
+  if (p.days > ftStrengthMax(p)) n.warn.push(`All ${p.days} days are in your week. ${p.level === 'beginner' && ftStrengthMax(p) === 4 ? 'As a beginner' : 'For your safety'}, ${ftStrengthMax(p)} are strength days and the other ${p.days - ftStrengthMax(p)} are easy cardio and mobility, so your muscles can recover.`);
   const warns = n.warn.map(w => `<p class="banner">⚠ ${esc(w)}</p>`).join('');
   const tabs = `<div class="seg fttabs" role="group" aria-label="Fitness sections">${[['today', 'Today'], ['week', 'My week'], ['diet', 'Diet'], ['progress', 'Progress']].map(([k, x]) => `<button type="button" data-ft="tab" data-v="${k}" aria-pressed="${tab === k}">${x}</button>`).join('')}</div>`;
   let body = '';
@@ -11069,6 +11073,159 @@ document.addEventListener('click', e => {
 </style>
 <script>
 'use strict';
+/* ============ Exercise form animations: a stick figure that moves between key positions.
+   Each position lists: head, neck, hip, elbow, hand, knee, foot, then (optionally) the far elbow, hand, knee, foot. ============ */
+const MV = {};
+/* name, positions, equipment, cues, front view? */
+function mvDef(key, frames, gear, cues, front) {
+  MV[key] = { frames: frames.map(f => f.trim().split(/\s+/).map(p => p.split(',').map(Number))), gear: gear || [], cues, front: !!front };
+}
+const STAND = '100,28 100,43 100,88 102,65 103,86 101,116 100,144';
+mvDef('squat', [STAND, '116,52 108,65 82,104 122,82 138,76 112,112 100,144'], [], ['Feet shoulder width, toes slightly out.', 'Sit back and down until thighs are about level.', 'Breathe in going down, out as you stand.']);
+mvDef('goblet', ['100,28 100,43 100,88 108,66 112,56 101,116 100,144', '114,52 108,66 82,106 120,86 118,76 114,112 100,144'], [['db', 4]], ['Hold the weight at your chest.', 'Keep elbows inside the knees at the bottom.', 'Drive up through mid-foot.']);
+mvDef('barsquat', ['100,28 100,43 100,88 90,58 96,44 101,116 100,144', '116,52 108,65 82,104 94,82 102,66 112,112 100,144'], [['bar', 'neck'], ['line', 132, 20, 132, 144]], ['Bar rests on the upper back, not the neck.', 'Chest up, knees follow the toes.', 'Stand tall without leaning back.']);
+mvDef('legpress', ['52,66 60,78 84,118 74,100 90,112 100,86 124,104', '52,66 60,78 84,118 74,100 90,112 122,104 150,84'], [['line', 44, 72, 82, 128], ['line', 82, 128, 108, 128], ['plate', 6]], ['Back and hips stay on the pad.', 'Push through the whole foot.', 'Do not lock the knees at the top.']);
+mvDef('lunge', ['100,28 100,43 100,88 102,65 103,86 108,116 120,144 0,0 0,0 92,116 80,144', '100,46 100,61 100,106 102,83 103,104 128,110 126,144 0,0 0,0 90,136 66,140'], [['dbs']], ['Take a long step.', 'Lower the back knee towards the floor.', 'Front knee stays over the ankle.']);
+mvDef('stepup', ['92,30 92,45 90,90 94,67 96,88 118,94 120,116 0,0 0,0 88,118 84,144', '122,4 120,19 118,62 122,41 124,62 120,89 120,116 0,0 0,0 112,90 108,112'], [['box', 108, 116, 44, 28]], ['Whole front foot on the step.', 'Drive up through that foot.', 'Step down slowly, then switch.']);
+mvDef('rdl', [STAND, '142,62 130,70 82,90 130,92 130,112 96,116 100,144'], [['bar', 'w']], ['Soft knees, flat back.', 'Push hips back and slide the weight down the thighs.', 'Feel the hamstrings, then squeeze up.']);
+mvDef('onehinge', [STAND + ' 98,65 96,86 99,116 98,144', '144,70 130,76 92,90 132,98 132,118 98,118 100,144 126,96 126,116 62,96 34,100'], [], ['Stand on one leg.', 'Tip forward as the other leg reaches back.', 'Keep hips square to the floor.']);
+mvDef('legcurl', ['38,92 52,96 100,100 54,114 70,116 130,102 160,104', '38,92 52,96 100,100 54,114 70,116 130,102 132,72'], [['line', 40, 108, 122, 108], ['line', 60, 108, 60, 144], ['line', 112, 108, 112, 144], ['pad', 6]], ['Lie with knees just off the pad.', 'Curl heels towards your hips.', 'Lower slowly.']);
+mvDef('slidecurl', ['40,134 54,136 98,132 70,140 88,142 124,138 152,142', '40,134 54,136 94,112 70,140 88,142 122,108 118,142'], [], ['Lie on your back, hips raised.', 'Slide heels in towards you.', 'Keep hips up as you slide out.']);
+mvDef('bridge', ['34,134 48,136 90,138 66,142 84,142 114,108 124,144', '34,134 48,136 92,108 66,142 84,142 122,104 124,144'], [], ['Feet flat, close to the hips.', 'Squeeze glutes and lift the hips.', 'Hold a second, then lower.']);
+mvDef('thrust', ['48,88 56,98 86,134 68,112 86,128 118,108 122,144', '42,94 56,98 100,100 72,108 96,96 128,104 124,144'], [['box', 34, 104, 24, 40], ['bar', 'w']], ['Upper back on the bench.', 'Drive hips up until the body is flat.', 'Chin tucked, ribs down.']);
+mvDef('clam', ['44,118 58,122 102,134 68,134 50,130 132,126 126,142', '44,118 58,122 102,134 68,134 50,130 128,104 126,142'], [], ['Lie on your side, knees bent.', 'Open the top knee like a shell.', 'Do not roll the hips back.']);
+mvDef('sideleg', ['40,120 54,124 100,134 60,138 40,134 128,132 158,132', '40,120 54,124 100,134 60,138 40,134 126,112 152,92'], [['db', 6]], ['Lie on your side, body straight.', 'Lift the top leg from the hip.', 'Lower with control.']);
+mvDef('abductor', ['100,36 100,50 100,96 78,72 82,94 90,108 94,144 122,72 118,94 110,108 106,144', '100,36 100,50 100,96 78,72 82,94 66,108 60,144 122,72 118,94 134,108 140,144'], [['line', 80, 100, 120, 100]], ['Sit tall against the pad.', 'Press the knees apart.', 'Return slowly, do not let it slam.'], true);
+mvDef('calf', [STAND, '100,16 100,31 100,76 102,53 103,74 101,104 100,132'], [['box', 92, 144, 26, 6]], ['Stand on the balls of your feet.', 'Rise as high as you can.', 'Lower until you feel a stretch.']);
+mvDef('seatpress', ['76,44 78,58 80,108 66,82 92,74 118,108 118,144', '76,44 78,58 80,108 100,66 126,66 118,108 118,144'], [['line', 68, 56, 70, 112], ['line', 68, 112, 96, 112], ['cable', 150, 70]], ['Handles level with mid chest.', 'Press forward without shrugging.', 'Return until you feel a stretch.']);
+mvDef('floorpress', ['34,132 48,134 92,138 56,144 56,122 116,114 130,144', '34,132 48,134 92,138 52,112 52,90 116,114 130,144'], [['db', 4]], ['Elbows about 45 degrees from the body.', 'Press straight up.', 'Lower until elbows touch the floor.']);
+mvDef('inclinepress', ['52,56 62,68 96,112 82,92 72,66 124,112 128,144', '52,56 62,68 96,112 68,46 74,26 124,112 128,144'], [['line', 46, 68, 96, 122], ['line', 96, 122, 118, 122], ['db', 4]], ['Bench set to a gentle incline.', 'Press up over the upper chest.', 'Lower with control.']);
+mvDef('pushup', ['46,90 58,96 104,114 56,118 56,142 132,126 160,140', '46,120 58,124 104,130 40,130 56,142 132,134 160,140'], [], ['Body straight from head to heels.', 'Lower the chest towards the floor.', 'Push away; knees down if you need.']);
+mvDef('inpushup', ['64,60 72,72 108,100 80,90 74,110 134,120 158,142', '74,82 82,92 114,112 66,102 74,110 136,126 158,142'], [['box', 58, 110, 30, 34]], ['Hands on a step or table.', 'Lower the chest to the edge.', 'Keep the body straight.']);
+mvDef('fly', ['100,30 100,46 100,100 62,52 40,42 90,120 88,144 138,52 160,42 110,120 112,144', '100,30 100,46 100,100 80,68 96,56 90,120 88,144 120,68 104,56 110,120 112,144'], [['db', 4], ['db', 8]], ['Soft elbows.', 'Bring hands together as if hugging.', 'Open slowly to a gentle stretch.'], true);
+mvDef('floorfly', ['34,132 48,134 92,138 62,126 76,112 116,114 130,144', '34,132 48,134 92,138 50,112 50,88 116,114 130,144'], [['db', 4]], ['Lie back, soft elbows.', 'Arc the weights together above the chest.', 'Open slowly.']);
+mvDef('ohp', ['100,36 100,50 100,98 74,68 74,44 86,120 86,144 126,68 126,44 114,120 114,144', '100,36 100,50 100,98 80,30 90,10 86,120 86,144 120,30 110,10 114,120 114,144'], [['db', 4], ['db', 8]], ['Weights start at shoulder height.', 'Press overhead without arching.', 'Lower to the shoulders.'], true);
+mvDef('latraise', ['100,30 100,44 100,92 90,66 88,88 92,118 90,144 110,66 112,88 108,118 110,144', '100,30 100,44 100,92 72,48 48,48 92,118 90,144 128,48 152,48 108,118 110,144'], [['db', 4], ['db', 8]], ['Slight bend in the elbows.', 'Raise to shoulder height only.', 'Lower slower than you lift.'], true);
+mvDef('armcircle', ['100,30 100,44 100,92 72,46 44,38 92,118 90,144 128,46 156,38 108,118 110,144', '100,30 100,44 100,92 72,50 44,58 92,118 90,144 128,50 156,58 108,118 110,144'], [], ['Arms straight out.', 'Draw small circles.', 'Reverse direction halfway.'], true);
+mvDef('pike', ['76,86 82,88 110,66 70,110 66,142 128,102 142,142', '64,120 74,114 110,70 58,120 66,142 128,104 142,142'], [], ['Hips high, like an upside-down V.', 'Lower the head between your hands.', 'Press back up.']);
+mvDef('seatrow', ['92,58 90,72 84,116 108,90 130,90 112,108 138,126', '78,56 78,70 84,116 64,96 90,92 112,108 138,126'], [['line', 70, 120, 100, 120], ['cable', 180, 92]], ['Sit tall, chest up.', 'Pull elbows back past your sides.', 'Squeeze shoulder blades, then reach.']);
+mvDef('bentrow', ['142,62 130,70 82,90 132,94 132,114 96,116 100,144', '142,62 130,70 82,90 100,66 114,88 96,116 100,144'], [['db', 4]], ['Hinge forward with a flat back.', 'Pull the weight to your hip.', 'Lower to a full stretch.']);
+mvDef('invrow', ['44,118 56,116 100,128 62,94 66,72 130,134 160,142', '46,88 58,88 100,114 40,100 66,72 130,128 160,142'], [['line', 40, 72, 100, 72], ['line', 96, 72, 96, 144]], ['Grip the edge of a sturdy table.', 'Pull your chest up to it.', 'Keep the body straight.']);
+mvDef('revfly', ['100,30 100,46 100,100 84,60 94,56 90,120 88,144 116,60 106,56 110,120 112,144', '100,30 100,46 100,100 68,52 40,52 90,120 88,144 132,52 160,52 110,120 112,144'], [['db', 4], ['db', 8]], ['Light weight.', 'Open the arms wide.', 'Squeeze between the shoulder blades.'], true);
+mvDef('bentfly', ['142,62 130,70 82,90 132,92 132,114 96,116 100,144', '142,62 130,70 82,90 116,62 100,60 96,116 100,144'], [['db', 4]], ['Hinge forward, flat back.', 'Raise the arms out to the sides.', 'Lower slowly.']);
+mvDef('prone', ['40,132 54,134 100,138 34,140 16,140 128,140 156,142', '40,116 54,122 100,138 34,108 18,96 128,138 156,132'], [], ['Lie face down.', 'Lift arms in a Y, then a T.', 'Keep the neck long.']);
+mvDef('pulldown', ['100,50 98,64 96,112 92,40 88,18 124,112 124,144', '96,52 94,66 96,112 80,84 96,70 124,112 124,144'], [['line', 80, 118, 112, 118], ['line', 104, 100, 130, 100], ['cable', 100, 2], ['bar', 'w']], ['Grip wider than the shoulders.', 'Pull the bar to the upper chest.', 'Let it up slowly to a full stretch.']);
+mvDef('pullup', ['100,52 100,66 100,112 96,44 98,22 102,134 90,150', '100,24 100,38 100,84 80,48 98,22 112,104 94,112'], [['line', 60, 22, 140, 22]], ['Hang with arms straight.', 'Pull until the chin passes the bar.', 'Lower all the way.']);
+mvDef('pullover', ['54,132 68,134 112,138 46,118 24,126 136,114 150,144', '54,132 68,134 112,138 70,110 80,92 136,114 150,144'], [['db', 4]], ['Lie back, one weight in both hands.', 'Arc it from behind the head to above the chest.', 'Keep elbows soft.']);
+mvDef('doorrow', ['66,40 74,54 96,96 92,62 112,58 108,120 116,144', '98,30 100,44 104,90 86,66 112,60 112,118 116,144'], [['line', 114, 8, 114, 144]], ['Hold a towel round a sturdy door.', 'Lean back, then pull your chest in.', 'Check the door is secure.']);
+mvDef('superman', ['42,132 56,134 100,138 36,138 18,140 128,140 156,142', '42,112 56,120 100,138 36,108 18,100 128,132 154,116'], [], ['Lie face down, arms forward.', 'Lift chest, arms and legs together.', 'Pull elbows down, then reach.']);
+mvDef('curl', [STAND, '100,28 100,43 100,88 104,66 112,46 101,116 100,144'], [['db', 4]], ['Elbows stay by your sides.', 'Curl up without swinging.', 'Lower all the way.']);
+mvDef('pushdown', ['98,32 98,47 98,92 104,70 120,60 100,118 100,144', '98,32 98,47 98,92 104,70 106,92 100,118 100,144'], [['cable', 122, 2]], ['Upper arms pinned to your sides.', 'Push down until straight.', 'Return to chest height.']);
+mvDef('ohext', ['100,36 100,50 100,94 104,28 84,30 101,118 100,144', '100,36 100,50 100,94 104,28 106,6 101,118 100,144'], [['db', 4]], ['Elbows point forward, close to the head.', 'Straighten the arms overhead.', 'Lower behind the head slowly.']);
+mvDef('dip', ['98,54 96,68 98,108 80,88 82,108 128,108 132,144', '98,76 96,90 98,130 70,92 82,108 130,116 132,144'], [['box', 58, 108, 30, 36]], ['Hands on the edge of a fixed chair.', 'Bend elbows to lower the hips.', 'Press back up.']);
+mvDef('kickback', ['142,62 130,70 82,90 102,72 106,94 96,116 100,144', '142,62 130,70 82,90 102,72 78,70 96,116 100,144'], [['db', 4]], ['Upper arm level with the back.', 'Straighten the elbow behind you.', 'Only the forearm moves.']);
+mvDef('cablecrunch', ['102,60 98,74 80,112 116,66 108,56 108,144 76,144', '132,108 118,104 80,112 136,100 130,88 108,144 76,144'], [['cable', 150, 4]], ['Kneel and hold the rope by your head.', 'Curl ribs towards the hips.', 'Hips stay still.']);
+mvDef('deadbug', ['40,132 54,134 98,138 54,110 54,88 98,108 128,108 54,110 54,88 98,108 128,108', '40,132 54,134 98,138 30,122 10,128 98,108 128,108 54,110 54,88 124,128 156,130'], [['db', 4]], ['Lower back stays on the floor.', 'Reach one arm and the opposite leg away.', 'Breathe out as you reach.']);
+mvDef('plank', ['44,104 58,108 104,120 58,140 36,140 132,130 160,140', '44,103 58,106 104,117 58,140 36,140 132,128 160,140'], [], ['Elbows under the shoulders.', 'Body in one straight line.', 'Breathe; do not hold your breath.']);
+mvDef('sideplank', ['48,82 60,92 102,118 64,142 92,142 130,130 158,142 62,68 62,46', '48,76 60,86 102,108 64,142 92,142 130,126 158,142 62,62 62,40'], [], ['Elbow under the shoulder.', 'Lift hips into a straight line.', 'Hold, then change sides.']);
+mvDef('pallof', ['94,32 94,47 94,92 94,72 110,66 98,118 96,144', '94,32 94,47 94,92 116,64 140,64 98,118 96,144'], [['cable', 24, 66]], ['Stand side-on to the cable.', 'Press hands straight out.', 'Do not let it twist you.']);
+mvDef('sidebend', ['100,30 100,44 100,92 78,66 74,90 92,118 90,144 122,66 124,90 108,118 110,144', '122,36 115,49 100,92 94,70 90,94 92,118 90,144 138,70 134,94 108,118 110,144'], [['db', 8]], ['Weight in one hand.', 'Bend sideways, then stand tall.', 'No twisting forward.'], true);
+mvDef('kneeraise', ['100,28 100,43 100,88 108,66 124,66 102,116 102,142', '100,28 100,43 100,88 108,66 124,66 128,84 122,112'], [['line', 90, 68, 130, 68], ['line', 86, 20, 86, 144]], ['Forearms on the pads.', 'Bring knees up towards the chest.', 'Lower without swinging.']);
+mvDef('situp', ['36,132 50,134 92,138 56,118 70,126 116,108 130,144', '80,82 82,96 92,138 100,106 110,96 116,108 130,144'], [['db', 4]], ['Feet flat.', 'Curl up one bone at a time.', 'Lower slowly.']);
+mvDef('birddog', ['44,92 58,100 108,100 58,120 58,142 108,142 138,142', '44,88 58,100 108,100 34,96 10,94 108,142 138,142 58,120 58,142 136,96 166,92'], [], ['On hands and knees.', 'Reach one arm and the opposite leg.', 'Hips stay level.']);
+mvDef('treadmill', ['108,28 106,43 102,88 94,64 108,82 124,110 126,136 118,62 126,80 92,116 72,140', '108,28 106,43 102,88 118,62 126,80 92,116 72,140 94,64 108,82 124,110 126,136'], [['line', 50, 148, 160, 136], ['line', 148, 136, 156, 60]], ['Walk tall, do not grip the rails.', 'Short incline, steady pace.', 'You should be able to talk.']);
+mvDef('march', ['100,28 100,43 100,88 86,62 98,78 128,90 122,118 114,62 122,82 100,116 100,144', '100,28 100,43 100,88 114,62 122,82 100,116 100,144 86,62 98,78 128,90 122,118'], [], ['Swing arms naturally.', 'Lift knees to hip height.', 'Keep a brisk, steady rhythm.']);
+mvDef('skip', ['100,30 100,45 100,90 90,66 76,80 104,116 100,144', '100,14 100,29 100,74 90,50 76,66 108,100 98,124'], [['rope']], ['Small jumps on the balls of your feet.', 'Turn the rope with your wrists.', 'Land softly.']);
+mvDef('cycle', ['118,40 108,52 82,92 122,70 140,76 118,100 112,128', '118,40 108,52 82,92 122,70 140,76 108,86 92,108'], [['line', 70, 96, 94, 96], ['line', 82, 96, 100, 126], ['line', 144, 76, 130, 144], ['wheel', 102, 118, 18]], ['Seat at hip height.', 'Knee slightly bent at the bottom.', 'Smooth, even circles.']);
+mvDef('rower', ['102,62 96,74 90,116 112,86 138,90 122,94 144,120', '56,58 62,72 72,116 48,100 72,92 106,108 144,120'], [['line', 40, 126, 170, 126], ['cable', 176, 94]], ['Push with the legs first.', 'Then lean back and pull to the ribs.', 'Return arms, body, then knees.']);
+mvDef('elliptical', ['102,26 102,41 98,86 118,60 134,52 118,110 122,134 92,64 110,70 90,116 76,140', '102,26 102,41 98,86 92,64 110,70 90,116 76,140 118,60 134,52 118,110 122,134'], [['line', 134, 52, 146, 144], ['wheel', 148, 130, 14]], ['Stand tall.', 'Push and pull the handles.', 'Keep feet flat on the pedals.']);
+mvDef('jacks', ['100,30 100,44 100,92 86,66 84,88 94,118 94,144 114,66 116,88 106,118 106,144', '100,30 100,44 100,92 72,30 82,8 82,116 68,144 128,30 118,8 118,116 132,144'], [], ['Step out instead of jumping to go easy.', 'Arms up overhead.', 'Land softly.'], true);
+mvDef('climber', ['46,92 58,96 104,108 56,118 56,142 96,128 82,142 56,118 56,142 132,122 160,140', '46,92 58,96 104,108 56,118 56,142 132,122 160,140 56,118 56,142 96,128 82,142'], [], ['Start in a push-up position.', 'Drive knees in one after the other.', 'Keep hips low.']);
+mvDef('box', ['100,30 100,45 98,90 108,68 122,52 110,116 116,144 94,68 108,54 86,116 76,144', '106,30 104,45 98,90 130,48 156,46 110,116 116,144 94,68 108,54 86,116 76,144'], [], ['Hands up by the chin.', 'Punch and pull straight back.', 'Stay light on your feet.']);
+mvDef('catcow', ['44,86 58,96 108,96 58,118 58,142 108,142 138,142', '50,114 60,104 108,96 58,120 58,142 108,142 138,142'], [], ['On hands and knees.', 'Drop the belly and look up.', 'Then round the back and tuck the chin.']);
+mvDef('wgs', ['150,88 138,94 96,108 136,118 136,142 138,114 140,142 138,118 138,142 66,128 40,142', '142,76 134,86 96,108 134,60 132,34 138,114 140,142 136,116 136,142 66,128 40,142'], [], ['Long lunge, one hand on the floor.', 'Rotate and reach the other hand up.', 'Change sides.']);
+mvDef('child', ['70,108 80,112 118,128 62,136 46,142 92,142 126,142', '46,132 58,134 116,132 40,140 20,142 92,142 126,142'], [], ['Kneel and sit back on your heels.', 'Reach forward and rest the forehead.', 'Breathe slowly.']);
+mvDef('hamstretch', ['90,70 88,84 80,134 102,104 112,118 118,136 154,142', '122,90 112,100 80,134 130,114 148,132 118,136 154,142'], [], ['Sit with legs straight.', 'Reach towards your toes from the hips.', 'Hold 30 seconds, no bouncing.']);
+mvDef('doorstretch', ['92,28 92,43 92,88 108,44 108,22 92,116 86,144', '108,30 106,45 100,90 108,44 108,22 112,114 116,144'], [['line', 112, 6, 112, 144]], ['Forearm on the door frame.', 'Step through until the chest stretches.', 'Hold, then swap sides.']);
+mvDef('hipflexor', ['96,44 96,58 96,100 98,80 108,96 130,108 132,142 0,0 0,0 84,138 54,140', '110,48 108,62 108,104 108,84 118,98 136,112 132,142 0,0 0,0 84,138 54,140'], [], ['Half kneel.', 'Tuck the hips and shift forward.', 'Feel the front of the back hip.']);
+
+/* every exercise in the coach, mapped to its movement */
+const MV_NAME = {};
+`squat:Bodyweight squat,Pause squat|goblet:Goblet squat,Dumbbell front squat|barsquat:Smith machine squat|legpress:Leg press machine|lunge:Smith machine split squat,Dumbbell walking lunge,Reverse lunge|stepup:Step-up on a box,Dumbbell step-up,Stair step-up,Dumbbell-free step-ups|rdl:Romanian deadlift (barbell),Dumbbell Romanian deadlift|onehinge:Single-leg hip hinge|legcurl:Lying leg curl machine,Dumbbell leg curl|slidecurl:Sliding leg curl|thrust:Hip thrust machine,Dumbbell hip thrust|bridge:Glute bridge|abductor:Hip abductor machine|sideleg:Side-lying dumbbell leg raise|clam:Clamshell|calf:Standing calf raise machine,Dumbbell calf raise,Single-leg calf raise|seatpress:Chest press machine|floorpress:Dumbbell floor press|inclinepress:Incline bench press,Incline dumbbell press|pushup:Push-up (knees down if needed),Wide push-up,Close-grip push-up|inpushup:Incline push-up|fly:Pec deck machine|floorfly:Dumbbell fly|ohp:Shoulder press machine,Seated dumbbell press|pike:Pike push-up|latraise:Cable lateral raise,Dumbbell lateral raise|armcircle:Arm circles|seatrow:Seated cable row|bentrow:One-arm dumbbell row,Two-arm dumbbell row|invrow:Table row|revfly:Reverse pec deck|bentfly:Bent-over reverse fly|prone:Prone Y-T raise|pulldown:Lat pulldown machine|pullover:Dumbbell pullover|doorrow:Towel door pull|pullup:Assisted pull-up machine|superman:Superman pull|curl:Cable curl,Dumbbell curl,Backpack curl|pushdown:Cable push-down,Rope push-down|ohext:Overhead dumbbell extension|dip:Chair dip|kickback:Dumbbell kickback|cablecrunch:Cable crunch|deadbug:Dumbbell dead bug|plank:Plank (seconds)|pallof:Pallof press|sidebend:Dumbbell side bend|sideplank:Side plank (seconds)|kneeraise:Captain\u2019s chair knee raise|situp:Weighted sit-up|birddog:Bird dog|treadmill:Treadmill incline walk|skip:Skipping or brisk walk,Skipping intervals|march:Brisk walk or march in place|cycle:Stationary cycle|jacks:Low-impact jumping jacks|rower:Rowing machine intervals|climber:Mountain climber intervals|elliptical:Cross-trainer (elliptical)|box:Shadow boxing|catcow:Cat-cow|wgs:World\u2019s greatest stretch|child:Child\u2019s pose|hamstretch:Hamstring stretch|doorstretch:Doorway chest stretch|hipflexor:Hip flexor stretch`.split('|').forEach(g => { const [k, names] = g.split(/:(.*)/); names.split(',').forEach(n => { MV_NAME[n] = k; }); });
+
+/* the figure at a moment: t runs 0 to 1 and back */
+function mvPose(a, t) {
+  const n = a.frames.length, x = t * n, i = Math.floor(x) % n, j = (i + 1) % n, k = (1 - Math.cos(Math.PI * (x - Math.floor(x)))) / 2;
+  const P = a.frames[i], Q = a.frames[j];
+  return P.map((p, m) => { const q = Q[m] || p; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; });
+}
+function mvDraw(a, t) {
+  const p = mvPose(a, t), [h, n, hip, e, w, kn, f] = p, has = i => p[i] && (p[i][0] || p[i][1]);
+  const e2 = has(7) ? p[7] : e, w2 = has(8) ? p[8] : w, k2 = has(9) ? p[9] : kn, f2 = has(10) ? p[10] : f;
+  const line = (pts, c, wd = 6) => `<polyline points="${pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" class="${c}" stroke-width="${wd}"/>`;
+  const db = q => `<g class="mvg"><path d="M${q[0] - 7} ${q[1]}h14" stroke-width="3"/><circle cx="${q[0] - 8}" cy="${q[1]}" r="4.500"/><circle cx="${q[0] + 8}" cy="${q[1]}" r="4.500"/></g>`;
+  let back = '<path class="mvfloor" d="M8 147H192"/>', top = '';
+  a.gear.forEach(g => {
+    const [kind, x, y, x2, y2] = g;
+    if (kind === 'line') back += `<path class="mvm" d="M${x} ${y}L${x2} ${y2}"/>`;
+    else if (kind === 'box') back += `<rect class="mvbox" x="${x}" y="${y}" width="${x2}" height="${y2}" rx="3"/>`;
+    else if (kind === 'wheel') { back += `<circle class="mvm" cx="${x}" cy="${y}" r="${x2}" fill="none"/>`; const an = t * 6.283; back += `<path class="mvm" d="M${x} ${y}l${(Math.cos(an) * x2).toFixed(1)} ${(Math.sin(an) * x2).toFixed(1)}"/>`; }
+    else if (kind === 'cable') top += `<path class="mvc" d="M${x} ${y}L${w[0].toFixed(1)} ${w[1].toFixed(1)}"/><circle class="mvg" cx="${w[0]}" cy="${w[1]}" r="3.500"/>`;
+    else if (kind === 'bar') { const q = x === 'neck' ? [n[0] - 4, n[1] + 2] : w; top += `<g class="mvg"><circle cx="${q[0]}" cy="${q[1]}" r="11" class="mvplate"/><circle cx="${q[0]}" cy="${q[1]}" r="3"/></g>`; }
+    else if (kind === 'db') top += db(p[x]);
+    else if (kind === 'dbs') top += db(w);
+    else if (kind === 'plate') back += `<path class="mvm" d="M${f[0] - 4} ${f[1] - 20}L${f[0] + 14} ${f[1] + 14}" stroke-width="6"/>`;
+    else if (kind === 'pad') top += `<circle class="mvg" cx="${f[0]}" cy="${f[1]}" r="6"/>`;
+    else if (kind === 'rope') back += `<path class="mvc" fill="none" d="M${w[0]} ${w[1]}Q${w[0] + 70} ${t < .5 ? 190 - t * 340 : 20 + (t - .5) * 340} ${w[0]} ${w[1]}"/>`;
+  });
+  const far = a.front ? 'mvb' : 'mvb far';
+  return back + line([n, e2, w2], far) + line([hip, k2, f2], far) + line([n, hip], 'mvb', 9) + line([hip, kn, f], 'mvb hot') + line([n, e, w], 'mvb hot') + `<circle class="mvh" cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="10"/>` + top;
+}
+const mvSvg = (name, cls) => { const k = MV_NAME[name]; return k ? `<svg class="${cls}" viewBox="0 -10 200 168" data-mvk="${k}" aria-hidden="true">${mvDraw(MV[k], .25)}</svg>` : ''; };
+
+/* one clock drives whatever is on screen */
+const MVC = { raf: 0, pause: false, speed: 1, t: 0, last: 0 };
+function mvFrame(now) {
+  MVC.raf = 0; const dt = Math.min(.1, (now - (MVC.last || now)) / 1000); MVC.last = now;
+  if (!MVC.pause) MVC.t = (MVC.t + dt * MVC.speed / 2.8) % 1;
+  const big = document.querySelector('#dlg[open] svg.mvbig');
+  const list = big ? [big] : [...document.querySelectorAll('#main svg.mvmini')].filter(s => { const r = s.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+  list.forEach(s => { s.innerHTML = mvDraw(MV[s.dataset.mvk], MVC.t); });
+  if (list.length || document.querySelector('#main svg.mvmini')) MVC.raf = requestAnimationFrame(mvFrame); else MVC.last = 0;
+}
+function mvKick() { if (!MVC.raf && !matchMedia('(prefers-reduced-motion:reduce)').matches && document.querySelector('svg[data-mvk]')) MVC.raf = requestAnimationFrame(mvFrame); }
+setInterval(mvKick, 600);
+function mvOpen(name, reps) {
+  const k = MV_NAME[name]; if (!k) return; const a = MV[k];
+  MVC.pause = false; MVC.speed = 1;
+  openDialog(`<div class="dlg mvdlg"><header><h2>${esc(name)}</h2><button class="iconbtn" type="button" data-fa="close" aria-label="Close">${ico('close')}</button></header><div class="body">
+    <div class="mvstage">${mvSvg(name, 'mvbig')}</div>
+    <div class="tools mvctl"><button type="button" class="btn sm" data-mvc="pause">⏸ Pause</button><button type="button" class="btn sm" data-mvc="slow" aria-pressed="false">Slow motion</button>${reps ? `<span class="muted">${esc(reps)}</span>` : ''}</div>
+    <ol class="mvcues">${a.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+    <p class="muted mvnote">A simple guide to the movement. If anything hurts, stop. <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to do ' + name + ' proper form')}" target="_blank" rel="noopener noreferrer">Watch a video ↗</a></p></div></div>`);
+  mvKick();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-mv],[data-mvc]'); if (!b) return;
+  if (b.dataset.mv) mvOpen(b.dataset.mv, b.dataset.reps);
+  else if (b.dataset.mvc === 'pause') { MVC.pause = !MVC.pause; b.textContent = MVC.pause ? '▶ Play' : '⏸ Pause'; }
+  else { MVC.speed = MVC.speed === 1 ? .4 : 1; b.setAttribute('aria-pressed', MVC.speed < 1); }
+});
+</script>
+<style>
+svg[data-mvk] polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mvb{stroke:var(--ink)}.mvb.far{stroke:var(--ink);opacity:.35}.mvb.hot{stroke:var(--accent)}.mvh{fill:var(--ink)}
+.mvfloor,.mvm{stroke:var(--ink3);stroke-width:4;stroke-linecap:round;fill:none}.mvbox{fill:color-mix(in srgb,var(--ink) 18%,transparent)}
+.mvc{stroke:var(--ink3);stroke-width:2;fill:none}.mvg{fill:var(--ink2);stroke:var(--ink2)}.mvplate{fill:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:3}
+.mvthumb{flex:none;width:86px;padding:4px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);display:grid;gap:1px;justify-items:center;color:var(--ink2);font:600 10px var(--body);cursor:pointer}
+.mvmini{width:76px;height:60px}
+.mvstage{background:var(--surface2);border-radius:16px;padding:8px}.mvbig{display:block;width:100%;height:auto;max-height:52dvh}
+.mvctl{margin:10px 0;gap:8px;flex-wrap:wrap}.mvctl [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.mvcues{margin:0;padding-left:20px;font-size:15px;line-height:1.55}.mvnote{font-size:12.500px}
+.mvdlg{width:min(520px,calc(100vw - 20px))}
+</style>
+<script>
+'use strict';
 /* ============ Menu order (Today, Habits, Links, then A to Z) and the A to Z slider ============ */
 {
   const first = ['today', 'habits', 'links'], rank = v => { const i = first.indexOf(v[0]); return i < 0 ? first.length : i; };
@@ -11107,6 +11264,125 @@ document.addEventListener('click', e => {
   pop.addEventListener('click', () => setTimeout(hide, 0));
 })();
 </script>
+<script>
+'use strict';
+/* ============ Phone layout: only for a touch screen held upright. Landscape, tablets and desktop are untouched.
+   A top bar, five bottom tabs and an "All pages" sheet replace the side menu. ============ */
+const VXQ = matchMedia('(orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
+const VX_TABS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['calendar', 'Calendar']];
+const vxOn = () => document.documentElement.classList.contains('vx');
+function vxBuild() {
+  if (document.getElementById('vxbar')) return;
+  document.body.insertAdjacentHTML('beforeend', `<header id="vxtop"><h1 id="vxtitle">Bloom</h1><button type="button" data-vx="music" aria-label="Music">${ico('music')}</button><button type="button" data-vx="prefs" aria-label="Settings">${(document.getElementById('vgear') || {}).innerHTML || ico('prefs')}</button></header>
+  <nav id="vxbar" aria-label="Main">${VX_TABS.map(([k, n]) => `<button type="button" data-vx="go" data-v="${k}">${ico(k)}<span>${n}</span></button>`).join('')}<button type="button" data-vx="more">${ico('vxmore')}<span>All pages</span></button></nav>
+  <section id="vxmore" aria-label="All pages" hidden><div class="vxmhead"><input type="text" inputmode="search" id="vxq" placeholder="Find a page" aria-label="Find a page"><button type="button" data-vx="close" aria-label="Close">${ico('close')}</button></div><div id="vxgrid"></div></section>`);
+}
+IC.vxmore = '<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>';
+function vxGrid(q = '') {
+  const list = VIEWS.filter(v => v[1].toLowerCase().includes(q.trim().toLowerCase()));
+  document.getElementById('vxgrid').innerHTML = list.map(([k, n]) => `<button type="button" data-vx="go" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}><i>${ico(k)}</i><span>${n}</span></button>`).join('') || '<p class="muted">No page has that name.</p>';
+}
+function vxMore(open) {
+  const s = document.getElementById('vxmore'); if (!s) return;
+  s.hidden = !open; document.documentElement.classList.toggle('vxlock', open);
+  if (open) { document.getElementById('vxq').value = ''; vxGrid(); }
+}
+function vxSync() {
+  if (!vxOn()) return; vxBuild();
+  const name = (VIEWS.find(v => v[0] === UI.view) || [0, 'Bloom'])[1];
+  document.getElementById('vxtitle').textContent = name;
+  document.querySelectorAll('#vxbar button').forEach(b => { const on = b.dataset.v === UI.view || (b.dataset.vx === 'more' && !VX_TABS.some(t => t[0] === UI.view)); b.classList.toggle('on', on); });
+  document.querySelector('#vxtop [data-vx=music]').hidden = !(typeof MU !== 'undefined' && MU.on);
+}
+function vxApply() {
+  const was = vxOn(); document.documentElement.classList.toggle('vx', VXQ.matches);
+  if (VXQ.matches) vxSync(); else if (was) vxMore(false);
+}
+const vxBaseRender = render;
+render = function (...a) { const r = vxBaseRender.apply(this, a); try { vxSync(); } catch (e) { /* ignore */ } return r; };
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-vx]'); if (!b) return; const k = b.dataset.vx;
+  if (k === 'more') vxMore(document.getElementById('vxmore').hidden);
+  else if (k === 'close') vxMore(false);
+  else if (k === 'go') { vxMore(false); if (b.dataset.v === 'today') UI.sel = todayStr(); go(b.dataset.v); }
+  else if (k === 'prefs') { vxMore(false); go('prefs'); }
+  else if (k === 'music') { if (UI.view === 'music') return; muOpen(!MU.open); }
+});
+/* the top-bar music button must not count as a tap outside the player */
+document.addEventListener('input', e => { if (e.target.id === 'vxq') vxGrid(e.target.value); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') vxMore(false); });
+VXQ.addEventListener ? VXQ.addEventListener('change', vxApply) : VXQ.addListener(vxApply);
+vxApply();
+</script>
+<style>
+#vxtop,#vxbar,#vxmore{display:none}
+html.vx #vxtop{display:flex;position:fixed;inset:0 0 auto 0;z-index:48;align-items:center;gap:4px;height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 16px;background:var(--surface-solid,var(--surface));border-bottom:1px solid var(--line);color:var(--ink)}
+html.vx #vxtitle{flex:1;margin:0;font:700 20px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-shadow:none}
+html.vx #vxtop button{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--ink);border-radius:50%}
+html.vx #vxtop button[hidden]{display:none}
+html.vx #vxbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0 0;z-index:48;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--surface-solid,var(--surface));border-top:1px solid var(--line)}
+html.vx #vxbar button{display:grid;justify-items:center;gap:2px;min-height:54px;align-content:center;border:0;background:transparent;color:var(--ink2);font:600 11.500px var(--body);border-radius:14px}
+html.vx #vxbar button.on{color:var(--accent);background:var(--accent-soft)}
+html.vx #vxmore:not([hidden]){display:flex;flex-direction:column;position:fixed;inset:calc(52px + env(safe-area-inset-top)) 0 calc(62px + env(safe-area-inset-bottom)) 0;z-index:47;background:var(--surface-solid,var(--bg));color:var(--ink)}
+html.vx .vxmhead{display:flex;gap:8px;padding:12px 14px 6px}html.vx .vxmhead input{flex:1}
+html.vx .vxmhead button{width:44px;height:44px;border:0;background:var(--surface2);color:var(--ink);border-radius:12px;display:grid;place-items:center;flex:none}
+html.vx #vxgrid{overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 14px 20px;align-content:start}
+html.vx #vxgrid button{display:grid;justify-items:center;gap:7px;padding:14px 4px 11px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:600 12.500px var(--body);text-align:center}
+html.vx #vxgrid button[aria-current]{border-color:var(--accent);background:var(--accent-soft)}
+html.vx #vxgrid i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
+html.vx.vxlock,html.vx.vxlock body{overflow:hidden}
+
+/* what the side menu and desktop extras did is now in the two bars */
+html.vx.vx :is(.rail,#azbar,#azpop,.secrail,#vtag,#vgear,#mutab,#scenic,#menubar,#mbdrop,.bfoot){display:none!important}
+html.vx.vx .app{display:block;margin:0;border:0;border-radius:0;min-height:100dvh;overflow:visible}
+html.vx.vx main{padding:calc(64px + env(safe-area-inset-top)) 12px calc(150px + env(safe-area-inset-bottom))!important;max-width:100%;min-width:0;overflow-x:clip}
+html.vx.vx .vfab{bottom:calc(74px + env(safe-area-inset-bottom));right:12px;width:52px;height:52px}
+html.vx.vx #mupanel{top:calc(54px + env(safe-area-inset-top))}
+html.vx.vx #toasts{bottom:calc(72px + env(safe-area-inset-bottom))}
+html.vx.vx #mu-host.show{bottom:calc(140px + env(safe-area-inset-bottom))}
+
+/* one column, readable text, fingers-size controls */
+html.vx body{font-size:15px}
+html.vx.vx .pagehead{display:block;margin-bottom:12px}html.vx.vx #main>.pagehead h1{display:none}
+html.vx.vx .pagehead p{font-size:13.500px;margin:0 0 8px}
+html.vx.vx .pagehead .tools{margin-top:8px}
+html.vx .tools{flex-wrap:wrap;max-width:100%}
+html.vx .grid,html.vx .masonry,html.vx .g2,html.vx .g3{grid-template-columns:minmax(0,1fr)!important;columns:1!important}
+html.vx .grid.g4,html.vx .g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.vx .grid>*,html.vx .card{min-width:0;max-width:100%}
+html.vx.vx .card{padding:14px;border-radius:16px;margin-left:0;margin-right:0}
+/* 16px in every box: smaller text makes Android and iPhone zoom in when you tap it */
+html.vx.vx :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:16px;min-height:44px;max-width:100%}
+html.vx.vx .btn{min-height:42px;padding:8px 14px;font-size:14px}html.vx.vx .btn.sm{min-height:36px;padding:6px 11px;font-size:13px}
+html.vx.vx .iconbtn{min-width:40px;min-height:40px}
+html.vx :is(.nwtabs,.seg,.xmlinks,.mutabs){max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+html.vx :is(.nwtabs,.seg,.mutabs)>*{flex:none;white-space:nowrap}
+html.vx .srow{gap:10px;flex-wrap:wrap}
+html.vx :is(.exform,.evform){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}html.vx :is(.exform,.evform)>*{width:100%!important;max-width:100%!important;min-width:0}
+html.vx .mxform{grid-template-columns:minmax(0,1fr)}html.vx .mxform .mxwide{grid-column:auto}html.vx .mxquick{flex-wrap:nowrap;overflow-x:auto}html.vx .mxquick>*{flex:none}
+html.vx .ftgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.vx .ftex li{flex-wrap:wrap}html.vx .ftex li>div{flex:1 1 140px}html.vx .ftkg{margin-left:auto}
+html.vx .mvthumb{width:96px}html.vx .mvmini{width:86px;height:68px}
+/* the food table reads as cards: name and serving on top, numbers below */
+html.vx .krowh{display:none}
+html.vx .krow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 40px!important;gap:2px 8px;padding:10px 0;align-items:center}
+html.vx .krow .kname{grid-column:1/-1}html.vx .krow .kserv{grid-column:1/-1;font-size:13px}
+html.vx .krow .num{text-align:left}html.vx .krow .num::before{display:block;font:600 10px var(--body);opacity:.6}
+html.vx .krow .num:nth-of-type(1)::before{content:"kcal"}
+html.vx .krow>.num:nth-child(3)::before{content:"kcal"}html.vx .krow>.num:nth-child(4)::before{content:"protein"}html.vx .krow>.num:nth-child(5)::before{content:"carbs"}html.vx .krow>.num:nth-child(6)::before{content:"fat"}
+/* calendar: seven columns that always fit */
+html.vx .cal{gap:3px;grid-template-columns:repeat(7,minmax(0,1fr))}
+html.vx .cal .day{min-width:0;min-height:48px;padding:3px}html.vx .cal .day .r{display:none}
+html.vx .cal .dh{font-size:10.500px}
+html.vx :is(.rtable){display:block;overflow-x:auto}
+html.vx svg{max-width:100%}
+html.vx .nwgrid{grid-template-columns:minmax(0,1fr)}
+html.vx.vx .paper{padding:16px 12px;min-width:0;grid-template-columns:minmax(0,1fr);overflow-x:auto}html.vx .paper :is(header,section,div,h2,p){min-width:0}
+html.vx dialog{width:100vw!important;max-width:100vw;max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0}
+html.vx .mvdlg{width:100%}
+html.vx.vx [aria-label="Interface style"]{display:none}
+html.vx.vx #vxtop .ico{width:22px;height:22px}
+</style>
 <script>
 'use strict';
 /* ============ Bloom app: events, shortcuts, boot ============ */
@@ -11253,8 +11529,13 @@ document.addEventListener('keydown', e => {
   if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable || $('#dlg').open) return;
   if (e.key === 'ArrowLeft' && UI.view === 'today') { UI.sel = addDays(UI.sel, -1); render(); }
   else if (e.key === 'ArrowRight' && UI.view === 'today') { UI.sel = addDays(UI.sel, 1); render(); }
-  else if (e.key === 't' || e.key === 'T') { UI.sel = todayStr(); go('today'); }
-  else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openHabitForm(); }
+  else if (/^[a-z]$/i.test(e.key) && e.key.toLowerCase() !== 'v') {
+    /* a letter opens the first page in the menu that starts with it; press again for the next one */
+    const L = e.key.toUpperCase(), hits = VIEWS.filter(v => v[1][0].toUpperCase() === L); if (!hits.length) return;
+    e.preventDefault(); const to = hits[(hits.findIndex(v => v[0] === UI.view) + 1) % hits.length][0];
+    if (to === 'today') UI.sel = todayStr(); go(to);
+    const b = document.querySelector(`.nav button[data-v="${to}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   else if (/^[0-9]$/.test(e.key)) go(VIEWS[(Number(e.key) + 9) % 10][0]);
 });
 
