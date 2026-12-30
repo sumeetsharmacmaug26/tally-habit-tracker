@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 44;
-const BLOOM_UPDATED = '2026-12-30';
+const BLOOM_VERSION = 45;
+const BLOOM_UPDATED = '2026-12-31';
 const BLOOM_CHANGES = [
+  [45, 'Pause music from the minimised player, and refresh the YouTube sign-in from the Music page.'],
   [44, 'A simpler layout for phones held upright, exercise animations in Fitness, letter keys that jump through the menu, and a fix so the days you pick show in your plan.'],
   [43, 'New Maintenance page with repeat reminders and calendar marks, a Fitness coach with workouts and diet, and a smaller glassy music drop-down.'],
   [42, 'A new white spectrum animation in the music player and on the Music page.'],
@@ -10049,6 +10050,14 @@ body.muplaying .munotes i{animation:munote 3.8s ease-out infinite}
 #mupanel .mugrip{padding:2px 0 6px}#mupanel .mugrip i{width:34px;height:4px}
 #mupanel .mupane .mulist,#mupanel .mulyrics{max-height:min(240px,calc(100dvh - 330px))}
 #mupanel .muline{font-size:14px}#mupanel .murowgo img{width:34px;height:34px}
+#mutab{padding:0!important;gap:0!important}
+#mutab .muto{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:transparent;color:inherit;font:inherit;padding:6px 14px 7px}
+#mutab .muto>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mutab .mumini{display:grid;place-items:center;flex:none;width:34px;height:30px;margin-right:5px;border:0;border-radius:50%;background:rgb(255 255 255/.16);color:#fff}
+#mutab .mumini[hidden],html.vx #vxtop .mumini[hidden]{display:none}#mutab .mumini svg{width:14px;height:14px}
+html.vx #vxtop .mumini{background:var(--accent-soft);color:var(--accent)}#vxtop .mumini svg{width:18px;height:18px}
+.muacct{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0}
+.muacct div{display:grid;gap:2px;min-width:0}.muacct small{color:var(--ink2)}.muacct.off{border:1.5px solid #e8920c}
 /* A to Z slider on the left edge */
 #azbar{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;width:18px;padding:6px 0;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--surface-solid,var(--surface)) 80%,transparent);touch-action:none;user-select:none;-webkit-user-select:none}
 #azbar span{display:grid;place-items:center;height:min(17px,2.6dvh);font:700 10px var(--body);color:var(--ink);cursor:pointer}
@@ -10176,11 +10185,11 @@ IC.music = '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx=
 VIEWS.splice(VIEWS.findIndex(v => v[0] === 'exams') + 1, 0, ['music', 'Music']);
 const muRead = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
 const muCfg = muRead(MU_KEY, {});
-const MU = { on: muCfg.v === 2 ? !!muCfg.on : true, vol: muCfg.vol >= 0 ? Math.min(100, muCfg.vol) : 60, cur: muCfg.cur || '', mine: Array.isArray(muCfg.mine) ? muCfg.mine : [],
+const MU = { linked: !!muCfg.linked, on: muCfg.v === 2 ? !!muCfg.on : true, vol: muCfg.vol >= 0 ? Math.min(100, muCfg.vol) : 60, cur: muCfg.cur || '', mine: Array.isArray(muCfg.mine) ? muCfg.mine : [],
   shuffle: !!muCfg.shuffle, repeat: muCfg.repeat || 'off', video: false, open: false, list: false, drawer: 'songs', volOpen: false,
   player: null, ready: false, token: '', exp: 0, busy: false, queue: [], idx: -1, id: '', tab: 'queue', q: '', drag: false, sleep: 0, sleepTm: 0,
   meta: muRead(MU_META, {}), recent: muRead(MU_RECENT, []), want: [], fetching: 0 };
-const muSave = () => { try { localStorage.setItem(MU_KEY, JSON.stringify({ v: 2, on: MU.on, vol: MU.vol, cur: MU.cur, mine: MU.mine.map(({ ids, ...x }) => x), shuffle: MU.shuffle, repeat: MU.repeat })); } catch (e) { /* storage full */ } };
+const muSave = () => { try { localStorage.setItem(MU_KEY, JSON.stringify({ v: 2, linked: MU.linked, on: MU.on, vol: MU.vol, cur: MU.cur, mine: MU.mine.map(({ ids, ...x }) => x), shuffle: MU.shuffle, repeat: MU.repeat })); } catch (e) { /* storage full */ } };
 const muItems = () => [...exRead('music'), ...MU.mine];
 const muFavs = () => exRead('musicFav');
 const muArt = id => id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : '';
@@ -10253,7 +10262,7 @@ async function muPlay(id, autoplay = true) {
   MU.cur = id; muSave(); muSync();
   try {
     const p = await muPlayer(); let ids = item.ids;
-    if (item.mine && !ids) ids = item.ids = await muTracks(item.list);
+    if (item.mine && !ids) ids = item.ids = await muSongs(item.list);
     MU.applyShuffle = MU.shuffle;
     if (ids) { if (!ids.length) { toast('That playlist has no songs that can be played.'); return; } p[autoplay ? 'loadPlaylist' : 'cuePlaylist'](ids); }
     else if (item.list) p[autoplay ? 'loadPlaylist' : 'cuePlaylist']({ listType: 'playlist', list: item.list });
@@ -10362,6 +10371,8 @@ function muSync() {
   document.querySelectorAll('[data-mub="favnow"]').forEach(b => b.classList.toggle('is', muFavs().some(x => x.id === MU.id)));
   document.querySelectorAll('[data-mub="src"]').forEach(s => { const items = muItems(), key = items.map(x => x.id + x.name).join() + '|' + MU.cur; if (s.dataset.k === key) return; s.dataset.k = key; s.innerHTML = items.length ? '<option value="">Choose a playlist</option>' + items.map(x => `<option value="${esc(x.id)}"${x.id === MU.cur ? ' selected' : ''}>${esc(x.name)}</option>`).join('') : '<option value="">No playlists yet</option>'; });
   document.body.classList.toggle('muplaying', playing);
+  /* shown once a song is loaded, so the sound can be stopped without opening the player */
+  const loaded = MU.on && !!d.video_id && [1, 2, 3].includes(state); document.querySelectorAll('.mumini').forEach(b => { b.hidden = !loaded; });
   const panel = document.getElementById('mupanel'), tab = document.getElementById('mutab'), open = MU.on && MU.open && UI.view !== 'music';
   panel.classList.toggle('open', open); panel.inert = !open; panel.classList.toggle('list', MU.list); ['songs', 'lyrics', 'search'].forEach(k => panel.classList.toggle('d-' + k, MU.drawer === k)); panel.classList.toggle('volon', MU.volOpen);
   tab.hidden = !MU.on || open || UI.view === 'music';
@@ -10373,7 +10384,7 @@ function muSync() {
 /* ---------- the drop-down player ---------- */
 function muBuild() {
   if (document.getElementById('mupanel')) return;
-  document.body.insertAdjacentHTML('beforeend', `<button type="button" id="mutab" data-mu="open" aria-label="Show music player" hidden>${muEq(4)}<span data-mub="title">Music</span></button>
+  document.body.insertAdjacentHTML('beforeend', `<div id="mutab" hidden><button type="button" class="muto" data-mu="open" aria-label="Show music player">${muEq(4)}<span data-mub="title">Music</span></button><button type="button" class="mumini" data-mu="play" aria-label="Pause" hidden></button></div>
   <section id="mupanel" aria-label="Music player">
     <div class="muglow" data-mub="glow" aria-hidden="true"></div>
     <div class="mumin">${muImg()}<div class="munow"><b data-mub="title">Nothing playing</b><small data-mub="artist"></small></div>
@@ -10412,7 +10423,9 @@ function muAddForm() {
 function viewMusic() {
   setTimeout(() => { muSync(); muPaintList(true); muLyricsPaint(); if (!MU.ready && MU.cur) muPlay(MU.cur, false); }, 0);
   const lib = muItems().map(x => `<div class="mucard${x.id === MU.cur ? ' on' : ''}"><button type="button" data-mu="source" data-id="${esc(x.id)}"><span class="mucover" style="--h:${[...x.id].reduce((a, c) => a + c.charCodeAt(0), 0) * 47 % 360}">${x.v ? `<img src="${muArt(x.v)}" alt="">` : '♫'}</span><b>${esc(x.name)}</b><small>${x.mine ? 'From your account' : x.list ? 'Playlist' : 'Song'}</small></button>${x.mine ? '' : `<button type="button" class="mux" data-mu="del" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>`}</div>`).join('');
-  return `<div class="mupage">
+  /* Google's sign-in code is fetched ahead, so the refresh button can open its window straight away */
+  if (MU.linked || MU.mine.length) loadGIS().catch(() => {});
+  return `<div class="mupage">${muAccount()}
   <section class="muhero" aria-label="Now playing"><div class="muglow" data-mub="glow" aria-hidden="true"></div>
     <div class="mustage"><div class="mudisc" aria-hidden="true"><img data-mub="art" alt="" hidden></div>${muImg()}<div class="munotes" aria-hidden="true"><i>♪</i><i>♫</i><i>♩</i><i>♬</i><i>♪</i></div></div>
     <div class="mudeck"><span class="mukick">NOW PLAYING</span><h1 data-mub="title">Nothing playing</h1><p data-mub="artist"></p>
@@ -10462,6 +10475,27 @@ async function muTracks(list) {
   }
   return ids;
 }
+const MU_IDS = 'bloom.muids';
+const muSignedIn = () => !!(MU.token && Date.now() < MU.exp) || !!tokLoad('yt');
+async function muSongs(list) {
+  const kept = muRead(MU_IDS, {});
+  if (!muSignedIn() && kept[list]) return kept[list];
+  const ids = await muTracks(list); kept[list] = ids;
+  try { localStorage.setItem(MU_IDS, JSON.stringify(kept)); } catch (e) { /* storage full */ }
+  return ids;
+}
+/* the sign-in bar at the top of the Music page */
+function muAccount() {
+  if (!MU.linked && !MU.mine.length) return '';
+  const on = muSignedIn(), left = on ? Math.max(1, Math.round((((tokLoad('yt') || {}).exp || MU.exp) - Date.now()) / 60000)) : 0;
+  return `<div class="card muacct${on ? '' : ' off'}"><div><b>${on ? 'Signed in to YouTube' : 'YouTube sign-in has expired'}</b><small>${on ? `About ${left} min left. Sync to pick up new songs and playlists.` : 'Saved songs still play. Refresh to sync your playlists again.'}</small></div><button type="button" class="btn ${on ? '' : 'primary'}" data-mu="resync">⟳ ${on ? 'Sync now' : 'Refresh sign-in'}</button></div>`;
+}
+/* a fresh sign-in, then the playlists and their songs are read again */
+async function muResync() {
+  MU.token = ''; MU.exp = 0; tokDrop('yt');
+  try { localStorage.removeItem(MU_IDS); } catch (e) { /* ignore */ }
+  await muConnect();
+}
 async function muConnect() {
   if (MU.busy) return; MU.busy = true;
   try {
@@ -10470,7 +10504,7 @@ async function muConnect() {
     if (likes) mine.push({ id: 'yt-' + likes, list: likes, name: 'Liked videos', mine: true });
     const pl = await muApiGet('playlists?part=snippet&mine=true&maxResults=50');
     (pl.items || []).forEach(x => mine.push({ id: 'yt-' + x.id, list: x.id, name: x.snippet.title, mine: true }));
-    MU.mine = mine; MU.on = true; muSave(); toast(mine.length ? `Found ${plural(mine.length, 'playlist')}.` : 'No playlists on this account yet.');
+    MU.mine = mine; MU.on = true; MU.linked = true; muSave(); toast(mine.length ? `Found ${plural(mine.length, 'playlist')}.` : 'No playlists on this account yet.');
   } catch (e) { toast(e.message); }
   MU.busy = false; render();
 }
@@ -10499,7 +10533,8 @@ document.addEventListener('click', e => {
   else if (k === 'page') { muOpen(false); go('music'); }
   else if (k === 'settings') { muOpen(false); prefsOpen('music'); }
   else if (k === 'connect') muConnect();
-  else if (k === 'disconnect') { MU.mine = []; MU.token = ''; tokDrop('yt'); muSave(); render(); }
+  else if (k === 'resync') muResync();
+  else if (k === 'disconnect') { MU.mine = []; MU.linked = false; MU.token = ''; tokDrop('yt'); try { localStorage.removeItem('bloom.muids'); } catch (x) { /* ignore */ } muSave(); render(); }
   else if (k === 'del') { S.settings.music = exRead('music').filter(x => x.id !== b.dataset.id); exSave(); muSync(); }
   else if (k === 'source') { muPlay(b.dataset.id); MU.tab = 'queue'; render(); }
   else if (k === 'tab') { MU.tab = b.dataset.v; render(); }
@@ -10537,7 +10572,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'mu-q') { MU.q = t.value; const q = MU.q.toLowerCase(); document.querySelectorAll('[data-mulist="page"] .murow').forEach(r => { r.hidden = !!q && !r.dataset.hay.includes(q); }); }
 });
 document.addEventListener('pointerdown', e => {
-  if (MU.open && e.target.closest && !e.target.closest('#mupanel,#mutab,#mu-host,#toasts,[data-vx=music]')) muOpen(false);
+  if (MU.open && e.target.closest && !e.target.closest('#mupanel,#mutab,#mu-host,#toasts,[data-vx=music],.mumini')) muOpen(false);
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && MU.open) muOpen(false); });
 document.addEventListener('keydown', e => {
@@ -11273,7 +11308,7 @@ const VX_TABS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['c
 const vxOn = () => document.documentElement.classList.contains('vx');
 function vxBuild() {
   if (document.getElementById('vxbar')) return;
-  document.body.insertAdjacentHTML('beforeend', `<header id="vxtop"><h1 id="vxtitle">Bloom</h1><button type="button" data-vx="music" aria-label="Music">${ico('music')}</button><button type="button" data-vx="prefs" aria-label="Settings">${(document.getElementById('vgear') || {}).innerHTML || ico('prefs')}</button></header>
+  document.body.insertAdjacentHTML('beforeend', `<header id="vxtop"><h1 id="vxtitle">Bloom</h1><button type="button" class="mumini" data-mu="play" aria-label="Pause" hidden></button><button type="button" data-vx="music" aria-label="Music">${ico('music')}</button><button type="button" data-vx="prefs" aria-label="Settings">${(document.getElementById('vgear') || {}).innerHTML || ico('prefs')}</button></header>
   <nav id="vxbar" aria-label="Main">${VX_TABS.map(([k, n]) => `<button type="button" data-vx="go" data-v="${k}">${ico(k)}<span>${n}</span></button>`).join('')}<button type="button" data-vx="more">${ico('vxmore')}<span>All pages</span></button></nav>
   <section id="vxmore" aria-label="All pages" hidden><div class="vxmhead"><input type="text" inputmode="search" id="vxq" placeholder="Find a page" aria-label="Find a page"><button type="button" data-vx="close" aria-label="Close">${ico('close')}</button></div><div id="vxgrid"></div></section>`);
 }
