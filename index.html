@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 49;
+const BLOOM_VERSION = 50;
 const BLOOM_UPDATED = '2027-01-01';
 const BLOOM_CHANGES = [
+  [50, 'Focus room videos now play at 1080p unless you choose another quality.'],
   [49, 'Watch view with the timer in a corner, video quality choice, optional automatic camera changes, temple and snow cameras, 15 more sounds, a faint title in Zen, and a side panel you can reorder.'],
   [48, 'Choose your features for the menu and Today, search everything with the / key, style your buttons, 47 world cameras, saved YouTube links with seek controls, a calmer Zen mode and a new Disc clock.'],
   [47, 'A Pomodoro focus room with Japanese train rides and live views, five clock styles, tasks, ambient sounds and focus statistics.'],
@@ -11424,9 +11425,9 @@ const PM_SOUNDS = [['rain', '🌧 Rain'], ['train', '🚃 Train'], ['waves', '�
 const PM_STYLES = [['clean', 'Clean'], ['ring', 'Ring'], ['big', 'Big Digits'], ['flip', 'Flip Clock'], ['disc', 'Disc']];
 const PM_BREAKS = ['Stand up and stretch your back.', 'Drink a glass of water.', 'Look at something 6 metres away for 20 seconds.', 'Walk to a window and breathe slowly five times.', 'Roll your shoulders and relax your jaw.', 'Close your eyes and do nothing for a minute.'];
 const PM_WORDS = ['One block at a time.', 'Start small. Stay with it.', 'Slow is fine. Stopping is the only problem.', 'Your future self is watching kindly.', 'Phone down. Mind up.', 'Finish this one page.', '七転び八起き · fall seven times, rise eight.', '継続は力なり · to continue is strength.'];
-const PM_DEFAULT = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, goal: 120, feed: 'green', bits: true, autohide: true, own: '', dim: 45, sound: false, tick: false, style: 'clean', method: 'pomodoro', habit: '', quality: 0, auto: false, autoMin: 5, autoPool: 'same', corner: 0 };
+const PM_DEFAULT = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, goal: 120, feed: 'green', bits: true, autohide: true, own: '', dim: 45, sound: false, tick: false, style: 'clean', method: 'pomodoro', habit: '', quality: 1080, auto: false, autoMin: 5, autoPool: 'same', corner: 0 };
 
-const pmStore = () => { const s = S.settings.pomo || (S.settings.pomo = {}); s.cfg = Object.assign({}, PM_DEFAULT, s.cfg || {}); s.tasks = s.tasks || []; s.log = s.log || {}; s.later = s.later || []; return s; };
+const pmStore = () => { const s = S.settings.pomo || (S.settings.pomo = {}); s.cfg = Object.assign({}, PM_DEFAULT, s.cfg || {}); if (!s.cfg.qset) s.cfg.quality = PM_DEFAULT.quality; s.tasks = s.tasks || []; s.log = s.log || {}; s.later = s.later || []; return s; };
 const pmCfg = () => pmStore().cfg;
 const PM = { mode: 'focus', running: false, end: 0, left: 25 * 60000, total: 25 * 60000, up: 0, started: 0, cycle: 0, intent: '', zen: false, panel: '', act: Date.now(), back: 'today', feedKey: '', wake: null };
 try { Object.assign(PM, JSON.parse(localStorage.getItem(PM_KEY) || '{}'), { zen: false, panel: '', act: Date.now(), feedKey: '', wake: null }); } catch (e) { /* start fresh */ }
@@ -11952,7 +11953,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'pm-quality') {
-    pmCfg().quality = Number(e.target.value); pmSave(); pmVidSavePos(); pmFeed(true);
+    Object.assign(pmCfg(), { quality: Number(e.target.value), qset: true }); pmSave(); pmVidSavePos(); pmFeed(true);
     toast(pmCfg().quality ? `Asking YouTube for ${pmCfg().quality === 360 ? 'its lowest quality' : pmCfg().quality + 'p'}. Lower is smoother on a slow network.` : 'Quality is automatic again.'); return;
   }
   if (e.target.id === 'pm-seek') { const v = pmVidInfo(); if (v) { v.p.seekTo(Number(e.target.value), true); PM_POS[v.id] = Number(e.target.value); } setTimeout(() => { PMV.seek = false; }, 500); return; }
