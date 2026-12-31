@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 47;
+const BLOOM_VERSION = 48;
 const BLOOM_UPDATED = '2026-12-31';
 const BLOOM_CHANGES = [
+  [48, 'Choose your features for the menu and Today, search everything with the / key, style your buttons, 47 world cameras, saved YouTube links with seek controls, a calmer Zen mode and a new Disc clock.'],
   [47, 'A Pomodoro focus room with Japanese train rides and live views, five clock styles, tasks, ambient sounds and focus statistics.'],
   [46, 'A pop-out mini player, shuffle, repeat and sync in the drop-down, and on phones a Garden menu with list view and a wallpaper button.'],
   [45, 'Pause music from the minimised player, and refresh the YouTube sign-in from the Music page.'],
@@ -1947,6 +1948,13 @@ const IC = {
 };
 const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['todos', 'To-do'], ['notes', 'Notes'], ['board', 'Sketch'], ['canvas', 'Canvas'], ['diary', 'Diary'], ['photos', 'Photos'], ['news', 'News'], ['blogs', 'Blogs'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
+/* what the person chose to see. Hidden things are listed, so anything new in Bloom shows up by default */
+const FEAT_LOCKED = ['today', 'prefs'];
+const TODAY_PARTS = [['ring', 'Progress ring and streaks'], ['week', 'Week strip'], ['habits', 'Habit checklist'], ['buddy', 'Bloom buddy'], ['festival', 'Festival greeting'], ['bday', 'Birthday wishes'], ['sticky', 'Sticky notes'], ['countdown', 'Important date countdown'], ['news', 'News headlines'], ['food', 'What did you eat?'], ['health', 'Health'], ['photo', 'Photo of the day'], ['journal', 'How was today?'], ['todos', 'To-do'], ['sleep', 'Sleep'], ['quote', 'Daily quote']];
+const featHide = () => Object.assign({ pages: [], today: [] }, S.settings.hide);
+const featOn = k => FEAT_LOCKED.includes(k) || !featHide().pages.includes(k);
+const shows = k => !featHide().today.includes(k);
+const navViews = () => VIEWS.filter(v => featOn(v[0]));
 const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), calHabit: 'all', hmHabit: 'all', range: 90, insHabit: 'all', hq: '', hcat: 'all', hsort: 'manual', harch: false, jq: '', jmood: 0, frange: 90, hrange: 90, fsel: '', fq: '', dtab: 'entries', dtq: '', dsel: '', dedit: false, menu: null, booted: false };
 let CH = [];
 const destroyCharts = () => { CH.forEach(c => { try { c.destroy(); } catch (e) { /* gone */ } }); CH = []; };
@@ -2020,7 +2028,7 @@ function render() {
   destroyCharts(); hideTip();
   const nav = $('#nav');
   const VN = Object.fromEntries(VIEWS), nb = k => `<button type="button" data-act="nav" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}>${ico(k)}<span>${VN[k]}</span></button>`;
-  nav.innerHTML = VIEWS.map(([k]) => nb(k)).join('');
+  nav.innerHTML = navViews().map(([k]) => nb(k)).join('');
   const g = agg();
   $('#lvl').innerHTML = `<div class="row"><b>Level ${g.level}</b><span class="muted">${levelName(g.level)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((g.xp - g.lo) / (g.hi - g.lo) * 100)}"><i style="width:${(g.xp - g.lo) / (g.hi - g.lo) * 100}%"></i></div><div class="row muted"><span class="mono">${g.xp} XP</span><span class="mono">next ${g.hi}</span></div>`;
   const main = $('#main');
@@ -2144,26 +2152,26 @@ function viewToday() {
   return `${sample}${backupBanner()}
   <div class="pagehead"><div class="datenav"><h2>${isT ? greeting() : esc(fmtLong(d))}</h2>${isT ? rollChip() : ''}</div>
     <div class="tools">${uiSeg()}<button class="iconbtn" type="button" data-act="prevday" aria-label="Previous day">${ico('left')}</button><input type="date" id="datepick" value="${d}" max="${addDays(t, 60)}" aria-label="Pick a date" style="width:auto"><button class="iconbtn" type="button" data-act="nextday" aria-label="Next day">${ico('right')}</button>${isT ? '' : `<button class="btn sm" type="button" data-act="seldate" data-d="${t}">Back to today</button>`}<button class="btn" type="button" data-act="sharecard">${ico('image', 'sm')}Progress card</button><button class="btn primary" type="button" data-act="new">${ico('plus', 'sm')}New habit</button></div></div>
-  ${typeof bdayBanner === 'function' ? bdayBanner(d) : ''}
-  <div class="todayhead"><div class="ringwrap">${ringSVG(st.ppct || 0)}<div class="mid"><b class="num">${st.s ? `${st.dn}/${st.s}` : '0'}</b><span>${st.s ? (st.dn === st.s ? 'all done' : pctN + '% complete') : 'nothing due'}</span></div></div>
+  ${shows('bday') && typeof bdayBanner === 'function' ? bdayBanner(d) : ''}
+  ${shows('ring') ? `<div class="todayhead"><div class="ringwrap">${ringSVG(st.ppct || 0)}<div class="mid"><b class="num">${st.s ? `${st.dn}/${st.s}` : '0'}</b><span>${st.s ? (st.dn === st.s ? 'all done' : pctN + '% complete') : 'nothing due'}</span></div></div>
     <div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
       <div class="tile"><span class="k">Day streak</span><span class="v">${ds.cur}</span><span class="d">Days at ${S.settings.goal}%+ · best ${ds.best}</span></div>
       <div class="tile"><span class="k">Top streak</span><span class="v">${topStreak ? topStreak[1].cur : 0}${topStreak && topStreak[1].unit === 'wk' ? 'w' : ''}</span><span class="d">${topStreak && topStreak[1].cur ? esc(topStreak[0].name) : 'Start one today'}</span></div>
       <div class="tile"><span class="k">This week</span><span class="v">${weekRate.dn}<small class="muted" style="font-size:15px">/${weekRate.s}</small></span><span class="d">${pctTxt(weekRate.rate)} completion</span></div>
       <div class="tile"><span class="k">Level ${g.level}</span><span class="v">${g.xp}</span><span class="d">XP · ${g.hi - g.xp} to next</span></div>
-    </div></div>
-  <div class="card" style="margin-bottom:6px"><div class="weekdots" style="justify-content:space-between;flex-wrap:wrap">${week}</div></div>
-  ${isT && typeof stickyWall === 'function' ? stickyWall() : ''}
-  ${countdownCard(d)}
-  ${isT && typeof newsCard === 'function' ? newsCard() : ''}
+    </div></div>` : ''}
+  ${shows('week') ? `<div class="card" style="margin-bottom:6px"><div class="weekdots" style="justify-content:space-between;flex-wrap:wrap">${week}</div></div>` : ''}
+  ${shows('sticky') && isT && typeof stickyWall === 'function' ? stickyWall() : ''}
+  ${shows('countdown') ? countdownCard(d) : ''}
+  ${shows('news') && isT && typeof newsCard === 'function' ? newsCard() : ''}
   ${fut ? `<div class="banner">This day has not happened yet. You can still plan ahead, but logs are best saved on the day.</div>` : ''}
-  ${empty}${groups}
-  ${S.habits.length && !listed.length ? `<div class="empty" style="margin-top:14px">Nothing is scheduled for ${esc(fmtShort(d))}. Enjoy the break, or log a bonus habit below.</div>` : ''}
-  ${bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
-  ${fut ? '' : foodCard(d)}${fut ? '' : healthCard(d)}
-  ${fut ? '' : photoCard(d)}
-  ${fut ? '' : journalCard(d, j, isT)}${fut ? '' : todoCard(d)}${fut ? '' : sleepCard(d)}
-  <p class="quote" style="margin-top:26px">${LINES[Math.abs(daysBetween('2026-01-01', t)) % LINES.length]}</p>`;
+  ${shows('habits') ? `${empty}${groups}` : ''}
+  ${shows('habits') && S.habits.length && !listed.length ? `<div class="empty" style="margin-top:14px">Nothing is scheduled for ${esc(fmtShort(d))}. Enjoy the break, or log a bonus habit below.</div>` : ''}
+  ${shows('habits') && bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
+  ${fut || !shows('food') ? '' : foodCard(d)}${fut || !shows('health') ? '' : healthCard(d)}
+  ${fut || !shows('photo') ? '' : photoCard(d)}
+  ${fut || !shows('journal') ? '' : journalCard(d, j, isT)}${fut || !shows('todos') ? '' : todoCard(d)}${fut || !shows('sleep') ? '' : sleepCard(d)}
+  ${shows('quote') ? `<p class="quote" style="margin-top:26px">${LINES[Math.abs(daysBetween('2026-01-01', t)) % LINES.length]}</p>` : ''}`;
 }
 function tmplGrid() { return `<div class="tmpl">${TEMPLATES.map((t, i) => `<button type="button" data-act="tmpl" data-i="${i}" style="--hc:var(--c${t.color})"><span class="em">${t.icon}</span><span><b>${esc(t.name)}</b><br><small class="muted">${t.type === 'check' ? (t.mode === 'weekly' ? t.perWeek + '× a week' : t.mode === 'days' ? 'Selected days' : 'Daily check') : `${t.target} ${t.unit}`}</small></span></button>`).join('')}</div>`; }
 
@@ -2516,6 +2524,8 @@ function viewPrefs() {
   return `<div class="pagehead"><div><h1>Settings</h1><p>Tap a section to open it. Everything saves as you go.</p></div></div>
   <div class="masonry pfolds">
   <p class="pfgroup">Look and feel</p>
+  ${prefFold('features', '🧩', 'Choose your features', featHint(), featCard())}
+  ${prefFold('buttons', '🔘', 'Button style', 'Shading, shadow, shape, colour', bxCard())}
   ${prefFold('prefs', '⚙️', 'Preferences', 'Name, new day, week start, daily goal', `<div class="card"><h3>Preferences</h3>
     <div class="srow"><div><b>Your name</b><small>Shown in the daily greeting.</small></div><input type="text" id="p-name" maxlength="30" value="${esc(st.name)}" style="width:170px" aria-label="Your name"></div>
     <div class="srow"><div><b>New day starts at</b><small>Until then, Today stays on the previous date, so late-night entries do not need a day back.</small></div><select id="p-roll" style="width:130px" aria-label="New day starts at">${[0,1,2,3,4,5,6].map(h => `<option value="${h}" ${Number(S.settings.rollH) === h ? 'selected' : ''}>${h === 0 ? 'Midnight' : h + ':00 AM'}</option>`).join('')}</select></div>
@@ -7918,7 +7928,7 @@ function macMenus() {
       '-',
       ['Switch to Classic interface', () => setUI('classic')]
     ],
-    go: VIEWS.map(([k, n]) => [(cur === k ? '✓ ' : '\u2003') + n, () => go(k)]),
+    go: navViews().map(([k, n]) => [(cur === k ? '✓ ' : '\u2003') + n, () => go(k)]),
     help: [
       ['Take the tour', () => tourStart()],
       ['About Bloom', () => toast('Bloom keeps your habits, journal, notes and photos on this device, with optional Google Drive sync.')]
@@ -9457,7 +9467,7 @@ document.addEventListener('change', e => {
   const b = budGet(); if (k === 'on') b.off = !e.target.checked; else { b.noai = !e.target.checked; if (b.noai) delete b.ai; } budSet(b);
 });
 {
-  const today = viewToday; viewToday = function () { const h = today.apply(this, arguments), at = h.indexOf('<div class="pagehead">'), c = buddyCard(); if (c) setTimeout(budAsk, 1500); return at < 0 ? c + h : h.slice(0, at) + c + h.slice(at); };
+  const today = viewToday; viewToday = function () { const h = today.apply(this, arguments), at = h.indexOf('<div class="pagehead">'), c = shows('buddy') ? buddyCard() : ''; if (c) setTimeout(budAsk, 1500); return at < 0 ? c + h : h.slice(0, at) + c + h.slice(at); };
   const ai = aiSettingsCard; aiSettingsCard = function () {
     const b = budGet();
     return ai.apply(this, arguments).replace(/<\/div>$/, () => `<label class="budrow"><input type="checkbox" data-budset="on" ${b.off ? '' : 'checked'}>Show Bloom buddy on Today</label>${aiKey() ? `<label class="budrow"><input type="checkbox" data-budset="ai" ${b.noai ? '' : 'checked'}>Let the buddy use AI (once a day it sends your habits, mood, health and sleep from the last week, not your journal)</label>` : ''}</div>`);
@@ -9671,7 +9681,7 @@ function feCalCard(month) {
     h = h.replace(/<button type="button" class="day [^>]*data-act="caldate" data-d="(\d{4}-\d{2}-\d{2})"[^>]*>/g, (m, d) => { const f = festOn(d); return f.length ? m + `<span class="fmark" title="${esc(f.map(x => x.name).join(', '))}">${f[0].emoji}</span>` : m; });
     return h.replace(/<\/div>\s*$/, () => feCalCard(UI.calMonth) + '</div>');
   };
-  const today = viewToday; viewToday = function () { const h = today.apply(this, arguments), at = h.indexOf('<div class="pagehead">'), c = feTodayCard(); return at < 0 ? c + h : h.slice(0, at) + c + h.slice(at); };
+  const today = viewToday; viewToday = function () { const h = today.apply(this, arguments), at = h.indexOf('<div class="pagehead">'), c = shows('festival') ? feTodayCard() : ''; return at < 0 ? c + h : h.slice(0, at) + c + h.slice(at); };
 }
 </script>
 <script>
@@ -11326,6 +11336,54 @@ const PM_FEEDS = [
   { k: 'terrace', n: 'Shinjuku · from a terrace', g: 'train', v: '9i71a0tACaA' },
   { k: 'kabuki', n: 'Kabukicho · crossing', g: 'street', v: 'ErHJBXTmm2Q' },
   { k: 'kabuki2', n: 'Kabukicho · city hall corner', g: 'street', v: 'vuP9iwdyyFM', ch: 'UChKERpE7Um0Uq1btm_a9g5A' },
+  /* cameras around the world, each checked to play here in HD */
+  { k: 'w01', n: 'New York · Times Square North', g: 'world', r: 'Americas', v: 'ZxCeWQ3Lcig' },
+  { k: 'w02', n: 'New York · Times Square South', g: 'world', r: 'Americas', v: 'h8DWphcqP6E' },
+  { k: 'w03', n: 'New York · Brooklyn Bridge', g: 'world', r: 'Americas', v: 'tErYxn2UM5Y' },
+  { k: 'w04', n: 'New York · harbour from Brooklyn', g: 'world', r: 'Americas', v: '1kvGNR_A3DY', ch: 'UCp1ojgNJ8mNWdMDsdcMRA2Q' },
+  { k: 'w05', n: 'San Francisco · Aquatic Park', g: 'world', r: 'Americas', v: 'YVGd2idi9Dc', ch: 'UCXBfSrwxs2TmCYUVd4_6JMQ' },
+  { k: 'w06', n: 'San Francisco · Golden Gate Bridge', g: 'world', r: 'Americas', v: '46UxBBAzSaY', ch: 'UC9fBZU3d7ZpFtySzQY19aCQ' },
+  { k: 'w07', n: 'Los Angeles · Venice Beach', g: 'world', r: 'Americas', v: 'EO_1LWqsCNE', ch: 'UCegzBUd6-PYoO_v7gjJgufg' },
+  { k: 'w08', n: 'Los Angeles · Venice boardwalk', g: 'world', r: 'Americas', v: '0IgjqQzibqE', ch: 'UCqzKLAP6vM4t4zn2ZOtMPIw' },
+  { k: 'w09', n: 'Florida · Hollywood Beach', g: 'world', r: 'Americas', v: 'cmkAbDUEoyA', ch: 'UCVtTjaaajzCaWsMxHBmTIsA' },
+  { k: 'w10', n: 'Miami · Sunny Isles Beach', g: 'world', r: 'Americas', v: 'S6-nUA639zE', ch: 'UCocW5nyYL6ygYqOGqu8z6Vg' },
+  { k: 'w11', n: 'Chicago · from the Skydeck', g: 'world', r: 'Americas', v: 'W9ghgZD6Ugw' },
+  { k: 'w12', n: 'New Orleans · street view', g: 'world', r: 'Americas', v: 'xqdukYhcGEU' },
+  { k: 'w13', n: 'New Orleans · balcony view', g: 'world', r: 'Americas', v: 'QxFFjXu_zqs' },
+  { k: 'w14', n: 'Niagara Falls', g: 'world', r: 'Americas', v: '7gBzLGlJnwk', ch: 'UC15QFO-cdISk-4Sn5CPd78g' },
+  { k: 'w15', n: 'Vancouver · Canada Place', g: 'world', r: 'Americas', v: 'rxyNjFKwzJA', ch: 'UCYky246qWfKe82NLQ9VXbgQ' },
+  { k: 'w16', n: 'Vancouver · harbour', g: 'world', r: 'Americas', v: 'GHEmhcWjiTE', ch: 'UCNOXlPIEg4nNvCqlInpKcXw' },
+  { k: 'w17', n: 'Hawaii · Waikiki Beach', g: 'world', r: 'Americas', v: 'YN_hKunSIg0', ch: 'UC5lNakfSdpqXCW214H5sBgQ' },
+  { k: 'w18', n: 'Rio de Janeiro · Copacabana', g: 'world', r: 'Americas', v: '1wHvXwpc1Kk', ch: 'UChWGYkK0I8U83C0FxAxWy4w' },
+  { k: 'w19', n: 'London · Abbey Road crossing', g: 'world', r: 'Europe', v: 'zMCea32gpmg' },
+  { k: 'w20', n: 'London · Tower Bridge', g: 'world', r: 'Europe', v: '83sCcioKwWk' },
+  { k: 'w21', n: 'London · River Thames', g: 'world', r: 'Europe', v: 'P-NlDyi02LM' },
+  { k: 'w22', n: 'Paris · Eiffel Tower view', g: 'world', r: 'Europe', v: 'QI-PPEW2Bgc', ch: 'UC5VvzLNELVAwuPiMWsr2cvQ' },
+  { k: 'w23', n: 'Venice · Grand Canal', g: 'world', r: 'Europe', v: 'r8N6IsoIkTk' },
+  { k: 'w24', n: 'Venice · St Mark’s Basin', g: 'world', r: 'Europe', v: '7-XBRpKSv4Q' },
+  { k: 'w25', n: 'Venice · Ponte delle Guglie', g: 'world', r: 'Europe', v: 'mt7uE-n0YPI' },
+  { k: 'w26', n: 'Amsterdam · Dam Square', g: 'world', r: 'Europe', v: 'Gd9d4q6WvUY', ch: 'UCWsoep0hJKhGbYosMeQIyXA' },
+  { k: 'w27', n: 'Amsterdam · rooftop panorama', g: 'world', r: 'Europe', v: '9Pm6Ji6tm7s', ch: 'UCfpv2BakpGfg3ChqRy7xQIQ' },
+  { k: 'w28', n: 'Prague · city views', g: 'world', r: 'Europe', v: 'kvYMIaXclIE', ch: 'UCs8QCDKYww0gFmZkJ3JHiBQ' },
+  { k: 'w29', n: 'Dublin · Temple Bar', g: 'world', r: 'Europe', v: '3nyPER2kzqk' },
+  { k: 'w30', n: 'Edinburgh · Arthur’s Seat', g: 'world', r: 'Europe', v: 'd2Ii5ybhbQY', ch: 'UCLqR7wwudU-KtpBQO8gf2Rg' },
+  { k: 'w31', n: 'Berlin · Strasse des 17. Juni', g: 'world', r: 'Europe', v: 'a6k2evUSFOU', ch: 'UCpR-vq358IEHwt-FgPsEBpA' },
+  { k: 'w32', n: 'Finland · northern lights, Utsjoki', g: 'world', r: 'Europe', v: 'JRhdL_ndkgo', ch: 'UCrEfDv09Q2suoiSDt1hZIlg' },
+  { k: 'w33', n: 'Finland · northern lights, Kilpisjärvi', g: 'world', r: 'Europe', v: 'ccTVAhJU5lg', ch: 'UC-whuqv4HIi1O9hh9CHpPJg' },
+  { k: 'w34', n: 'Norway · Stavanger', g: 'world', r: 'Europe', v: 'RA6Jm7sv_F4', ch: 'UCagckRRHeGkG7iwPl91hUpg' },
+  { k: 'w35', n: 'Jerusalem · Western Wall', g: 'world', r: 'Asia', v: 'LAo1ww3zkkQ' },
+  { k: 'w36', n: 'Makkah · Grand Mosque', g: 'world', r: 'Asia', v: 'IsJTAdC3-Jw', ch: 'UCos52azQNBgW63_9uDJoPDA' },
+  { k: 'w37', n: 'Seoul · DDP city view', g: 'world', r: 'Asia', v: 's6RuuZaFNkU', ch: 'UCfz-xWTTTfV1FsNd7Sh-GeA' },
+  { k: 'w38', n: 'Taipei · Dadaocheng Wharf', g: 'world', r: 'Asia', v: 'Ndo_8RuefH4', ch: 'UCJLjpq7pTJRbP3vtx0LxB9Q' },
+  { k: 'w39', n: 'Singapore · city centre', g: 'world', r: 'Asia', v: 'jGK19cpq4M0', ch: 'UCeh-xpdolXxtC7ey15ccW-g' },
+  { k: 'w40', n: 'Japan · Mount Fuji and Lake Kawaguchi', g: 'world', r: 'Asia', v: 'Sv9hcJ3k5h4', ch: 'UCwzJctz6m-0wG_evkheecZA' },
+  { k: 'w41', n: 'Japan · Mount Fuji from Oshino', g: 'world', r: 'Asia', v: 'PxzwnWh1dKk', ch: 'UCcuadYD11H2Eti8AEOP7Buw' },
+  { k: 'w42', n: 'Tokyo · Shibuya Center Gai', g: 'world', r: 'Asia', v: 'd1JuNg7knNo', ch: 'UCfCxyg8waxuAPxa8WmBY49g' },
+  { k: 'w43', n: 'Phuket · Patong street', g: 'world', r: 'Asia', v: '_nvG0c9keWI', ch: 'UCbXiHnFTVZmnp2IspH2OPTw' },
+  { k: 'w44', n: 'Sydney · Harbour', g: 'world', r: 'Oceania, nature and space', v: '5uZa3-RMFos', ch: 'UCLav_kTu9PmAEChvGyrPbhQ' },
+  { k: 'w45', n: 'Iceland · volcano watch', g: 'world', r: 'Oceania, nature and space', v: 'E_4y8jgvSRA', ch: 'UCaG0IHN1RMOZ4-U3wDXAkwA' },
+  { k: 'w46', n: 'California · Big Bear eagle nest', g: 'world', r: 'Oceania, nature and space', v: 'y-kJZZvi8Gg', ch: 'UCsFgbVuhRrPV5FqyN7kOD8g' },
+  { k: 'w47', n: 'Earth from space', g: 'world', r: 'Oceania, nature and space', v: 'fO9e9jnhYK8', ch: 'UCkvW_7kp9LJrztmgA4q4bJQ' },
   { k: 'rain', n: 'Rainy night (drawn, no internet)', g: 'calm' },
   { k: 'stars', n: 'Quiet stars (drawn, no internet)', g: 'calm' },
   { k: 'own', n: 'My own YouTube link', g: 'own' }
@@ -11339,8 +11397,8 @@ const PM_DEFAULT = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, a
 
 const pmStore = () => { const s = S.settings.pomo || (S.settings.pomo = {}); s.cfg = Object.assign({}, PM_DEFAULT, s.cfg || {}); s.tasks = s.tasks || []; s.log = s.log || {}; s.later = s.later || []; return s; };
 const pmCfg = () => pmStore().cfg;
-const PM = { mode: 'focus', running: false, end: 0, left: 25 * 60000, total: 25 * 60000, up: 0, started: 0, cycle: 0, intent: '', zen: false, panel: '', act: Date.now(), back: 'today', ask: null, feedKey: '', wake: null };
-try { Object.assign(PM, JSON.parse(localStorage.getItem(PM_KEY) || '{}'), { zen: false, panel: '', act: Date.now(), ask: null, feedKey: '', wake: null }); } catch (e) { /* start fresh */ }
+const PM = { mode: 'focus', running: false, end: 0, left: 25 * 60000, total: 25 * 60000, up: 0, started: 0, cycle: 0, intent: '', zen: false, panel: '', act: Date.now(), back: 'today', feedKey: '', wake: null };
+try { Object.assign(PM, JSON.parse(localStorage.getItem(PM_KEY) || '{}'), { zen: false, panel: '', act: Date.now(), feedKey: '', wake: null }); } catch (e) { /* start fresh */ }
 const pmKeep = () => { try { const { mode, running, end, left, total, up, started, cycle, intent, back } = PM; localStorage.setItem(PM_KEY, JSON.stringify({ mode, running, end, left, total, up, started, cycle, intent, back })); } catch (e) { /* storage full */ } };
 const pmSave = () => { touchS(); commit({ noAch: true, quiet: true }); lsSave(); };
 const pmFlow = () => pmCfg().method === 'flow' && PM.mode === 'focus';
@@ -11374,7 +11432,7 @@ function pmRecord(min, full) {
   if (min < 1) return;
   const s = pmStore(), day = pmToday(), task = s.tasks.find(x => x.on && !x.done);
   day.min += min; if (full || min >= 10) day.done++;
-  day.list.push({ at: Date.now(), min, what: PM.intent || (task && task.name) || '', mood: '' });
+  day.list.push({ at: Date.now(), min, what: PM.intent || (task && task.name) || '' });
   if (task && (full || min >= 10)) task.spent = (task.spent || 0) + 1;
   const h = s.cfg.habit && S.habits.find(x => x.id === s.cfg.habit);
   if (h) { setVal(h, todayStr(), (Number(h.log[todayStr()]) || 0) + min); }
@@ -11386,7 +11444,7 @@ function pmFinish(natural) {
   PM.running = false; pmWake(false);
   if (wasFocus) {
     pmRecord(spent, natural);
-    if (spent >= 1) { PM.cycle++; PM.ask = pmToday().list.length - 1; }
+    if (spent >= 1) PM.cycle++;
     const long = PM.cycle > 0 && PM.cycle % pmCfg().every === 0;
     PM.mode = long ? 'long' : 'short';
     /* flowtime earns a break of a fifth of the time worked */
@@ -11445,18 +11503,93 @@ const pmResume = () => Object.entries(PMA.vol).forEach(([k, v]) => { if (v > 0 &
 
 /* ---------- the live view ---------- */
 function pmFeedSrc(feed, useChannel) {
-  const c = pmCfg(), params = `autoplay=1&mute=${c.sound ? 0 : 1}&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1`;
-  if (feed.k === 'own') { const got = typeof muParse === 'function' && muParse(c.own || ''); if (!got) return ''; return got.v ? `https://www.youtube.com/embed/${got.v}?${params}&loop=1&playlist=${got.v}` : `https://www.youtube.com/embed/videoseries?list=${got.list}&${params}`; }
-  if (feed.g === 'ride') return `https://www.youtube.com/embed/${feed.v}?${params}&start=40&loop=1&playlist=${feed.v}`;
+  const c = pmCfg(), params = `autoplay=1&mute=${c.sound ? 0 : 1}&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1${/^http/.test(location.protocol) ? '&origin=' + encodeURIComponent(location.origin) : ''}`;
+  if (feed.k === 'own') { const got = typeof muParse === 'function' && muParse(c.own || ''); if (!got) return ''; return got.v ? `https://www.youtube.com/embed/${got.v}?${params}&start=${Math.floor(pmStartAt(got.v, 0))}&loop=1&playlist=${got.v}` : `https://www.youtube.com/embed/videoseries?list=${got.list}&${params}`; }
+  if (feed.g === 'ride') return `https://www.youtube.com/embed/${feed.v}?${params}&start=${Math.floor(pmStartAt(feed.v, 40))}&loop=1&playlist=${feed.v}`;
   return useChannel && feed.ch ? `https://www.youtube.com/embed/live_stream?channel=${feed.ch}&${params}` : `https://www.youtube.com/embed/${feed.v}?${params}`;
 }
 function pmFeed(force) {
   const box = document.getElementById('pm-feed'); if (!box) return;
   const c = pmCfg(), feed = PM_FEEDS.find(f => f.k === c.feed) || PM_FEEDS[0], key = feed.k + '|' + (feed.k === 'own' ? c.own : '') + '|' + PM.alt;
   if (!force && PM.feedKey === key) return; PM.feedKey = key;
+  pmVidDrop();
   if (feed.g === 'calm') { box.innerHTML = `<canvas id="pm-sky" data-kind="${feed.k}"></canvas>`; pmSky(); return; }
   const src = pmFeedSrc(feed, PM.alt === feed.k);
   box.innerHTML = src ? `<iframe title="${esc(feed.n)}" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>` : '<p class="pm-nofeed">Paste a YouTube link in Scene to use your own view.</p>';
+  if (src) pmVidAttach(feed);
+}
+
+/* ---------- video controls: seek, trim, and remembering the place ---------- */
+const PMV = { p: null, id: '', on: false, seek: false, wasPlaying: false, tick: 0, seekable: false };
+const PM_POS = (() => { try { return JSON.parse(localStorage.getItem('bloom.pompos') || '{}'); } catch (e) { return {}; } })();
+const pmTrim = id => (pmStore().trim || {})[id] || {};
+function pmStartAt(id, dflt) { const t = pmTrim(id), from = t.from || 0, at = PM_POS[id]; if (at > from && (!t.to || at < t.to)) return at; return t.from || dflt; }
+const pmTime = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
+/* live cameras cannot be scrubbed, so the bar is only for recorded videos */
+const pmSeekable = f => !!f && (f.g === 'ride' || f.g === 'own');
+function pmVidDrop() { PMV.p = null; PMV.id = ''; PMV.on = false; const b = document.getElementById('pm-vbar'); if (b) b.hidden = true; }
+async function pmVidAttach(feed) {
+  const frame = document.querySelector('#pm-feed iframe'); if (!frame) return;
+  frame.id = 'pm-yt';
+  try { await muLoadApi(); } catch (e) { return; }
+  if (!frame.isConnected) return;
+  const p = new YT.Player(frame, { events: { onReady: () => {
+    if (!frame.isConnected) return;
+    PMV.p = p; PMV.on = true; PMV.seekable = pmSeekable(feed);
+    if (UI.view !== 'pomo') p.pauseVideo();
+    pmVidPaint();
+  } } });
+}
+function pmVidInfo() {
+  const p = PMV.p; if (!PMV.on || !p || !p.getCurrentTime) return null;
+  const d = p.getVideoData ? p.getVideoData() || {} : {};
+  const dur = p.getDuration() || 0;
+  return { p, id: d.video_id || '', at: p.getCurrentTime() || 0, dur, live: !!d.isLive || dur > 86400, playing: p.getPlayerState() === 1 };
+}
+function pmVidSavePos() {
+  const v = pmVidInfo(); if (!v || !v.id || v.live || v.dur < 1 || v.at < 1) return;
+  PM_POS[v.id] = Math.floor(v.at);
+  try { localStorage.setItem('bloom.pompos', JSON.stringify(PM_POS)); } catch (e) { /* storage full */ }
+}
+function pmVidPaint() {
+  const bar = document.getElementById('pm-vbar'), v = pmVidInfo(); if (!bar || !v) return;
+  bar.hidden = !PMV.seekable || v.live || v.dur < 1; if (bar.hidden) return;
+  const t = pmTrim(v.id), end = t.to && t.to < v.dur ? t.to : v.dur;
+  /* the chosen part plays round and round */
+  if (v.playing && !PMV.seek && v.dur > 1 && ((t.to && v.at >= end - .3) || (t.from && v.at < t.from - 2))) v.p.seekTo(t.from || 0, true);
+  const range = document.getElementById('pm-seek');
+  range.max = Math.floor(v.dur) || 1; if (!PMV.seek) { range.value = Math.floor(v.at); document.getElementById('pm-at').textContent = pmTime(v.at); }
+  document.getElementById('pm-dur').textContent = pmTime(v.dur);
+  const play = bar.querySelector('[data-pm="vplay"]'); play.textContent = v.playing ? '❚❚' : '▶'; play.setAttribute('aria-label', v.playing ? 'Pause video' : 'Play video');
+  const from = bar.querySelector('[data-pm="vfrom"]'), to = bar.querySelector('[data-pm="vto"]');
+  from.textContent = t.from ? 'Start ' + pmTime(t.from) : 'Set start'; from.setAttribute('aria-pressed', !!t.from);
+  to.textContent = t.to ? 'End ' + pmTime(t.to) : 'Set end'; to.setAttribute('aria-pressed', !!t.to);
+  bar.querySelector('[data-pm="vall"]').hidden = !t.from && !t.to;
+}
+function pmTrimSet(which) {
+  const v = pmVidInfo(); if (!v || !v.id) return;
+  const s = pmStore(), all = s.trim || (s.trim = {}), t = Object.assign({}, all[v.id]);
+  if (which === 'all') { delete all[v.id]; toast('Playing the whole video.'); }
+  else {
+    t[which] = Math.floor(v.at);
+    if (which === 'from' && t.to && t.to <= t.from) delete t.to;
+    if (which === 'to') { if (t.to < 2) return; if (t.from >= t.to) delete t.from; }
+    all[v.id] = t;
+  }
+  pmSave(); pmVidPaint();
+}
+
+/* ---------- saved YouTube links ---------- */
+function pmLinks() {
+  const s = pmStore();
+  if (!s.links) { s.links = []; if (s.cfg.own && muParse(s.cfg.own)) s.links.push({ id: uid(), url: s.cfg.own, name: '' }); }
+  return s.links;
+}
+function pmLinkName(l) { const got = muParse(l.url) || {}; return l.name || (got.v && ytTitle(got.v)) || (got.v ? 'YouTube video' : 'YouTube playlist'); }
+function pmKeepLink(url, name) {
+  const links = pmLinks(), got = muParse(url), same = links.find(l => { const g = muParse(l.url) || {}; return g.v === got.v && g.list === got.list; });
+  if (same) { same.url = url; if (name) same.name = name; return same; }
+  const l = { id: uid(), url, name: name || '' }; links.unshift(l); return l;
 }
 let pmRaf = 0;
 function pmSky() {
@@ -11495,6 +11628,10 @@ function pmBits() {
   };
   pmBitsRaf = requestAnimationFrame(step);
 }
+/* in zen only the time stays; the way out shows for a moment when you move */
+let pmPeekT = 0;
+function pmPeek() { const r = document.getElementById('pomo'); if (!r || !r.classList.contains('zen')) return; r.classList.add('peek'); clearTimeout(pmPeekT); pmPeekT = setTimeout(() => r.classList.remove('peek'), 2500); }
+['pointermove', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => { if (UI.view === 'pomo') pmPeek(); }, { passive: true }));
 /* while the timer runs, the controls fade until you move */
 function pmAwake() { PM.act = Date.now(); const r = document.getElementById('pomo'); if (r) r.classList.remove('idle'); }
 ['pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (UI.view === 'pomo') pmAwake(); }, { passive: true }));
@@ -11518,11 +11655,20 @@ function pmBuild() {
         <input id="pm-intent" maxlength="80" placeholder="What will you focus on?" aria-label="What will you focus on?" autocomplete="off">
         <div id="pm-label"></div>
         <div class="pm-clockwrap" id="pm-wrap"><svg class="pm-ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle id="pm-arc" cx="100" cy="100" r="92" pathLength="100"/></svg>
-          <svg class="pm-disc" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><path id="pm-wedge"/><circle cx="100" cy="100" r="5" class="pm-hub"/></svg>
+          <svg class="pm-disc" viewBox="0 0 200 200" aria-hidden="true"><defs>
+              <linearGradient id="pmd-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+              <radialGradient id="pmd-face" cx=".5" cy=".38" r=".68"><stop offset="0" stop-color="#2b2a3a" stop-opacity=".86"/><stop offset="1" stop-color="#0b0a12" stop-opacity=".92"/></radialGradient>
+              <radialGradient id="pmd-fill" cx="100" cy="100" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--acc)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--acc)" stop-opacity=".98"/></radialGradient></defs>
+            <circle class="d-bezel" cx="100" cy="100" r="96" fill="url(#pmd-rim)"/><circle cx="100" cy="100" r="92.5" fill="url(#pmd-face)"/>
+            <g class="d-ticks">${Array.from({ length: 60 }, (_, i) => `<line x1="100" y1="12" x2="100" y2="${i % 5 ? 15.5 : 19}" class="${i % 5 ? '' : 'big'}" transform="rotate(${i * 6} 100 100)"/>`).join('')}</g>
+            <path id="pm-wedge" fill="url(#pmd-fill)"/><line id="pm-hand" x1="100" y1="100" x2="100" y2="22"/>
+            <path class="d-gloss" d="M18 82C28 42 62 14 100 14s72 28 82 68C150 62 50 62 18 82Z"/>
+            <circle cx="100" cy="100" r="9" class="pm-hub"/><circle cx="100" cy="100" r="3.5" class="d-pin"/></svg>
           <div class="pm-digits"><div id="pm-clock" role="timer" aria-live="off">25:00</div><div id="pm-line"><i></i></div><small id="pm-sub"></small></div></div>
         <div class="pm-btns"><button type="button" class="pm-round" data-pm="reset" title="Start this block again" aria-label="Reset">↺</button><button type="button" class="pm-go" data-pm="toggle" id="pm-go">Start</button><button type="button" class="pm-round" data-pm="skip" title="End this block now" aria-label="Skip">⏭</button></div>
+        <div class="pm-vbar" id="pm-vbar" hidden><div class="pm-vrow"><button type="button" data-pm="vjump" data-v="-10" aria-label="Back 10 seconds">↺10</button><button type="button" data-pm="vplay" aria-label="Pause video">❚❚</button><button type="button" data-pm="vjump" data-v="10" aria-label="Forward 10 seconds">10↻</button><span id="pm-at">0:00</span><input type="range" id="pm-seek" min="0" max="1" value="0" step="1" aria-label="Seek in the video"><span id="pm-dur">0:00</span></div>
+          <div class="pm-vrow pm-vtrim"><small>Video length</small><button type="button" data-pm="vfrom" title="Start the video from this moment">Set start</button><button type="button" data-pm="vto" title="Loop back when it reaches this moment">Set end</button><button type="button" data-pm="vall" hidden>Whole video</button></div></div>
         <div class="pm-under"><div id="pm-plant"></div><div><div id="pm-goal" class="pm-goal"><i></i></div><small id="pm-goaltxt"></small><p id="pm-word"></p></div></div>
-        <div id="pm-ask"></div>
       </div>
       <aside class="pm-panel" hidden><div class="pm-phead"><b id="pm-ptitle"></b><button type="button" data-pm="shut" aria-label="Close">✕</button></div><div id="pm-body"></div></aside>
     </div>
@@ -11535,6 +11681,8 @@ function pmPanel() {
   document.querySelectorAll('#pomo [data-pm="panel"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === tab));
   document.querySelector('#pomo .pm-panel').hidden = !tab; document.getElementById('pomo').classList.toggle('open', !!tab);
   if (!tab) return;
+  const keep = body.dataset.tab === tab ? [body.scrollTop, document.querySelector('#pomo .pm-panel').scrollTop] : [0, 0];
+  body.dataset.tab = tab; setTimeout(() => { body.scrollTop = keep[0]; }, 0);
   document.getElementById('pm-ptitle').textContent = { scene: 'Scene', sounds: 'Ambient sounds', timer: 'How the timer shows the time', tasks: 'Tasks', stats: 'Your focus', set: 'Setup' }[tab];
   if (tab === 'timer') {
     const demo = { clean: '<b>15:00</b><u></u>', ring: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" class="a"/></svg><em>15:00</em>', big: '<b>15<sub>00</sub></b><u></u>', flip: '<b class="f"><span>15</span><span class="s">00</span></b><u></u>', disc: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><path d="M20 20V3a17 17 0 0 1 11 30z" class="w"/></svg><b class="t">15:00</b>' };
@@ -11555,10 +11703,11 @@ function pmPanel() {
   } else if (tab === 'scene') {
     const group = (title, g, icon) => `<h4>${title}</h4><div class="pm-feeds">${PM_FEEDS.filter(f => f.g === g).map(f => `<button type="button" data-pm="feed" data-v="${f.k}" aria-pressed="${c.feed === f.k}">${icon} ${f.n}</button>`).join('')}</div>`;
     body.innerHTML = `<p class="pm-note">Videos belong to their creators and can go offline: pick another if one is dark.</p>
-      ${group('Train rides', 'ride', '🚃')}${group('Live now: trains', 'train', '🚄')}${group('Live now: streets', 'street', '🏮')}${group('Drawn by Bloom', 'calm', '🌙')}
+      ${group('Train rides', 'ride', '🚃')}${group('Live now: trains', 'train', '🚄')}${group('Live now: streets', 'street', '🏮')}<h4>Around the world · ${PM_FEEDS.filter(f => f.g === 'world').length} live cameras</h4><input type="search" id="pm-camq" placeholder="Find a city or place" aria-label="Find a camera" autocomplete="off">${[...new Set(PM_FEEDS.filter(f => f.g === 'world').map(f => f.r))].map(r => `<div class="pm-region"><h4>${r}</h4><div class="pm-feeds">${PM_FEEDS.filter(f => f.r === r).map(f => `<button type="button" data-pm="feed" data-v="${f.k}" aria-pressed="${c.feed === f.k}">🌍 ${f.n}</button>`).join('')}</div></div>`).join('')}${group('Drawn by Bloom', 'calm', '🌙')}
       <h4>Your own</h4>
       ${PM_FEEDS.find(f => f.k === c.feed && f.ch) ? '<button type="button" class="pm-pill" data-pm="alt">Stream dark? Try its latest one</button>' : ''}
-      <form class="pm-add" data-pm="own"><input name="url" placeholder="Paste any YouTube link" aria-label="YouTube link" value="${esc(c.own)}" autocomplete="off"><button class="pm-pill">Use</button></form>
+      <form class="pm-add pm-own" data-pm="own"><input name="url" placeholder="Paste any YouTube link" aria-label="YouTube link" autocomplete="off" required><input name="title" maxlength="60" placeholder="Name it (optional)" aria-label="Name for this link" autocomplete="off"><button class="pm-pill">Save and play</button></form>
+      ${pmLinks().length ? `<h4>Saved links</h4><ul class="pm-links">${pmLinks().map(l => `<li class="${c.feed === 'own' && c.own === l.url ? 'on' : ''}"><button type="button" class="pm-tname" data-pm="lplay" data-id="${l.id}">▶ ${esc(pmLinkName(l))}</button><button type="button" data-pm="lname" data-id="${l.id}" aria-label="Rename">✎</button><button type="button" data-pm="lrm" data-id="${l.id}" aria-label="Remove saved link">✕</button></li>`).join('')}</ul>` : '<p class="pm-note">Links you save stay here for next time.</p>'}
       <label class="pm-slide"><span>Darken the view</span><input type="range" min="0" max="85" value="${c.dim}" data-pmset="dim" aria-label="Darken the view"></label>
       <label class="pm-check"><input type="checkbox" data-pmset="bits" ${c.bits ? 'checked' : ''}> Floating petals</label>`;
   } else if (tab === 'stats') {
@@ -11567,7 +11716,7 @@ function pmPanel() {
     body.innerHTML = `<div class="pm-tiles"><div><b>${d.min}</b><small>minutes today</small></div><div><b>${d.done}</b><small>blocks today</small></div><div><b>${pmStreak()}</b><small>day streak</small></div><div><b>${Math.floor(all / 60)}h ${all % 60}m</b><small>all time</small></div></div>
       <h4>Last 7 days</h4><div class="pm-bars">${days.map(x => `<div title="${pmDay(x).min} min"><i style="height:${Math.round(pmDay(x).min / max * 100)}%"></i><small>${new Date(x + 'T00:00:00').toLocaleDateString([], { weekday: 'narrow' })}</small></div>`).join('')}</div>
       <h4>Today's garden</h4><div class="pm-garden">${d.list.filter(x => x.min >= 1).map(x => `<span title="${esc((x.what || 'Focus') + ' · ' + x.min + ' min')}">${pmFlower(x.min >= 10 ? 1 : .35)}</span>`).join('') || '<p class="pm-empty">Finish a block to plant your first flower.</p>'}</div>
-      <ul class="pm-hist">${[...d.list].reverse().slice(0, 8).map(x => `<li><span>${new Date(x.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${esc(x.what || 'Focus')}</b><em>${x.min} min ${x.mood}</em></li>`).join('')}</ul>`;
+      <ul class="pm-hist">${[...d.list].reverse().slice(0, 8).map(x => `<li><span>${new Date(x.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><b>${esc(x.what || 'Focus')}</b><em>${x.min} min</em></li>`).join('')}</ul>`;
   } else {
     const num = (k, n, min, max) => `<label>${n}<input type="number" min="${min}" max="${max}" value="${c[k]}" data-pmset="${k}"></label>`;
     const check = (k, n) => `<label class="pm-check"><input type="checkbox" data-pmset="${k}" ${c[k] ? 'checked' : ''}> ${n}</label>`;
@@ -11605,7 +11754,8 @@ function pmPaint() {
   document.querySelector('#pm-line i').style.width = part * 100 + '%';
   /* the disc is what is left: it shrinks like a kitchen timer */
   const left = Math.max(.001, Math.min(.999, 1 - part)), ang = left * Math.PI * 2;
-  document.getElementById('pm-wedge').setAttribute('d', `M100 100V12A88 88 0 ${left > .5 ? 1 : 0} 1 ${(100 + 88 * Math.sin(ang)).toFixed(2)} ${(100 - 88 * Math.cos(ang)).toFixed(2)}Z`);
+  document.getElementById('pm-wedge').setAttribute('d', `M100 100V24A76 76 0 ${left > .5 ? 1 : 0} 1 ${(100 + 76 * Math.sin(ang)).toFixed(2)} ${(100 - 76 * Math.cos(ang)).toFixed(2)}Z`);
+  document.getElementById('pm-hand').setAttribute('transform', `rotate(${(left * 360).toFixed(2)} 100 100)`);
   document.getElementById('pm-label').textContent = `${PM.mode === 'focus' ? 'Focus session' : PM.mode === 'short' ? 'Short break' : 'Long break'} · ${PM.running ? (PM.mode === 'focus' ? 'Focusing' : 'Resting') : (PM.up || PM.left < PM.total ? 'Paused' : 'Ready')}`;
   document.getElementById('pm-go').textContent = PM.running ? 'Pause' : (PM.up || PM.left < PM.total ? 'Resume' : 'Start');
   document.getElementById('pm-sub').textContent = PM.mode === 'focus' ? (pmFlow() ? 'flowtime' : `block ${(PM.cycle % c.every) + 1} of ${c.every}`) : PM_BREAKS[PM.cycle % PM_BREAKS.length];
@@ -11618,8 +11768,6 @@ function pmPaint() {
   const now = new Date();
   document.getElementById('pm-now').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   document.getElementById('pm-date').textContent = now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' · Tokyo ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
-  const ask = document.getElementById('pm-ask'), want = PM.ask == null ? '' : String(PM.ask);
-  if (ask.dataset.k !== want) { ask.dataset.k = want; ask.innerHTML = want ? `<div class="pm-ask"><span>How did that block go?</span>${['😫', '😐', '🙂', '🔥'].map(m => `<button type="button" data-pm="mood" data-v="${m}">${m}</button>`).join('')}</div>` : ''; }
 }
 function pmDim() { const s = document.querySelector('#pomo .pm-shade'); if (s) s.style.setProperty('--d', pmCfg().dim / 100); }
 function pmSoundBtn() { const b = document.getElementById('pm-snd'); if (b) { b.textContent = pmCfg().sound ? '🔊 Camera sound' : '🔇 Camera muted'; b.setAttribute('aria-pressed', pmCfg().sound); } }
@@ -11628,14 +11776,17 @@ function pmSync() {
   const on = UI.view === 'pomo'; pmBuild();
   const room = document.getElementById('pomo');
   if (on && room.hidden) {
-    room.hidden = false; document.documentElement.classList.add('pmon'); PM.feedKey = ''; pmShown = '';
+    room.hidden = false; document.documentElement.classList.add('pmon'); pmShown = '';
     if (!PM.running && !PM.up && PM.left === PM.total && PM.total !== pmLen(PM.mode)) PM.total = PM.left = pmLen(PM.mode);
     document.getElementById('pm-intent').value = PM.intent || '';
-    pmPanel(); pmDim(); pmSoundBtn(); pmFeed(true); pmBits(); pmAwake();
+    pmPanel(); pmDim(); pmSoundBtn(); pmFeed(); pmBits(); pmAwake();
+    if (PMV.on && PMV.wasPlaying) PMV.p.playVideo();
+    if (document.getElementById('pm-sky')) pmSky();
   } else if (!on && !room.hidden) {
-    room.hidden = true; document.documentElement.classList.remove('pmon'); document.getElementById('pm-feed').innerHTML = ''; PM.feedKey = ''; pmHush();
+    room.hidden = true; document.documentElement.classList.remove('pmon'); cancelAnimationFrame(pmRaf); pmHush();
+    if (PMV.on) { const v = pmVidInfo(); PMV.wasPlaying = !v || v.playing || v.p.getPlayerState() === 3; pmVidSavePos(); PMV.p.pauseVideo(); }
   }
-  if (on) { const f = PM_FEEDS.find(x => x.k === pmCfg().feed) || PM_FEEDS[0]; document.getElementById('pm-place').textContent = (f.g === 'train' || f.g === 'street' ? 'LIVE · ' : '') + f.n; document.getElementById('pomo').classList.toggle('live', f.g === 'train' || f.g === 'street'); }
+  if (on) { const f = PM_FEEDS.find(x => x.k === pmCfg().feed) || PM_FEEDS[0]; document.getElementById('pm-place').textContent = (f.g === 'train' || f.g === 'street' || f.g === 'world' ? 'LIVE · ' : '') + f.n; document.getElementById('pomo').classList.toggle('live', f.g === 'train' || f.g === 'street' || f.g === 'world'); }
   pmPaint();
 }
 function viewPomo() { setTimeout(pmSync, 0); return ''; }
@@ -11657,10 +11808,22 @@ document.addEventListener('click', e => {
   else if (k === 'panel') { PM.panel = PM.panel === b.dataset.v ? '' : b.dataset.v; pmPanel(); }
   else if (k === 'shut') { PM.panel = ''; pmPanel(); }
   else if (k === 'style') { s.cfg.style = b.dataset.v; pmShown = ''; pmSave(); pmPanel(); pmPaint(); }
-  else if (k === 'zen') { PM.zen = !PM.zen; document.getElementById('pomo').classList.toggle('zen', PM.zen); }
+  else if (k === 'zen') { PM.zen = !PM.zen; if (PM.zen) { PM.panel = ''; pmPanel(); } document.getElementById('pomo').classList.toggle('zen', PM.zen); if (PM.zen) { pmPeek(); toast('Zen mode. Move the mouse or tap, then press Zen to leave. Esc works too.'); } }
   else if (k === 'full') { const r = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (r.requestFullscreen) r.requestFullscreen().catch(() => toast('Full screen is not available here.')); }
-  else if (k === 'sound') { s.cfg.sound = !s.cfg.sound; pmSave(); pmSoundBtn(); pmFeed(true); }
-  else if (k === 'feed') { s.cfg.feed = b.dataset.v; PM.alt = ''; pmSave(); pmPanel(); pmFeed(); pmSync(); }
+  else if (k === 'sound') { pmVidSavePos(); s.cfg.sound = !s.cfg.sound; pmSave(); pmSoundBtn(); pmFeed(true); }
+  else if (k === 'feed') { pmVidSavePos(); s.cfg.feed = b.dataset.v; PM.alt = ''; pmSave(); pmPanel(); pmFeed(); pmSync(); }
+  else if (k === 'vplay') { const v = pmVidInfo(); if (v) { if (v.playing) v.p.pauseVideo(); else v.p.playVideo(); setTimeout(pmVidPaint, 200); } }
+  else if (k === 'vjump') { const v = pmVidInfo(); if (v) { v.p.seekTo(clamp(v.at + Number(b.dataset.v), 0, v.dur), true); setTimeout(pmVidPaint, 200); } }
+  else if (k === 'vfrom') pmTrimSet('from');
+  else if (k === 'vto') pmTrimSet('to');
+  else if (k === 'vall') pmTrimSet('all');
+  else if (k === 'lplay' || k === 'lname' || k === 'lrm') {
+    const l = pmLinks().find(x => x.id === b.dataset.id); if (!l) return;
+    if (k === 'lplay') { pmVidSavePos(); s.cfg.own = l.url; s.cfg.feed = 'own'; PM.alt = ''; pmSave(); pmFeed(); pmSync(); }
+    else if (k === 'lname') { const n = prompt('Name for this link', pmLinkName(l)); if (n === null) return; l.name = n.trim().slice(0, 60); pmSave(); }
+    else { s.links = s.links.filter(x => x !== l); if (s.cfg.own === l.url) { s.cfg.own = ''; if (s.cfg.feed === 'own') s.cfg.feed = PM_DEFAULT.feed; } pmSave(); pmFeed(); pmSync(); }
+    pmPanel();
+  }
   else if (k === 'alt') { PM.alt = PM.alt === s.cfg.feed ? '' : s.cfg.feed; pmFeed(); }
   else if (k === 'hush') { pmHush(); PMA.vol = {}; try { localStorage.removeItem('bloom.pomosound'); } catch (x) { /* ignore */ } pmPanel(); }
   else if (k === 'music') { MU.on = true; muSave(); muOpen(true); e.stopPropagation(); }
@@ -11671,23 +11834,25 @@ document.addEventListener('click', e => {
   else if (k === 'tdel') { s.tasks = s.tasks.filter(x => x !== task); pmSave(); pmPanel(); }
   else if (k === 'clear') { s.tasks = s.tasks.filter(x => !x.done); pmSave(); pmPanel(); }
   else if (k === 'ldel') { s.later.splice(+b.dataset.i, 1); pmSave(); pmPanel(); }
-  else if (k === 'mood') { const x = pmToday().list[PM.ask]; if (x) { x.mood = b.dataset.v; pmSave(); } PM.ask = null; pmPaint(); if (PM.panel === 'stats') pmPanel(); }
 });
 document.addEventListener('submit', e => {
   const f = e.target; if (!f.dataset || !f.dataset.pm || !f.closest('#pomo')) return; e.preventDefault();
   const s = pmStore(), fd = new FormData(f), name = String(fd.get('name') || '').trim();
   if (f.dataset.pm === 'task' && name) s.tasks.push({ id: uid(), name, est: clamp(Number(fd.get('est')) || 1, 1, 20), spent: 0, done: false, on: !s.tasks.some(x => x.on && !x.done) });
   else if (f.dataset.pm === 'later' && name) s.later.push(name);
-  else if (f.dataset.pm === 'own') { const url = String(fd.get('url') || '').trim(); if (!muParse(url)) { toast('That is not a YouTube link.'); return; } s.cfg.own = url; s.cfg.feed = 'own'; pmFeed(); }
+  else if (f.dataset.pm === 'own') { const url = String(fd.get('url') || '').trim(); if (!muParse(url)) { toast('That is not a YouTube link.'); return; } pmKeepLink(url, String(fd.get('title') || '').trim()); s.cfg.own = url; s.cfg.feed = 'own'; pmFeed(); toast('Link saved for next time.'); }
   pmSave(); pmPanel(); if (f.dataset.pm !== 'own') { const i = document.querySelector(`#pomo form[data-pm="${f.dataset.pm}"] input`); if (i) i.focus(); } else pmSync();
 });
 document.addEventListener('input', e => {
   const t = e.target; if (!t.closest || !t.closest('#pomo')) return;
   if (t.id === 'pm-intent') { PM.intent = t.value; pmKeep(); }
   else if (t.dataset.pmsound) pmSound(t.dataset.pmsound, Number(t.value));
+  else if (t.id === 'pm-camq') { const q = t.value.trim().toLowerCase(); document.querySelectorAll('#pm-body .pm-region').forEach(g => { let any = false; g.querySelectorAll('button').forEach(b => { const hit = (b.textContent + ' ' + g.firstElementChild.textContent).toLowerCase().includes(q); b.style.display = hit ? '' : 'none'; any = any || hit; }); g.style.display = any ? '' : 'none'; }); }
+  else if (t.id === 'pm-seek') { PMV.seek = true; document.getElementById('pm-at').textContent = pmTime(t.value); }
   else if (t.dataset.pmset === 'dim') { pmCfg().dim = Number(t.value); pmDim(); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'pm-seek') { const v = pmVidInfo(); if (v) { v.p.seekTo(Number(e.target.value), true); PM_POS[v.id] = Number(e.target.value); } setTimeout(() => { PMV.seek = false; }, 500); return; }
   const t = e.target; if (!t.dataset || !t.dataset.pmset) return; const c = pmCfg(), k = t.dataset.pmset;
   if (t.type === 'checkbox') c[k] = t.checked;
   else if (t.type === 'number') { c[k] = clamp(Math.round(Number(t.value)) || PM_DEFAULT[k], Number(t.min), Number(t.max)); t.value = c[k]; if (!PM.running && ['focus', 'short', 'long'].includes(k)) pmReset(); }
@@ -11709,13 +11874,16 @@ setInterval(() => {
   if (UI.view === 'pomo') { if (Object.values(PMA.vol).some(v => v > 0) && !Object.keys(PMA.nodes).length && PMA.ctx) pmResume(); }
   const sec = Math.floor(Date.now() / 1000);
   if (sec !== pmSec) { pmSec = sec; if (PM.running && PM.mode === 'focus' && UI.view === 'pomo' && pmCfg().tick) { try { playNotes([[1800, .025]], .025); } catch (e) { /* blocked */ } } }
-  if (document.getElementById('pomo')) { pmPaint(); if (UI.view === 'pomo') document.getElementById('pomo').classList.toggle('idle', pmCfg().autohide && PM.running && !PM.panel && PM.ask == null && Date.now() - PM.act > 4000); }
+  if (UI.view === 'pomo') { pmVidPaint(); if (++PMV.tick % 20 === 0) pmVidSavePos(); }
+  if (document.getElementById('pomo')) { pmPaint(); if (UI.view === 'pomo') document.getElementById('pomo').classList.toggle('idle', pmCfg().autohide && PM.running && !PM.panel && Date.now() - PM.act > 4000); }
 }, 250);
 addEventListener('resize', () => { if (UI.view === 'pomo') pmBits(); });
+addEventListener('pagehide', () => pmVidSavePos());
 document.addEventListener('pointerdown', () => { if (UI.view === 'pomo' && Object.values(PMA.vol).some(v => v > 0)) { pmAudioReady(); pmResume(); } });
 </script>
 <style>
 html.pmon,html.pmon body{overflow:hidden}
+html.novoice :is(#vfab,#vxtop .vfab),html.nomusic :is(#mutab,#mupanel,#vxtop [data-vx=music]){display:none!important}
 html.pmon :is(#vfab,.vfab,#vtag,#vgear,#azbar,#azpop,#scenic,#vxtop,#vxbar,#festbar,#festfx){display:none!important}
 #pomo{position:fixed;inset:0;z-index:50;background:#070914;color:#fff;overflow:hidden;display:flex;flex-direction:column;font-family:var(--body);color-scheme:dark;--acc:#ff6f91}
 #pomo[hidden]{display:none}#pomo[data-mode=short]{--acc:#57cc99}#pomo[data-mode=long]{--acc:#7cb8ff}
@@ -11759,7 +11927,6 @@ html.pmon :is(#vfab,.vfab,#vtag,#vgear,#azbar,#azpop,#scenic,#vxtop,#vxbar,#fest
 .pm-under{display:flex;align-items:center;gap:14px;max-width:460px;text-align:left}
 #pm-plant svg{width:64px;height:80px}.pm-goal{width:240px;max-width:50vw;height:7px;border-radius:7px;background:rgb(255 255 255/.18);overflow:hidden}.pm-goal i{display:block;height:100%;background:var(--acc)}
 .pm-under p{margin:4px 0 0;font-style:italic;font-size:13px;opacity:.85}
-.pm-ask{display:flex;align-items:center;gap:6px;background:rgb(0 0 0/.55);padding:8px 14px;border-radius:30px;font-size:13px}.pm-ask button{background:transparent;border:0;font-size:22px!important}
 .pm-panel{display:flex;flex-direction:column;min-height:0;border-radius:22px;background:rgb(12 14 28/.55);border:1px solid rgb(255 255 255/.14);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
 .pm-panel nav{display:flex;gap:2px;padding:8px;border-bottom:1px solid rgb(255 255 255/.12)}
 .pm-panel nav button{flex:1;background:transparent;border:0;border-radius:10px;padding:8px 2px;font-size:12px!important}
@@ -11784,7 +11951,6 @@ html.pmon :is(#vfab,.vfab,#vtag,#vgear,#azbar,#azpop,#scenic,#vxtop,#vxbar,#fest
 .pm-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:90px}.pm-bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}.pm-bars i{width:100%;border-radius:5px 5px 0 0;background:var(--acc);min-height:2px}.pm-bars small{font-size:10px;opacity:.7}
 .pm-garden{display:flex;flex-wrap:wrap;gap:2px}.pm-garden svg{width:34px;height:44px}
 .pm-hist li span{font-size:11.500px;opacity:.7}.pm-hist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}.pm-hist em{font-style:normal;font-size:12px}
-#pomo.zen .pm-panel,#pomo.zen .pm-modes,#pomo.zen .pm-under,#pomo.zen #pm-ask{display:none}#pomo.zen .pm-main{grid-template-columns:minmax(0,1fr)}#pomo.zen .pm-top>:not([data-pm=zen]){visibility:hidden}
 #pm-mini{position:fixed;left:14px;bottom:14px;z-index:55;font:700 14px var(--body);font-variant-numeric:tabular-nums;border:0;border-radius:30px;padding:9px 16px;background:#111426;color:#fff;box-shadow:0 8px 22px rgb(0 0 0/.4)}
 #pm-mini[hidden]{display:none}@media (max-width:820px){#pm-mini{bottom:86px}}
 html.pmon #mutab,html.pmon #mupanel{z-index:66}
@@ -11795,8 +11961,25 @@ html.pmon #mutab,html.pmon #mupanel{z-index:66}
   #pomo #pm-body :is(input,select),#pomo #pm-intent{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.pm-live i,#pm-clock span.turn{animation:none}}
+/* zen: the view and the time, nothing else */
+#pomo.zen :is(.pm-panel,.pm-modes,.pm-under,.pm-dock,.pm-btns,.pm-vbar,#pm-intent,#pm-label,#pm-sub,#pm-line,#pm-bits,#pm-mini){display:none!important}
+#pomo.zen .pm-top{opacity:0;pointer-events:none;transition:opacity .4s}#pomo.zen .pm-top>:not([data-pm=zen]){visibility:hidden}
+#pomo.zen.peek .pm-top{opacity:1!important;pointer-events:auto!important}
+body:has(#pomo.zen:not([hidden])) :is(#mutab,#mupanel,#toasts .toast:not(:last-child)){display:none!important}
 html.pmon #mutab,html.pmon #mupanel{z-index:66}
 html.pmon.pmon #mutab{top:auto;bottom:10px;left:auto;right:10px;transform:none;border-radius:30px}
+/* --- video bar and saved links --- */
+.pm-vbar{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;width:min(780px,94vw);padding:8px 12px;border-radius:16px;background:rgb(10 10 16/.55);border:1px solid rgb(255 255 255/.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity .6s}
+.pm-vbar[hidden]{display:none}.pm-vrow{display:flex;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.pm-vrow:first-child{flex:1 1 380px}.pm-vrow input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
+#pomo .pm-vrow button{background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.16);border-radius:10px;padding:5px 9px;font-size:12px;white-space:nowrap}
+#pomo .pm-vrow button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}#pomo .pm-vrow button[hidden]{display:none}
+.pm-vtrim{justify-content:center;flex-wrap:wrap}.pm-vtrim small{opacity:.7}
+#pomo.idle .pm-vbar{opacity:0;pointer-events:none}
+.pm-own{flex-wrap:wrap}.pm-own input{flex:1 1 100%!important}
+.pm-links{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.pm-links li{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:11px;background:rgb(255 255 255/.07);font-size:13.5px}
+.pm-links li.on{outline:1.5px solid var(--acc)}#pomo .pm-links button{background:transparent;border:0}
 /* --- the reference look --- */
 #pm-bits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pomo{font-family:'Instrument Sans',var(--body)}
@@ -11833,9 +12016,12 @@ html.pmon.pmon #mutab{top:auto;bottom:10px;left:auto;right:10px;transform:none;b
 #pm-clock .card::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgb(0 0 0/.55)}
 #pm-clock .card.turn{animation:pmflip .35s ease-out}
 /* disc: the time left as a slice */
-#pomo[data-style=disc] .pm-disc{display:block;position:absolute;left:50%;top:0;height:74%;transform:translateX(-50%)}
-.pm-disc circle{fill:rgb(12 10 14/.55);stroke:rgb(255 255 255/.22);stroke-width:2}.pm-disc path{fill:color-mix(in srgb,var(--acc) 62%,transparent);stroke:var(--acc);stroke-width:2}.pm-disc .pm-hub{fill:#fff;stroke:none}
-#pomo[data-style=disc] .pm-digits{align-self:end}#pomo[data-style=disc] #pm-clock{font:600 clamp(28px,6vh,48px)/1 'Instrument Sans',var(--body)}#pomo[data-style=disc] #pm-line{display:none}
+#pomo[data-style=disc] .pm-disc{display:block;position:absolute;left:50%;top:0;height:78%;transform:translateX(-50%);filter:drop-shadow(0 18px 28px rgb(0 0 0/.55)) drop-shadow(0 0 22px color-mix(in srgb,var(--acc) 45%,transparent))}
+.pm-disc .d-ticks line{stroke:rgb(255 255 255/.3);stroke-width:.8;stroke-linecap:round}.pm-disc .d-ticks line.big{stroke:rgb(255 255 255/.85);stroke-width:2}
+.pm-disc #pm-wedge{stroke:rgb(255 255 255/.55);stroke-width:.8;stroke-linejoin:round}.pm-disc #pm-hand{stroke:#fff;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--acc))}
+.pm-disc .d-gloss{fill:#fff;opacity:.07}.pm-disc .pm-hub{fill:#fff}.pm-disc .d-pin{fill:var(--acc)}
+#pomo[data-style=disc] .pm-digits{align-self:end}#pomo[data-style=disc] #pm-clock{font:600 clamp(26px,5vh,42px)/1 'Instrument Sans',var(--body);padding:7px 20px;border-radius:40px;background:rgb(10 10 16/.6);border:1px solid rgb(255 255 255/.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:none}#pomo[data-style=disc] #pm-line{display:none}
+#pomo.zen[data-style=disc] #pm-clock{background:transparent;border-color:transparent}
 /* the style picker */
 .pm-styles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #pomo .pm-styles button{display:grid;gap:8px;justify-items:center;padding:12px 6px 10px;border-radius:14px;border:2px solid transparent;background:rgb(255 255 255/.08)}
@@ -11868,9 +12054,9 @@ html.pmon.pmon #mutab{top:auto;bottom:10px;left:auto;right:10px;transform:none;b
   bar.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => `<span data-az="${c}" class="${have.has(c) ? '' : 'none'}">${c}</span>`).join('');
   document.body.append(bar, pop);
   /* the pages from D onwards are found under "D"; a letter with no page goes to the next one */
-  const rest = () => VIEWS.filter(v => !['today', 'habits', 'links', 'pomo'].includes(v[0]));
+  const rest = () => navViews().filter(v => !['today', 'habits', 'links', 'pomo'].includes(v[0]));
   function jump(letter) {
-    const all = rest(), exact = VIEWS.filter(v => v[1][0].toUpperCase() === letter);
+    const all = rest(), exact = navViews().filter(v => v[1][0].toUpperCase() === letter);
     const target = all.find(v => v[1][0].toUpperCase() >= letter) || exact[0] || all[all.length - 1]; if (!target) return;
     const list = exact.length ? exact : [target];
     bar.querySelectorAll('span').forEach(s => s.classList.toggle('on', s.dataset.az === letter));
@@ -11914,7 +12100,7 @@ const vxView = () => { try { return localStorage.getItem('bloom.vxview') === 'li
 function vxGrid(q = '') {
   const view = vxView(); document.getElementById('vxgrid').className = view;
   document.querySelectorAll('#vxmore [data-vx="view"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
-  const list = VIEWS.filter(v => v[1].toLowerCase().includes(q.trim().toLowerCase()));
+  const list = navViews().filter(v => v[1].toLowerCase().includes(q.trim().toLowerCase()));
   document.getElementById('vxgrid').innerHTML = list.map(([k, n]) => `<button type="button" data-vx="go" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}><i>${ico(k)}</i><span>${n}</span></button>`).join('') || '<p class="muted">No page has that name.</p>';
 }
 function vxMore(open) {
@@ -12031,6 +12217,318 @@ html.vx .mvdlg{width:100%}
 html.vx.vx [aria-label="Interface style"]{display:none}
 html.vx.vx #vxtop .ico{width:22px;height:22px}
 </style>
+<style>
+/* --- choose your features --- */
+.featgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.featgrid label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font-weight:600;font-size:14px}
+.featgrid label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.featgrid input{width:17px;height:17px;flex:none;accent-color:var(--accent)}
+.feathead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.feathead h4{margin:0;font-size:15px}
+#ob{position:fixed;inset:0;z-index:200;overflow-y:auto;background:var(--bg,#f6f6fb);color:var(--ink);padding:28px 16px 110px}
+#ob .obin{max-width:900px;margin:0 auto}#ob h1{margin:0 0 6px}#ob p{color:var(--ink2);margin:0}
+#ob .obfoot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface,#fff) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#ob .obfoot .btn{min-width:220px}
+#vxbar button[hidden]{display:none!important}
+/* nothing floats over the first-visit screen or the search */
+body:has(#ob) :is(#festbar,#festfx,#vfab,#mutab,#vtag,#vgear),body:has(#bsearch:not([hidden])) :is(#festbar,#festfx,#vfab){display:none!important}
+/* --- search --- */
+.sbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 16px;padding:12px 18px;border-radius:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:var(--ink2);font-size:14px;text-align:left;box-shadow:0 8px 24px rgb(20 20 60/.08)}
+.sbar:hover{border-color:var(--accent)}.sbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbar svg{width:18px;height:18px;flex:none}
+#bsearch{position:fixed;inset:0;z-index:190;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 16px;background:rgb(10 12 28/.34);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:bsfade .25s ease-out;font-family:var(--body);color:#fff}
+#bsearch[hidden]{display:none}
+.bs-box{display:flex;align-items:center;gap:14px;width:min(660px,100%);margin-top:calc(42vh - 34px);padding:0 24px;height:68px;border-radius:40px;background:linear-gradient(135deg,rgb(255 255 255/.24),rgb(255 255 255/.08));border:1px solid rgb(255 255 255/.42);box-shadow:0 24px 70px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.45);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);animation:bsdrop .42s cubic-bezier(.2,.9,.25,1.12)}
+.bs-box svg{width:24px;height:24px;flex:none;opacity:.9}
+#bsearch #bs-q{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;box-shadow:none;color:#fff;font:500 19px var(--body);padding:0}
+#bs-q::placeholder{color:rgb(255 255 255/.72)}#bs-q::-webkit-search-cancel-button{display:none}
+.bs-res{width:min(660px,100%);max-height:calc(58vh - 70px);overflow-y:auto;margin-top:12px;padding:8px;border-radius:24px;background:linear-gradient(160deg,rgb(30 32 58/.62),rgb(18 20 40/.55));border:1px solid rgb(255 255 255/.2);box-shadow:0 24px 70px rgb(0 0 0/.3);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6)}
+.bs-res:empty{display:none}
+#bsearch .bs-res button{display:flex;align-items:center;gap:13px;width:100%;padding:10px 14px;border:0;border-radius:15px;background:transparent;color:#fff;text-align:left;font:inherit;cursor:pointer}
+#bsearch .bs-res button.on{background:rgb(255 255 255/.17)}
+.bs-res i{font-style:normal;font-size:20px;width:28px;text-align:center;flex:none}.bs-res b{display:block;font-size:14.5px}.bs-res small{display:block;font-size:12px;opacity:.68}.bs-none{padding:14px;font-size:14px;opacity:.8}
+@keyframes bsdrop{from{transform:translateY(-52vh) scale(.94);opacity:0}}@keyframes bsfade{from{opacity:0}}
+@media (max-height:600px){.bs-box{margin-top:12vh}.bs-res{max-height:calc(88vh - 90px)}}
+@media (prefers-reduced-motion:reduce){#bsearch,.bs-box{animation:none}}
+.bs-flash{animation:bsflash 1.6s ease-out}@keyframes bsflash{0%,40%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 4px transparent}}
+/* --- button style --- */
+.bxrow{display:flex;gap:6px;flex-wrap:wrap}.bxrow .btn[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.bxprev{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:18px;margin-bottom:6px;border-radius:14px;background:var(--surface2)}
+html[data-bshape] body :is(.btn,.iconbtn,.seg,.seg button,.pm,.pm-pill,#pm-go,.pm-round,#vfab){border-radius:var(--bxr)!important}
+html[data-bshape=pill]{--bxr:999px}html[data-bshape=soft]{--bxr:14px}html[data-bshape=square]{--bxr:3px}
+html[data-bshade=gradient] body :is(.btn,.pm,.pm-pill,#pm-go,.pm-round,#vfab){background-image:linear-gradient(180deg,rgb(255 255 255/calc(.28 * var(--bxk))),rgb(0 0 0/calc(.2 * var(--bxk))))!important}
+html[data-bshade=gloss] body :is(.btn,.pm,.pm-pill,#pm-go,.pm-round,#vfab){background-image:linear-gradient(180deg,rgb(255 255 255/calc(.55 * var(--bxk))),rgb(255 255 255/calc(.14 * var(--bxk))) 49%,rgb(0 0 0/calc(.08 * var(--bxk))) 50%,rgb(255 255 255/calc(.14 * var(--bxk))))!important}
+html[data-bshade=glass] body :is(.btn,.pm,.pm-pill,.pm-round){background-color:color-mix(in srgb,var(--surface) 38%,transparent)!important;background-image:linear-gradient(135deg,rgb(255 255 255/calc(.35 * var(--bxk))),rgb(255 255 255/.04))!important;border:1px solid rgb(160 165 200/.45)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-bshade=glass] body .btn.primary{background-color:color-mix(in srgb,var(--accent) 82%,transparent)!important}
+html[data-bshade=outline] body :is(.btn,.pm,.pm-pill,.pm-round){background:transparent!important;border:2px solid var(--accent)!important}
+html[data-bshade=outline] body .btn.primary{color:var(--ink)!important}
+html[data-bshadow=soft] body :is(.btn,.pm,.pm-pill,#pm-go,.pm-round,#vfab){box-shadow:0 calc(4px * var(--bxk)) calc(12px * var(--bxk)) rgb(15 18 45/.22)!important}
+html[data-bshadow=deep] body :is(.btn,.pm,.pm-pill,#pm-go,.pm-round,#vfab){box-shadow:0 calc(10px * var(--bxk)) calc(22px * var(--bxk)) rgb(10 12 35/.4),0 2px 4px rgb(10 12 35/.22)!important}
+html[data-bshadow=glow] body :is(.btn,.pm,.pm-pill,#pm-go,.pm-round,#vfab){box-shadow:0 0 calc(16px * var(--bxk)) color-mix(in srgb,var(--bxc,var(--accent)) 75%,transparent)!important}
+html[data-bshadow=raised] body :is(.btn,.pm,.pm-pill,#pm-go,.pm-round,#vfab){box-shadow:0 calc(5px * var(--bxk)) 0 color-mix(in srgb,var(--bxc,var(--accent)) 55%,#000 25%),0 calc(8px * var(--bxk)) 14px rgb(0 0 0/.22)!important}
+html[data-bshadow=raised] body :is(.btn,.pm,.pm-pill,#pm-go,.pm-round):active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--bxc,var(--accent)) 55%,#000 25%)!important}
+html[data-bcolor] body :is(.btn.primary,#vfab,.sw[aria-pressed=true]){background-color:var(--bxc)!important;border-color:var(--bxc)!important;color:#fff!important}
+</style>
+<script>
+'use strict';
+/* ============ Bloom your way: choose your features, button style, and search everything with "/" ============ */
+
+/* ---------- choosing features ---------- */
+const FEAT_EXTRA = [['voice', 'Voice mic button']];
+const featPages = () => [...VIEWS.filter(v => !FEAT_LOCKED.includes(v[0])), ...FEAT_EXTRA];
+function featBoxes(kind, list, hidden) {
+  return `<div class="featgrid">${list.map(([k, n]) => `<label><input type="checkbox" data-feat="${kind}" value="${k}" ${hidden.includes(k) ? '' : 'checked'}>${esc(n)}</label>`).join('')}</div>`;
+}
+function featSections() {
+  const h = featHide();
+  const head = (title, note, kind) => `<div class="feathead"><div><h4>${title}</h4><small class="muted">${note}</small></div><div class="tools"><button class="btn sm" type="button" data-featall="${kind}" data-v="1">Tick all</button><button class="btn sm" type="button" data-featall="${kind}" data-v="0">Clear all</button></div></div>`;
+  return `${head('Side panel', 'Only ticked features show in the menu. Today and Settings always stay.', 'pages')}${featBoxes('pages', featPages(), h.pages)}
+    ${head('Today page', 'Only ticked parts show on Today.', 'today')}${featBoxes('today', TODAY_PARTS, h.today)}`;
+}
+function featCard() { return `<div class="card"><h3>Choose your features</h3><p class="sub">Tick what you want to see. You can change this whenever you like, and nothing is deleted when you untick it.</p>${featSections()}</div>`; }
+function featHint() { const h = featHide(), all = featPages().length + TODAY_PARTS.length, off = h.pages.length + h.today.length; return off ? `${all - off} of ${all} shown` : 'Everything is shown'; }
+function featSet(kind, keys, on) {
+  const h = featHide(), set = new Set(h[kind]);
+  keys.forEach(k => { if (on) set.delete(k); else set.add(k); });
+  S.settings.hide = Object.assign({}, h, { [kind]: [...set] }); touchS(); commit({ noAch: true, quiet: true });
+}
+function featApply() {
+  document.documentElement.classList.toggle('novoice', !featOn('voice'));
+  document.documentElement.classList.toggle('nomusic', !featOn('music'));
+  const have = new Set(navViews().map(v => v[1][0].toUpperCase()));
+  document.querySelectorAll('#azbar [data-az]').forEach(s => s.classList.toggle('none', !have.has(s.dataset.az)));
+  document.querySelectorAll('#vxbar [data-v]').forEach(b => { b.hidden = !featOn(b.dataset.v); });
+}
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.feat) return;
+  featSet(t.dataset.feat, [t.value], t.checked);
+  if (!t.closest('#ob')) render();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-featall]'); if (!b) return;
+  const kind = b.dataset.featall, on = b.dataset.v === '1', boxes = document.querySelectorAll(`input[data-feat="${kind}"]`);
+  featSet(kind, (kind === 'today' ? TODAY_PARTS : featPages()).map(x => x[0]), on);
+  boxes.forEach(x => { x.checked = on; });
+  if (!b.closest('#ob')) render();
+});
+
+/* ---------- first visit: pick your features ---------- */
+const PICK = 'bloom.pick';
+try { if (!localStorage.getItem('tally.v1')) localStorage.setItem(PICK, '1'); } catch (e) { /* storage unavailable */ }
+function obShow() {
+  if (document.getElementById('ob')) return;
+  document.body.insertAdjacentHTML('beforeend', `<section id="ob" role="dialog" aria-modal="true" aria-label="Choose your features"><div class="obin"><h1>Welcome to Bloom \u{1F338}</h1><p>Everything is ticked. Untick anything you do not want to see. You can change it later in Settings, under Choose your features.</p>${featSections()}</div>
+    <div class="obfoot"><button class="btn primary" type="button" id="ob-go">Continue to Bloom</button></div></section>`);
+  document.getElementById('ob-go').onclick = () => {
+    S.settings.picked = true; touchS(); commit({ noAch: true, quiet: true });
+    try { localStorage.removeItem(PICK); } catch (e) { /* ignore */ }
+    document.getElementById('ob').remove(); render(); window.scrollTo(0, 0);
+  };
+}
+const obWait = setInterval(() => {
+  if (!UI.booted) return; clearInterval(obWait);
+  let want = false; try { want = localStorage.getItem(PICK) === '1'; } catch (e) { /* ignore */ }
+  if (want && !S.settings.picked) obShow();
+}, 200);
+
+/* ---------- button style ---------- */
+const BX = { shape: ['Shape', [['', 'Theme'], ['pill', 'Pill'], ['soft', 'Rounded'], ['square', 'Square']]], shade: ['Shading', [['', 'Theme'], ['gradient', 'Gradient'], ['gloss', 'Glossy'], ['glass', 'Glass'], ['outline', 'Outline']]], shadow: ['Back shadow', [['', 'Theme'], ['soft', 'Soft'], ['deep', 'Deep'], ['glow', 'Glow'], ['raised', '3D raised']]] };
+const bxCfg = () => Object.assign({ shape: '', shade: '', shadow: '', depth: 50, color: '' }, S.settings.bx);
+function bxApply() {
+  const c = bxCfg(), r = document.documentElement;
+  ['shape', 'shade', 'shadow'].forEach(k => { if (c[k]) r.setAttribute('data-b' + k, c[k]); else r.removeAttribute('data-b' + k); });
+  r.style.setProperty('--bxk', (0.25 + c.depth / 66).toFixed(2));
+  if (c.color) { r.setAttribute('data-bcolor', ''); r.style.setProperty('--bxc', c.color); } else { r.removeAttribute('data-bcolor'); r.style.removeProperty('--bxc'); }
+}
+function bxSet(patch) { S.settings.bx = Object.assign(bxCfg(), patch); touchS(); commit({ noAch: true, quiet: true }); bxApply(); }
+function bxCard() {
+  const c = bxCfg();
+  return `<div class="card"><h3>Buttons</h3><p class="sub">Change how every button looks. The preview below changes as you choose.</p>
+    <div class="bxprev"><button class="btn primary" type="button">Main button</button><button class="btn" type="button">Button</button><button class="btn sm" type="button">Small</button></div>
+    ${Object.entries(BX).map(([k, [n, opts]]) => `<div class="srow"><div><b>${n}</b></div><div class="bxrow">${opts.map(([v, l]) => `<button class="btn sm" type="button" data-bx="${k}" data-v="${v}" aria-pressed="${c[k] === v}">${l}</button>`).join('')}</div></div>`).join('')}
+    <div class="srow"><div><b>Strength</b><small>How strong the shading and shadow are.</small></div><input type="range" id="bx-depth" min="0" max="100" value="${c.depth}" style="width:170px" aria-label="Strength of shading and shadow"></div>
+    <div class="srow"><div><b>Main button colour</b></div><div class="tools"><input type="color" id="bx-color" value="${c.color || '#3345e6'}" aria-label="Main button colour"><button class="btn sm" type="button" data-bxreset="1">Reset buttons</button></div></div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-bx],[data-bxreset]'); if (!b) return;
+  if (b.dataset.bxreset) { delete S.settings.bx; touchS(); commit({ noAch: true, quiet: true }); } else bxSet({ [b.dataset.bx]: b.dataset.v });
+  bxApply(); render();
+});
+document.addEventListener('input', e => { if (e.target.id === 'bx-depth') bxSet({ depth: Number(e.target.value) }); else if (e.target.id === 'bx-color') bxSet({ color: e.target.value }); });
+
+/* ---------- search everything ---------- */
+const BS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+/* words people might type for each page. Commas separate them */
+const BS_PAGES = {
+  today: ['\u{1F3E0}', 'home, dashboard, daily, main page, start page, overview, progress, streak, checklist, level, xp'],
+  habits: ['\u2705', 'habit, routine, routines, goals, goal, tracker, tracking, daily tasks, discipline, practice, consistency'],
+  links: ['\u{1F517}', 'link, bookmarks, bookmark, website, websites, url, favourite sites, favorites, shortcuts, saved pages, web'],
+  pomo: ['\u{1F345}', 'pomodoro, pomodora, focus, study, timer, countdown, work session, concentrate, concentration, deep work, flowtime, clock, stopwatch, train, japan, lofi, productivity, camera, live view'],
+  calendar: ['\u{1F4C5}', 'date, dates, month, year, schedule, planner, events, event, birthday, exam date, anniversary, holiday, festival'],
+  food: ['\u{1F37D}\uFE0F', 'meal, meals, eat, eating, diet, nutrition, calories, calorie, kcal, breakfast, lunch, dinner, snack, recipe, protein, water intake, roti'],
+  health: ['\u2764\uFE0F', 'healthy, symptom, symptoms, sick, illness, disease, headache, pain, medical, condition, diagnosis, doctor, medicine, wellness, period'],
+  fitness: ['\u{1F4AA}', 'exercise, workout, gym, training, yoga, stretch, weight loss, muscle, coach, run, running, cardio, pushups, diet plan'],
+  journal: ['\u270D\uFE0F', 'how was today, mood, feelings, feeling, emotion, reflection, gratitude, day notes, daily log, mood chart'],
+  diary: ['\u{1F4D4}', 'book, secret diary, daily writing, story, memories, memoir, handwriting, pdf diary, wizarding, private writing'],
+  notes: ['\u{1F4DD}', 'note, memo, write, writing, text, document, folder, folders, sticky, jot, idea, ideas, editor, doodle'],
+  todos: ['\u2611\uFE0F', 'to do list, todo list, todo, to do, task, tasks, checklist, pending, list, errands, things to do, action items'],
+  board: ['\u{1F58D}\uFE0F', 'whiteboard, diagram, flowchart, excalidraw, draw, drawing, mind map, mindmap, shapes, sketching, brainstorm'],
+  canvas: ['\u{1F3A8}', 'paint, painting, art, colouring, coloring, colour, color, brush, doodle, draw picture, artwork'],
+  photos: ['\u{1F4F7}', 'photo, picture, pictures, pics, image, images, gallery, album, selfie, timelapse, memories'],
+  metrics: ['\u{1F4CF}', 'measurement, measurements, measure, weight, height, steps, body, bmi, sleep hours, numbers, log value'],
+  insights: ['\u{1F4C8}', 'insight, stats, statistics, analytics, graphs, graph, charts, chart, trends, analysis, performance, heatmap'],
+  report: ['\u{1F4C4}', 'reports, summary, print, printable, pdf, review, weekly report, monthly report'],
+  awards: ['\u{1F3C5}', 'award, badge, badges, achievements, achievement, trophy, medal, rewards, reward'],
+  news: ['\u{1F4F0}', 'headlines, headline, current affairs, newspaper, latest, articles, topics'],
+  blogs: ['\u{1F4AC}', 'blog, posts, reading, read, articles, stories, wordpress, dev community'],
+  exams: ['\u{1F393}', 'exam, government jobs, govt, upsc, mpsc, ssc, recruitment, vacancy, admit card, result, results, notification, test'],
+  music: ['\u{1F3B5}', 'song, songs, youtube music, player, playlist, playlists, lyrics, listen, audio, track, shuffle'],
+  maint: ['\u{1F527}', 'maintenance, repair, service, servicing, chores, chore, car service, ac filter, bill, bills, renewal, repeat reminder'],
+  dominos: ['\u{1F9E9}', 'domino, steps, small steps, breakdown, big task, project, chain'],
+  bucket: ['\u{1F30F}', 'bucket list, wishlist, wish, travel, trips, trip, places to visit, dreams, dream, someday'],
+  about: ['\u2139\uFE0F', 'version, what is new, changelog, updates, credits, owner'],
+  prefs: ['\u2699\uFE0F', 'settings, setting, preferences, options, configure, configuration, setup, customize, customise']
+};
+const bsPomo = panel => () => { go('pomo'); setTimeout(() => { PM.panel = panel; pmPanel(); }, 80); };
+const bsFold = key => () => prefsOpen(key);
+/* find a card on Today by its heading, bring it into view and flash it */
+const bsCard = (re, page = 'today') => () => {
+  if (page === 'today') UI.sel = todayStr(); go(page);
+  setTimeout(() => { const h = [...document.querySelectorAll('#main h3, #main .group')].find(x => re.test(x.textContent)); const el = h && (h.closest('.card') || h); if (!el) { toast('That part is hidden. Turn it on in Settings, under Choose your features.'); return; } el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('bs-flash'); setTimeout(() => el.classList.remove('bs-flash'), 1700); }, 150);
+};
+const BS_ACTIONS = [
+  ['newhabit', '\u2795', 'New habit', 'add habit, create habit, start habit, new goal, new routine', () => { go('today'); setTimeout(() => openHabitForm(), 80); }],
+  ['newnote', '\u{1F4DD}', 'New note', 'add note, create note, write note, quick note', () => quickAct('note')],
+  ['newtask', '\u2611\uFE0F', 'Add a to-do', 'add task, new task, new todo, create task, remind me to do', () => quickAct('task')],
+  ['writeday', '\u270D\uFE0F', 'Write about today', 'how was today, write journal, record mood, add mood, feeling today', () => quickAct('journal')],
+  ['addphoto', '\u{1F4F7}', 'Add a photo of the day', 'upload photo, upload picture, add image, take photo', () => quickAct('photo')],
+  ['logfood', '\u{1F37D}\uFE0F', 'Log what you ate', 'add food, add meal, what did you eat, log breakfast, log lunch, log dinner', bsCard(/what did you eat/i)],
+  ['sleep', '\u{1F319}', 'Sleep', 'sleeping, bedtime, wake up, nap, rest, sleep history, night', bsCard(/sleep/i)],
+  ['voice', '\u{1F399}\uFE0F', 'Talk to Bloom (voice)', 'voice, mic, microphone, speak, dictate, dictation, speech, talk', () => { const b = document.getElementById('vfab'); if (b) b.click(); }],
+  ['features', '\u{1F9E9}', 'Choose your features', 'hide features, show features, side panel, left pane, sidebar, menu, customise today, add or remove pages, tick, declutter', bsFold('features')],
+  ['buttons', '\u{1F518}', 'Button style', 'buttons, shadow, back shadow, shading, button shape, button colour, rounded, glossy, glass, gradient, 3d', bsFold('buttons')],
+  ['themes', '\u{1F5BC}\uFE0F', 'Themes and wallpaper', 'theme, wallpaper, background, skin, look, appearance, scenery, design', bsFold('themes')],
+  ['dark', '\u{1F317}', 'Dark or light mode', 'dark mode, light mode, night mode, day mode, brightness, name, week start, daily goal, new day starts, confetti, interface style, macos, classic', bsFold('prefs')],
+  ['profile', '\u{1F642}', 'Profile picture and tour', 'profile, avatar, display picture, dp, account photo, guided tour', bsFold('profile')],
+  ['tour', '\u{1F9ED}', 'Take the guided tour', 'tour, help, how to use, tutorial, guide, demo, walkthrough, instructions', () => tourStart()],
+  ['reminders', '\u23F0', 'Reminders and sound', 'reminder, alarm, alarms, notification, notifications, alert, alerts, ringtone, tune, email reminder', bsFold('rem')],
+  ['ai', '\u2728', 'AI helper (Gemini)', 'ai, gemini, artificial intelligence, assistant, chatbot, api key, coach, buddy', bsFold('ai')],
+  ['drive', '\u2601\uFE0F', 'Google Drive sync', 'drive, google drive, sync, cloud, sign in, login, other device', bsFold('drive')],
+  ['gcal', '\u{1F5D3}\uFE0F', 'Google Calendar', 'google calendar, gcal, connect calendar, calendar sync', bsFold('cal')],
+  ['ytm', '\u{1F3A7}', 'YouTube Music setup', 'connect youtube, youtube account, music settings', bsFold('music')],
+  ['export', '\u2B07\uFE0F', 'Export your data', 'export, download data, save file, csv, json, excel, spreadsheet', () => openExport('json')],
+  ['import', '\u2B06\uFE0F', 'Import data', 'import, restore file, upload data, load backup, transfer', () => openImport()],
+  ['backup', '\u{1F6DF}', 'Backups', 'backup, back up, restore, recovery, safe copy', bsFold('backup')],
+  ['erase', '\u{1F5D1}\uFE0F', 'Erase or clear data', 'delete everything, reset, erase, clear data, remove sample, wipe', bsFold('data')],
+  ['lock', '\u{1F512}', 'Journal lock', 'lock, pin, password, privacy, private, secure, security, hide journal', bsFold('lock')],
+  ['install', '\u{1F4F2}', 'Install as an app', 'install, app, home screen, phone app, desktop app, offline', bsFold('install')],
+  ['quick', '\u26A1', 'Quick actions', 'quick action, shortcut links, home screen shortcuts', bsFold('quick')],
+  ['keys', '\u2328\uFE0F', 'Keyboard shortcuts', 'keyboard, keys, hotkeys, shortcut keys', bsFold('keys')],
+  ['score', '\u{1F9EE}', 'How scoring works', 'score, scoring, points, streak rules, completion rate, how xp works', bsFold('score')],
+  ['zen', '\u{1F9D8}', 'Zen mode (only the time)', 'zen, distraction free, minimal, calm, meditate, meditation, only clock, full focus', () => { go('pomo'); setTimeout(() => { if (!PM.zen) document.querySelector('#pomo [data-pm="zen"]').click(); }, 80); }],
+  ['scene', '\u{1F30D}', 'Live cameras and scenes', 'camera, cameras, live cam, webcam, world, city view, times square, time square, new york, london, paris, tokyo, venice, scene, youtube link, video, saved links', bsPomo('scene')],
+  ['sounds', '\u{1F327}\uFE0F', 'Focus sounds', 'ambient sound, sounds, rain, waves, fire, noise, brown noise, cafe, white noise, ticking', bsPomo('sounds')],
+  ['clockstyle', '\u23F1\uFE0F', 'Clock style', 'disc clock, flip clock, ring, big digits, timer style, timer look', bsPomo('timer')],
+  ['ptasks', '\u{1F3AF}', 'Focus tasks', 'pomodoro tasks, parking lot, distraction list, estimate blocks', bsPomo('tasks')],
+  ['pstats', '\u{1F4CA}', 'Focus statistics', 'focus stats, minutes studied, study hours, garden, flowers', bsPomo('stats')],
+  ['pset', '\u{1F39B}\uFE0F', 'Timer setup', 'focus length, break length, long break, auto start, pomodoro settings, minutes', bsPomo('set')],
+  ['share', '\u{1F5BC}\uFE0F', 'Progress card', 'share, share progress, progress image, screenshot, poster, brag', () => { UI.sel = todayStr(); go('today'); setTimeout(() => { const b = document.querySelector('[data-act="sharecard"]'); if (b) b.click(); }, 80); }],
+  ['full', '\u26F6', 'Full screen', 'fullscreen, full screen, maximise, maximize, presentation', () => macFull()],
+  ['wall', '\u{1F304}', 'See the wallpaper only', 'wallpaper view, minimise, minimize, hide everything, scenic view', () => scenicToggle(true)]
+];
+function bsEntries() {
+  const out = VIEWS.map(([k, n]) => ({ id: k, title: n, icon: (BS_PAGES[k] || ['\u{1F4C4}'])[0], kw: (BS_PAGES[k] || [0, ''])[1], sub: featOn(k) ? 'Page' : 'Page \u00B7 not in your side panel', run: () => { if (k === 'today') UI.sel = todayStr(); go(k); } }));
+  BS_ACTIONS.forEach(([id, icon, title, kw, run]) => out.push({ id, icon, title, kw, sub: 'Feature', run }));
+  return out;
+}
+/* your own things by name */
+function bsMine() {
+  const out = [];
+  PM_FEEDS.filter(f => f.g === 'world').forEach(f => out.push({ id: 'cam:' + f.k, icon: '\u{1F30D}', title: f.n, kw: f.r + ' live camera', sub: 'Live camera', run: () => { pmStore().cfg.feed = f.k; PM.alt = ''; pmSave(); if (UI.view === 'pomo') { pmFeed(); pmSync(); } else go('pomo'); } }));
+  S.habits.forEach(h => out.push({ id: 'h:' + h.id, icon: h.icon, title: h.name, kw: '', sub: 'Your habit', run: () => openDetail(h.id) }));
+  (S.notes || []).forEach(n => { if (n.title) out.push({ id: 'n:' + n.id, icon: '\u{1F4DD}', title: n.title, kw: '', sub: 'Your note', run: () => go('notes') }); });
+  (S.todos || []).forEach(t => out.push({ id: 't:' + t.id, icon: '\u2611\uFE0F', title: t.text, kw: '', sub: 'Your to-do', run: () => go('todos') }));
+  return out;
+}
+const bsNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim();
+const BS_STOP = new Set('a an the to my me i want open show go of for in on see find page how do can where is'.split(' '));
+/* one typing slip: a letter wrong, missing, extra or swapped */
+function bsSlip(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+function bsWord(t, w) {
+  if (t === w) return 10;
+  if (w.startsWith(t)) return 6;
+  if (t.length > 3 && t.endsWith('s') && w === t.slice(0, -1)) return 8;
+  if (t.length >= 3 && w.includes(t)) return 3;
+  if (t.length >= 4 && bsSlip(t, w)) return 2;
+  return 0;
+}
+function bsScore(entry, q, tokens) {
+  const title = bsNorm(entry.title), phrases = entry.kw.split(',').map(bsNorm), tw = title.split(' '), kw = phrases.join(' ').split(' ');
+  let score = 0, hit = 0;
+  tokens.forEach(t => {
+    const best = Math.max(0, ...tw.map(w => bsWord(t, w) * 2), ...kw.map(w => bsWord(t, w)));
+    if (best) { hit++; score += best; }
+  });
+  const joined = q.replace(/ /g, ''), glued = [title, ...phrases].some(p => p.replace(/ /g, '') === joined);
+  if (glued && !hit) { score += 60; hit = tokens.length; }
+  if (title === q) score += 100; else if (glued) score += 60; else if (title.startsWith(q)) score += 30; else if (q.length >= 3 && phrases.some(p => p.startsWith(q))) score += 12;
+  return { score, all: hit === tokens.length };
+}
+function bsFind(query, max = 8) {
+  const q = bsNorm(query); if (!q) return [];
+  let tokens = q.split(' ').filter(t => !BS_STOP.has(t)); if (!tokens.length) tokens = q.split(' ');
+  const scored = [...bsEntries(), ...bsMine()].map(e => Object.assign({ e }, bsScore(e, q, tokens))).filter(x => x.score > 0);
+  const full = scored.filter(x => x.all || x.score >= 60);
+  return (full.length ? full : scored).sort((a, b) => b.score - a.score).slice(0, max).map(x => x.e);
+}
+const BS = { list: [], i: 0 };
+function bsBuild() {
+  if (document.getElementById('bsearch')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="bsearch" role="dialog" aria-modal="true" aria-label="Search Bloom" hidden><div class="bs-box">${BS_ICON}<input id="bs-q" type="search" placeholder="Search anything in Bloom" aria-label="Search anything in Bloom" autocomplete="off" spellcheck="false"></div><div class="bs-res" role="listbox" id="bs-res"></div></div>`);
+}
+function bsPaint() {
+  const q = document.getElementById('bs-q').value, res = document.getElementById('bs-res');
+  BS.list = bsFind(q); BS.i = Math.max(0, Math.min(BS.i, BS.list.length - 1));
+  res.innerHTML = !bsNorm(q) ? '' : BS.list.length ? BS.list.map((e, i) => `<button type="button" role="option" data-bsi="${i}" class="${i === BS.i ? 'on' : ''}" aria-selected="${i === BS.i}"><i aria-hidden="true">${esc(e.icon)}</i><span><b>${esc(e.title)}</b><small>${esc(e.sub)}</small></span></button>`).join('') : '<p class="bs-none">Nothing matches that. Try another word.</p>';
+  const on = res.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function bsOpen() {
+  if (document.getElementById('ob') || $('#dlg').open) return;
+  bsBuild(); const box = document.getElementById('bsearch'); box.hidden = false; BS.i = 0;
+  const q = document.getElementById('bs-q'); q.value = ''; bsPaint(); q.focus();
+}
+function bsClose() { const box = document.getElementById('bsearch'); if (box) box.hidden = true; }
+const bsIsOpen = () => { const b = document.getElementById('bsearch'); return !!b && !b.hidden; };
+function bsRun(i) { const e = BS.list[i]; if (!e) return; bsClose(); e.run(); }
+/* listens first, so "/" works everywhere and typing in the box never triggers a page shortcut */
+window.addEventListener('keydown', e => {
+  if (bsIsOpen()) {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); bsClose(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (BS.list.length) { BS.i = (BS.i + (e.key === 'ArrowDown' ? 1 : -1) + BS.list.length) % BS.list.length; bsPaint(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); bsRun(BS.i); }
+    return;
+  }
+  const t = e.target, typing = t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable);
+  if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !$('#dlg').open) { e.preventDefault(); e.stopPropagation(); bsOpen(); }
+}, true);
+document.addEventListener('input', e => { if (e.target.id === 'bs-q') { BS.i = 0; bsPaint(); } });
+document.addEventListener('click', e => {
+  const t = e.target; if (!t.closest) return;
+  if (t.closest('[data-bsopen]')) { bsOpen(); return; }
+  const r = t.closest('[data-bsi]'); if (r) { e.stopPropagation(); bsRun(Number(r.dataset.bsi)); }
+  else if (t.id === 'bsearch') bsClose();
+});
+
+/* ---------- joining it all on ---------- */
+{
+  const today = viewToday; viewToday = function () { return `<button type="button" class="sbar" data-bsopen="1">${BS_ICON}<span>Search anything in Bloom</span><span class="kbd" style="flex:none">/</span></button>` + today.apply(this, arguments); };
+  const draw = render; render = function (...a) { const r = draw.apply(this, a); try { bxApply(); featApply(); } catch (e) { console.error(e); } return r; };
+}
+</script>
 <script>
 'use strict';
 /* ============ Bloom app: events, shortcuts, boot ============ */
@@ -12179,12 +12677,12 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight' && UI.view === 'today') { UI.sel = addDays(UI.sel, 1); render(); }
   else if (/^[a-z]$/i.test(e.key) && e.key.toLowerCase() !== 'v') {
     /* a letter opens the first page in the menu that starts with it; press again for the next one */
-    const L = e.key.toUpperCase(), hits = VIEWS.filter(v => v[1][0].toUpperCase() === L); if (!hits.length) return;
+    const L = e.key.toUpperCase(), hits = navViews().filter(v => v[1][0].toUpperCase() === L); if (!hits.length) return;
     e.preventDefault(); const to = hits[(hits.findIndex(v => v[0] === UI.view) + 1) % hits.length][0];
     if (to === 'today') UI.sel = todayStr(); go(to);
     const b = document.querySelector(`.nav button[data-v="${to}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  else if (/^[0-9]$/.test(e.key)) go(VIEWS[(Number(e.key) + 9) % 10][0]);
+  else if (/^[0-9]$/.test(e.key)) { const to = navViews()[(Number(e.key) + 9) % 10]; if (to) go(to[0]); }
 });
 
 /* live timers + midnight rollover */
