@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 45;
+const BLOOM_VERSION = 46;
 const BLOOM_UPDATED = '2026-12-31';
 const BLOOM_CHANGES = [
+  [46, 'A pop-out mini player, shuffle, repeat and sync in the drop-down, and on phones a Garden menu with list view and a wallpaper button.'],
   [45, 'Pause music from the minimised player, and refresh the YouTube sign-in from the Music page.'],
   [44, 'A simpler layout for phones held upright, exercise animations in Fitness, letter keys that jump through the menu, and a fix so the days you pick show in your plan.'],
   [43, 'New Maintenance page with repeat reminders and calendar marks, a Fitness coach with workouts and diet, and a smaller glassy music drop-down.'],
@@ -10058,6 +10059,10 @@ body.muplaying .munotes i{animation:munote 3.8s ease-out infinite}
 html.vx #vxtop .mumini{background:var(--accent-soft);color:var(--accent)}#vxtop .mumini svg{width:18px;height:18px}
 .muacct{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0}
 .muacct div{display:grid;gap:2px;min-width:0}.muacct small{color:var(--ink2)}.muacct.off{border:1.5px solid #e8920c}
+#mupanel .muctl{gap:5px}
+.mupacct{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11.500px var(--body);color:var(--md);flex:none}
+.mupacct button,.mupop{border:1px solid rgb(255 255 255/.24);background:rgb(255 255 255/.1);color:#fff;border-radius:20px;padding:5px 12px;font:600 11.500px var(--body)}
+.mupop{align-self:flex-end;flex:none}
 /* A to Z slider on the left edge */
 #azbar{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;width:18px;padding:6px 0;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--surface-solid,var(--surface)) 80%,transparent);touch-action:none;user-select:none;-webkit-user-select:none}
 #azbar span{display:grid;place-items:center;height:min(17px,2.6dvh);font:700 10px var(--body);color:var(--ink);cursor:pointer}
@@ -10247,7 +10252,7 @@ async function muPlayer() {
   if (!MU.player) MU.player = new Promise(res => {
     const p = new YT.Player('mu-yt', { width: '320', height: '200', playerVars: { playsinline: 1, rel: 0 }, events: {
       onReady: () => { MU.ready = true; MU.player = p; p.setVolume(MU.vol); res(p); },
-      onStateChange: e => { if (e.data === 1) { if (MU.applyShuffle) { MU.applyShuffle = false; p.setShuffle(true); } p.setLoop(MU.repeat === 'all'); } muSync(); },
+      onStateChange: e => { if (e.data === 0 && MU.repeat === 'one') { p.seekTo(0, true); p.playVideo(); return; } if (e.data === 1) { if (MU.applyShuffle) { MU.applyShuffle = false; p.setShuffle(true); } p.setLoop(MU.repeat === 'all'); } muSync(); },
       onError: () => { toast('That song cannot be played outside YouTube. Skipping.'); muStep(1); }
     } });
   });
@@ -10377,7 +10382,8 @@ function muSync() {
   panel.classList.toggle('open', open); panel.inert = !open; panel.classList.toggle('list', MU.list); ['songs', 'lyrics', 'search'].forEach(k => panel.classList.toggle('d-' + k, MU.drawer === k)); panel.classList.toggle('volon', MU.volOpen);
   tab.hidden = !MU.on || open || UI.view === 'music';
   document.getElementById('mu-host').classList.toggle('show', MU.video);
-  if (p && MU.repeat === 'one' && playing && dur && dur - cur < .8) p.seekTo(0, true);
+  if (p && MU.repeat === 'one' && playing && dur && dur - cur < 1.5) p.seekTo(0, true);
+  muAccLine(); muPipSync();
   muPaintList(false); if (typeof muLyricsTick === 'function') muLyricsTick(); if (typeof muWaveKick === 'function') muWaveKick();
 }
 
@@ -10389,9 +10395,11 @@ function muBuild() {
     <div class="muglow" data-mub="glow" aria-hidden="true"></div>
     <div class="mumin">${muImg()}<div class="munow"><b data-mub="title">Nothing playing</b><small data-mub="artist"></small></div>
       <button type="button" class="muytm" data-mu="page" aria-label="Open the Music page" title="Open the Music page"><span></span></button></div>
+    ${muCanPop() ? '<button type="button" class="mupop" data-mu="pop" title="Mini player that stays on top, even when Bloom is minimised">⧉ Pop out mini player</button>' : ''}
     <canvas class="muwave" aria-hidden="true"></canvas>
     ${muSeek()}
-    <div class="muctl">${muBtn('volopen', mui('vol'), 'Volume', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('next', mui('next'), 'Next song')}${muBtn('list', mui('list'), 'Songs in this playlist', 'musm')}</div>
+    <div class="muctl">${muBtn('volopen', mui('vol'), 'Volume', 'musm')}${muBtn('shuffle', mui('shuffle'), 'Shuffle', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('next', mui('next'), 'Next song')}${muBtn('repeat', mui('repeat'), 'Repeat', 'musm')}${muBtn('list', mui('list'), 'Songs in this playlist', 'musm')}</div>
+    <div class="mupacct"></div>
     <div class="muvolwrap">${muVol()}</div>
     <div class="mudrawer"><div class="mutabs" role="group" aria-label="Show">${[['songs', 'Songs'], ['lyrics', 'Lyrics'], ['search', 'Search']].map(([k, n]) => `<button type="button" data-mu="drawer" data-v="${k}" aria-pressed="${k === 'songs'}">${n}</button>`).join('')}</div>
       <div class="mupane p-songs"><select data-mub="src" aria-label="Playlist"></select><div class="mulist" data-mulist="mini"></div></div>
@@ -10402,6 +10410,7 @@ function muBuild() {
   <div id="mu-host"><button type="button" data-mu="video" aria-label="Close video">✕</button><div id="mu-yt"></div></div>`);
 }
 function muOpen(open) {
+  if (open && (MU.linked || MU.mine.length)) loadGIS().catch(() => {});
   MU.open = open; if (!open) { MU.list = false; MU.volOpen = false; } muSync();
   if (open && !MU.ready && MU.cur) muPlay(MU.cur, false);
   else if (open) muPlayer().catch(() => toast('Could not reach YouTube. Check your connection.'));
@@ -10434,7 +10443,7 @@ function viewMusic() {
       <div class="muctl">${muBtn('shuffle', mui('shuffle'), 'Shuffle', 'musm')}${muBtn('prev', mui('prev'), 'Previous song')}${muBtn('back', '−10', 'Back 10 seconds', 'musm')}${muBtn('play', mui('play'), 'Play', 'muplay')}${muBtn('fwd', '+10', 'Forward 10 seconds', 'musm')}${muBtn('next', mui('next'), 'Next song')}${muBtn('repeat', mui('repeat'), 'Repeat', 'musm')}</div>
       ${muVol()}
       <div class="muextra"><button type="button" class="muchip" data-mu="favnow" data-mub="favnow">${mui('heart')} Favourite</button>
-        <button type="button" class="muchip" data-mu="video">▣ Video</button>
+        <button type="button" class="muchip" data-mu="video">▣ Video</button>${muCanPop() ? '<button type="button" class="muchip" data-mu="pop">⧉ Mini window</button>' : ''}
         <label class="muchip">⏾ <select id="mu-sleep" aria-label="Sleep timer">${[[0, 'Sleep off'], [15, '15 min'], [30, '30 min'], [60, '1 hour']].map(([v, n]) => `<option value="${v}"${MU.sleep === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         <button type="button" class="muchip" data-mu="ytm">Open in YouTube Music ↗</button></div></div></section>
   <section class="card mufind"><h3>Search</h3>${muSearchBox()}</section>
@@ -10509,6 +10518,41 @@ async function muConnect() {
   MU.busy = false; render();
 }
 
+/* ---------- mini player: a small window that stays on top (Chrome and Edge on computers) ---------- */
+const muCanPop = () => 'documentPictureInPicture' in window;
+async function muPop() {
+  if (MU.pip) { MU.pip.close(); return; }
+  let w; try { w = await documentPictureInPicture.requestWindow({ width: 340, height: 150 }); } catch (e) { toast('The mini player could not open in this browser.'); return; }
+  MU.pip = w;
+  w.document.head.innerHTML = `<title>Bloom player</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#0d0f16;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px;height:100vh;padding:0 12px;box-sizing:border-box;overflow:hidden}
+  .t{display:flex;gap:10px;align-items:center}img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#3a1150;flex:none}.n{min-width:0}.n div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a{color:#a9adb8;font-size:13px}
+  .c{display:flex;justify-content:center;gap:10px}button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;position:relative}button svg{width:20px;height:20px}button.p{width:46px;height:46px;background:#fff;color:#000}button[aria-pressed=true]{color:#ff5c72;background:rgba(255,92,114,.22)}button[data-one="1"]::after{content:"1";position:absolute;right:6px;top:3px;font-size:10px}</style>`;
+  w.document.body.innerHTML = `<div class="t"><img alt=""><div class="n"><div class="ti"></div><div class="a"></div></div></div><div class="c">${[['shuffle', 'Shuffle'], ['prev', 'Previous'], ['play', 'Play or pause'], ['next', 'Next'], ['repeat', 'Repeat']].map(([k, n]) => `<button data-k="${k}" class="${k === 'play' ? 'p' : ''}" title="${n}" aria-label="${n}">${mui(k === 'play' ? 'play' : k)}</button>`).join('')}</div>`;
+  w.document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+    if (k === 'play') muToggle(); else if (k === 'prev') muStep(-1); else if (k === 'next') muStep(1);
+    else { const real = document.querySelector(`#mupanel [data-mu="${k}"]`); if (real) real.click(); }
+    setTimeout(muSync, 150);
+  });
+  w.addEventListener('pagehide', () => { MU.pip = null; });
+  muSync();
+}
+function muPipSync() {
+  const w = MU.pip; if (!w) return; const d = w.document, m = MU.meta[MU.id] || {}, playing = document.body.classList.contains('muplaying');
+  const set = (q, v) => { const e = d.querySelector(q); if (e && e.textContent !== v) e.textContent = v; };
+  set('.ti', m.t ? muClean(m.t) : 'Nothing playing'); set('.a', m.t ? muBy(m.a) : 'Choose a playlist in Bloom');
+  const img = d.querySelector('img'), src = muArt(MU.id); if (img && src && img.getAttribute('src') !== src) img.src = src;
+  const p = d.querySelector('[data-k="play"]'); if (p && p.dataset.s !== String(playing)) { p.dataset.s = String(playing); p.innerHTML = mui(playing ? 'pause' : 'play'); }
+  const sh = d.querySelector('[data-k="shuffle"]'), rp = d.querySelector('[data-k="repeat"]'); if (sh) sh.setAttribute('aria-pressed', MU.shuffle); if (rp) { rp.setAttribute('aria-pressed', MU.repeat !== 'off'); rp.dataset.one = MU.repeat === 'one' ? '1' : ''; }
+}
+/* the drop-down's own sign-in line, so the account can be refreshed from any page */
+function muAccLine() {
+  const el = document.querySelector('#mupanel .mupacct'); if (!el) return;
+  const linked = MU.linked || MU.mine.length, on = linked && muSignedIn(), key = linked ? (on ? 'on' : 'off') : 'none';
+  if (el.dataset.k === key) return; el.dataset.k = key;
+  el.innerHTML = `<span>${linked ? (on ? 'Signed in to YouTube' : 'Sign-in expired') : 'Your own playlists'}</span><button type="button" data-mu="${linked ? 'resync' : 'connect'}">⟳ ${linked ? (on ? 'Sync' : 'Refresh sign-in') : 'Connect account'}</button>`;
+}
+
 /* ---------- Settings card ---------- */
 function musicCard() {
   const saved = exRead('music');
@@ -10534,6 +10578,7 @@ document.addEventListener('click', e => {
   else if (k === 'settings') { muOpen(false); prefsOpen('music'); }
   else if (k === 'connect') muConnect();
   else if (k === 'resync') muResync();
+  else if (k === 'pop') muPop();
   else if (k === 'disconnect') { MU.mine = []; MU.linked = false; MU.token = ''; tokDrop('yt'); try { localStorage.removeItem('bloom.muids'); } catch (x) { /* ignore */ } muSave(); render(); }
   else if (k === 'del') { S.settings.music = exRead('music').filter(x => x.id !== b.dataset.id); exSave(); muSync(); }
   else if (k === 'source') { muPlay(b.dataset.id); MU.tab = 'queue'; render(); }
@@ -10551,8 +10596,8 @@ document.addEventListener('click', e => {
   else if (k === 'volopen') { MU.volOpen = !MU.volOpen; muSync(); }
   else if (k === 'video') { MU.video = !MU.video; muSync(); if (MU.video) muPlayer().catch(() => {}); }
   else if (k === 'ytm') { const x = muItems().find(i => i.id === MU.cur); window.open('https://music.youtube.com/' + (MU.id ? 'watch?v=' + MU.id + (x && x.list ? '&list=' + encodeURIComponent(x.list) : '') : x && x.list ? 'playlist?list=' + encodeURIComponent(x.list) : ''), '_blank', 'noopener'); if (MU.ready) MU.player.pauseVideo(); }
-  else if (k === 'shuffle') { MU.shuffle = !MU.shuffle; muSave(); if (MU.ready) MU.player.setShuffle(MU.shuffle); muSync(); }
-  else if (k === 'repeat') { MU.repeat = { off: 'all', all: 'one', one: 'off' }[MU.repeat]; muSave(); if (MU.ready) MU.player.setLoop(MU.repeat === 'all'); muSync(); toast('Repeat: ' + MU.repeat); }
+  else if (k === 'shuffle') { MU.shuffle = !MU.shuffle; muSave(); if (MU.ready) MU.player.setShuffle(MU.shuffle); muSync(); toast(MU.shuffle ? 'Shuffle is on.' : 'Shuffle is off.'); }
+  else if (k === 'repeat') { MU.repeat = { off: 'all', all: 'one', one: 'off' }[MU.repeat]; muSave(); if (MU.ready) MU.player.setLoop(MU.repeat === 'all'); muSync(); toast({ off: 'Repeat is off.', all: 'Repeating the whole playlist.', one: 'Repeating this one song.' }[MU.repeat]); }
   else if (k === 'play') muToggle();
   else if (k === 'prev') muStep(-1);
   else if (k === 'next') muStep(1);
@@ -11309,11 +11354,16 @@ const vxOn = () => document.documentElement.classList.contains('vx');
 function vxBuild() {
   if (document.getElementById('vxbar')) return;
   document.body.insertAdjacentHTML('beforeend', `<header id="vxtop"><h1 id="vxtitle">Bloom</h1><button type="button" class="mumini" data-mu="play" aria-label="Pause" hidden></button><button type="button" data-vx="music" aria-label="Music">${ico('music')}</button><button type="button" data-vx="prefs" aria-label="Settings">${(document.getElementById('vgear') || {}).innerHTML || ico('prefs')}</button></header>
-  <nav id="vxbar" aria-label="Main">${VX_TABS.map(([k, n]) => `<button type="button" data-vx="go" data-v="${k}">${ico(k)}<span>${n}</span></button>`).join('')}<button type="button" data-vx="more">${ico('vxmore')}<span>All pages</span></button></nav>
-  <section id="vxmore" aria-label="All pages" hidden><div class="vxmhead"><input type="text" inputmode="search" id="vxq" placeholder="Find a page" aria-label="Find a page"><button type="button" data-vx="close" aria-label="Close">${ico('close')}</button></div><div id="vxgrid"></div></section>`);
+  <nav id="vxbar" aria-label="Main">${VX_TABS.map(([k, n]) => `<button type="button" data-vx="go" data-v="${k}">${ico(k)}<span>${n}</span></button>`).join('')}<button type="button" data-vx="more">${ico('vxmore')}<span>Garden</span></button></nav>
+  <section id="vxmore" aria-label="Garden: all pages" hidden><div class="vxmhead"><input type="text" inputmode="search" id="vxq" placeholder="Find a page" aria-label="Find a page"><button type="button" data-vx="close" aria-label="Close">${ico('close')}</button></div>
+  <div class="vxopts"><div class="seg" role="group" aria-label="How to show the pages"><button type="button" data-vx="view" data-v="grid">▦ Grid</button><button type="button" data-vx="view" data-v="list">☰ List</button></div><button type="button" class="btn sm" data-vx="wall">🖼 See wallpaper</button></div><div id="vxgrid"></div></section>`);
 }
-IC.vxmore = '<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>';
+IC.vxmore = '<circle cx="12" cy="12" r="2.500"/><path d="M12 9.500C10 7 10 3 12 3s2 4 0 6.500zM14.500 12c2.500-2 6.500-2 6.500 0s-4 2-6.500 0zM12 14.500c2 2.500 2 6.500 0 6.500s-2-4 0-6.500zM9.500 12C7 14 3 14 3 12s4-2 6.500 0z"/>';
+IC.vxgridicon = '<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>';
+const vxView = () => { try { return localStorage.getItem('bloom.vxview') === 'list' ? 'list' : 'grid'; } catch (e) { return 'grid'; } };
 function vxGrid(q = '') {
+  const view = vxView(); document.getElementById('vxgrid').className = view;
+  document.querySelectorAll('#vxmore [data-vx="view"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
   const list = VIEWS.filter(v => v[1].toLowerCase().includes(q.trim().toLowerCase()));
   document.getElementById('vxgrid').innerHTML = list.map(([k, n]) => `<button type="button" data-vx="go" data-v="${k}" ${UI.view === k ? 'aria-current="page"' : ''}><i>${ico(k)}</i><span>${n}</span></button>`).join('') || '<p class="muted">No page has that name.</p>';
 }
@@ -11339,11 +11389,18 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-vx]'); if (!b) return; const k = b.dataset.vx;
   if (k === 'more') vxMore(document.getElementById('vxmore').hidden);
   else if (k === 'close') vxMore(false);
+  else if (k === 'view') { try { localStorage.setItem('bloom.vxview', b.dataset.v); } catch (x) { /* ignore */ } vxGrid(document.getElementById('vxq').value); }
+  else if (k === 'wall') {
+    vxMore(false);
+    if (!skinById(curSkin())) { toast('Pick a wallpaper in Themes first.'); prefsOpen('themes'); return; }
+    scenicToggle(true); toast('Tap anywhere to go back.');
+  }
   else if (k === 'go') { vxMore(false); if (b.dataset.v === 'today') UI.sel = todayStr(); go(b.dataset.v); }
   else if (k === 'prefs') { vxMore(false); go('prefs'); }
   else if (k === 'music') { if (UI.view === 'music') return; muOpen(!MU.open); }
 });
-/* the top-bar music button must not count as a tap outside the player */
+/* on a phone, any tap leaves the wallpaper view */
+document.addEventListener('click', e => { if (vxOn() && document.documentElement.classList.contains('scenic') && !e.target.closest('[data-vx="wall"]')) { e.preventDefault(); e.stopPropagation(); scenicToggle(false); } }, true);
 document.addEventListener('input', e => { if (e.target.id === 'vxq') vxGrid(e.target.value); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') vxMore(false); });
 VXQ.addEventListener ? VXQ.addEventListener('change', vxApply) : VXQ.addListener(vxApply);
@@ -11366,6 +11423,12 @@ html.vx #vxgrid button{display:grid;justify-items:center;gap:7px;padding:14px 4p
 html.vx #vxgrid button[aria-current]{border-color:var(--accent);background:var(--accent-soft)}
 html.vx #vxgrid i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
 html.vx.vxlock,html.vx.vxlock body{overflow:hidden}
+html.vx .vxopts{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 14px 6px}
+html.vx .vxopts .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+html.vx #vxgrid.list{grid-template-columns:minmax(0,1fr);gap:6px}
+html.vx #vxgrid.list button{display:flex;align-items:center;gap:14px;padding:9px 12px;text-align:left;font-size:15px;min-height:56px}
+html.vx.vx.scenic #scenic{display:grid!important}
+html.vx.scenic #vxtop,html.vx.scenic #vxbar,html.vx.scenic .vfab,html.vx.scenic #toasts .toast button{visibility:hidden}
 
 /* what the side menu and desktop extras did is now in the two bars */
 html.vx.vx :is(.rail,#azbar,#azpop,.secrail,#vtag,#vgear,#mutab,#scenic,#menubar,#mbdrop,.bfoot){display:none!important}
