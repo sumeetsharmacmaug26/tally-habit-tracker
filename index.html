@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 48;
-const BLOOM_UPDATED = '2026-12-31';
+const BLOOM_VERSION = 49;
+const BLOOM_UPDATED = '2027-01-01';
 const BLOOM_CHANGES = [
+  [49, 'Watch view with the timer in a corner, video quality choice, optional automatic camera changes, temple and snow cameras, 15 more sounds, a faint title in Zen, and a side panel you can reorder.'],
   [48, 'Choose your features for the menu and Today, search everything with the / key, style your buttons, 47 world cameras, saved YouTube links with seek controls, a calmer Zen mode and a new Disc clock.'],
   [47, 'A Pomodoro focus room with Japanese train rides and live views, five clock styles, tasks, ambient sounds and focus statistics.'],
   [46, 'A pop-out mini player, shuffle, repeat and sync in the drop-down, and on phones a Garden menu with list view and a wallpaper button.'],
@@ -1954,7 +1955,9 @@ const TODAY_PARTS = [['ring', 'Progress ring and streaks'], ['week', 'Week strip
 const featHide = () => Object.assign({ pages: [], today: [] }, S.settings.hide);
 const featOn = k => FEAT_LOCKED.includes(k) || !featHide().pages.includes(k);
 const shows = k => !featHide().today.includes(k);
-const navViews = () => VIEWS.filter(v => featOn(v[0]));
+/* the person's own order comes first; anything new keeps its usual place after it */
+const ordered = list => { const o = S.settings.order || []; const at = v => { const i = o.indexOf(v[0]); return i < 0 ? o.length + VIEWS.indexOf(v) : i; }; return [...list].sort((a, b) => at(a) - at(b)); };
+const navViews = () => ordered(VIEWS.filter(v => featOn(v[0])));
 const UI = { view: 'today', sel: todayStr(), calMonth: todayStr().slice(0, 7), calHabit: 'all', hmHabit: 'all', range: 90, insHabit: 'all', hq: '', hcat: 'all', hsort: 'manual', harch: false, jq: '', jmood: 0, frange: 90, hrange: 90, fsel: '', fq: '', dtab: 'entries', dtq: '', dsel: '', dedit: false, menu: null, booted: false };
 let CH = [];
 const destroyCharts = () => { CH.forEach(c => { try { c.destroy(); } catch (e) { /* gone */ } }); CH = []; };
@@ -11384,16 +11387,44 @@ const PM_FEEDS = [
   { k: 'w45', n: 'Iceland · volcano watch', g: 'world', r: 'Oceania, nature and space', v: 'E_4y8jgvSRA', ch: 'UCaG0IHN1RMOZ4-U3wDXAkwA' },
   { k: 'w46', n: 'California · Big Bear eagle nest', g: 'world', r: 'Oceania, nature and space', v: 'y-kJZZvi8Gg', ch: 'UCsFgbVuhRrPV5FqyN7kOD8g' },
   { k: 'w47', n: 'Earth from space', g: 'world', r: 'Oceania, nature and space', v: 'fO9e9jnhYK8', ch: 'UCkvW_7kp9LJrztmgA4q4bJQ' },
+  { k: 'w48', n: 'Japan · Zenkoji Temple, Nagano', g: 'world', r: 'Temples and shrines', v: 'HvJdPF46kak' },
+  { k: 'w49', n: 'Tokyo · Sensoji Temple, Asakusa', g: 'world', r: 'Temples and shrines', v: 'NsFHt76uwh8' },
+  { k: 'w50', n: 'Kyoto · Higashi Honganji Temple', g: 'world', r: 'Temples and shrines', v: 'Y1XxYLwpJy4' },
+  { k: 'w51', n: 'Japan · Byodoji Temple hall', g: 'world', r: 'Temples and shrines', v: 'ErwBdhISN5Q' },
+  { k: 'w52', n: 'Osaka · Hiraoka Shrine', g: 'world', r: 'Temples and shrines', v: '1WtItKYIVA4' },
+  { k: 'w53', n: 'Japan · Suzuka Myojin Shrine', g: 'world', r: 'Temples and shrines', v: 'LpVbMMrwDuo' },
+  { k: 'w54', n: 'Taiwan · Fengtian Temple main hall', g: 'world', r: 'Temples and shrines', v: 'pAnvS66FUaY' },
+  { k: 'w55', n: 'Taiwan · Chaotian Temple main hall', g: 'world', r: 'Temples and shrines', v: 'B12MobI0EGg' },
+  { k: 'w56', n: 'Taiwan · Cihu Temple, Taoyuan', g: 'world', r: 'Temples and shrines', v: 'AYSoD5o_9uo' },
+  { k: 'w57', n: 'Taipei · city from Bishan Temple', g: 'world', r: 'Temples and shrines', v: 'uvwfYzwY8tg' },
+  { k: 'w58', n: 'Taiwan · harbour by Nantian Temple', g: 'world', r: 'Temples and shrines', v: 'Z4x4aQsmT2M' },
+  { k: 'w59', n: 'Sapporo · snowy street crossing', g: 'world', r: 'Snow', v: 'TPIzbMwlrOI' },
+  { k: 'w60', n: 'Niseko · Annupuri ski area', g: 'world', r: 'Snow', v: 'z4xJYd7931A' },
+  { k: 'w61', n: 'Niseko · falling snow', g: 'world', r: 'Snow', v: 'hDsTsT_FGVM' },
+  { k: 'w62', n: 'Niseko · Grand Hirafu slopes', g: 'world', r: 'Snow', v: 'taDZzy8yMTw' },
+  { k: 'w63', n: 'Niseko · Hanazono Resort', g: 'world', r: 'Snow', v: '1ksmiy6EsDo' },
+  { k: 'w64', n: 'Utah · Brighton Ski Resort', g: 'world', r: 'Snow', v: 'uZ24vqOWEkQ' },
+  { k: 'w65', n: 'Vancouver · Grouse Mountain', g: 'world', r: 'Snow', v: '4sQQk4GcV8E' },
+  { k: 'w66', n: 'Wyoming · Grand Targhee', g: 'world', r: 'Snow', v: 'h5l7GbpXV_U' },
+  { k: 'w67', n: 'Norway · Gausta mountain', g: 'world', r: 'Snow', v: 'NGGIyXwoSiU' },
+  { k: 'w68', n: 'Norway · Tromsø ski slopes', g: 'world', r: 'Snow', v: '1ftSSTI9JFA' },
+  { k: 'w69', n: 'Finland · Santa Claus Village', g: 'world', r: 'Snow', v: 'LfY3ThzoXlw' },
+  { k: 'w70', n: 'Finland · Levi ski village', g: 'world', r: 'Snow', v: 'LwihxyJ4V20' },
+  { k: 'w71', n: 'Alaska · Fairbanks', g: 'world', r: 'Snow', v: 'VNCO2Gbpu80' },
+  { k: 'w72', n: 'Alaska · Lake Hood, Anchorage', g: 'world', r: 'Snow', v: '61pi8UjLOlo' },
+  { k: 'w73', n: 'Alaska · Mendenhall Glacier', g: 'world', r: 'Snow', v: 'jJI5w_RVGtQ' },
   { k: 'rain', n: 'Rainy night (drawn, no internet)', g: 'calm' },
   { k: 'stars', n: 'Quiet stars (drawn, no internet)', g: 'calm' },
   { k: 'own', n: 'My own YouTube link', g: 'own' }
 ];
 const PM_PRESETS = [['Classic', 25, 5, 15], ['Long study', 50, 10, 20], ['Deep work', 90, 20, 30], ['Gentle start', 15, 3, 10]];
-const PM_SOUNDS = [['rain', '🌧 Rain'], ['train', '🚃 Train'], ['waves', '🌊 Waves'], ['fire', '🔥 Fire'], ['brown', '🟤 Deep noise'], ['cafe', '☕ Café hum']];
+const PM_SOUNDS = [['rain', '🌧 Rain'], ['train', '🚃 Train'], ['waves', '🌊 Waves'], ['fire', '🔥 Fire'], ['brown', '🟤 Deep noise'], ['cafe', '☕ Café hum'],
+  ['storm', '⛈ Thunderstorm'], ['stream', '🏞 Stream'], ['wind', '🌬 Wind'], ['blizzard', '🌨 Snowstorm'], ['birds', '🐦 Birds'], ['crickets', '🦗 Crickets'], ['frogs', '🐸 Frogs'],
+  ['bells', '🛕 Temple bell'], ['bowl', '🥣 Singing bowl'], ['chimes', '🎐 Wind chimes'], ['om', '🕉 Om drone'], ['heart', '💓 Heartbeat'], ['keys', '⌨ Typing'], ['white', '⚪ White noise'], ['pink', '🌸 Soft noise']];
 const PM_STYLES = [['clean', 'Clean'], ['ring', 'Ring'], ['big', 'Big Digits'], ['flip', 'Flip Clock'], ['disc', 'Disc']];
 const PM_BREAKS = ['Stand up and stretch your back.', 'Drink a glass of water.', 'Look at something 6 metres away for 20 seconds.', 'Walk to a window and breathe slowly five times.', 'Roll your shoulders and relax your jaw.', 'Close your eyes and do nothing for a minute.'];
 const PM_WORDS = ['One block at a time.', 'Start small. Stay with it.', 'Slow is fine. Stopping is the only problem.', 'Your future self is watching kindly.', 'Phone down. Mind up.', 'Finish this one page.', '七転び八起き · fall seven times, rise eight.', '継続は力なり · to continue is strength.'];
-const PM_DEFAULT = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, goal: 120, feed: 'green', bits: true, autohide: true, own: '', dim: 45, sound: false, tick: false, style: 'clean', method: 'pomodoro', habit: '' };
+const PM_DEFAULT = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, goal: 120, feed: 'green', bits: true, autohide: true, own: '', dim: 45, sound: false, tick: false, style: 'clean', method: 'pomodoro', habit: '', quality: 0, auto: false, autoMin: 5, autoPool: 'same', corner: 0 };
 
 const pmStore = () => { const s = S.settings.pomo || (S.settings.pomo = {}); s.cfg = Object.assign({}, PM_DEFAULT, s.cfg || {}); s.tasks = s.tasks || []; s.log = s.log || {}; s.later = s.later || []; return s; };
 const pmCfg = () => pmStore().cfg;
@@ -11477,7 +11508,35 @@ function pmNoise(ctx) {
   for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .02 * w) / 1.02; d[i] = i % 2 ? w * .5 : last * 3.5; }
   return PMA.noise = b;
 }
+/* sounds built from noise and short notes. A layer is looping noise through a filter; an event plays now and then */
+function pmExtra(ctx, kind, out) {
+  const live = [], timers = new Set(); let dead = false;
+  const layer = (type, freq, gain, q) => { const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = pmNoise(ctx); src.loop = true; f.type = type; f.frequency.value = freq; if (q) f.Q.value = q; g.gain.value = gain; src.connect(f).connect(g).connect(out); src.start(ctx.currentTime, Math.random() * 3); live.push(src); return { f, g }; };
+  const sway = (rate, depth, param) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = rate; a.gain.value = depth; o.connect(a).connect(param); o.start(); live.push(o); };
+  /* one note that fades away */
+  const note = (freq, at, len, vol, type, to) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at; o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.02, len / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .05); };
+  const burst = (at, len, vol, type, freq) => { const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + at; src.buffer = pmNoise(ctx); f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.4, len / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + len); src.connect(f).connect(g).connect(out); src.start(t, Math.random() * 3); src.stop(t + len + .05); };
+  const every = (min, max, fn, first) => { const step = wait => { const id = setTimeout(() => { timers.delete(id); if (dead) return; fn(); step(min + Math.random() * (max - min)); }, wait * 1000); timers.add(id); }; step(first === undefined ? Math.random() * max : first); };
+  const bell = (base, len, vol) => [[1, 1], [2.02, .5], [2.98, .32], [4.1, .18], [5.4, .1]].forEach(([m, a]) => note(base * m, 0, len / Math.sqrt(m), vol * a));
+  if (kind === 'storm') { layer('highpass', 800, .34); layer('lowpass', 300, .5); every(7, 18, () => { burst(0, 3 + Math.random() * 3, 2.6, 'lowpass', 110 + Math.random() * 90); burst(.15, .5, .7, 'lowpass', 900); }, 2); }
+  else if (kind === 'stream') { const a = layer('bandpass', 900, .5, .8), b = layer('bandpass', 2300, .16, 1.2); sway(5.3, 220, a.f.frequency); sway(8.7, 500, b.f.frequency); sway(.4, .12, a.g.gain); }
+  else if (kind === 'wind') { const a = layer('bandpass', 420, 1.1, 1.4); sway(.07, 260, a.f.frequency); sway(.13, .55, a.g.gain); }
+  else if (kind === 'blizzard') { const a = layer('bandpass', 700, .8, 2.2), b = layer('highpass', 3000, .08); sway(.11, 380, a.f.frequency); sway(.19, .5, a.g.gain); sway(.31, .05, b.g.gain); }
+  else if (kind === 'birds') { layer('lowpass', 500, .12); every(.6, 3.5, () => { const f = 2200 + Math.random() * 2400, n = 1 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) note(f, i * .13, .1, .22, 'sine', f * (Math.random() > .5 ? 1.35 : .75)); }, .3); }
+  else if (kind === 'crickets') { layer('lowpass', 350, .18); every(.55, .75, () => { for (let i = 0; i < 4; i++) note(4300, i * .055, .035, .14); }, .1); every(.8, 1.3, () => { for (let i = 0; i < 3; i++) note(5100, i * .06, .035, .07); }); }
+  else if (kind === 'frogs') { layer('lowpass', 420, .2); every(.4, 2.4, () => { const f = 180 + Math.random() * 320; for (let i = 0; i < 5; i++) note(f, i * .045, .04, .3, 'square', f * 1.2); }, .2); }
+  else if (kind === 'bells') { layer('lowpass', 260, .1); every(8, 14, () => bell(196, 9, .5), .1); }
+  else if (kind === 'bowl') { every(7, 11, () => { [[220, .4], [221.6, .3], [596, .14], [1130, .05]].forEach(([f, v]) => note(f, 0, 9, v)); }, .1); }
+  else if (kind === 'chimes') { layer('bandpass', 600, .12, 1); every(.3, 2.8, () => note([1046.5, 1174.7, 1318.5, 1568, 1760, 2093][Math.floor(Math.random() * 6)], 0, 2.2, .16), .1); }
+  else if (kind === 'om') { [[136.1, .28], [136.7, .22], [272.2, .09], [408.3, .04]].forEach(([f, v]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = v; sway(.08, v * .35, g.gain); o.connect(g).connect(out); o.start(); live.push(o); }); }
+  else if (kind === 'heart') { every(1, 1, () => { note(75, 0, .16, 1, 'sine', 45); note(65, .24, .18, .75, 'sine', 40); }, .1); }
+  else if (kind === 'keys') { every(.07, .32, () => { if (Math.random() > .12) burst(0, .03 + Math.random() * .02, .9, 'bandpass', 1800 + Math.random() * 2200); }, .1); }
+  else if (kind === 'white') layer('highpass', 60, .28);
+  else layer('lowpass', 1600, .7);
+  return () => { dead = true; timers.forEach(clearTimeout); live.forEach(n => { try { n.stop(); } catch (e) { /* done */ } }); out.disconnect(); };
+}
 function pmVoice(ctx, kind, out) {
+  if (!['rain', 'train', 'waves', 'fire', 'brown', 'cafe'].includes(kind)) return pmExtra(ctx, kind, out);
   const src = ctx.createBufferSource(); src.buffer = pmNoise(ctx); src.loop = true;
   const f = ctx.createBiquadFilter(), g = ctx.createGain(), extra = [];
   const set = { rain: ['highpass', 900, .35], train: ['lowpass', 380, .9], waves: ['lowpass', 620, .7], fire: ['bandpass', 1600, .25], brown: ['lowpass', 240, 1.4], cafe: ['bandpass', 520, .9] }[kind];
@@ -11515,8 +11574,23 @@ function pmFeed(force) {
   pmVidDrop();
   if (feed.g === 'calm') { box.innerHTML = `<canvas id="pm-sky" data-kind="${feed.k}"></canvas>`; pmSky(); return; }
   const src = pmFeedSrc(feed, PM.alt === feed.k);
+  box.style.setProperty('--qs', '1');
   box.innerHTML = src ? `<iframe title="${esc(feed.n)}" src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>` : '<p class="pm-nofeed">Paste a YouTube link in Scene to use your own view.</p>';
-  if (src) pmVidAttach(feed);
+  if (src) { pmSize(); pmVidAttach(feed); }
+}
+const PM_Q = [[0, 'Auto'], [1080, '1080p'], [720, '720p'], [480, '480p'], [360, 'Lowest']];
+const PM_QNAME = { highres: '4K+', hd2160: '4K', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
+function pmSize() {
+  const frame = document.querySelector('#pm-feed iframe'), q = Number(pmCfg().quality); if (!frame) return;
+  if (!q) { frame.removeAttribute('style'); return; }
+  const h = q / (window.devicePixelRatio || 1) * (q <= 480 ? .72 : 1), w = h * 16 / 9;
+  frame.style.width = w + 'px'; frame.style.height = h + 'px';
+  frame.style.transform = `translate(-50%,-50%) scale(${Math.max(innerWidth / w, innerHeight / h)})`;
+}
+function pmQualityNow() {
+  const el = document.getElementById('pm-qnow'); if (!el) return;
+  const got = PMV.on && PMV.p && PMV.p.getPlaybackQuality ? PM_QNAME[PMV.p.getPlaybackQuality()] : '';
+  el.textContent = got ? 'Now ' + got : '';
 }
 
 /* ---------- video controls: seek, trim, and remembering the place ---------- */
@@ -11577,6 +11651,15 @@ function pmTrimSet(which) {
     all[v.id] = t;
   }
   pmSave(); pmVidPaint();
+}
+
+/* ---------- moving on to another camera ---------- */
+function pmSwap() {
+  const c = pmCfg(), now = PM_FEEDS.find(f => f.k === c.feed) || PM_FEEDS[0];
+  const pick = c.autoPool === 'same' ? f => (now.g === 'world' ? f.r === now.r : f.g === now.g) : c.autoPool === 'live' ? f => ['world', 'train', 'street'].includes(f.g) : c.autoPool === 'ride' ? f => f.g === 'ride' : f => f.r === c.autoPool;
+  let pool = PM_FEEDS.filter(f => f.k !== now.k && f.g !== 'own' && pick(f));
+  if (!pool.length) pool = PM_FEEDS.filter(f => f.k !== now.k && f.g === 'world');
+  pmVidSavePos(); c.feed = pool[Math.floor(Math.random() * pool.length)].k; PM.alt = ''; PM.swapAt = Date.now(); pmSave(); pmPanel(); pmFeed(); pmSync();
 }
 
 /* ---------- saved YouTube links ---------- */
@@ -11647,12 +11730,13 @@ function pmBuild() {
   document.body.insertAdjacentHTML('beforeend', `<section id="pomo" aria-label="Pomodoro focus room" hidden>
     <div id="pm-feed" aria-hidden="true"></div><div class="pm-shade"></div><canvas id="pm-bits" aria-hidden="true"></canvas>
     <header class="pm-top"><button type="button" class="pm-pill" data-pm="leave">← Bloom</button><span class="pm-live"><i></i><b id="pm-place"></b></span>
-      <button type="button" class="pm-pill" data-pm="sound" id="pm-snd"></button><button type="button" class="pm-pill" data-pm="zen" title="Hide everything but the clock">◱ Zen</button><button type="button" class="pm-pill" data-pm="full" title="Full screen">⛶</button>
+      <button type="button" class="pm-pill" data-pm="sound" id="pm-snd"></button><label class="pm-pill pm-q" title="Video quality. Pick a lower one if the video stutters">HD <select id="pm-quality" aria-label="Video quality">${PM_Q.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><small id="pm-qnow"></small></label><button type="button" class="pm-pill" data-pm="watch" title="Tuck the timer into a corner and watch the view" aria-label="Watch view">👁<span class="pm-wl"> Watch view</span></button><button type="button" class="pm-pill" data-pm="zen" title="Only the title and the time">◱ Zen</button><button type="button" class="pm-pill" data-pm="full" title="Full screen">⛶</button>
       <div class="pm-wall"><b id="pm-now"></b><small id="pm-date"></small></div></header>
     <div class="pm-main">
       <div class="pm-center">
         <div class="pm-modes" role="group" aria-label="Kind of block">${[['focus', '集中 Focus'], ['short', '休憩 Short break'], ['long', '大休憩 Long break']].map(([k, n]) => `<button type="button" data-pm="mode" data-v="${k}">${n}</button>`).join('')}</div>
         <input id="pm-intent" maxlength="80" placeholder="What will you focus on?" aria-label="What will you focus on?" autocomplete="off">
+        <div id="pm-title"></div>
         <div id="pm-label"></div>
         <div class="pm-clockwrap" id="pm-wrap"><svg class="pm-ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle id="pm-arc" cx="100" cy="100" r="92" pathLength="100"/></svg>
           <svg class="pm-disc" viewBox="0 0 200 200" aria-hidden="true"><defs>
@@ -11674,6 +11758,7 @@ function pmBuild() {
     </div>
     <nav class="pm-dock" aria-label="Focus room tools">${[['scene', '🖼', 'Scene'], ['sounds', '🌧', 'Sounds'], ['music', '🎵', 'Music'], ['timer', '⏱', 'Clock'], ['tasks', '✅', 'Tasks'], ['stats', '📊', 'Stats'], ['set', '⚙️', 'Setup']].map(([k, i, n]) => `<button type="button" data-pm="${k === 'music' ? 'music' : 'panel'}" data-v="${k}" title="${n}"><span aria-hidden="true">${i}</span><small>${n}</small></button>`).join('')}</nav></section>
     <button type="button" id="pm-mini" data-pm="open" hidden aria-label="Open Pomodoro"></button>`);
+  document.getElementById('pomo').insertAdjacentHTML('beforeend', `<div id="pm-watch"><div><small id="pm-wmode"></small><b id="pm-wtime"></b></div><button type="button" data-pm="toggle" id="pm-wplay"></button><button type="button" data-pm="corner" title="Move to another corner" aria-label="Move to another corner">⤡</button><button type="button" data-pm="watch" class="back">Back to timer</button></div>`);
 }
 function pmPanel() {
   const body = document.getElementById('pm-body'); if (!body) return;
@@ -11703,6 +11788,10 @@ function pmPanel() {
   } else if (tab === 'scene') {
     const group = (title, g, icon) => `<h4>${title}</h4><div class="pm-feeds">${PM_FEEDS.filter(f => f.g === g).map(f => `<button type="button" data-pm="feed" data-v="${f.k}" aria-pressed="${c.feed === f.k}">${icon} ${f.n}</button>`).join('')}</div>`;
     body.innerHTML = `<p class="pm-note">Videos belong to their creators and can go offline: pick another if one is dark.</p>
+      <div class="pm-auto"><label class="pm-check"><input type="checkbox" data-pmset="auto" ${c.auto ? 'checked' : ''}> Change cameras automatically</label>
+        ${c.auto ? `<label class="pm-check">Every <select data-pmset="autoMin">${[1, 2, 5, 10, 15, 30].map(m => `<option value="${m}" ${c.autoMin === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label>
+        <label class="pm-check">Choose from <select data-pmset="autoPool">${[['same', 'the same group'], ['live', 'all live cameras'], ['Temples and shrines', 'temples'], ['Snow', 'snow'], ['ride', 'train rides']].map(([v, n]) => `<option value="${v}" ${c.autoPool === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <button type="button" class="pm-pill" data-pm="swapnow">Next camera now</button>` : ''}</div>
       ${group('Train rides', 'ride', '🚃')}${group('Live now: trains', 'train', '🚄')}${group('Live now: streets', 'street', '🏮')}<h4>Around the world · ${PM_FEEDS.filter(f => f.g === 'world').length} live cameras</h4><input type="search" id="pm-camq" placeholder="Find a city or place" aria-label="Find a camera" autocomplete="off">${[...new Set(PM_FEEDS.filter(f => f.g === 'world').map(f => f.r))].map(r => `<div class="pm-region"><h4>${r}</h4><div class="pm-feeds">${PM_FEEDS.filter(f => f.r === r).map(f => `<button type="button" data-pm="feed" data-v="${f.k}" aria-pressed="${c.feed === f.k}">🌍 ${f.n}</button>`).join('')}</div></div>`).join('')}${group('Drawn by Bloom', 'calm', '🌙')}
       <h4>Your own</h4>
       ${PM_FEEDS.find(f => f.k === c.feed && f.ch) ? '<button type="button" class="pm-pill" data-pm="alt">Stream dark? Try its latest one</button>' : ''}
@@ -11748,6 +11837,12 @@ function pmPaint() {
     else clock.textContent = text;
     pmShown = key;
   }
+  const task = pmStore().tasks.find(x => x.on && !x.done);
+  document.getElementById('pm-title').textContent = PM.intent || (task && task.name) || (PM.mode === 'focus' ? 'Focus' : 'Break');
+  document.getElementById('pm-wtime').textContent = text;
+  document.getElementById('pm-wmode').textContent = PM.mode === 'focus' ? 'Focus' : PM.mode === 'short' ? 'Short break' : 'Long break';
+  const wp = document.getElementById('pm-wplay'); wp.textContent = PM.running ? '❚❚' : '▶'; wp.setAttribute('aria-label', PM.running ? 'Pause timer' : 'Start timer');
+  room.dataset.corner = c.corner;
   room.dataset.mode = PM.mode; room.dataset.style = c.style; room.classList.toggle('running', PM.running);
   const part = Math.min(1, Math.max(0, done));
   document.getElementById('pm-arc').style.strokeDashoffset = String(100 - part * 100);
@@ -11779,11 +11874,12 @@ function pmSync() {
     room.hidden = false; document.documentElement.classList.add('pmon'); pmShown = '';
     if (!PM.running && !PM.up && PM.left === PM.total && PM.total !== pmLen(PM.mode)) PM.total = PM.left = pmLen(PM.mode);
     document.getElementById('pm-intent').value = PM.intent || '';
+    document.getElementById('pm-quality').value = pmCfg().quality; PM.swapAt = Date.now();
     pmPanel(); pmDim(); pmSoundBtn(); pmFeed(); pmBits(); pmAwake();
     if (PMV.on && PMV.wasPlaying) PMV.p.playVideo();
     if (document.getElementById('pm-sky')) pmSky();
   } else if (!on && !room.hidden) {
-    room.hidden = true; document.documentElement.classList.remove('pmon'); cancelAnimationFrame(pmRaf); pmHush();
+    room.hidden = true; room.classList.remove('watch'); document.documentElement.classList.remove('pmon'); cancelAnimationFrame(pmRaf); pmHush();
     if (PMV.on) { const v = pmVidInfo(); PMV.wasPlaying = !v || v.playing || v.p.getPlayerState() === 3; pmVidSavePos(); PMV.p.pauseVideo(); }
   }
   if (on) { const f = PM_FEEDS.find(x => x.k === pmCfg().feed) || PM_FEEDS[0]; document.getElementById('pm-place').textContent = (f.g === 'train' || f.g === 'street' || f.g === 'world' ? 'LIVE · ' : '') + f.n; document.getElementById('pomo').classList.toggle('live', f.g === 'train' || f.g === 'street' || f.g === 'world'); }
@@ -11809,9 +11905,12 @@ document.addEventListener('click', e => {
   else if (k === 'shut') { PM.panel = ''; pmPanel(); }
   else if (k === 'style') { s.cfg.style = b.dataset.v; pmShown = ''; pmSave(); pmPanel(); pmPaint(); }
   else if (k === 'zen') { PM.zen = !PM.zen; if (PM.zen) { PM.panel = ''; pmPanel(); } document.getElementById('pomo').classList.toggle('zen', PM.zen); if (PM.zen) { pmPeek(); toast('Zen mode. Move the mouse or tap, then press Zen to leave. Esc works too.'); } }
+  else if (k === 'watch') { const room = document.getElementById('pomo'); const on = room.classList.toggle('watch'); if (on) { PM.zen = false; room.classList.remove('zen'); PM.panel = ''; pmPanel(); } pmPaint(); }
+  else if (k === 'corner') { s.cfg.corner = (s.cfg.corner + 1) % 4; pmSave(); pmPaint(); }
+  else if (k === 'swapnow') pmSwap();
   else if (k === 'full') { const r = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (r.requestFullscreen) r.requestFullscreen().catch(() => toast('Full screen is not available here.')); }
   else if (k === 'sound') { pmVidSavePos(); s.cfg.sound = !s.cfg.sound; pmSave(); pmSoundBtn(); pmFeed(true); }
-  else if (k === 'feed') { pmVidSavePos(); s.cfg.feed = b.dataset.v; PM.alt = ''; pmSave(); pmPanel(); pmFeed(); pmSync(); }
+  else if (k === 'feed') { PM.swapAt = Date.now(); pmVidSavePos(); s.cfg.feed = b.dataset.v; PM.alt = ''; pmSave(); pmPanel(); pmFeed(); pmSync(); }
   else if (k === 'vplay') { const v = pmVidInfo(); if (v) { if (v.playing) v.p.pauseVideo(); else v.p.playVideo(); setTimeout(pmVidPaint, 200); } }
   else if (k === 'vjump') { const v = pmVidInfo(); if (v) { v.p.seekTo(clamp(v.at + Number(b.dataset.v), 0, v.dur), true); setTimeout(pmVidPaint, 200); } }
   else if (k === 'vfrom') pmTrimSet('from');
@@ -11852,18 +11951,24 @@ document.addEventListener('input', e => {
   else if (t.dataset.pmset === 'dim') { pmCfg().dim = Number(t.value); pmDim(); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'pm-quality') {
+    pmCfg().quality = Number(e.target.value); pmSave(); pmVidSavePos(); pmFeed(true);
+    toast(pmCfg().quality ? `Asking YouTube for ${pmCfg().quality === 360 ? 'its lowest quality' : pmCfg().quality + 'p'}. Lower is smoother on a slow network.` : 'Quality is automatic again.'); return;
+  }
   if (e.target.id === 'pm-seek') { const v = pmVidInfo(); if (v) { v.p.seekTo(Number(e.target.value), true); PM_POS[v.id] = Number(e.target.value); } setTimeout(() => { PMV.seek = false; }, 500); return; }
   const t = e.target; if (!t.dataset || !t.dataset.pmset) return; const c = pmCfg(), k = t.dataset.pmset;
   if (t.type === 'checkbox') c[k] = t.checked;
   else if (t.type === 'number') { c[k] = clamp(Math.round(Number(t.value)) || PM_DEFAULT[k], Number(t.min), Number(t.max)); t.value = c[k]; if (!PM.running && ['focus', 'short', 'long'].includes(k)) pmReset(); }
   else if (k === 'dim') c[k] = Number(t.value); else c[k] = t.value;
-  pmShown = ''; pmSave(); pmPaint(); if (k === 'bits') pmBits();
+  pmShown = ''; pmSave(); pmPaint(); if (k === 'bits') pmBits(); if (k === 'auto') pmPanel();
+  if (k === 'auto' || k === 'autoMin' || k === 'autoPool') { c.autoMin = Number(c.autoMin); PM.swapAt = Date.now(); }
 });
 /* in the room, the space bar and arrow belong to the timer */
 document.addEventListener('keydown', e => {
   if (UI.view !== 'pomo' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea') || $('#dlg').open) return;
   if (e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); pmToggle(); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); pmFinish(false); }
+  else if (e.key === 'Escape' && document.getElementById('pomo').classList.contains('watch')) document.getElementById('pomo').classList.remove('watch');
   else if (e.key === 'Escape' && PM.zen) { PM.zen = false; document.getElementById('pomo').classList.remove('zen'); }
   else if (e.key === 'Escape' && PM.panel) { PM.panel = ''; pmPanel(); }
 }, true);
@@ -11874,10 +11979,11 @@ setInterval(() => {
   if (UI.view === 'pomo') { if (Object.values(PMA.vol).some(v => v > 0) && !Object.keys(PMA.nodes).length && PMA.ctx) pmResume(); }
   const sec = Math.floor(Date.now() / 1000);
   if (sec !== pmSec) { pmSec = sec; if (PM.running && PM.mode === 'focus' && UI.view === 'pomo' && pmCfg().tick) { try { playNotes([[1800, .025]], .025); } catch (e) { /* blocked */ } } }
-  if (UI.view === 'pomo') { pmVidPaint(); if (++PMV.tick % 20 === 0) pmVidSavePos(); }
+  if (UI.view === 'pomo' && !document.hidden && pmCfg().auto && Date.now() - PM.swapAt >= pmCfg().autoMin * 60000) pmSwap();
+  if (UI.view === 'pomo') { pmQualityNow(); pmVidPaint(); if (++PMV.tick % 20 === 0) pmVidSavePos(); }
   if (document.getElementById('pomo')) { pmPaint(); if (UI.view === 'pomo') document.getElementById('pomo').classList.toggle('idle', pmCfg().autohide && PM.running && !PM.panel && Date.now() - PM.act > 4000); }
 }, 250);
-addEventListener('resize', () => { if (UI.view === 'pomo') pmBits(); });
+addEventListener('resize', () => { if (UI.view === 'pomo') { pmBits(); pmSize(); } });
 addEventListener('pagehide', () => pmVidSavePos());
 document.addEventListener('pointerdown', () => { if (UI.view === 'pomo' && Object.values(PMA.vol).some(v => v > 0)) { pmAudioReady(); pmResume(); } });
 </script>
@@ -11965,6 +12071,20 @@ html.pmon #mutab,html.pmon #mupanel{z-index:66}
 #pomo.zen :is(.pm-panel,.pm-modes,.pm-under,.pm-dock,.pm-btns,.pm-vbar,#pm-intent,#pm-label,#pm-sub,#pm-line,#pm-bits,#pm-mini){display:none!important}
 #pomo.zen .pm-top{opacity:0;pointer-events:none;transition:opacity .4s}#pomo.zen .pm-top>:not([data-pm=zen]){visibility:hidden}
 #pomo.zen.peek .pm-top{opacity:1!important;pointer-events:auto!important}
+#pm-title{display:none}
+/* zen keeps the title, faint enough that the eye does not settle on it */
+#pomo.zen #pm-title{display:block;max-width:min(720px,88vw);text-align:center;font:500 clamp(20px,3vw,32px)/1.3 'Instrument Sans',var(--body);letter-spacing:.06em;color:rgb(255 255 255/.4);text-shadow:0 2px 16px rgb(0 0 0/.75),0 1px 3px rgb(0 0 0/.6);overflow-wrap:anywhere}
+.pm-q{display:flex;align-items:center;gap:5px;font:600 13px var(--body)}#pomo .pm-q select{background:transparent;border:0;color:#fff;font:600 13px var(--body);padding:0;min-height:0;width:auto;box-shadow:none;cursor:pointer}.pm-q option{color:#000}.pm-q small{opacity:.65;font-size:11px}
+/* watch the view: the timer waits in a corner */
+#pm-watch{display:none;position:absolute;z-index:5;align-items:center;gap:8px;padding:8px 10px 8px 16px;border-radius:40px;background:rgb(10 10 16/.55);border:1px solid rgb(255 255 255/.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#pm-watch small{display:block;font-size:10px;opacity:.7}#pm-watch b{display:block;font:600 24px/1.1 'Instrument Sans',var(--body);font-variant-numeric:tabular-nums;min-width:66px}
+#pomo #pm-watch button{background:rgb(255 255 255/.12);border:0;border-radius:30px;padding:8px 11px;min-width:34px}
+#pomo[data-corner="0"] #pm-watch{left:14px;bottom:14px}#pomo[data-corner="1"] #pm-watch{left:14px;top:14px}#pomo[data-corner="2"] #pm-watch{right:14px;top:14px}#pomo[data-corner="3"] #pm-watch{right:14px;bottom:14px}
+#pomo.watch #pm-watch{display:flex}#pomo.watch :is(.pm-top,.pm-main,.pm-dock,#pm-bits,#pm-mini){display:none!important}#pomo.watch .pm-shade{opacity:.12}
+#pomo.watch.idle{cursor:none}#pomo.watch.idle #pm-watch{opacity:.45}
+.pm-q small:empty{display:none}@media (max-width:600px){.pm-q small,.pm-wl{display:none}}
+.pm-auto{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:rgb(255 255 255/.07)}
+body:has(#pomo.watch:not([hidden])) :is(#mutab,#mupanel){display:none!important}
 body:has(#pomo.zen:not([hidden])) :is(#mutab,#mupanel,#toasts .toast:not(:last-child)){display:none!important}
 html.pmon #mutab,html.pmon #mupanel{z-index:66}
 html.pmon.pmon #mutab{top:auto;bottom:10px;left:auto;right:10px;transform:none;border-radius:30px}
@@ -12232,6 +12352,9 @@ html.vx.vx #vxtop .ico{width:22px;height:22px}
 #vxbar button[hidden]{display:none!important}
 /* nothing floats over the first-visit screen or the search */
 body:has(#ob) :is(#festbar,#festfx,#vfab,#mutab,#vtag,#vgear),body:has(#bsearch:not([hidden])) :is(#festbar,#festfx,#vfab){display:none!important}
+.ordlist{list-style:none;margin:0;padding:0;display:grid;gap:5px;max-height:340px;overflow-y:auto}
+.ordlist li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:grab}.ordlist li b{flex:1;min-width:0;font-size:14px}
+.ordover{outline:2px dashed var(--accent);outline-offset:-2px}
 /* --- search --- */
 .sbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 16px;padding:12px 18px;border-radius:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:var(--ink2);font-size:14px;text-align:left;box-shadow:0 8px 24px rgb(20 20 60/.08)}
 .sbar:hover{border-color:var(--accent)}.sbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbar svg{width:18px;height:18px;flex:none}
@@ -12282,8 +12405,39 @@ function featSections() {
   const h = featHide();
   const head = (title, note, kind) => `<div class="feathead"><div><h4>${title}</h4><small class="muted">${note}</small></div><div class="tools"><button class="btn sm" type="button" data-featall="${kind}" data-v="1">Tick all</button><button class="btn sm" type="button" data-featall="${kind}" data-v="0">Clear all</button></div></div>`;
   return `${head('Side panel', 'Only ticked features show in the menu. Today and Settings always stay.', 'pages')}${featBoxes('pages', featPages(), h.pages)}
+    ${document.getElementById('ob') ? '' : orderList()}
     ${head('Today page', 'Only ticked parts show on Today.', 'today')}${featBoxes('today', TODAY_PARTS, h.today)}`;
 }
+function orderList() {
+  return `<div class="feathead"><div><h4>Order of the side panel</h4><small class="muted">Drag a row, or use the arrows. You can also drag items in the side panel itself.</small></div><button class="btn sm" type="button" data-ord="reset">Usual order</button></div>
+    <ol class="ordlist">${navViews().map(([k, n]) => `<li draggable="true" data-okey="${k}"><span aria-hidden="true">⠿</span><b>${esc(n)}</b><button class="btn sm" type="button" data-ord="top" data-k="${k}" aria-label="Move ${esc(n)} to the top">⤒</button><button class="btn sm" type="button" data-ord="up" data-k="${k}" aria-label="Move ${esc(n)} up">▲</button><button class="btn sm" type="button" data-ord="down" data-k="${k}" aria-label="Move ${esc(n)} down">▼</button></li>`).join('')}</ol>`;
+}
+function orderSave(keys) {
+  /* hidden pages keep their places at the end */
+  S.settings.order = keys ? [...keys, ...ordered(VIEWS).map(v => v[0]).filter(k => !keys.includes(k))] : [];
+  touchS(); commit({ noAch: true, quiet: true }); render();
+}
+function orderMove(key, to) {
+  const keys = navViews().map(v => v[0]), from = keys.indexOf(key); if (from < 0) return;
+  keys.splice(from, 1); keys.splice(Math.max(0, Math.min(keys.length, to(from))), 0, key); orderSave(keys);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ord]'); if (!b) return; const k = b.dataset.ord;
+  if (k === 'reset') orderSave(null); else orderMove(b.dataset.k, from => k === 'top' ? 0 : k === 'up' ? from - 1 : from + 1);
+});
+/* dragging, both in the side panel and in the Settings list */
+let ordDrag = '';
+const ordItem = t => t && t.closest ? t.closest('#nav button[data-v], .ordlist li[data-okey]') : null;
+const ordKey = el => el.dataset.okey || el.dataset.v;
+const ordClear = () => document.querySelectorAll('.ordover').forEach(x => x.classList.remove('ordover'));
+document.addEventListener('dragstart', e => { const el = ordItem(e.target); if (!el) return; ordDrag = ordKey(el); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ordDrag); });
+document.addEventListener('dragover', e => { const el = ordDrag && ordItem(e.target); if (!el) return; e.preventDefault(); ordClear(); el.classList.add('ordover'); });
+document.addEventListener('drop', e => {
+  const el = ordDrag && ordItem(e.target); if (!el) return; e.preventDefault();
+  const target = ordKey(el), key = ordDrag; ordDrag = ''; ordClear();
+  if (target !== key) { const at = navViews().map(v => v[0]).indexOf(target); orderMove(key, () => at); }
+});
+document.addEventListener('dragend', () => { ordDrag = ''; ordClear(); });
 function featCard() { return `<div class="card"><h3>Choose your features</h3><p class="sub">Tick what you want to see. You can change this whenever you like, and nothing is deleted when you untick it.</p>${featSections()}</div>`; }
 function featHint() { const h = featHide(), all = featPages().length + TODAY_PARTS.length, off = h.pages.length + h.today.length; return off ? `${all - off} of ${all} shown` : 'Everything is shown'; }
 function featSet(kind, keys, on) {
@@ -12297,6 +12451,7 @@ function featApply() {
   const have = new Set(navViews().map(v => v[1][0].toUpperCase()));
   document.querySelectorAll('#azbar [data-az]').forEach(s => s.classList.toggle('none', !have.has(s.dataset.az)));
   document.querySelectorAll('#vxbar [data-v]').forEach(b => { b.hidden = !featOn(b.dataset.v); });
+  document.querySelectorAll('#nav button[data-v]').forEach(b => { b.draggable = true; });
 }
 document.addEventListener('change', e => {
   const t = e.target; if (!t.dataset || !t.dataset.feat) return;
@@ -12424,9 +12579,14 @@ const BS_ACTIONS = [
   ['quick', '\u26A1', 'Quick actions', 'quick action, shortcut links, home screen shortcuts', bsFold('quick')],
   ['keys', '\u2328\uFE0F', 'Keyboard shortcuts', 'keyboard, keys, hotkeys, shortcut keys', bsFold('keys')],
   ['score', '\u{1F9EE}', 'How scoring works', 'score, scoring, points, streak rules, completion rate, how xp works', bsFold('score')],
+  ['reorder', '\u2195\uFE0F', 'Reorder the side panel', 'order, rearrange, arrange, sort menu, move up, move down, slide, drag, top of the list, priority, sidebar order, left pane order', bsFold('features')],
+  ['watch', '\u{1F441}\uFE0F', 'Watch view (timer in the corner)', 'watch camera, only camera, hide timer, corner timer, observe, enjoy view, break view, picture only', () => { go('pomo'); setTimeout(() => { const r = document.getElementById('pomo'); if (!r.classList.contains('watch')) document.querySelector('#pomo [data-pm="watch"]').click(); }, 80); }],
+  ['quality', '\u{1F4F6}', 'Video quality', 'quality, resolution, lag, lagging, buffering, smooth, slow network, data saver, 360p, 480p, 720p, 1080p, hd', () => { go('pomo'); setTimeout(() => document.getElementById('pm-quality').focus(), 80); }],
+  ['autocam', '\u{1F501}', 'Change cameras automatically', 'auto camera, automatic camera, rotate cameras, shuffle cameras, slideshow, next camera', bsPomo('scene')],
+  ['temples', '\u{1F6D5}', 'Temple and snow cameras', 'temple, temples, shrine, buddhist, japan temple, taiwan temple, snow, snowfall, winter camera, ski, mountain snow', bsPomo('scene')],
   ['zen', '\u{1F9D8}', 'Zen mode (only the time)', 'zen, distraction free, minimal, calm, meditate, meditation, only clock, full focus', () => { go('pomo'); setTimeout(() => { if (!PM.zen) document.querySelector('#pomo [data-pm="zen"]').click(); }, 80); }],
   ['scene', '\u{1F30D}', 'Live cameras and scenes', 'camera, cameras, live cam, webcam, world, city view, times square, time square, new york, london, paris, tokyo, venice, scene, youtube link, video, saved links', bsPomo('scene')],
-  ['sounds', '\u{1F327}\uFE0F', 'Focus sounds', 'ambient sound, sounds, rain, waves, fire, noise, brown noise, cafe, white noise, ticking', bsPomo('sounds')],
+  ['sounds', '\u{1F327}\uFE0F', 'Focus sounds', 'ambient sound, sounds, rain, waves, fire, noise, brown noise, cafe, white noise, ticking, thunder, storm, stream, river, water sound, wind, snowstorm, birds, forest, crickets, night, frogs, bells, temple bell, singing bowl, chimes, om, heartbeat, typing', bsPomo('sounds')],
   ['clockstyle', '\u23F1\uFE0F', 'Clock style', 'disc clock, flip clock, ring, big digits, timer style, timer look', bsPomo('timer')],
   ['ptasks', '\u{1F3AF}', 'Focus tasks', 'pomodoro tasks, parking lot, distraction list, estimate blocks', bsPomo('tasks')],
   ['pstats', '\u{1F4CA}', 'Focus statistics', 'focus stats, minutes studied, study hours, garden, flowers', bsPomo('stats')],
