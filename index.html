@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 50;
+const BLOOM_VERSION = 51;
 const BLOOM_UPDATED = '2027-01-01';
 const BLOOM_CHANGES = [
+  [51, 'The Music page is now a Radio Globe: spin the Earth and listen to live stations from around the world.'],
   [50, 'Focus room videos now play at 1080p unless you choose another quality.'],
   [49, 'Watch view with the timer in a corner, video quality choice, optional automatic camera changes, temple and snow cameras, 15 more sounds, a faint title in Zen, and a side panel you can reorder.'],
   [48, 'Choose your features for the menu and Today, search everything with the / key, style your buttons, 47 world cameras, saved YouTube links with seek controls, a calmer Zen mode and a new Disc clock.'],
@@ -2545,7 +2546,7 @@ function viewPrefs() {
   ${prefFold('ai', '✨', 'AI helper (Gemini)', aiKey() ? 'On' : 'Off', aiSettingsCard())}
   ${prefFold('drive', '☁️', 'Google Drive sync', DRIVE.on ? 'On' : 'Off', driveCard())}
   ${prefFold('cal', '🗓️', 'Google Calendar', calCfg().on ? 'On' : 'Off', calCard())}
-  ${prefFold('music', '🎵', 'YouTube Music', MU.on ? 'On' : 'Off', musicCard())}
+  ${prefFold('music', '📻', 'Radio Globe', plural(rdPrefs().fav.length, 'favourite'), radioCard())}
   <p class="pfgroup">Data and privacy</p>
   ${prefFold('data', '💾', 'Your data', 'Export, import, erase', `<div class="card"><h3>Your data</h3><p class="sub"><span id="stat-line">${plural(S.habits.length, 'habit')}, ${plural(logs, 'logged day')}, ${plural(nEntries, 'journal entry', 'journal entries')}.</span> ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'Synced with your Google Drive, with a copy on this device.' : (IS_ARTIFACT && (PERSIST.status === 'synced' || PERSIST.status === 'syncing')) ? 'Stored in your Claude account, with a copy on this device.' : 'Stored on this device. Export a backup now and then.'}</p>
     <div class="tools"><button class="btn" type="button" data-act="export" data-v="json">${ico('download', 'sm')}Export JSON</button><button class="btn" type="button" data-act="export" data-v="csv">${ico('download', 'sm')}Export CSV</button><button class="btn" type="button" data-act="import">${ico('upload', 'sm')}Import</button></div>
@@ -12234,7 +12235,7 @@ function vxSync() {
   const name = (VIEWS.find(v => v[0] === UI.view) || [0, 'Bloom'])[1];
   document.getElementById('vxtitle').textContent = name;
   document.querySelectorAll('#vxbar button').forEach(b => { const on = b.dataset.v === UI.view || (b.dataset.vx === 'more' && !VX_TABS.some(t => t[0] === UI.view)); b.classList.toggle('on', on); });
-  document.querySelector('#vxtop [data-vx=music]').hidden = !(typeof MU !== 'undefined' && MU.on);
+  document.querySelector('#vxtop [data-vx=music]').hidden = !featOn('music');
 }
 function vxApply() {
   const was = vxOn(); document.documentElement.classList.toggle('vx', VXQ.matches);
@@ -12537,7 +12538,7 @@ const BS_PAGES = {
   news: ['\u{1F4F0}', 'headlines, headline, current affairs, newspaper, latest, articles, topics'],
   blogs: ['\u{1F4AC}', 'blog, posts, reading, read, articles, stories, wordpress, dev community'],
   exams: ['\u{1F393}', 'exam, government jobs, govt, upsc, mpsc, ssc, recruitment, vacancy, admit card, result, results, notification, test'],
-  music: ['\u{1F3B5}', 'song, songs, youtube music, player, playlist, playlists, lyrics, listen, audio, track, shuffle'],
+  music: ['\u{1F4FB}', 'radio, radio globe, radio garden, fm, station, stations, live radio, world radio, globe, song, songs, listen, audio, player'],
   maint: ['\u{1F527}', 'maintenance, repair, service, servicing, chores, chore, car service, ac filter, bill, bills, renewal, repeat reminder'],
   dominos: ['\u{1F9E9}', 'domino, steps, small steps, breakdown, big task, project, chain'],
   bucket: ['\u{1F30F}', 'bucket list, wishlist, wish, travel, trips, trip, places to visit, dreams, dream, someday'],
@@ -12570,7 +12571,7 @@ const BS_ACTIONS = [
   ['ai', '\u2728', 'AI helper (Gemini)', 'ai, gemini, artificial intelligence, assistant, chatbot, api key, coach, buddy', bsFold('ai')],
   ['drive', '\u2601\uFE0F', 'Google Drive sync', 'drive, google drive, sync, cloud, sign in, login, other device', bsFold('drive')],
   ['gcal', '\u{1F5D3}\uFE0F', 'Google Calendar', 'google calendar, gcal, connect calendar, calendar sync', bsFold('cal')],
-  ['ytm', '\u{1F3A7}', 'YouTube Music setup', 'connect youtube, youtube account, music settings', bsFold('music')],
+  ['surprise', '\u{1F3B2}', 'Surprise me on the radio', 'random station, random radio, random country, lucky', () => { go('music'); setTimeout(() => rdRandom(), 1500); }],
   ['export', '\u2B07\uFE0F', 'Export your data', 'export, download data, save file, csv, json, excel, spreadsheet', () => openExport('json')],
   ['import', '\u2B06\uFE0F', 'Import data', 'import, restore file, upload data, load backup, transfer', () => openImport()],
   ['backup', '\u{1F6DF}', 'Backups', 'backup, back up, restore, recovery, safe copy', bsFold('backup')],
@@ -12689,6 +12690,400 @@ document.addEventListener('click', e => {
   const today = viewToday; viewToday = function () { return `<button type="button" class="sbar" data-bsopen="1">${BS_ICON}<span>Search anything in Bloom</span><span class="kbd" style="flex:none">/</span></button>` + today.apply(this, arguments); };
   const draw = render; render = function (...a) { const r = draw.apply(this, a); try { bxApply(); featApply(); } catch (e) { console.error(e); } return r; };
 }
+</script>
+<style>
+/* --- Radio Globe: the Music page --- */
+/* the YouTube player is retired: the Music page and player are for radio only */
+#mutab,#mupanel,#mu-host{display:none!important}
+.rdslot{height:calc(100vh - 140px);height:calc(100dvh - 140px);min-height:460px}
+/* the festival strip would sit on top of the player */
+body:has(#main #rd-root) #festbar{display:none!important}
+#rd-root{position:relative;width:100%;height:100%;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 45%,#12182c,#04050a 75%);color:#fff;font-family:var(--body);color-scheme:dark}
+#rd-root canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#rd-root canvas:active{cursor:grabbing}
+.rd-glass{background:rgb(16 20 34/.66);border:1px solid rgb(255 255 255/.16);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 14px 40px rgb(0 0 0/.4)}
+#rd-root button{font:600 13px var(--body);color:#fff;cursor:pointer}
+.rd-ring{position:absolute;left:50%;top:var(--rdy,45%);width:38px;height:38px;margin:-19px 0 0 -19px;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgb(0 0 0/.4),0 0 14px rgb(0 0 0/.5);pointer-events:none;transition:transform .25s,border-color .25s}
+.rd-ring.lock{border-color:#31e07a;transform:scale(.8)}
+.rd-top{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}.rd-top>*{pointer-events:auto}
+.rd-search{width:min(340px,70%);border-radius:18px;overflow:hidden}
+#rd-root #rd-q{width:100%;background:transparent;border:0;border-radius:0;box-shadow:none;color:#fff;padding:11px 16px;font-size:14px;min-height:0}#rd-q::placeholder{color:rgb(255 255 255/.6)}
+.rd-found{max-height:250px;overflow-y:auto}.rd-found:empty{display:none}
+#rd-root .rd-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 14px;background:transparent;border:0;border-top:1px solid rgb(255 255 255/.08);font-weight:500}
+#rd-root .rd-row:hover,#rd-root .rd-row.on{background:rgb(49 224 122/.18)}
+.rd-row span{flex:1;min-width:0}.rd-row b,.rd-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-row small{opacity:.65;font-size:11.5px}
+.rd-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#rd-root .rd-tools button{border-radius:30px;padding:9px 13px;min-width:40px}#rd-root .rd-tools button[aria-pressed=true]{background:#1c8f53;border-color:#31e07a}
+.rd-status{position:absolute;left:50%;top:64px;transform:translateX(-50%);padding:6px 14px;border-radius:30px;font-size:12px;white-space:nowrap;pointer-events:none}.rd-status:empty{display:none}
+.rd-card{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));border-radius:22px;overflow:hidden;display:flex;flex-direction:column;max-height:52%}
+.rd-place{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 8px}.rd-place b{font-size:15px}.rd-place small{opacity:.65;white-space:nowrap}
+.rd-list{overflow-y:auto;min-height:0}
+.rd-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgb(255 255 255/.14);background:rgb(0 0 0/.25)}
+.rd-bar .rd-now{flex:1;min-width:0}.rd-now b,.rd-now small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-now small{opacity:.7;font-size:11.5px}
+#rd-root .rd-bar button{background:rgb(255 255 255/.1);border:0;border-radius:50%;width:38px;height:38px;flex:none;font-size:15px}#rd-root .rd-bar button.rd-play{background:#31e07a;color:#04210f;width:46px;height:46px}
+.rd-bar input[type=range]{width:74px;accent-color:#31e07a;flex:none}
+.rd-credit{position:absolute;right:10px;bottom:4px;font-size:10px;opacity:.5}
+.rd-credit a{color:inherit}
+@media (max-width:700px){.rdslot{height:calc(100dvh - 160px)}.rd-search{width:100%}.rd-top{flex-direction:column-reverse;align-items:stretch}.rd-status{top:110px}.rd-bar input[type=range],.rd-credit,#rd-root .rd-tools [data-rd=in],#rd-root .rd-tools [data-rd=out]{display:none}.rd-card{max-height:46%}}
+/* the little player on every other page */
+#rdmini{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:66;display:flex;align-items:center;gap:6px;max-width:min(380px,92vw);padding:5px 6px 5px 14px;border-radius:30px;background:rgb(16 18 30/.9);color:#fff;border:1px solid rgb(255 255 255/.16);box-shadow:0 10px 28px rgb(0 0 0/.35);font-family:var(--body)}
+#rdmini[hidden]{display:none}#rdmini button{color:#fff;font:600 13px var(--body);cursor:pointer;background:transparent;border:0}#rdmini .t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#rdmini .b{width:30px;height:30px;border-radius:50%;background:rgb(255 255 255/.12);flex:none}
+html.nomusic #rdmini,body:has(#pomo:is(.zen,.watch):not([hidden])) #rdmini,body:has(#ob) #rdmini,body:has(#bsearch:not([hidden])) #rdmini{display:none}
+html.pmon #rdmini{top:auto;bottom:10px;left:auto;right:10px;transform:none}@media (max-width:860px){html.pmon #rdmini{bottom:auto;top:52px}}
+html.vx #rdmini{top:auto;bottom:calc(68px + env(safe-area-inset-bottom))}
+/* sit above the festival strip while it is showing */
+html.vx:has(#festbar:not([hidden])) #rdmini{bottom:calc(150px + env(safe-area-inset-bottom))}
+</style>
+<script>
+'use strict';
+/* ============ Radio Globe: spin the Earth and listen to the station under the ring.
+   Stations come from Radio Browser (radio-browser.info), a free public directory. The Earth picture is NASA's Blue Marble. ============ */
+const RD = { places: [], stations: [], byId: new Map(), place: null, cur: null, lat: 22, lon: 78, zoom: 1, vl: 0, vt: 0, drag: null, ptr: new Map(), pinch: 0, gl: null, raf: 0, loading: false, loaded: false, fails: 0, token: 0, tab: 'place', hls: null, fly: null, locked: null, moved: false, timer: 0 };
+const RD_EARTH = 'https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg';
+const RD_HOSTS = ['de1', 'de2', 'fi1', 'at1', 'nl1'].map(h => `https://${h}.api.radio-browser.info/json`);
+const rdPrefs = () => S.settings.radio || (S.settings.radio = { fav: [], vol: 80, auto: true });
+const rdSave = () => { touchS(); commit({ noAch: true, quiet: true }); lsSave(); };
+const rdRad = d => d * Math.PI / 180;
+const rdAudio = new Audio(); rdAudio.preload = 'none';
+try { RD.cur = JSON.parse(localStorage.getItem('bloom.radio') || 'null'); } catch (e) { /* none */ }
+
+/* ---------- stations ---------- */
+const rdPack = x => ({ id: x.stationuuid, n: String(x.name || '').trim().slice(0, 80) || 'Radio', u: x.url_resolved || x.url, a: +(+x.geo_lat).toFixed(3), o: +(+x.geo_long).toFixed(3), c: x.country || '', s: x.state || '', h: x.hls ? 1 : 0, g: String(x.tags || '').split(',').filter(Boolean).slice(0, 2).join(', ').slice(0, 40) });
+function rdDB() { return new Promise((res, rej) => { const q = indexedDB.open('bloom-radio', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function rdCache(value) {
+  try {
+    const db = await rdDB();
+    return await new Promise(res => { const t = db.transaction('kv', value ? 'readwrite' : 'readonly'), st = t.objectStore('kv'); const q = value ? st.put(value, 'all') : st.get('all'); t.oncomplete = () => res(q.result); t.onerror = () => res(null); });
+  } catch (e) { return null; }
+}
+async function rdApi(path) {
+  let err;
+  for (const h of RD_HOSTS) {
+    try { const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); const r = await fetch(h + path, { signal: c.signal }); clearTimeout(t); if (r.ok) return await r.json(); err = new Error(r.status); }
+    catch (e) { err = e; }
+  }
+  throw err;
+}
+/* stations close together become one dot */
+function rdGroup(list) {
+  const map = new Map(), seen = new Set(); RD.stations = []; RD.byId = new Map();
+  list.forEach(s => {
+    if (!s.u || !/^https:/i.test(s.u) || seen.has(s.u) || Math.abs(s.a) > 90 || Math.abs(s.o) > 180 || (!s.a && !s.o)) return;
+    seen.add(s.u); RD.stations.push(s); RD.byId.set(s.id, s);
+    const k = Math.round(s.a * 5) + ':' + Math.round(s.o * 5);
+    let p = map.get(k); if (!p) map.set(k, p = { a: 0, o: 0, list: [] });
+    p.a += s.a; p.o += s.o; p.list.push(s); s.p = p;
+  });
+  RD.places = [...map.values()];
+  RD.places.forEach(p => {
+    p.a /= p.list.length; p.o /= p.list.length;
+    const n = {}; p.list.forEach(s => { const k = [s.s, s.c].filter(Boolean).join(', '); if (k) n[k] = (n[k] || 0) + 1; });
+    p.name = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'Unknown place';
+  });
+  rdDots();
+}
+async function rdLoad() {
+  if (RD.loading || RD.loaded) return; RD.loading = true; rdStatus('Placing the stations…');
+  const cached = await rdCache();
+  if (cached && cached.list && cached.list.length) { rdGroup(cached.list); rdStatus(''); if (Date.now() - cached.at < 7 * 864e5) { RD.loaded = true; RD.loading = false; rdAfterLoad(); return; } }
+  const all = [];
+  try {
+    for (let off = 0; off < 60000; off += 5000) {
+      const got = await rdApi(`/stations/search?has_geo_info=true&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=5000&offset=${off}`);
+      all.push(...got.map(rdPack));
+      if (!cached) { rdGroup(all); rdStatus(`Placing the stations… ${RD.stations.length.toLocaleString()}`); rdAfterLoad(); }
+      if (got.length < 5000) break;
+    }
+    rdGroup(all); RD.loaded = true; rdCache({ at: Date.now(), list: all }); rdStatus('');
+  } catch (e) {
+    if (all.length) { rdGroup(all); rdStatus(''); } else if (!cached) rdStatus('Could not reach the station list. Check the internet and press Retry.');
+  }
+  RD.loading = false; rdAfterLoad();
+}
+function rdAfterLoad() {
+  if (RD.cur && RD.byId.has(RD.cur.id)) RD.cur = RD.byId.get(RD.cur.id);
+  if (!RD.place && RD.places.length) { const s = RD.cur && RD.cur.p; if (s) { RD.place = s; RD.lat = s.a; RD.lon = s.o; } }
+  const c = document.getElementById('rd-count'); if (c) c.textContent = `${RD.stations.length.toLocaleString()} stations`;
+  rdPaint(); rdDraw();
+}
+const rdStatus = t => { const el = document.getElementById('rd-status'); if (el) el.textContent = t; };
+
+/* ---------- the globe ---------- */
+const RD_VS = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
+const RD_FS = `precision highp float; uniform sampler2D tex; uniform vec2 mid; uniform float R, lat0, lon0;
+void main(){
+  vec2 q = (gl_FragCoord.xy - mid) / R; float r2 = dot(q, q);
+  if (r2 > 1.0) { float g = exp(-(sqrt(r2) - 1.0) * 22.0); gl_FragColor = vec4(vec3(0.35, 0.62, 1.0) * g * 0.8, g * 0.8); return; }
+  float z = sqrt(1.0 - r2), c = cos(lat0), s = sin(lat0);
+  float y = q.y * c + z * s, zz = -q.y * s + z * c;
+  float lat = asin(clamp(y, -1.0, 1.0)), lon = lon0 + atan(q.x, zz);
+  vec3 col = texture2D(tex, vec2(fract(lon / 6.2831853 + 0.5), 0.5 - lat / 3.14159265)).rgb;
+  col = col * (0.6 + 0.55 * z) + vec3(0.25, 0.45, 0.9) * pow(1.0 - z, 3.0) * 0.6;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+const RD_DVS = `attribute vec3 d; uniform vec2 mid, res; uniform float R, lat0, lon0, scale; varying float vz;
+void main(){
+  float dl = d.y - lon0, x = cos(d.x) * sin(dl), y = sin(d.x), z = cos(d.x) * cos(dl), c = cos(lat0), s = sin(lat0);
+  float yy = y * c - z * s; vz = y * s + z * c;
+  vec2 px = mid + vec2(x, yy) * R;
+  gl_Position = vz > 0.02 ? vec4(px / res * 2.0 - 1.0, 0.0, 1.0) : vec4(2.0, 2.0, 0.0, 1.0);
+  gl_PointSize = d.z * scale;
+}`;
+const RD_DFS = `precision mediump float; uniform vec3 colour; varying float vz;
+void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; float a = smoothstep(1.0, 0.75, r) * smoothstep(0.02, 0.3, vz); gl_FragColor = vec4(mix(colour, colour * 0.25, smoothstep(0.55, 0.8, r)) * a, a); }`;
+function rdProgram(gl, vs, fs) {
+  const p = gl.createProgram();
+  [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  return { p, u };
+}
+function rdGlInit(cv) {
+  const gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: true }); if (!gl) { rdStatus('This browser cannot draw the globe. Use the search box instead.'); return; }
+  const g = RD.gl = { gl, cv, globe: rdProgram(gl, RD_VS, RD_FS), dots: rdProgram(gl, RD_DVS, RD_DFS), quad: gl.createBuffer(), pts: gl.createBuffer(), one: gl.createBuffer(), tex: gl.createTexture(), n: 0 };
+  gl.bindBuffer(gl.ARRAY_BUFFER, g.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 48, 92, 255]));
+  const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const max = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)), c = document.createElement('canvas'); c.width = max; c.height = max / 2; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    rdDraw();
+  };
+  img.src = RD_EARTH;
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+function rdDots() {
+  const g = RD.gl; if (!g) return;
+  const data = new Float32Array(RD.places.length * 3);
+  RD.places.forEach((p, i) => { data[i * 3] = rdRad(p.a); data[i * 3 + 1] = rdRad(p.o); data[i * 3 + 2] = Math.min(13, 4.6 + Math.log2(p.list.length) * 1.3); });
+  g.gl.bindBuffer(g.gl.ARRAY_BUFFER, g.pts); g.gl.bufferData(g.gl.ARRAY_BUFFER, data, g.gl.STATIC_DRAW); g.n = RD.places.length;
+  rdDraw();
+}
+/* the ring sits a little above the middle, clear of the station card */
+function rdView() {
+  const cv = RD.gl.cv, W = cv.clientWidth, H = cv.clientHeight, cy = H * (W < 700 ? .34 : .42);
+  return { W, H, cx: W / 2, cy, R: Math.min(W * .44, H * .38) * RD.zoom };
+}
+function rdDraw() { if (!RD.raf && RD.gl) RD.raf = requestAnimationFrame(rdFrame); }
+function rdFrame() {
+  RD.raf = 0;
+  const g = RD.gl; if (!g || !g.cv.isConnected) return;
+  let again = false;
+  if (RD.fly) { const f = RD.fly, k = Math.min(1, (performance.now() - f.t) / 700), e = 1 - Math.pow(1 - k, 3); RD.lat = f.a + (f.a2 - f.a) * e; RD.lon = f.o + f.d * e; if (k >= 1) RD.fly = null; else again = true; }
+  else if (!RD.drag && (Math.abs(RD.vl) > .01 || Math.abs(RD.vt) > .01)) { RD.lon += RD.vl; RD.lat += RD.vt; RD.vl *= .92; RD.vt *= .92; again = true; if (Math.abs(RD.vl) <= .01 && Math.abs(RD.vt) <= .01) { RD.vl = RD.vt = 0; rdSettle(); } }
+  RD.lat = Math.max(-85, Math.min(85, RD.lat)); RD.lon = ((RD.lon + 540) % 360) - 180;
+  const gl = g.gl, v = rdView(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(v.W * dpr), H = Math.round(v.H * dpr);
+  if (g.cv.width !== W || g.cv.height !== H) { g.cv.width = W; g.cv.height = H; }
+  document.getElementById('rd-root').style.setProperty('--rdy', v.cy + 'px');
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const mid = [v.cx * dpr, (v.H - v.cy) * dpr], set = pr => { gl.useProgram(pr.p); gl.uniform2f(pr.u.mid, mid[0], mid[1]); gl.uniform1f(pr.u.R, v.R * dpr); gl.uniform1f(pr.u.lat0, rdRad(RD.lat)); gl.uniform1f(pr.u.lon0, rdRad(RD.lon)); };
+  set(g.globe); gl.bindTexture(gl.TEXTURE_2D, g.tex);
+  const a = gl.getAttribLocation(g.globe.p, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, g.quad); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(a);
+  set(g.dots); gl.uniform2f(g.dots.u.res, W, H);
+  const d = gl.getAttribLocation(g.dots.p, 'd'), scale = dpr * Math.min(2.2, Math.max(.75, Math.sqrt(RD.zoom) * .8));
+  const draw = (buf, n, col, s) => { if (!n) return; gl.uniform3fv(g.dots.u.colour, col); gl.uniform1f(g.dots.u.scale, s); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(d); gl.vertexAttribPointer(d, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(d); };
+  draw(g.pts, g.n, [.19, .93, .5], scale);
+  /* the place now playing is marked in white */
+  const p = RD.cur && RD.cur.p;
+  if (p) { gl.bindBuffer(gl.ARRAY_BUFFER, g.one); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([rdRad(p.a), rdRad(p.o), 15]), gl.DYNAMIC_DRAW); draw(g.one, 1, [1, 1, 1], scale); }
+  if (again) rdDraw();
+}
+/* where a place appears on the screen, or null when it is round the back */
+function rdProject(p, v) {
+  const a = rdRad(p.a), dl = rdRad(p.o - RD.lon), l = rdRad(RD.lat), x = Math.cos(a) * Math.sin(dl), y = Math.sin(a), z = Math.cos(a) * Math.cos(dl);
+  return y * Math.sin(l) + z * Math.cos(l) > 0 ? [v.cx + x * v.R, v.cy - (y * Math.cos(l) - z * Math.sin(l)) * v.R] : null;
+}
+function rdNear(x, y, within) {
+  const v = rdView(); let best = null, bd = within * within;
+  for (const p of RD.places) { const q = rdProject(p, v); if (!q) continue; const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+function rdFly(p) { let d = p.o - RD.lon; if (d > 180) d -= 360; if (d < -180) d += 360; RD.vl = RD.vt = 0; RD.fly = { t: performance.now(), a: RD.lat, a2: p.a, o: RD.lon, d }; rdDraw(); }
+/* when the globe comes to rest, the dot inside the ring is tuned in */
+function rdSettle() {
+  if (!RD.moved || !rdPrefs().auto) return; RD.moved = false;
+  const v = rdView(), p = rdNear(v.cx, v.cy, 30); if (!p) return;
+  rdPick(p, true);
+}
+function rdPick(p, play) {
+  if (!p) return;
+  RD.place = p; RD.tab = 'place'; rdFly(p);
+  const ring = document.querySelector('.rd-ring'); if (ring) { ring.classList.add('lock'); setTimeout(() => ring.classList.remove('lock'), 600); }
+  if (play && !(RD.cur && RD.cur.p === p && !rdAudio.paused)) { RD.fails = 0; rdPlay(p.list[0]); }
+  rdPaint();
+}
+
+/* ---------- playing ---------- */
+function rdScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function rdPlay(s, keepFails) {
+  if (!s) return; const token = ++RD.token; if (!keepFails) RD.fails = 0;
+  RD.cur = s; RD.state = 'loading';
+  try { const { p, ...plain } = s; localStorage.setItem('bloom.radio', JSON.stringify(plain)); } catch (e) { /* ignore */ }
+  if (RD.hls) { RD.hls.destroy(); RD.hls = null; }
+  rdAudio.pause(); rdAudio.volume = rdPrefs().vol / 100; rdPaint(); rdDraw();
+  clearTimeout(RD.timer); RD.timer = setTimeout(() => { if (token === RD.token && RD.state === 'loading') rdFail(); }, 15000);
+  try {
+    if (s.h || /\.m3u8(\?|$)/i.test(s.u)) {
+      if (!window.Hls) await rdScript('https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js').catch(() => {});
+      if (token !== RD.token) return;
+      if (window.Hls && Hls.isSupported()) { RD.hls = new Hls(); RD.hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal && token === RD.token) rdFail(); }); RD.hls.loadSource(s.u); RD.hls.attachMedia(rdAudio); }
+      else rdAudio.src = s.u;
+    } else rdAudio.src = s.u;
+    await rdAudio.play();
+    /* tell the directory this station was listened to, which keeps its popular list honest */
+    if (token === RD.token) rdApi('/url/' + encodeURIComponent(s.id)).catch(() => {});
+  } catch (e) {
+    if (token !== RD.token) return;
+    if (e && e.name === 'NotAllowedError') { RD.state = 'paused'; rdPaint(); toast('Press play to start the radio.'); } else if (!e || e.name !== 'AbortError') rdFail();
+  }
+}
+/* a silent station: try the next one in the same place, a few times */
+function rdFail() {
+  clearTimeout(RD.timer); const s = RD.cur, list = (s && s.p && s.p.list) || [];
+  RD.fails++;
+  if (list.length > 1 && RD.fails < Math.min(4, list.length)) { toast(`${s.n} is not answering. Trying the next one.`); rdPlay(list[(list.indexOf(s) + 1) % list.length], true); return; }
+  /* a surprise that turns out silent moves on to another one */
+  if (RD.surprise > 0) { RD.surprise--; toast('That one is silent. Trying somewhere else.'); rdRandom(true); return; }
+  RD.token++; rdAudio.pause(); RD.state = 'error'; rdPaint(); toast('That station is not answering. Try another dot.');
+}
+function rdToggle() {
+  if (!RD.cur) { rdRandom(); return; }
+  if (RD.state === 'playing' || RD.state === 'loading') { RD.token++; clearTimeout(RD.timer); rdAudio.pause(); RD.state = 'paused'; rdPaint(); }
+  else rdPlay(RD.cur);
+}
+function rdStop() { RD.token++; clearTimeout(RD.timer); if (RD.hls) { RD.hls.destroy(); RD.hls = null; } rdAudio.pause(); rdAudio.removeAttribute('src'); RD.state = ''; RD.hidden = true; rdPaint(); }
+function rdStep(dir) {
+  const fav = RD.tab === 'fav' ? rdPrefs().fav : null, s = RD.cur;
+  const list = fav && fav.length ? fav.map(f => RD.byId.get(f.id) || f) : (s && s.p && s.p.list) || (RD.place && RD.place.list) || [];
+  if (list.length < 2) { rdRandom(); return; }
+  const i = list.findIndex(x => s && x.id === s.id); rdPlay(list[(i + dir + list.length) % list.length]);
+}
+function rdRandom(again) {
+  if (!RD.places.length) { go('music'); return; }
+  const p = RD.places[Math.floor(Math.random() * RD.places.length)]; RD.zoom = Math.max(RD.zoom, 1.6); if (again !== true) RD.surprise = 4; rdPick(p, true);
+}
+rdAudio.addEventListener('playing', () => { RD.surprise = 0; clearTimeout(RD.timer); RD.state = 'playing'; RD.hidden = false; RD.fails = 0; rdPaint(); });
+rdAudio.addEventListener('waiting', () => { if (RD.state === 'playing') { RD.state = 'loading'; rdPaint(); } });
+rdAudio.addEventListener('pause', () => { if (RD.state === 'playing') { RD.state = 'paused'; rdPaint(); } });
+rdAudio.addEventListener('error', () => { if (rdAudio.getAttribute('src') && !RD.hls) rdFail(); });
+
+/* ---------- what is on screen ---------- */
+const rdFav = s => rdPrefs().fav.some(f => f.id === s.id);
+const rdRow = s => `<button type="button" class="rd-row${RD.cur && RD.cur.id === s.id ? ' on' : ''}" data-rd="play" data-id="${esc(s.id)}"><span><b>${esc(s.n)}</b><small>${esc([s.g, s.s, s.c].filter(Boolean).join(' · '))}</small></span>${rdFav(s) ? '<i aria-label="Favourite">♥</i>' : ''}</button>`;
+function rdPaint() {
+  const s = RD.cur, on = RD.state === 'playing' || RD.state === 'loading', where = s ? [s.s, s.c].filter(Boolean).join(', ') : '';
+  const mini = document.getElementById('rdmini');
+  if (mini) {
+    mini.hidden = !s || !RD.state || RD.hidden || UI.view === 'music';
+    if (!mini.hidden) { mini.querySelector('.t').textContent = `📻 ${s.n}${where ? ' · ' + where : ''}`; mini.querySelector('[data-rd="toggle"]').textContent = on ? '❚❚' : '▶'; }
+  }
+  if (!document.getElementById('rd-root')) return;
+  const root = RD.root, fav = RD.tab === 'fav';
+  const list = fav ? rdPrefs().fav.map(f => RD.byId.get(f.id) || f) : RD.place ? RD.place.list : [];
+  root.querySelector('#rd-title').textContent = fav ? 'Your favourites' : RD.place ? RD.place.name : 'Spin the globe';
+  root.querySelector('#rd-count').textContent = fav || RD.place ? `${list.length} station${list.length === 1 ? '' : 's'}` : RD.stations.length ? `${RD.stations.length.toLocaleString()} stations` : '';
+  const box = root.querySelector('#rd-list'), top = box.scrollTop;
+  const key = (fav ? 'fav' : RD.place ? RD.place.name + RD.place.a : '') + list.length;
+  box.innerHTML = list.slice(0, 200).map(rdRow).join('') || (fav ? '<p class="rd-row">Press ♡ while a station plays to keep it here.</p>' : '');
+  if (box.dataset.k === key) box.scrollTop = top; box.dataset.k = key;
+  root.querySelector('#rd-name').textContent = s ? s.n : 'Nothing playing';
+  root.querySelector('#rd-sub').textContent = !s ? 'Turn the globe until a green dot is inside the ring' : RD.state === 'loading' ? 'Tuning in…' : RD.state === 'error' ? 'Not answering' : where;
+  const play = root.querySelector('.rd-play'); play.textContent = on ? '❚❚' : '▶'; play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  const heart = root.querySelector('[data-rd="heart"]'); heart.textContent = s && rdFav(s) ? '♥' : '♡';
+  root.querySelector('[data-rd="favs"]').setAttribute('aria-pressed', fav);
+  root.querySelector('[data-rd="auto"]').setAttribute('aria-pressed', rdPrefs().auto);
+  if ('mediaSession' in navigator && s && on) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: s.n, artist: where, album: 'Bloom Radio' }); navigator.mediaSession.setActionHandler('play', rdToggle); navigator.mediaSession.setActionHandler('pause', rdToggle); navigator.mediaSession.setActionHandler('nexttrack', () => rdStep(1)); navigator.mediaSession.setActionHandler('previoustrack', () => rdStep(-1)); } catch (e) { /* not supported */ } }
+}
+function rdBuild() {
+  if (RD.root) return;
+  const root = RD.root = document.createElement('div'); root.id = 'rd-root';
+  root.innerHTML = `<canvas aria-label="Globe of radio stations. Drag to turn it, scroll or pinch to zoom."></canvas><div class="rd-ring" aria-hidden="true"></div>
+    <div class="rd-top"><div class="rd-search rd-glass"><input id="rd-q" type="search" placeholder="Search a city, country or station" aria-label="Search stations" autocomplete="off"><div class="rd-found" id="rd-found"></div></div>
+      <div class="rd-tools"><button type="button" class="rd-glass" data-rd="random" title="Fly somewhere at random">🎲 Surprise me</button><button type="button" class="rd-glass" data-rd="favs" title="Your favourite stations">♥</button><button type="button" class="rd-glass" data-rd="auto" title="Play whatever stops inside the ring">◎ Auto tune</button><button type="button" class="rd-glass" data-rd="in" aria-label="Zoom in">＋</button><button type="button" class="rd-glass" data-rd="out" aria-label="Zoom out">－</button><button type="button" class="rd-glass" data-rd="retry" title="Load the station list again" aria-label="Reload stations">↻</button></div></div>
+    <div class="rd-status rd-glass" id="rd-status"></div>
+    <div class="rd-card rd-glass"><div class="rd-place"><b id="rd-title"></b><small id="rd-count"></small></div><div class="rd-list" id="rd-list"></div>
+      <div class="rd-bar"><button type="button" data-rd="prev" aria-label="Previous station">⏮</button><button type="button" class="rd-play" data-rd="toggle"></button><button type="button" data-rd="next" aria-label="Next station">⏭</button><div class="rd-now"><b id="rd-name"></b><small id="rd-sub"></small></div><button type="button" data-rd="heart" aria-label="Favourite"></button><input type="range" id="rd-vol" min="0" max="100" value="${rdPrefs().vol}" aria-label="Volume"></div></div>
+    <span class="rd-credit">Stations: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> · Earth: NASA</span>`;
+  const cv = root.querySelector('canvas');
+  const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId); RD.ptr.set(e.pointerId, at(e)); RD.fly = null; RD.vl = RD.vt = 0;
+    if (RD.ptr.size === 1) RD.drag = { x: at(e)[0], y: at(e)[1], far: 0, t: performance.now() };
+    else { const [a, b] = [...RD.ptr.values()]; RD.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); if (RD.drag) RD.drag.far = 99; }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!RD.ptr.has(e.pointerId)) return; const [x, y] = at(e), old = RD.ptr.get(e.pointerId); RD.ptr.set(e.pointerId, [x, y]);
+    if (RD.ptr.size > 1) { const [a, b] = [...RD.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (RD.pinch) rdZoom(d / RD.pinch); RD.pinch = d; return; }
+    if (!RD.drag) return;
+    const k = 57.3 / rdView().R, dx = x - old[0], dy = y - old[1]; RD.drag.far += Math.abs(dx) + Math.abs(dy); RD.drag.t = performance.now();
+    RD.vl = -dx * k; RD.vt = dy * k; RD.lon += RD.vl; RD.lat += RD.vt; if (RD.drag.far > 6) RD.moved = true; rdDraw();
+  });
+  const up = e => {
+    if (!RD.ptr.has(e.pointerId)) return; const [x, y] = at(e); RD.ptr.delete(e.pointerId); RD.pinch = 0;
+    if (RD.ptr.size || !RD.drag) return; const d = RD.drag; RD.drag = null;
+    if (d.far <= 6) { RD.vl = RD.vt = 0; const p = rdNear(x, y, 16); if (p) rdPick(p, true); return; }
+    if (performance.now() - d.t > 80) RD.vl = RD.vt = 0;
+    if (Math.abs(RD.vl) <= .01 && Math.abs(RD.vt) <= .01) rdSettle(); else rdDraw();
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); rdZoom(Math.exp(-e.deltaY * .0015)); }, { passive: false });
+  if (window.ResizeObserver) new ResizeObserver(() => rdDraw()).observe(root);
+  try { rdGlInit(cv); } catch (e) { console.error(e); setTimeout(() => rdStatus('This browser cannot draw the globe. Use the search box instead.'), 50); }
+}
+function rdZoom(f) { RD.zoom = Math.max(.7, Math.min(40, RD.zoom * f)); rdDraw(); }
+function rdSearch(q) {
+  const box = document.getElementById('rd-found'); if (!box) return;
+  const t = q.trim().toLowerCase(); if (t.length < 2) { box.innerHTML = ''; return; }
+  const places = RD.places.filter(p => p.name.toLowerCase().includes(t)).sort((a, b) => b.list.length - a.list.length).slice(0, 6);
+  const found = []; for (const s of RD.stations) { if (s.n.toLowerCase().includes(t) || s.g.toLowerCase().includes(t)) { found.push(s); if (found.length >= 20) break; } }
+  box.innerHTML = places.map(p => `<button type="button" class="rd-row" data-rd="place" data-i="${RD.places.indexOf(p)}"><span><b>📍 ${esc(p.name)}</b><small>${p.list.length} station${p.list.length === 1 ? '' : 's'}</small></span></button>`).join('') + found.map(rdRow).join('') || '<p class="rd-row">Nothing found.</p>';
+}
+function viewMusic2() { return '<div class="rdslot" id="rd-slot"></div>'; }
+/* the globe is kept alive and moved back in after each redraw, so it never resets */
+function rdMount() {
+  const slot = document.getElementById('rd-slot'); if (!slot) return;
+  rdBuild(); if (RD.root.parentNode !== slot) slot.appendChild(RD.root);
+  rdPaint(); rdDraw(); rdLoad();
+}
+window.EXTRA_VIEWS.music = viewMusic2;
+{
+  const draw = render; render = function (...a) { const r = draw.apply(this, a); try { rdMount(); rdPaint(); } catch (e) { console.error(e); } return r; };
+}
+document.body.insertAdjacentHTML('beforeend', '<div id="rdmini" hidden><button type="button" class="t" data-rd="page" title="Open the radio globe"></button><button type="button" class="b" data-rd="toggle" aria-label="Play or pause"></button><button type="button" class="b" data-rd="next" aria-label="Next station">⏭</button><button type="button" class="b" data-rd="close" aria-label="Stop the radio">✕</button></div>');
+
+/* every old way of opening or pausing the music player now works the radio */
+muOpen = function () { if (RD.cur && UI.view !== 'music') { RD.hidden = false; if (!RD.state) RD.state = 'paused'; rdPaint(); } else go('music'); };
+muToggle = rdToggle;
+if (MU.on !== true) MU.on = true;
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-rd]'); if (!b) return; const k = b.dataset.rd;
+  if (k === 'toggle') rdToggle();
+  else if (k === 'next') rdStep(1);
+  else if (k === 'prev') rdStep(-1);
+  else if (k === 'close') rdStop();
+  else if (k === 'page') go('music');
+  else if (k === 'random') rdRandom();
+  else if (k === 'in') rdZoom(1.5);
+  else if (k === 'out') rdZoom(1 / 1.5);
+  else if (k === 'retry') { RD.loaded = false; rdLoad(); }
+  else if (k === 'auto') { rdPrefs().auto = !rdPrefs().auto; rdSave(); rdPaint(); toast(rdPrefs().auto ? 'Auto tune is on.' : 'Auto tune is off. Tap a dot to play it.'); }
+  else if (k === 'favs') { RD.tab = RD.tab === 'fav' ? 'place' : 'fav'; rdPaint(); }
+  else if (k === 'heart' && RD.cur) { const f = rdPrefs(), { p, ...plain } = RD.cur; f.fav = rdFav(RD.cur) ? f.fav.filter(x => x.id !== plain.id) : [plain, ...f.fav].slice(0, 100); rdSave(); rdPaint(); }
+  else if (k === 'place') { const p = RD.places[+b.dataset.i]; if (p) { document.getElementById('rd-found').innerHTML = ''; RD.zoom = Math.max(RD.zoom, 2.5); rdPick(p, true); } }
+  else if (k === 'play') {
+    const s = RD.byId.get(b.dataset.id) || rdPrefs().fav.find(x => x.id === b.dataset.id); if (!s) return;
+    const fromSearch = b.closest('#rd-found'); if (fromSearch) document.getElementById('rd-found').innerHTML = '';
+    if (s.p && (fromSearch || RD.tab === 'fav')) { RD.place = s.p; RD.zoom = Math.max(RD.zoom, 2.5); rdFly(s.p); if (fromSearch) RD.tab = 'place'; }
+    rdPlay(s);
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'rd-q') rdSearch(e.target.value);
+  else if (e.target.id === 'rd-vol') { rdPrefs().vol = Number(e.target.value); rdAudio.volume = rdPrefs().vol / 100; }
+});
+document.addEventListener('change', e => { if (e.target.id === 'rd-vol') rdSave(); });
+function radioCard() { return `<div class="card"><h3>Radio Globe</h3><p class="sub">The Music page is a globe of live radio stations. Favourites are saved with your settings.</p><div class="tools"><button class="btn primary" type="button" data-act="nav" data-v="music">Open the globe</button></div></div>`; }
 </script>
 <script>
 'use strict';
