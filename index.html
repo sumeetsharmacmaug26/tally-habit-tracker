@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 52;
+const BLOOM_VERSION = 53;
 const BLOOM_UPDATED = '2027-01-01';
 const BLOOM_CHANGES = [
+  [53, 'A Next camera button, seven black themes, and a choice to fetch only night wallpapers.'],
   [52, 'YouTube Music is back, with a switch at the top of the Music page to move between it and the Radio Globe.'],
   [51, 'The Music page is now a Radio Globe: spin the Earth and listen to live stations from around the world.'],
   [50, 'Focus room videos now play at 1080p unless you choose another quality.'],
@@ -5949,6 +5950,19 @@ const SKINS = [
   { id: 'photo', name: 'My photo', mode: 'dark', solid: '#17181c', glass: '14,15,20', ink: '#f4f5f8', ink2: '#c4c8d2', ink3: '#8e94a3', line: 'rgba(255,255,255,.18)', accent: '#8fa0ff', ink_on: '#0b0d12' }
 ];
 
+/* black themes: dark mode over near-black wallpapers drawn in code */
+[['black', 'Pure black', '#000000', '#8fa0ff'], ['midnight', 'Midnight stars', '#020308', '#8fb4ff'], ['moonrise', 'Black moonrise', '#030406', '#ffd98a'], ['eclipse', 'Eclipse', '#020202', '#ff9a5c'], ['obsidian', 'Obsidian', '#07070a', '#b79bff'], ['noir', 'Neon noir', '#040206', '#ff5fd2'], ['emerald', 'Black emerald', '#010504', '#4fe3a1']]
+  .forEach(([id, name, solid, accent]) => SKINS.push({ id, name, black: true, mode: 'dark', solid, glass: '20,20,24', ink: '#f3f4f7', ink2: '#c3c5cd', ink3: '#8b8e99', line: 'rgba(255,255,255,.14)', accent, ink_on: '#0a0a0d' }));
+Object.assign(TART, {
+  black(W, H) { const k = kit(W, H, 5); return k.out(`<rect width="${W}" height="${H}" fill="#000"/>`); },
+  midnight(W, H) { const k = kit(W, H, 11), { m, X } = k; return k.out(k.sky([[0, '#000000'], [0.7, '#02040b'], [1, '#070b18']]) + k.stars(170, H * 0.9) + k.glow(X(0.78), H * 0.2, m * 0.35, '#3552a8', 0.16)); },
+  moonrise(W, H) { const k = kit(W, H, 23), { m, X } = k; return k.out(k.sky([[0, '#000000'], [1, '#080b12']]) + k.stars(70, H * 0.6) + k.glow(X(0.74), H * 0.24, m * 0.3, '#e9e4c9', 0.2) + k.disc(X(0.74), H * 0.24, m * 0.06, '#f1ecd6') + k.hill(H * 0.82, H * 0.05, '#06080d') + k.hill(H * 0.91, H * 0.04, '#000000')); },
+  eclipse(W, H) { const k = kit(W, H, 31), { m, X } = k; return k.out(`<rect width="${W}" height="${H}" fill="#000"/>` + k.stars(60, H) + k.glow(X(0.68), H * 0.32, m * 0.34, '#ff7a2a', 0.5) + k.disc(X(0.68), H * 0.32, m * 0.125, '#ffb46a', 0.95) + k.disc(X(0.68) - m * 0.006, H * 0.32 - m * 0.006, m * 0.122, '#000')); },
+  obsidian(W, H) { const k = kit(W, H, 41), { m, X } = k; return k.out(k.sky([[0, '#000000'], [1, '#0b0a10']]) + k.glow(X(0.2), H * 0.15, m * 0.6, '#3a2a66', 0.22) + k.glow(X(0.9), H * 0.9, m * 0.7, '#1d2a44', 0.3) + k.hill(H * 0.74, H * 0.12, '#0a0a0f', 0.9) + k.hill(H * 0.86, H * 0.1, '#050508') + k.hill(H * 0.96, H * 0.06, '#000000')); },
+  noir(W, H) { const k = kit(W, H, 53), { m, X } = k; return k.out(`<rect width="${W}" height="${H}" fill="#000"/>` + k.glow(X(0.5), H * 1.02, m * 0.75, '#ff2fb0', 0.24) + k.glow(X(0.08), H * 0.08, m * 0.4, '#27d8ff', 0.14) + k.stars(40, H * 0.5)); },
+  emerald(W, H) { const k = kit(W, H, 61), { m, X } = k; return k.out(`<rect width="${W}" height="${H}" fill="#000"/>` + k.stars(90, H * 0.7) + k.glow(X(0.25), H * 0.12, m * 0.55, '#12b978', 0.2) + k.glow(X(0.75), H * 0.22, m * 0.45, '#0e7a8a', 0.18) + k.hill(H * 0.88, H * 0.05, '#010806') + k.hill(H * 0.95, H * 0.03, '#000000')); }
+});
+
 PLACES.forEach(([id, name, sub, , solid, accent]) => {
   const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)).join(',');
   SKINS.push({ id, name, place: name, sub, grp: PGROUP[id] || 'in', mode: 'dark', wp: id, solid, glass: h(solid), ink: '#f6f8fb', ink2: '#d0d8e2', ink3: '#9aa8b8', line: 'rgba(255,255,255,.2)', accent, ink_on: '#10141c' });
@@ -6006,12 +6020,13 @@ function themeCard() {
   const plain = [
     tile('light', 'Light', 'background:linear-gradient(135deg,#f2f3f7,#fff);color:#13151c', !cur && base === 'light'),
     tile('dark', 'Dark', 'background:linear-gradient(135deg,#0b0d12,#1c212b);color:#eceef5', !cur && base === 'dark'),
-    ...SKINS.filter(s => !s.wp).map(one)
+    ...SKINS.filter(s => !s.wp && !s.black).map(one)
   ].join('');
   const SEC = [['in', 'India'], ['eu', 'Europe'], ['am', 'The Americas'], ['as', 'Asia and the Middle East'], ['af', 'Africa'], ['oc', 'Australia and the Pacific']], open = (UI.tOpen = UI.tOpen || {});
   const secs = SEC.map(([g, n]) => { const list = SKINS.filter(s => s.wp && s.grp === g); return `<details class="tsec" data-sec="${g}" ${open[g] === undefined ? (list.some(s => s.id === cur) ? 'open' : '') : (open[g] ? 'open' : '')}><summary>${n} <small>${list.length} places</small></summary><div class="tgrid">${list.map(one).join('')}</div></details>`; }).join('');
   const as = S.settings.autoSkin || 'off', gt = typeof S.settings.glassT === 'number' ? S.settings.glassT : 45;
   return `<div class="card" id="themecard"><h3>Themes</h3><p class="sub">Pick a look. Scenic themes use wallpapers with frosted panels. Light, Dark and Auto are in Preferences.</p><div class="tgrid">${plain}</div>
+  <h4 class="thead">Black (dark mode)</h4><div class="tgrid">${SKINS.filter(s => s.black).map(one).join('')}</div>
   <h4 class="thead">Places (${SKINS.filter(s => s.wp).length})</h4><p class="muted" style="font-size:12.5px;margin:0 0 8px">Real photographs. The place name shows in a corner; tap it to see only the wallpaper.</p>${secs}
   <div class="srow" style="margin-top:14px"><div><b>Change themes automatically</b><small>Moves through the place themes by itself.</small></div><div class="seg" role="group" aria-label="Auto change">${[['off', 'Off'], ['hour', 'Hourly'], ['day', 'Daily']].map(([k, n]) => `<button type="button" data-act="autoskin" data-v="${k}" aria-pressed="${as === k}">${n}</button>`).join('')}</div></div>
   ${freshBlock()}
@@ -6155,7 +6170,7 @@ function wallXfade(prev, sz) {
 /* ---------- fresh themes: new photographs fetched from Wikimedia Commons' featured landscapes (free licences).
    Everything about them stays on this device, so syncing cannot change or break them. Your chosen theme is untouched underneath. ---------- */
 const FRK = 'bloom.fresh';
-const FR = Object.assign({ on: false, every: 'day', cur: null, hist: [], seen: [], slot: null }, (() => { try { return JSON.parse(localStorage.getItem(FRK) || '{}'); } catch (e) { return {}; } })());
+const FR = Object.assign({ on: false, night: false, every: 'day', cur: null, hist: [], seen: [], slot: null }, (() => { try { return JSON.parse(localStorage.getItem(FRK) || '{}'); } catch (e) { return {}; } })());
 let FRBUSY = false, FRMSG = '', FROPENED = false, FRQ = [];
 const frSave = () => { try { localStorage.setItem(FRK, JSON.stringify(FR)); } catch (e) { /* storage unavailable */ } };
 const frThumb = u => u.replace('/1920px-', '/330px-');
@@ -6182,10 +6197,20 @@ function frHue(url) {
     img.src = url;
   });
 }
+/* how bright a photograph is on the whole, from 0 (black) to 1 (white) */
+function frLight(url) {
+  return new Promise(res => {
+    const img = new Image(); img.crossOrigin = 'anonymous'; setTimeout(() => res(1), 8000); img.onerror = () => res(1);
+    img.onload = () => {
+      try { const c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; res(t / (576 * 255)); } catch (e) { res(1); }
+    };
+    img.src = url;
+  });
+}
 const frLoad = url => new Promise((res, rej) => { const i = new Image(); const t = setTimeout(() => rej(new Error('slow')), 30000); i.onload = () => { clearTimeout(t); res(); }; i.onerror = () => { clearTimeout(t); rej(new Error('image')); }; i.src = url; });
 const frText = v => { const d = new DOMParser().parseFromString(String(v || ''), 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); };
 async function frSearch() {
-  const cat = ['Featured pictures of landscapes', 'Featured pictures of mountains'][Math.floor(Math.random() * 2)];
+  const cat = FR.night ? 'Featured night photography' : ['Featured pictures of landscapes', 'Featured pictures of mountains'][Math.floor(Math.random() * 2)];
   const q = new URLSearchParams({ action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: `incategory:"${cat}"`, gsrnamespace: '6', gsrsort: 'random', gsrlimit: '30', prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', iiurlwidth: '1920' });
   const r = await fetch('https://commons.wikimedia.org/w/api.php?' + q); if (!r.ok) throw new Error('search ' + r.status);
   const j = await r.json(), out = [];
@@ -6208,27 +6233,41 @@ async function freshTick(force) {
   const due = force || !FR.cur || (FR.every === 'open' && !FROPENED) || ((FR.every === 'day' || FR.every === 'hour') && FR.slot !== frSlot());
   if (!due) return;
   if (!navigator.onLine) { FRMSG = 'You are offline. A new theme will come when you are back online.'; return; }
-  FRBUSY = true; FRMSG = 'Fetching a new theme…'; frRefresh();
+  const night = !!FR.night;
+  FRBUSY = true; FRMSG = night ? 'Fetching a night theme…' : 'Fetching a new theme…'; frRefresh();
   try {
-    for (let n = 0; n < 4 && !FRQ.length; n++) FRQ = await frSearch();
-    const item = FRQ.shift(); if (!item) throw new Error('nothing new');
-    FR.seen = [...FR.seen, item.t].slice(-600);   // never offered again
+    let item = null;
+    for (let tries = 0; tries < 8 && !item; tries++) {
+      for (let n = 0; n < 4 && !FRQ.length; n++) FRQ = await frSearch();
+      const next = FRQ.shift(); if (!next) break;
+      FR.seen = [...FR.seen, next.t].slice(-600);   // never offered again
+      /* a night view must really be dark */
+      if (night && await frLight(frThumb(next.url)) > .34) continue;
+      item = next;
+    }
+    if (!item) throw new Error('nothing new');
+    item.night = night;
     await frLoad(item.url); item.hue = await frHue(frThumb(item.url));
-    if (!FR.on) return;
+    if (!FR.on || night !== !!FR.night) return;
     FR.hist = [item, ...FR.hist.filter(x => x.t !== item.t)].slice(0, 12); FR.slot = frSlot(); FROPENED = true; FRMSG = ''; frApply(item);
   } catch (e) { FRMSG = 'Could not fetch a new theme just now. Try again in a little while.'; }
-  finally { FRBUSY = false; frRefresh(); }
+  finally { FRBUSY = false; frRefresh(); if (FR.on && night !== !!FR.night) setTimeout(() => freshTick(true), 100); }
 }
 function freshOff() { if (!FR.on) return; FR.on = false; frSave(); }
 function freshBlock() {
   const seg = [['day', 'Daily'], ['hour', 'Hourly'], ['open', 'Each open'], ['keep', 'Pause']].map(([k, n]) => `<button type="button" data-fr="every" data-v="${k}" aria-pressed="${FR.every === k}">${n}</button>`).join('');
   const tiles = FR.hist.map((x, i) => { const on = FR.on && FR.cur && FR.cur.t === x.t; return `<button type="button" class="tcard frtile${on ? ' on' : ''}" data-fr="use" data-v="${i}" aria-pressed="${!!on}" style="${esc(`background:url("${frThumb(x.url)}") center/cover, #1c2433;color:#fff`)}"><span class="tname"><span class="frn">${esc(x.name)}</span><small>${esc(x.by)}</small></span>${on ? `<span class="tchk">${ico('check', 'sm')}</span>` : ''}</button>`; }).join('');
   return `<div class="srow" style="margin-top:14px"><div><b>Fresh themes from the internet</b><small>Brings in photographs you have not seen before, from Wikimedia Commons' featured landscapes. Uses some data.</small></div><input type="checkbox" data-fr="on" aria-label="Fresh themes from the internet" ${FR.on ? 'checked' : ''}></div>
+  <div class="srow"><div><b>Night wallpapers only</b><small>Fetches dark night photographs, which suit dark mode.</small></div><input type="checkbox" data-fr="night" aria-label="Night wallpapers only" ${FR.night ? 'checked' : ''}></div>
   ${FR.on ? `<div class="tools" style="margin:8px 0;justify-content:space-between;flex-wrap:wrap"><div class="seg" role="group" aria-label="How often">${seg}</div><button class="btn sm primary" type="button" data-fr="now" ${FRBUSY ? 'disabled' : ''}>New one now</button></div>${FRMSG ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px" role="status">${esc(FRMSG)}</p>` : ''}${FR.cur ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px">Now showing: <a href="${esc(FR.cur.page || '#')}" target="_blank" rel="noopener">${esc(FR.cur.name)}</a>, ${esc(FR.cur.by)}${FR.cur.lic ? ', ' + esc(FR.cur.lic) : ''}</p>` : ''}` : ''}
   ${FR.hist.length ? `<p class="muted" style="margin:6px 0;font-size:12.5px">Recently fetched. Tap one to use it.</p><div class="tgrid">${tiles}</div>` : ''}`;
 }
 document.addEventListener('change', e => {
-  const t = e.target; if (!t.dataset || t.dataset.fr !== 'on') return;
+  const t = e.target;
+  if (t.dataset && t.dataset.fr === 'night') {
+    FR.night = t.checked; FRQ = []; FRMSG = ''; if (FR.night) FR.on = true; frSave(); applyTheme(); render(); if (FR.on) freshTick(true); return;
+  }
+  if (!t.dataset || t.dataset.fr !== 'on') return;
   FR.on = t.checked; FRMSG = ''; frSave();
   if (FR.on) { if (FR.cur) applyTheme(); render(); freshTick(!FR.cur || FR.every !== 'keep'); } else { applyTheme(); render(); }
 });
@@ -11665,6 +11704,12 @@ function pmSwap() {
   pmVidSavePos(); c.feed = pool[Math.floor(Math.random() * pool.length)].k; PM.alt = ''; PM.swapAt = Date.now(); pmSave(); pmPanel(); pmFeed(); pmSync();
 }
 
+/* the next one down the Scene list, round and round */
+function pmNext() {
+  const c = pmCfg(), list = PM_FEEDS.filter(f => f.g !== 'own' && f.g !== 'calm'), i = list.findIndex(f => f.k === c.feed), f = list[(i + 1) % list.length];
+  pmVidSavePos(); c.feed = f.k; PM.alt = ''; PM.swapAt = Date.now(); pmSave(); if (PM.panel === 'scene') pmPanel(); pmFeed(); pmSync(); toast(f.n);
+}
+
 /* ---------- saved YouTube links ---------- */
 function pmLinks() {
   const s = pmStore();
@@ -11733,7 +11778,7 @@ function pmBuild() {
   document.body.insertAdjacentHTML('beforeend', `<section id="pomo" aria-label="Pomodoro focus room" hidden>
     <div id="pm-feed" aria-hidden="true"></div><div class="pm-shade"></div><canvas id="pm-bits" aria-hidden="true"></canvas>
     <header class="pm-top"><button type="button" class="pm-pill" data-pm="leave">← Bloom</button><span class="pm-live"><i></i><b id="pm-place"></b></span>
-      <button type="button" class="pm-pill" data-pm="sound" id="pm-snd"></button><label class="pm-pill pm-q" title="Video quality. Pick a lower one if the video stutters">HD <select id="pm-quality" aria-label="Video quality">${PM_Q.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><small id="pm-qnow"></small></label><button type="button" class="pm-pill" data-pm="watch" title="Tuck the timer into a corner and watch the view" aria-label="Watch view">👁<span class="pm-wl"> Watch view</span></button><button type="button" class="pm-pill" data-pm="zen" title="Only the title and the time">◱ Zen</button><button type="button" class="pm-pill" data-pm="full" title="Full screen">⛶</button>
+      <button type="button" class="pm-pill" data-pm="sound" id="pm-snd"></button><label class="pm-pill pm-q" title="Video quality. Pick a lower one if the video stutters">HD <select id="pm-quality" aria-label="Video quality">${PM_Q.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><small id="pm-qnow"></small></label><button type="button" class="pm-pill" data-pm="nextcam" title="Show the next camera" aria-label="Next camera">🎥<span class="pm-wl"> Next camera</span></button><button type="button" class="pm-pill" data-pm="watch" title="Tuck the timer into a corner and watch the view" aria-label="Watch view">👁<span class="pm-wl"> Watch view</span></button><button type="button" class="pm-pill" data-pm="zen" title="Only the title and the time">◱ Zen</button><button type="button" class="pm-pill" data-pm="full" title="Full screen">⛶</button>
       <div class="pm-wall"><b id="pm-now"></b><small id="pm-date"></small></div></header>
     <div class="pm-main">
       <div class="pm-center">
@@ -11761,7 +11806,7 @@ function pmBuild() {
     </div>
     <nav class="pm-dock" aria-label="Focus room tools">${[['scene', '🖼', 'Scene'], ['sounds', '🌧', 'Sounds'], ['music', '🎵', 'Music'], ['timer', '⏱', 'Clock'], ['tasks', '✅', 'Tasks'], ['stats', '📊', 'Stats'], ['set', '⚙️', 'Setup']].map(([k, i, n]) => `<button type="button" data-pm="${k === 'music' ? 'music' : 'panel'}" data-v="${k}" title="${n}"><span aria-hidden="true">${i}</span><small>${n}</small></button>`).join('')}</nav></section>
     <button type="button" id="pm-mini" data-pm="open" hidden aria-label="Open Pomodoro"></button>`);
-  document.getElementById('pomo').insertAdjacentHTML('beforeend', `<div id="pm-watch"><div><small id="pm-wmode"></small><b id="pm-wtime"></b></div><button type="button" data-pm="toggle" id="pm-wplay"></button><button type="button" data-pm="corner" title="Move to another corner" aria-label="Move to another corner">⤡</button><button type="button" data-pm="watch" class="back">Back to timer</button></div>`);
+  document.getElementById('pomo').insertAdjacentHTML('beforeend', `<div id="pm-watch"><div><small id="pm-wmode"></small><b id="pm-wtime"></b></div><button type="button" data-pm="toggle" id="pm-wplay"></button><button type="button" data-pm="nextcam">Next camera</button><button type="button" data-pm="corner" title="Move to another corner" aria-label="Move to another corner">⤡</button><button type="button" data-pm="watch" class="back">Back to timer</button></div>`);
 }
 function pmPanel() {
   const body = document.getElementById('pm-body'); if (!body) return;
@@ -11911,6 +11956,7 @@ document.addEventListener('click', e => {
   else if (k === 'watch') { const room = document.getElementById('pomo'); const on = room.classList.toggle('watch'); if (on) { PM.zen = false; room.classList.remove('zen'); PM.panel = ''; pmPanel(); } pmPaint(); }
   else if (k === 'corner') { s.cfg.corner = (s.cfg.corner + 1) % 4; pmSave(); pmPaint(); }
   else if (k === 'swapnow') pmSwap();
+  else if (k === 'nextcam') pmNext();
   else if (k === 'full') { const r = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (r.requestFullscreen) r.requestFullscreen().catch(() => toast('Full screen is not available here.')); }
   else if (k === 'sound') { pmVidSavePos(); s.cfg.sound = !s.cfg.sound; pmSave(); pmSoundBtn(); pmFeed(true); }
   else if (k === 'feed') { PM.swapAt = Date.now(); pmVidSavePos(); s.cfg.feed = b.dataset.v; PM.alt = ''; pmSave(); pmPanel(); pmFeed(); pmSync(); }
@@ -12584,6 +12630,8 @@ const BS_ACTIONS = [
   ['keys', '\u2328\uFE0F', 'Keyboard shortcuts', 'keyboard, keys, hotkeys, shortcut keys', bsFold('keys')],
   ['score', '\u{1F9EE}', 'How scoring works', 'score, scoring, points, streak rules, completion rate, how xp works', bsFold('score')],
   ['reorder', '\u2195\uFE0F', 'Reorder the side panel', 'order, rearrange, arrange, sort menu, move up, move down, slide, drag, top of the list, priority, sidebar order, left pane order', bsFold('features')],
+  ['nextcam', '\u{1F3A5}', 'Next camera', 'change camera, skip camera, another camera, switch camera', () => { go('pomo'); setTimeout(pmNext, 120); }],
+  ['blackwall', '\u{1F311}', 'Black and night wallpapers', 'black theme, black wallpaper, amoled, dark wallpaper, night wallpaper, night photos, pure black', bsFold('themes')],
   ['watch', '\u{1F441}\uFE0F', 'Watch view (timer in the corner)', 'watch camera, only camera, hide timer, corner timer, observe, enjoy view, break view, picture only', () => { go('pomo'); setTimeout(() => { const r = document.getElementById('pomo'); if (!r.classList.contains('watch')) document.querySelector('#pomo [data-pm="watch"]').click(); }, 80); }],
   ['quality', '\u{1F4F6}', 'Video quality', 'quality, resolution, lag, lagging, buffering, smooth, slow network, data saver, 360p, 480p, 720p, 1080p, hd', () => { go('pomo'); setTimeout(() => document.getElementById('pm-quality').focus(), 80); }],
   ['autocam', '\u{1F501}', 'Change cameras automatically', 'auto camera, automatic camera, rotate cameras, shuffle cameras, slideshow, next camera', bsPomo('scene')],
