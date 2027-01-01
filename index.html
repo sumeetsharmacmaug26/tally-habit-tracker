@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 54;
+const BLOOM_VERSION = 55;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [55, 'Two more games in Settings: 3D Snake, and Boing!, a bouncing-ball adventure.'],
   [54, 'Games in Settings, snooze choice on every reminder, night wallpapers by the clock, a new break-over tune, and Music first among the M pages.'],
   [53, 'A Next camera button, seven black themes, and a choice to fetch only night wallpapers.'],
   [52, 'YouTube Music is back, with a switch at the top of the Music page to move between it and the Radio Globe.'],
@@ -13543,12 +13544,12 @@ async function gmJoin(code) {
 }
 
 /* ---------- the screen ---------- */
-function gamesCard() { return `<div class="card"><h3>Games</h3><p class="sub">Take a break. Five games can be played against the computer, with someone beside you, or with a friend online.</p><div class="gm-list">${Object.entries(GAMES).map(([k, g]) => `<button class="btn" type="button" data-gm="open" data-v="${k}">${g.icon} ${g.name}</button>`).join('')}</div></div>`; }
+function gamesCard() { return `<div class="card"><h3>Games</h3><p class="sub">Take a break. Five board games can be played against the computer, with someone beside you, or with a friend online. Sudoku, 3D Snake and Boing! are for one.</p><div class="gm-list">${Object.entries(GAMES).map(([k, g]) => `<button class="btn" type="button" data-gm="open" data-v="${k}">${g.icon} ${g.name}</button>`).join('')}</div></div>`; }
 const gmReset = () => { const g = GAMES[GM.id]; if (g && !g.solo) { GM.s = g.init(); GM.sel = -1; GM.last = null; } };
 function gmOpen(id) {
   gmNet(); GM.id = id; GM.mode = 'cpu'; GM.me = 0;
   if (!document.getElementById('games')) document.body.insertAdjacentHTML('beforeend', '<section id="games" role="dialog" aria-modal="true" aria-label="Games"></section>');
-  if (id === 'sudoku') { SU.g = suLoad() || suMake('Easy'); SU.sel = -1; suSave(); } else gmReset();
+  if (id === 'sudoku') { SU.g = suLoad() || suMake('Easy'); SU.sel = -1; suSave(); } else if (GAMES[id].arcade) GAMES[id].start(); else gmReset();
   gmPaint();
 }
 function gmClose() { gmNet(); clearTimeout(GM.timer); const el = document.getElementById('games'); if (el) el.remove(); }
@@ -13561,7 +13562,8 @@ function gmThink() {
 function gmPaint() {
   const el = document.getElementById('games'); if (!el) return;
   const g = GAMES[GM.id], head = `<div class="gm-head"><h2>${g.icon} ${g.name}</h2><button class="btn" type="button" data-gm="close">Close</button></div>
-    <div class="gm-row">${Object.entries(GAMES).filter(([k]) => GM.mode !== 'net' || (k !== 'sudoku' && GM.me === 0) || k === GM.id).map(([k, x]) => `<button class="btn sm" type="button" data-gm="switch" data-v="${k}" aria-pressed="${k === GM.id}">${x.name}</button>`).join('')}</div>`;
+    <div class="gm-row">${Object.entries(GAMES).filter(([k, x]) => GM.mode !== 'net' || (!x.solo && GM.me === 0) || k === GM.id).map(([k, x]) => `<button class="btn sm" type="button" data-gm="switch" data-v="${k}" aria-pressed="${k === GM.id}">${x.name}</button>`).join('')}</div>`;
+  if (g.arcade) { arcPaint(el, head); return; }
   if (g.solo) {
     const s = SU.g, sv = SU.sel >= 0 ? s.b[SU.sel] : 0;
     el.innerHTML = `<div class="gm-in">${head}<div class="gm-row">${['Easy', 'Medium', 'Hard'].map(l => `<button class="btn sm" type="button" data-gm="sunew" data-v="${l}" aria-pressed="${s.level === l}">New ${l}</button>`).join('')}</div>
@@ -13597,7 +13599,7 @@ document.addEventListener('click', e => {
   if (k === 'close') gmClose();
   else if (k === 'switch') {
     if (GM.mode === 'net' && GM.link && GM.link.open) { GM.id = v; gmReset(); gmSend({ t: 'start', game: v }); gmPaint(); }
-    else { const mode = v === 'sudoku' ? 'cpu' : GM.mode; gmOpen(v); GM.mode = mode; gmPaint(); }
+    else { const mode = GAMES[v].solo ? 'cpu' : GM.mode; gmOpen(v); GM.mode = mode; gmPaint(); }
   }
   else if (k === 'mode') { gmNet(); GM.mode = v; GM.me = 0; gmReset(); gmPaint(); }
   else if (k === 'again') { gmReset(); if (GM.mode === 'net') gmSend({ t: 'new' }); gmPaint(); }
@@ -13613,12 +13615,220 @@ window.addEventListener('keydown', e => {
   if (!document.getElementById('games')) return;
   e.stopPropagation();
   if (e.key === 'Escape') { gmClose(); return; }
-  if (GM.id !== 'sudoku' || e.ctrlKey || e.metaKey) return;
+  if (e.ctrlKey || e.metaKey) return;
+  if (GAMES[GM.id].arcade) { arcKeyDown(e); return; }
+  if (GM.id !== 'sudoku') return;
   if (/^[1-9]$/.test(e.key)) suPut(Number(e.key));
   else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') suPut(0);
   else if (/^Arrow/.test(e.key)) { e.preventDefault(); const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key]; SU.sel = SU.sel < 0 ? 0 : (SU.sel + d + 81) % 81; gmPaint(); }
 }, true);
 setInterval(() => { if (document.getElementById('games') && GM.id === 'sudoku' && SU.g && !SU.g.done && !document.hidden) { SU.g.secs++; const el = document.getElementById('su-time'); if (el) el.textContent = suTime(SU.g.secs); if (SU.g.secs % 10 === 0) suSave(); } }, 1000);
+</script>
+<style>
+.gm-arc{width:min(100%,560px);height:auto;border-radius:16px;touch-action:none;display:block;background:#10172b}
+.gm-keys{display:flex;gap:10px;justify-content:center;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#games .gm-keys button{min-width:64px;height:56px;font-size:24px;border-radius:16px;touch-action:none}
+.gm-cross{display:grid;grid-template-columns:repeat(3,64px);gap:6px}
+</style>
+<script>
+'use strict';
+/* ============ Arcade games for the Games screen: a 3D snake, and Boing!, a bouncing-ball adventure with its own levels ============ */
+const ARC = { raf: 0, last: 0, keys: {}, acc: 0, sn: null, bo: null };
+const arcBest = (k, v) => { try { const old = Number(localStorage.getItem('bloom.best.' + k) || 0); if (v > old) localStorage.setItem('bloom.best.' + k, String(v)); return Math.max(old, v || 0); } catch (e) { return v || 0; } };
+
+/* ---------- 3D snake ---------- */
+const SN_N = 15;
+const SN_DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+function snNew() { const s = { body: [[7, 9], [7, 10], [7, 11]], dir: [0, -1], turns: [], food: null, score: 0, over: false, started: false }; snFood(s); return s; }
+function snFood(s) {
+  const free = []; for (let x = 0; x < SN_N; x++) for (let y = 0; y < SN_N; y++) if (!s.body.some(p => p[0] === x && p[1] === y)) free.push([x, y]);
+  s.food = free.length ? free[Math.floor(Math.random() * free.length)] : null;
+}
+/* turns are queued, so two quick presses make two turns; turning straight back is ignored */
+function snTurn(name) {
+  const s = ARC.sn, d = SN_DIR[name]; if (!s || !d || s.over) return; s.started = true;
+  const last = s.turns.length ? s.turns[s.turns.length - 1] : s.dir;
+  if (s.turns.length < 3 && d[0] !== -last[0] && d[1] !== -last[1]) s.turns.push(d);
+}
+function snStep(s) {
+  if (s.over || !s.started) return;
+  if (s.turns.length) s.dir = s.turns.shift();
+  const x = s.body[0][0] + s.dir[0], y = s.body[0][1] + s.dir[1], eat = s.food && x === s.food[0] && y === s.food[1];
+  const body = eat ? s.body : s.body.slice(0, -1);
+  if (x < 0 || y < 0 || x >= SN_N || y >= SN_N || body.some(p => p[0] === x && p[1] === y)) { s.over = true; arcBest('snake', s.score); return; }
+  s.body = [[x, y], ...body];
+  if (eat) { s.score++; snFood(s); if (!s.food) { s.over = true; arcBest('snake', s.score); } }
+}
+const snDelay = s => Math.max(85, 210 - s.score * 5);
+/* a point on the tilted board: columns x, rows z from far to near, height h */
+function snPoint(W, x, z, h = 0) {
+  const cell = W / (SN_N + 1), scale = .74 + .26 * (z / SN_N);
+  return [W / 2 + (x - SN_N / 2) * cell * scale, cell * 1.4 + cell * .8 * (.74 * z + .13 * z * z / SN_N) - h * cell * scale];
+}
+function snPoly(c, pts, fill) { c.fillStyle = fill; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); }
+function snCube(c, W, x, z, h, top, front, side, inset = .06) {
+  const a = x + inset, b = x + 1 - inset, f = z + inset, n = z + 1 - inset, P = (X, Z, H) => snPoint(W, X, Z, H);
+  snPoly(c, [P(a, n, h), P(b, n, h), P(b, n, 0), P(a, n, 0)], front);
+  if (x + .5 > SN_N / 2) snPoly(c, [P(a, f, h), P(a, n, h), P(a, n, 0), P(a, f, 0)], side);
+  else snPoly(c, [P(b, f, h), P(b, n, h), P(b, n, 0), P(b, f, 0)], side);
+  snPoly(c, [P(a, f, h), P(b, f, h), P(b, n, h), P(a, n, h)], top);
+}
+function snDraw(c, W, H, t) {
+  const s = ARC.sn;
+  c.fillStyle = '#0d1326'; c.fillRect(0, 0, W, H);
+  /* the slab the board sits on */
+  const P = (x, z, h) => snPoint(W, x, z, h);
+  snPoly(c, [P(0, SN_N, 0), P(SN_N, SN_N, 0), P(SN_N, SN_N, -.7), P(0, SN_N, -.7)], '#1d3b2a');
+  for (let z = 0; z < SN_N; z++) for (let x = 0; x < SN_N; x++) snPoly(c, [P(x, z), P(x + 1, z), P(x + 1, z + 1), P(x, z + 1)], (x + z) % 2 ? '#2f6b46' : '#367a50');
+  for (let z = 0; z < SN_N; z++) {
+    const row = [...Array(SN_N).keys()].sort((a, b) => Math.abs(b - 7) - Math.abs(a - 7));
+    row.forEach(x => {
+      const i = s.body.findIndex(p => p[0] === x && p[1] === z);
+      if (i >= 0) {
+        const head = i === 0, h = head ? .85 : .65, shade = i % 2;
+        snCube(c, W, x, z, h, head ? '#ffd84d' : shade ? '#f5b82e' : '#ffc93d', head ? '#c9971a' : '#b9831a', '#8f6412', head ? .02 : .08);
+        if (head) [-.22, .22].forEach(o => { const [ex, ey] = P(x + .5 + o + s.dir[0] * .15, z + .5 + s.dir[1] * .2, h); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, W / 120, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(ex + s.dir[0] * 2, ey + s.dir[1] * 2, W / 220, 0, 7); c.fill(); });
+      }
+      if (s.food && s.food[0] === x && s.food[1] === z) {
+        const [sx, sy] = P(x + .5, z + .5, 0), bob = Math.sin(t / 220) * .12, [bx, by] = P(x + .5, z + .5, .55 + bob), r = W / (SN_N + 1) * .34;
+        c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(sx, sy, r, r * .5, 0, 0, 7); c.fill();
+        const g = c.createRadialGradient(bx - r * .35, by - r * .35, r * .1, bx, by, r); g.addColorStop(0, '#ffb3b3'); g.addColorStop(1, '#d81f3c'); c.fillStyle = g; c.beginPath(); c.arc(bx, by, r, 0, 7); c.fill();
+      }
+    });
+  }
+  arcText(c, W, `Score ${s.score}   Best ${Math.max(s.score, arcBest('snake'))}`, 10, 22);
+  if (s.over) arcBanner(c, W, H, `Game over. Score ${s.score}`, 'Press Restart or Space');
+  else if (!s.started) arcBanner(c, W, H, '3D Snake', 'Press an arrow, swipe, or tap a button');
+}
+function arcText(c, W, text, x, y) { c.font = '700 15px system-ui,sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'left'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 4; c.fillText(text, x, y); c.shadowBlur = 0; }
+function arcBanner(c, W, H, a, b) {
+  c.fillStyle = 'rgba(5,8,18,.66)'; c.fillRect(0, H / 2 - 46, W, 92); c.textAlign = 'center'; c.fillStyle = '#fff';
+  c.font = '700 24px system-ui,sans-serif'; c.fillText(a, W / 2, H / 2 - 4); c.font = '500 14px system-ui,sans-serif'; c.fillText(b, W / 2, H / 2 + 24); c.textAlign = 'left';
+}
+
+/* ---------- Boing! ----------
+   # wall   o star   ^ thorns   = spring   S start   E door (opens when every star is taken). Falling off the bottom costs a life. */
+const BO_LEVELS = [
+  ['........................', '........................', '........................', '........................', '..........o.............', '.........###.......o....', '......o...........###...', '.S...###.....o.........E', '########################'],
+  ['..............................', '..............................', '..............................', '...............o..............', '..............................', '......o.......###......o......', '.....###.##...........###.....', '.S.........^^.....^^........E.', '##############################'],
+  ['..........................', '..........................', '...............o..........', '.............#####........', '..........................', '....o.....................', '...###.............o......', '.S.........=.......^....E.', '############..############'],
+  ['..............................', '..............................', '..............................', '..........o.........o.........', '..............................', '.....o....###.......##........', '....###........##.........o...', '.S..........................E.', '######..#####...####..########'],
+  ['................................', '................................', '..................o.............', '................................', '.................###............', '......o................o........', '.....###....###........##...o...', '.S........^^........^........^E.', '#######..#######################']
+];
+const BO_R = .36;
+function boLevel(n) {
+  const rows = BO_LEVELS[n], L = { w: Math.max(...rows.map(r => r.length)), h: rows.length, rows, stars: [], start: [1.5, 7.5] };
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === 'o') L.stars.push([x + .5, y + .5]); if (ch === 'S') L.start = [x + .5, y + .5]; }));
+  return L;
+}
+const boAt = (L, x, y) => (x < 0 || x >= L.w) ? '#' : (y < 0 || y >= L.h) ? '.' : L.rows[y][x] || '.';
+const boSolid = ch => ch === '#' || ch === '=';
+const boHit = (L, x, y) => { for (let ty = Math.floor(y - BO_R); ty <= Math.floor(y + BO_R); ty++) for (let tx = Math.floor(x - BO_R); tx <= Math.floor(x + BO_R); tx++) if (boSolid(boAt(L, tx, ty))) return [tx, ty]; return null; };
+/* one small step of the ball. Pure, so the levels can be checked by a program */
+function boStep(L, p, left, right, jump, dt) {
+  const q = { x: p.x, y: p.y, vx: p.vx, vy: p.vy, ground: false, dead: false };
+  const want = (right ? 6 : 0) - (left ? 6 : 0);
+  q.vx += Math.max(-40 * dt, Math.min(40 * dt, want - q.vx));
+  if (jump && p.ground) q.vy = -13.5;
+  q.vy = Math.min(18, q.vy + 34 * dt);
+  q.x += q.vx * dt; let hit = boHit(L, q.x, q.y);
+  if (hit) { q.x = q.vx > 0 ? hit[0] - BO_R - .001 : hit[0] + 1 + BO_R + .001; q.vx = 0; }
+  q.y += q.vy * dt; hit = boHit(L, q.x, q.y);
+  if (hit) {
+    if (q.vy > 0) {
+      q.y = hit[1] - BO_R - .001;
+      if (boAt(L, Math.floor(q.x), hit[1]) === '=') q.vy = -19.5;
+      /* a hard landing gives a small bounce */
+      else { q.vy = q.vy > 9 ? -q.vy * .28 : 0; q.ground = true; }
+    } else { q.y = hit[1] + 1 + BO_R + .001; q.vy = 0; }
+  }
+  const under = boAt(L, Math.floor(q.x), Math.floor(q.y + BO_R * .7));
+  if (under === '^' || q.y > L.h + 1) q.dead = true;
+  return q;
+}
+function boNew(level = 0, lives = 3, score = 0) {
+  const L = boLevel(level); return { level, lives, score, L, got: new Set(), p: { x: L.start[0], y: L.start[1], vx: 0, vy: 0, ground: false }, over: '', roll: 0 };
+}
+function boTick(s, dt) {
+  if (s.over) return;
+  const k = ARC.keys, q = boStep(s.L, s.p, k.left, k.right, k.up, dt);
+  s.roll += q.vx * dt / BO_R; s.p = q;
+  if (q.dead) { s.lives--; if (s.lives <= 0) { s.over = 'lost'; arcBest('boing', s.score); } else s.p = { x: s.L.start[0], y: s.L.start[1], vx: 0, vy: 0, ground: false }; return; }
+  s.L.stars.forEach(([x, y], i) => { if (!s.got.has(i) && Math.hypot(q.x - x, q.y - y) < .75) { s.got.add(i); s.score += 10; } });
+  if (s.got.size === s.L.stars.length && boAt(s.L, Math.floor(q.x), Math.floor(q.y)) === 'E') {
+    s.score += 50;
+    if (s.level + 1 >= BO_LEVELS.length) { s.over = 'won'; arcBest('boing', s.score); } else Object.assign(s, boNew(s.level + 1, s.lives, s.score));
+  }
+}
+function boDraw(c, W, H, t) {
+  const s = ARC.bo, L = s.L, T = H / L.h, cam = Math.max(0, Math.min(L.w * T - W, s.p.x * T - W / 2));
+  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1b2350'); sky.addColorStop(1, '#6a4c93'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 40; i++) c.fillRect(((i * 173 - cam * .25) % W + W) % W, (i * 97) % (H * .7), 2, 2);
+  c.save(); c.translate(-cam, 0);
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    const ch = boAt(L, x, y), px = x * T, py = y * T;
+    if (ch === '#') { c.fillStyle = '#2bb39a'; c.fillRect(px, py, T + .5, T + .5); c.fillStyle = '#1c7f70'; c.fillRect(px, py + T * .22, T + .5, T * .78 + .5); }
+    else if (ch === '^') { c.fillStyle = '#ff5c7a'; for (let i = 0; i < 3; i++) snPoly(c, [[px + i * T / 3, py + T], [px + (i + .5) * T / 3, py + T * .4], [px + (i + 1) * T / 3, py + T]], '#ff5c7a'); }
+    else if (ch === '=') { c.fillStyle = '#7a5cff'; c.fillRect(px + 1, py + T * .55, T - 2, T * .45); c.fillStyle = '#ffd84d'; c.fillRect(px, py, T, T * .22); c.strokeStyle = '#ddd'; c.lineWidth = 2; c.beginPath(); c.moveTo(px + T * .25, py + T * .55); c.lineTo(px + T * .75, py + T * .42); c.lineTo(px + T * .25, py + T * .3); c.lineTo(px + T * .75, py + T * .22); c.stroke(); }
+    else if (ch === 'E') { const open = s.got.size === L.stars.length; c.fillStyle = open ? '#ffe27a' : '#5b5f7a'; c.beginPath(); c.moveTo(px, py + T); c.lineTo(px, py + T * .3); c.arc(px + T / 2, py + T * .3, T / 2, Math.PI, 0); c.lineTo(px + T, py + T); c.fill(); c.fillStyle = open ? '#fff' : '#333751'; c.fillRect(px + T * .25, py + T * .35, T * .5, T * .65); }
+  }
+  L.stars.forEach(([x, y], i) => {
+    if (s.got.has(i)) return; const r = T * .32 * (1 + Math.sin(t / 250 + i) * .08); c.fillStyle = '#ffe27a'; c.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * .45 : r; c[k ? 'lineTo' : 'moveTo'](x * T + Math.cos(a) * q, y * T + Math.sin(a) * q); } c.fill();
+  });
+  /* the hero: an orange ball with a face and a stripe that rolls */
+  const bx = s.p.x * T, by = s.p.y * T, r = BO_R * T;
+  const g = c.createRadialGradient(bx - r * .4, by - r * .4, r * .1, bx, by, r); g.addColorStop(0, '#ffd3a1'); g.addColorStop(1, '#ff7a1a'); c.fillStyle = g; c.beginPath(); c.arc(bx, by, r, 0, 7); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = r * .22; c.beginPath(); c.arc(bx, by, r * .72, s.roll, s.roll + 1.9); c.stroke();
+  const look = s.p.vx > .5 ? r * .14 : s.p.vx < -.5 ? -r * .14 : 0;
+  c.fillStyle = '#1b1b2b'; [-.28, .28].forEach(o => { c.beginPath(); c.arc(bx + o * r + look, by - r * .12, r * .11, 0, 7); c.fill(); });
+  c.restore();
+  arcText(c, W, `Level ${s.level + 1}/${BO_LEVELS.length}   \u2605 ${s.got.size}/${L.stars.length}   Lives ${s.lives}   Score ${s.score}`, 10, 22);
+  if (s.over) arcBanner(c, W, H, s.over === 'won' ? `You finished! Score ${s.score}` : `Out of lives. Score ${s.score}`, `Best ${arcBest('boing')}. Press Restart or Space`);
+}
+
+/* ---------- screen, loop and controls ---------- */
+Object.assign(GAMES, {
+  snake: { name: '3D Snake', icon: '\u{1F40D}', solo: true, arcade: true, w: 560, h: 500, start: () => { ARC.sn = snNew(); }, draw: snDraw },
+  boing: { name: 'Boing!', icon: '\u{1F7E0}', solo: true, arcade: true, w: 560, h: 360, start: () => { ARC.bo = boNew(); }, draw: boDraw }
+});
+const arcKey = (k, n, label) => `<button class="btn" type="button" data-key="${k}" aria-label="${label}">${n}</button>`;
+function arcPaint(el, head) {
+  const id = GM.id, g = GAMES[id];
+  el.innerHTML = `<div class="gm-in">${head}<canvas class="gm-arc" id="gm-cv" width="${g.w}" height="${g.h}" aria-label="${g.name}"></canvas>
+    ${id === 'snake' ? `<div class="gm-keys gm-cross"><span></span>${arcKey('up', '\u25B2', 'Up')}<span></span>${arcKey('left', '\u25C0', 'Left')}${arcKey('down', '\u25BC', 'Down')}${arcKey('right', '\u25B6', 'Right')}</div>` : `<div class="gm-keys">${arcKey('left', '\u25C0', 'Left')}${arcKey('right', '\u25B6', 'Right')}<span style="width:24px"></span>${arcKey('up', '\u25B2 Jump', 'Jump')}</div>`}
+    <p class="muted" style="margin:0;font-size:12.5px;text-align:center">${id === 'snake' ? 'Arrows, W A S D or swipe. Eat the red fruit; avoid the edges and yourself.' : 'Arrows or A D to roll, Up or Space to jump. Take every star to open the door.'}</p>
+    <div class="gm-row"><button class="btn" type="button" data-gm="arcnew">Restart</button></div></div>`;
+  ARC.keys = {}; ARC.acc = 0; ARC.last = 0; cancelAnimationFrame(ARC.raf); ARC.raf = requestAnimationFrame(arcLoop);
+}
+function arcLoop(t) {
+  const cv = document.getElementById('gm-cv'), g = GAMES[GM.id]; if (!cv || !g || !g.arcade) return;
+  const dt = Math.min(.05, ARC.last ? (t - ARC.last) / 1000 : 0); ARC.last = t;
+  if (GM.id === 'snake') { ARC.acc += dt * 1000; while (ARC.acc >= snDelay(ARC.sn)) { ARC.acc -= snDelay(ARC.sn); snStep(ARC.sn); } }
+  else { ARC.acc += dt; while (ARC.acc >= 1 / 120) { ARC.acc -= 1 / 120; boTick(ARC.bo, 1 / 120); } }
+  g.draw(cv.getContext('2d'), cv.width, cv.height, t);
+  ARC.raf = requestAnimationFrame(arcLoop);
+}
+const arcRestart = () => { GAMES[GM.id].start(); ARC.acc = 0; };
+const ARC_MAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', ' ': 'up' };
+function arcPress(k) { ARC.keys[k] = true; if (GM.id === 'snake') snTurn(k); }
+function arcKeyDown(e) {
+  const k = ARC_MAP[e.key.length === 1 ? e.key.toLowerCase() : e.key], s = GM.id === 'snake' ? ARC.sn : ARC.bo;
+  if (e.key === ' ' && s && s.over) { e.preventDefault(); arcRestart(); return; }
+  if (k) { e.preventDefault(); if (!e.repeat) arcPress(k); }
+}
+window.addEventListener('keyup', e => { const k = ARC_MAP[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) ARC.keys[k] = false; }, true);
+window.addEventListener('blur', () => { ARC.keys = {}; });
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('#games [data-key]'); if (b) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } arcPress(b.dataset.key); return; }
+  if (e.target.id === 'gm-cv') ARC.swipe = [e.clientX, e.clientY];
+});
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => {
+  const b = e.target.closest && e.target.closest('#games [data-key]'); if (b) { ARC.keys[b.dataset.key] = false; return; }
+  if (ARC.swipe && GM.id === 'snake') { const dx = e.clientX - ARC.swipe[0], dy = e.clientY - ARC.swipe[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) snTurn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); }
+  ARC.swipe = null;
+}));
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#games [data-gm="arcnew"]')) arcRestart(); });
 </script>
 <script>
 'use strict';
