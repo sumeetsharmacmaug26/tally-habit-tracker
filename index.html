@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 51;
+const BLOOM_VERSION = 52;
 const BLOOM_UPDATED = '2027-01-01';
 const BLOOM_CHANGES = [
+  [52, 'YouTube Music is back, with a switch at the top of the Music page to move between it and the Radio Globe.'],
   [51, 'The Music page is now a Radio Globe: spin the Earth and listen to live stations from around the world.'],
   [50, 'Focus room videos now play at 1080p unless you choose another quality.'],
   [49, 'Watch view with the timer in a corner, video quality choice, optional automatic camera changes, temple and snow cameras, 15 more sounds, a faint title in Zen, and a side panel you can reorder.'],
@@ -2546,7 +2547,7 @@ function viewPrefs() {
   ${prefFold('ai', '✨', 'AI helper (Gemini)', aiKey() ? 'On' : 'Off', aiSettingsCard())}
   ${prefFold('drive', '☁️', 'Google Drive sync', DRIVE.on ? 'On' : 'Off', driveCard())}
   ${prefFold('cal', '🗓️', 'Google Calendar', calCfg().on ? 'On' : 'Off', calCard())}
-  ${prefFold('music', '📻', 'Radio Globe', plural(rdPrefs().fav.length, 'favourite'), radioCard())}
+  ${prefFold('music', '🎵', 'YouTube Music', MU.on ? 'On' : 'Off', musicCard())}
   <p class="pfgroup">Data and privacy</p>
   ${prefFold('data', '💾', 'Your data', 'Export, import, erase', `<div class="card"><h3>Your data</h3><p class="sub"><span id="stat-line">${plural(S.habits.length, 'habit')}, ${plural(logs, 'logged day')}, ${plural(nEntries, 'journal entry', 'journal entries')}.</span> ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'Synced with your Google Drive, with a copy on this device.' : (IS_ARTIFACT && (PERSIST.status === 'synced' || PERSIST.status === 'syncing')) ? 'Stored in your Claude account, with a copy on this device.' : 'Stored on this device. Export a backup now and then.'}</p>
     <div class="tools"><button class="btn" type="button" data-act="export" data-v="json">${ico('download', 'sm')}Export JSON</button><button class="btn" type="button" data-act="export" data-v="csv">${ico('download', 'sm')}Export CSV</button><button class="btn" type="button" data-act="import">${ico('upload', 'sm')}Import</button></div>
@@ -12235,7 +12236,7 @@ function vxSync() {
   const name = (VIEWS.find(v => v[0] === UI.view) || [0, 'Bloom'])[1];
   document.getElementById('vxtitle').textContent = name;
   document.querySelectorAll('#vxbar button').forEach(b => { const on = b.dataset.v === UI.view || (b.dataset.vx === 'more' && !VX_TABS.some(t => t[0] === UI.view)); b.classList.toggle('on', on); });
-  document.querySelector('#vxtop [data-vx=music]').hidden = !featOn('music');
+  document.querySelector('#vxtop [data-vx=music]').hidden = !(typeof MU !== 'undefined' && MU.on);
 }
 function vxApply() {
   const was = vxOn(); document.documentElement.classList.toggle('vx', VXQ.matches);
@@ -12538,7 +12539,7 @@ const BS_PAGES = {
   news: ['\u{1F4F0}', 'headlines, headline, current affairs, newspaper, latest, articles, topics'],
   blogs: ['\u{1F4AC}', 'blog, posts, reading, read, articles, stories, wordpress, dev community'],
   exams: ['\u{1F393}', 'exam, government jobs, govt, upsc, mpsc, ssc, recruitment, vacancy, admit card, result, results, notification, test'],
-  music: ['\u{1F4FB}', 'radio, radio globe, radio garden, fm, station, stations, live radio, world radio, globe, song, songs, listen, audio, player'],
+  music: ['\u{1F3B5}', 'song, songs, youtube music, player, playlist, playlists, lyrics, listen, audio, track, shuffle, radio, radio globe, radio garden, fm, station, stations, live radio, world radio, globe'],
   maint: ['\u{1F527}', 'maintenance, repair, service, servicing, chores, chore, car service, ac filter, bill, bills, renewal, repeat reminder'],
   dominos: ['\u{1F9E9}', 'domino, steps, small steps, breakdown, big task, project, chain'],
   bucket: ['\u{1F30F}', 'bucket list, wishlist, wish, travel, trips, trip, places to visit, dreams, dream, someday'],
@@ -12571,7 +12572,8 @@ const BS_ACTIONS = [
   ['ai', '\u2728', 'AI helper (Gemini)', 'ai, gemini, artificial intelligence, assistant, chatbot, api key, coach, buddy', bsFold('ai')],
   ['drive', '\u2601\uFE0F', 'Google Drive sync', 'drive, google drive, sync, cloud, sign in, login, other device', bsFold('drive')],
   ['gcal', '\u{1F5D3}\uFE0F', 'Google Calendar', 'google calendar, gcal, connect calendar, calendar sync', bsFold('cal')],
-  ['surprise', '\u{1F3B2}', 'Surprise me on the radio', 'random station, random radio, random country, lucky', () => { go('music'); setTimeout(() => rdRandom(), 1500); }],
+  ['ytm', '\u{1F3A7}', 'YouTube Music setup', 'connect youtube, youtube account, music settings', bsFold('music')],
+  ['surprise', '\u{1F3B2}', 'Surprise me on the radio', 'random station, random radio, random country, lucky', () => { try { localStorage.setItem('bloom.musicmode', 'radio'); } catch (x) { /* ignore */ } go('music'); setTimeout(() => rdRandom(), 1500); }],
   ['export', '\u2B07\uFE0F', 'Export your data', 'export, download data, save file, csv, json, excel, spreadsheet', () => openExport('json')],
   ['import', '\u2B06\uFE0F', 'Import data', 'import, restore file, upload data, load backup, transfer', () => openImport()],
   ['backup', '\u{1F6DF}', 'Backups', 'backup, back up, restore, recovery, safe copy', bsFold('backup')],
@@ -12693,9 +12695,15 @@ document.addEventListener('click', e => {
 </script>
 <style>
 /* --- Radio Globe: the Music page --- */
-/* the YouTube player is retired: the Music page and player are for radio only */
-#mutab,#mupanel,#mu-host{display:none!important}
-.rdslot{height:calc(100vh - 140px);height:calc(100dvh - 140px);min-height:460px}
+/* the switch at the top of Music: YouTube Music on the left, the radio globe on the right */
+.mswitch{display:flex;justify-content:center;margin:0 0 14px}
+.mswitch>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:min(420px,100%);padding:5px;border-radius:40px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.mswitch button{padding:10px 8px;border-radius:32px;font:600 14px var(--body);color:var(--ink2);white-space:nowrap}
+.mswitch button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+/* while the radio is on, its own little player takes the top tab's place */
+html.rdon #mutab{display:none!important}
+body:has(#main .mswitch) #rdmini{top:auto;bottom:16px}
+.rdslot{height:calc(100vh - 205px);height:calc(100dvh - 205px);min-height:460px}
 /* the festival strip would sit on top of the player */
 body:has(#main #rd-root) #festbar{display:none!important}
 #rd-root{position:relative;width:100%;height:100%;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 45%,#12182c,#04050a 75%);color:#fff;font-family:var(--body);color-scheme:dark}
@@ -12723,7 +12731,7 @@ body:has(#main #rd-root) #festbar{display:none!important}
 .rd-bar input[type=range]{width:74px;accent-color:#31e07a;flex:none}
 .rd-credit{position:absolute;right:10px;bottom:4px;font-size:10px;opacity:.5}
 .rd-credit a{color:inherit}
-@media (max-width:700px){.rdslot{height:calc(100dvh - 160px)}.rd-search{width:100%}.rd-top{flex-direction:column-reverse;align-items:stretch}.rd-status{top:110px}.rd-bar input[type=range],.rd-credit,#rd-root .rd-tools [data-rd=in],#rd-root .rd-tools [data-rd=out]{display:none}.rd-card{max-height:46%}}
+@media (max-width:700px){.rdslot{height:calc(100dvh - 225px)}.rd-search{width:100%}.rd-top{flex-direction:column-reverse;align-items:stretch}.rd-status{top:110px}.rd-bar input[type=range],.rd-credit,#rd-root .rd-tools [data-rd=in],#rd-root .rd-tools [data-rd=out]{display:none}.rd-card{max-height:46%}}
 /* the little player on every other page */
 #rdmini{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:66;display:flex;align-items:center;gap:6px;max-width:min(380px,92vw);padding:5px 6px 5px 14px;border-radius:30px;background:rgb(16 18 30/.9);color:#fff;border:1px solid rgb(255 255 255/.16);box-shadow:0 10px 28px rgb(0 0 0/.35);font-family:var(--body)}
 #rdmini[hidden]{display:none}#rdmini button{color:#fff;font:600 13px var(--body);cursor:pointer;background:transparent;border:0}#rdmini .t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#rdmini .b{width:30px;height:30px;border-radius:50%;background:rgb(255 255 255/.12);flex:none}
@@ -12917,7 +12925,8 @@ function rdPick(p, play) {
 function rdScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 async function rdPlay(s, keepFails) {
   if (!s) return; const token = ++RD.token; if (!keepFails) RD.fails = 0;
-  RD.cur = s; RD.state = 'loading';
+  RD.cur = s; RD.state = 'loading'; RD.hidden = false;
+  if (MU.ready && MU.player.getPlayerState() === 1) MU.player.pauseVideo();
   try { const { p, ...plain } = s; localStorage.setItem('bloom.radio', JSON.stringify(plain)); } catch (e) { /* ignore */ }
   if (RD.hls) { RD.hls.destroy(); RD.hls = null; }
   rdAudio.pause(); rdAudio.volume = rdPrefs().vol / 100; rdPaint(); rdDraw();
@@ -12959,7 +12968,7 @@ function rdStep(dir) {
   const i = list.findIndex(x => s && x.id === s.id); rdPlay(list[(i + dir + list.length) % list.length]);
 }
 function rdRandom(again) {
-  if (!RD.places.length) { go('music'); return; }
+  if (!RD.places.length) { try { localStorage.setItem('bloom.musicmode', 'radio'); } catch (x) { /* ignore */ } go('music'); return; }
   const p = RD.places[Math.floor(Math.random() * RD.places.length)]; RD.zoom = Math.max(RD.zoom, 1.6); if (again !== true) RD.surprise = 4; rdPick(p, true);
 }
 rdAudio.addEventListener('playing', () => { RD.surprise = 0; clearTimeout(RD.timer); RD.state = 'playing'; RD.hidden = false; RD.fails = 0; rdPaint(); });
@@ -12974,7 +12983,8 @@ function rdPaint() {
   const s = RD.cur, on = RD.state === 'playing' || RD.state === 'loading', where = s ? [s.s, s.c].filter(Boolean).join(', ') : '';
   const mini = document.getElementById('rdmini');
   if (mini) {
-    mini.hidden = !s || !RD.state || RD.hidden || UI.view === 'music';
+    document.documentElement.classList.toggle('rdon', !!(s && RD.state && !RD.hidden));
+    mini.hidden = !s || !RD.state || RD.hidden || (UI.view === 'music' && musicMode() === 'radio');
     if (!mini.hidden) { mini.querySelector('.t').textContent = `📻 ${s.n}${where ? ' · ' + where : ''}`; mini.querySelector('[data-rd="toggle"]').textContent = on ? '❚❚' : '▶'; }
   }
   if (!document.getElementById('rd-root')) return;
@@ -13038,23 +13048,41 @@ function rdSearch(q) {
   const found = []; for (const s of RD.stations) { if (s.n.toLowerCase().includes(t) || s.g.toLowerCase().includes(t)) { found.push(s); if (found.length >= 20) break; } }
   box.innerHTML = places.map(p => `<button type="button" class="rd-row" data-rd="place" data-i="${RD.places.indexOf(p)}"><span><b>📍 ${esc(p.name)}</b><small>${p.list.length} station${p.list.length === 1 ? '' : 's'}</small></span></button>`).join('') + found.map(rdRow).join('') || '<p class="rd-row">Nothing found.</p>';
 }
-function viewMusic2() { return '<div class="rdslot" id="rd-slot"></div>'; }
+const musicMode = () => { try { return localStorage.getItem('bloom.musicmode') === 'radio' ? 'radio' : 'yt'; } catch (e) { return 'yt'; } };
+const youtubePage = window.EXTRA_VIEWS.music;
+function musicPage() {
+  const mode = musicMode();
+  const tabs = `<div class="mswitch"><div role="group" aria-label="Choose what to listen to">${[['yt', '\u{1F3B5} YouTube Music'], ['radio', '\u{1F30D} Radio Globe']].map(([k, n]) => `<button type="button" data-msw="${k}" aria-pressed="${mode === k}">${n}</button>`).join('')}</div></div>`;
+  return tabs + (mode === 'radio' ? '<div class="rdslot" id="rd-slot"></div>' : youtubePage.apply(this, arguments));
+}
 /* the globe is kept alive and moved back in after each redraw, so it never resets */
 function rdMount() {
   const slot = document.getElementById('rd-slot'); if (!slot) return;
   rdBuild(); if (RD.root.parentNode !== slot) slot.appendChild(RD.root);
   rdPaint(); rdDraw(); rdLoad();
 }
-window.EXTRA_VIEWS.music = viewMusic2;
+window.EXTRA_VIEWS.music = musicPage;
 {
   const draw = render; render = function (...a) { const r = draw.apply(this, a); try { rdMount(); rdPaint(); } catch (e) { console.error(e); } return r; };
 }
 document.body.insertAdjacentHTML('beforeend', '<div id="rdmini" hidden><button type="button" class="t" data-rd="page" title="Open the radio globe"></button><button type="button" class="b" data-rd="toggle" aria-label="Play or pause"></button><button type="button" class="b" data-rd="next" aria-label="Next station">⏭</button><button type="button" class="b" data-rd="close" aria-label="Stop the radio">✕</button></div>');
 
-/* every old way of opening or pausing the music player now works the radio */
-muOpen = function () { if (RD.cur && UI.view !== 'music') { RD.hidden = false; if (!RD.state) RD.state = 'paused'; rdPaint(); } else go('music'); };
-muToggle = rdToggle;
-if (MU.on !== true) MU.on = true;
+/* the space bar works whichever side of the switch is showing */
+{
+  const toggle = muToggle; muToggle = function () { if (UI.view === 'music' && musicMode() === 'radio') return rdToggle(); return toggle.apply(this, arguments); };
+}
+/* only one of the two makes sound: starting a YouTube song stops the radio */
+let ytWas = -1;
+setInterval(() => {
+  const now = MU.ready && MU.player.getPlayerState ? MU.player.getPlayerState() : -1;
+  if (now === 1 && ytWas !== 1 && (RD.state === 'playing' || RD.state === 'loading')) rdStop();
+  ytWas = now;
+}, 500);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-msw]'); if (!b) return;
+  try { localStorage.setItem('bloom.musicmode', b.dataset.msw); } catch (x) { /* ignore */ }
+  render(); window.scrollTo(0, 0);
+});
 
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-rd]'); if (!b) return; const k = b.dataset.rd;
@@ -13062,7 +13090,7 @@ document.addEventListener('click', e => {
   else if (k === 'next') rdStep(1);
   else if (k === 'prev') rdStep(-1);
   else if (k === 'close') rdStop();
-  else if (k === 'page') go('music');
+  else if (k === 'page') { try { localStorage.setItem('bloom.musicmode', 'radio'); } catch (x) { /* ignore */ } go('music'); }
   else if (k === 'random') rdRandom();
   else if (k === 'in') rdZoom(1.5);
   else if (k === 'out') rdZoom(1 / 1.5);
@@ -13083,7 +13111,6 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'rd-vol') { rdPrefs().vol = Number(e.target.value); rdAudio.volume = rdPrefs().vol / 100; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'rd-vol') rdSave(); });
-function radioCard() { return `<div class="card"><h3>Radio Globe</h3><p class="sub">The Music page is a globe of live radio stations. Favourites are saved with your settings.</p><div class="tools"><button class="btn primary" type="button" data-act="nav" data-v="music">Open the globe</button></div></div>`; }
 </script>
 <script>
 'use strict';
