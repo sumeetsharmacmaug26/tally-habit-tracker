@@ -1230,9 +1230,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 53;
-const BLOOM_UPDATED = '2027-01-01';
+const BLOOM_VERSION = 54;
+const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [54, 'Games in Settings, snooze choice on every reminder, night wallpapers by the clock, a new break-over tune, and Music first among the M pages.'],
   [53, 'A Next camera button, seven black themes, and a choice to fetch only night wallpapers.'],
   [52, 'YouTube Music is back, with a switch at the top of the Music page to move between it and the Radio Globe.'],
   [51, 'The Music page is now a Radio Globe: spin the Earth and listen to live stations from around the world.'],
@@ -2242,6 +2243,7 @@ function openHabitForm(id, tmpl) {
     <label class="f" id="f-rem-t">Time<input type="time" id="f-rem-time" value="${esc(r.time)}"></label>
     <div class="f3" id="f-rem-e"><label class="f">Every (min)<input type="number" id="f-rem-every" min="1" max="720" value="${Number(r.every) || 60}"></label><label class="f">From<input type="time" id="f-rem-from" value="${esc(r.from)}"></label><label class="f">Until<input type="time" id="f-rem-until" value="${esc(r.until)}"></label></div>
     <div class="f2"><label class="f">Tune<select id="f-rem-tune">${tuneOpts(r.tune || 'chime')}</select></label><label class="f" style="align-content:end"><button class="btn" type="button" data-pl="tunetry">Hear this tune</button></label></div>
+    ${snFields(r.sn, 'id="f-rem-sn"')}
     <small class="muted">Only on days this habit is scheduled, and not once it is done.</small></div></div>`; })()}
     <label class="f">Why this matters (optional)<textarea id="f-why" maxlength="400" placeholder="A reason you can read on a hard day">${esc(base.why)}</textarea></label>
     <div class="err" id="f-err" role="alert"></div>
@@ -2558,6 +2560,7 @@ function viewPrefs() {
   ${prefFold('backup', '🛟', 'Backups', '', backupCard())}
   ${prefFold('lock', '🔒', 'Journal lock', lock.includes('Lock is on') ? 'On' : 'Off', lock)}
   <p class="pfgroup">App and help</p>
+  ${prefFold('games', '🎲', 'Games', 'Sudoku, chess and more', gamesCard())}
   ${prefFold('install', '📲', 'Install as an app', '', installCard())}
   ${prefFold('quick', '⚡', 'Quick actions', 'Jump straight to a task', `<div class="card"><h3>Quick actions</h3><p class="sub">Jump straight to a task. Long-press the installed Bloom icon on your phone or tablet to get the same list, or save any of these as a home-screen shortcut.</p>
     <div class="qa">${QUICK.map(q => `<button class="btn" type="button" data-act="qa" data-v="${q[0]}">${ico(q[2], 'sm')}${esc(q[1])}</button>`).join('')}</div>
@@ -6170,7 +6173,7 @@ function wallXfade(prev, sz) {
 /* ---------- fresh themes: new photographs fetched from Wikimedia Commons' featured landscapes (free licences).
    Everything about them stays on this device, so syncing cannot change or break them. Your chosen theme is untouched underneath. ---------- */
 const FRK = 'bloom.fresh';
-const FR = Object.assign({ on: false, night: false, every: 'day', cur: null, hist: [], seen: [], slot: null }, (() => { try { return JSON.parse(localStorage.getItem(FRK) || '{}'); } catch (e) { return {}; } })());
+const FR = Object.assign({ on: false, night: false, auto: false, inNight: false, dayOn: false, every: 'day', cur: null, hist: [], seen: [], slot: null }, (() => { try { return JSON.parse(localStorage.getItem(FRK) || '{}'); } catch (e) { return {}; } })());
 let FRBUSY = false, FRMSG = '', FROPENED = false, FRQ = [];
 const frSave = () => { try { localStorage.setItem(FRK, JSON.stringify(FR)); } catch (e) { /* storage unavailable */ } };
 const frThumb = u => u.replace('/1920px-', '/330px-');
@@ -6259,11 +6262,18 @@ function freshBlock() {
   const tiles = FR.hist.map((x, i) => { const on = FR.on && FR.cur && FR.cur.t === x.t; return `<button type="button" class="tcard frtile${on ? ' on' : ''}" data-fr="use" data-v="${i}" aria-pressed="${!!on}" style="${esc(`background:url("${frThumb(x.url)}") center/cover, #1c2433;color:#fff`)}"><span class="tname"><span class="frn">${esc(x.name)}</span><small>${esc(x.by)}</small></span>${on ? `<span class="tchk">${ico('check', 'sm')}</span>` : ''}</button>`; }).join('');
   return `<div class="srow" style="margin-top:14px"><div><b>Fresh themes from the internet</b><small>Brings in photographs you have not seen before, from Wikimedia Commons' featured landscapes. Uses some data.</small></div><input type="checkbox" data-fr="on" aria-label="Fresh themes from the internet" ${FR.on ? 'checked' : ''}></div>
   <div class="srow"><div><b>Night wallpapers only</b><small>Fetches dark night photographs, which suit dark mode.</small></div><input type="checkbox" data-fr="night" aria-label="Night wallpapers only" ${FR.night ? 'checked' : ''}></div>
+  <div class="srow"><div><b>Night wallpapers automatically</b><small>Ticks the switch above at 7 pm and unticks it at 5 am, while Bloom is open.</small></div><input type="checkbox" data-fr="auto" aria-label="Night wallpapers automatically" ${FR.auto ? 'checked' : ''}></div>
   ${FR.on ? `<div class="tools" style="margin:8px 0;justify-content:space-between;flex-wrap:wrap"><div class="seg" role="group" aria-label="How often">${seg}</div><button class="btn sm primary" type="button" data-fr="now" ${FRBUSY ? 'disabled' : ''}>New one now</button></div>${FRMSG ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px" role="status">${esc(FRMSG)}</p>` : ''}${FR.cur ? `<p class="muted" style="margin:0 0 8px;font-size:12.5px">Now showing: <a href="${esc(FR.cur.page || '#')}" target="_blank" rel="noopener">${esc(FR.cur.name)}</a>, ${esc(FR.cur.by)}${FR.cur.lic ? ', ' + esc(FR.cur.lic) : ''}</p>` : ''}` : ''}
   ${FR.hist.length ? `<p class="muted" style="margin:6px 0;font-size:12.5px">Recently fetched. Tap one to use it.</p><div class="tgrid">${tiles}</div>` : ''}`;
 }
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset && t.dataset.fr === 'auto') {
+    FR.auto = t.checked;
+    /* switching it on acts at once if it is already night; switching it off puts the day back */
+    if (FR.auto) { FR.inNight = false; frAuto(); } else if (FR.inNight) { FR.inNight = false; FR.night = false; FR.on = FR.dayOn; FRQ = []; if (FR.on) freshTick(true); }
+    frSave(); applyTheme(); render(); return;
+  }
   if (t.dataset && t.dataset.fr === 'night') {
     FR.night = t.checked; FRQ = []; FRMSG = ''; if (FR.night) FR.on = true; frSave(); applyTheme(); render(); if (FR.on) freshTick(true); return;
   }
@@ -6277,6 +6287,17 @@ document.addEventListener('click', e => {
   else if (k === 'now') freshTick(true);
   else if (k === 'use') { const x = FR.hist[Number(b.dataset.v)]; if (!x) return; FR.on = true; FR.slot = frSlot(); FROPENED = true; FRMSG = ''; frApply(x); render(); }
 });
+/* the night switch is ticked at 7 pm and unticked at 5 am. Only the change-over acts, so unticking it at night sticks */
+const frNightTime = () => { const h = new Date().getHours(); return h >= 19 || h < 5; };
+function frAuto() {
+  if (!FR.auto || frNightTime() === FR.inNight) return;
+  FR.inNight = frNightTime(); FRQ = []; FRMSG = '';
+  if (FR.inNight) { FR.dayOn = FR.on; FR.night = true; FR.on = true; }
+  else { FR.night = false; FR.on = FR.dayOn; }
+  frSave(); applyTheme(); frRefresh(); if (FR.on) freshTick(true);
+}
+setTimeout(frAuto, 1500); setInterval(frAuto, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) frAuto(); });
 setTimeout(() => freshTick(), 2500);
 setInterval(() => { if (!document.hidden) freshTick(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) freshTick(); });
@@ -6460,19 +6481,24 @@ function tuneOnce() {
   ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => document.addEventListener(ev, () => { if (!TUNED) { acx(); setTimeout(tuneOnce, 40); } }, { passive: true }));
 })();
 
-/* ---------- ringing: repeats until answered ---------- */
+/* ---------- snooze: asked wherever a tune is picked ---------- */
+const snMin = v => Math.max(1, Math.min(180, Math.floor(Number(v) || 5)));
+const snFields = (sn, attr = '') => `<span class="snz" ${attr}><label><input type="checkbox" name="snon" ${sn > 0 ? 'checked' : ''}> Snooze</label><label>after <input type="number" name="snmin" min="1" max="180" value="${sn > 0 ? sn : 5}" aria-label="Snooze after how many minutes"> min</label></span>`;
+const snRead = fd => fd.get('snon') ? snMin(fd.get('snmin')) : 0;
+
+/* ---------- ringing: at most a minute, then silence until the snooze (if any) comes round ---------- */
 let RING = false, RTM = [];
 function ringStop() { RTM.forEach(clearTimeout); RTM = []; RING = false; if (CA) CA.pause(); }
 function ringCycle() {
   RTM.forEach(clearTimeout); RTM = [];
-  const items = [...document.querySelectorAll('#remnow .remitem')];
+  const items = [...document.querySelectorAll('#remnow .remitem')].filter(i => Date.now() < Number(i.dataset.until));
   if (!items.length || S.settings.ringloop === false) { ringStop(); return; }
   acx(); let off = 0;
   [...new Set(items.map(i => i.dataset.tune || 'chime'))].forEach(id => { const o = off; RTM.push(setTimeout(() => playTone(id), o)); off += tuneLen(id) + 500; });
   RTM.push(setTimeout(ringCycle, Math.max(2600, off + 700)));
 }
 function ringCheck() {
-  const on = document.querySelectorAll('#remnow .remitem').length > 0 && S.settings.ringloop !== false;
+  const on = [...document.querySelectorAll('#remnow .remitem')].some(i => Date.now() < Number(i.dataset.until)) && S.settings.ringloop !== false;
   if (on) { RING = true; ringCycle(); } else if (RING) ringStop();
 }
 
@@ -6499,9 +6525,9 @@ function countdownCard(d) {
 }
 function eventsCard() {
   const t = todayStr(), list = evList(), up = list.filter(e => e.date >= t), past = list.filter(e => e.date < t).reverse();
-  const row = e => `<li class="evli"><span class="evx">📌</span><div class="evtxt"><b>${esc(e.title)}</b><small class="muted">${esc(fmtFull(e.date))}${e.time ? ' · ⏰ ' + esc(e.time) : ''}${e.note ? ' · ' + esc(e.note) : ''}</small>${e.gcal ? '' : `<div class="evctl"><label title="Ring a tune at this time on the day">⏰ <input type="time" data-pl="evtime" data-id="${e.id}" value="${esc(e.time || '')}" aria-label="Alarm time for ${esc(e.title)}"></label><select data-pl="evtune" data-id="${e.id}" aria-label="Tune for ${esc(e.title)}">${tuneOpts(e.tune || 'chime')}</select><label class="evcdl"><input type="checkbox" data-pl="evcd" data-id="${e.id}" ${e.cd === false ? '' : 'checked'}> countdown</label></div>`}</div>${e.cd === false ? '' : `<span class="evleft">${leftTxt(e.date)}</span>`}${e.gcal ? '<span class="chip" title="From your Google Calendar">Calendar</span>' : `<button type="button" class="iconbtn" data-pl="evdel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ico('close', 'sm')}</button>`}</li>`;
+  const row = e => `<li class="evli snzli"><span class="evx">📌</span><div class="evtxt"><b>${esc(e.title)}</b><small class="muted">${esc(fmtFull(e.date))}${e.time ? ' · ⏰ ' + esc(e.time) : ''}${e.note ? ' · ' + esc(e.note) : ''}</small>${e.gcal ? '' : `<div class="evctl"><label title="Ring a tune at this time on the day">⏰ <input type="time" data-pl="evtime" data-id="${e.id}" value="${esc(e.time || '')}" aria-label="Alarm time for ${esc(e.title)}"></label><select data-pl="evtune" data-id="${e.id}" aria-label="Tune for ${esc(e.title)}">${tuneOpts(e.tune || 'chime')}</select><label class="evcdl"><input type="checkbox" data-pl="evcd" data-id="${e.id}" ${e.cd === false ? '' : 'checked'}> countdown</label></div>`}</div>${e.cd === false ? '' : `<span class="evleft">${leftTxt(e.date)}</span>`}${e.gcal ? '<span class="chip" title="From your Google Calendar">Calendar</span>' : `<button type="button" class="iconbtn" data-pl="evdel" data-id="${e.id}" aria-label="Remove ${esc(e.title)}">${ico('close', 'sm')}</button>`}${e.gcal || e.date < t ? '' : snFields(e.sn, `data-snz="ev" data-id="${e.id}"`)}</li>`;
   return `<div class="card" id="evcard"><div class="pagehead" style="margin-bottom:10px"><div><h3>Important dates</h3><p class="sub" style="margin:0">Something coming up, like an exam? Mark it. It gets circled and pinned on the calendar and a countdown on Today.</p></div></div>
-  <form class="evform" data-pl="evadd" autocomplete="off"><input name="title" maxlength="80" placeholder="What is it? e.g. CCEE exam" aria-label="Title" required><input type="date" name="date" value="${UI.sel > t ? UI.sel : t}" aria-label="Date" required><input name="note" maxlength="120" placeholder="Why it matters (optional)" aria-label="Note"><label class="f evtl">Alarm at (optional)<input type="time" name="time"></label><label class="f evtl">Tune<select name="tune">${tuneOpts('chime')}</select></label><label class="evcdl"><input type="checkbox" name="cd" checked> Show countdown</label><button class="btn primary" type="submit">Mark date</button></form>
+  <form class="evform" data-pl="evadd" autocomplete="off"><input name="title" maxlength="80" placeholder="What is it? e.g. CCEE exam" aria-label="Title" required><input type="date" name="date" value="${UI.sel > t ? UI.sel : t}" aria-label="Date" required><input name="note" maxlength="120" placeholder="Why it matters (optional)" aria-label="Note"><label class="f evtl">Alarm at (optional)<input type="time" name="time"></label><label class="f evtl">Tune<select name="tune">${tuneOpts('chime')}</select></label><label class="evcdl"><input type="checkbox" name="cd" checked> Show countdown</label><button class="btn primary" type="submit">Mark date</button>${snFields(0)}</form>
   <p class="muted" style="margin:6px 0 0;font-size:12.5px">Set a time and Bloom rings the tune you pick at that time on the day, while Bloom is open. Untick countdown to keep it off the Today countdown.</p>
   ${up.length ? `<ul class="evul">${up.map(row).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No upcoming dates yet.</p>'}
   ${past.length ? `<details class="more" style="margin-top:10px"><summary>Past dates (${past.length})</summary><ul class="evul">${past.map(row).join('')}</ul></details>` : ''}</div>`;
@@ -6560,12 +6586,12 @@ const DAYS7 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function remindCard() {
   const rem = remList(), tm = [...tmGet().map(x => ({ ...x, sync: false })), ...tmrList().map(x => ({ ...x, at: tmrNext(x), sync: true }))].sort((a, b) => a.at - b.at), perm = 'Notification' in window ? Notification.permission : 'unsupported';
   const calUrl = r => { const t = (r.from > todayStr() ? r.from : todayStr()).replace(/-/g, ''), [h, m] = r.time.split(':'), tot = (Number(h) * 60 + Number(m) + 10) % 1440, e = pad(Math.floor(tot / 60)) + pad(tot % 60); return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(r.title)}&dates=${t}T${h}${m}00/${t}T${e}00&recur=${encodeURIComponent('RRULE:FREQ=' + ((r.days || []).length && r.days.length < 7 ? 'WEEKLY;BYDAY=' + r.days.map(i => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][i]).join(',') : 'DAILY') + (r.to ? ';UNTIL=' + r.to.replace(/-/g, '') + 'T235959Z' : ''))}`; };
-  const li = r => `<li class="evli"><label class="switch" title="On or off"><input type="checkbox" data-pl="remtog" data-id="${r.id}" ${r.on !== false ? 'checked' : ''}></label><div class="evtxt"><b>${esc(r.title)}</b><small class="muted">${tuneName(r.tune || 'chime')} · ${hhmm(r.time)}${r.every ? ' → ' + hhmm(r.until || '22:00') + ', every ' + r.every + ' min' : ''} · ${!(r.days || []).length || r.days.length === 7 ? 'every day' : r.days.map(i => DAYS7[i]).join(', ')}${r.from ? ' · from ' + fmtShort(r.from) : ''}${r.to ? ' · until ' + fmtShort(r.to) + (r.to < realToday() ? ' (ended)' : '') : ''}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${calUrl(r)}" title="Adds it to Google Calendar so your phone alerts you even when Bloom is closed">Phone alert</a><button type="button" class="iconbtn" data-pl="remdel" data-id="${r.id}" aria-label="Delete reminder">${ico('close', 'sm')}</button></li>`;
+  const li = r => `<li class="evli snzli"><label class="switch" title="On or off"><input type="checkbox" data-pl="remtog" data-id="${r.id}" ${r.on !== false ? 'checked' : ''}></label><div class="evtxt"><b>${esc(r.title)}</b><small class="muted">${tuneName(r.tune || 'chime')} · ${hhmm(r.time)}${r.every ? ' → ' + hhmm(r.until || '22:00') + ', every ' + r.every + ' min' : ''} · ${!(r.days || []).length || r.days.length === 7 ? 'every day' : r.days.map(i => DAYS7[i]).join(', ')}${r.from ? ' · from ' + fmtShort(r.from) : ''}${r.to ? ' · until ' + fmtShort(r.to) + (r.to < realToday() ? ' (ended)' : '') : ''}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${calUrl(r)}" title="Adds it to Google Calendar so your phone alerts you even when Bloom is closed">Phone alert</a><button type="button" class="iconbtn" data-pl="remdel" data-id="${r.id}" aria-label="Delete reminder">${ico('close', 'sm')}</button>${snFields(r.sn, `data-snz="rem" data-id="${r.id}"`)}</li>`;
   return `<div class="card" id="remcard"><h3>Reminders and sound</h3>
   <p class="sub">Reminders ring with a chime, a banner and, if you allow it, a system notification. <b>They only fire while Bloom is open</b> in a browser tab or installed app, because a web page cannot wake itself when closed. For a reminder that also works when Bloom is closed, tap <b>Phone alert</b> on it: that adds it to Google Calendar, which notifies you on its own.</p>
   <div class="srow"><div><b>Notifications</b><small>${perm === 'granted' ? 'Allowed. You will see a system notification.' : perm === 'denied' ? 'Blocked in this browser. Allow notifications for this site in the address bar settings.' : perm === 'unsupported' ? 'Not supported here. The chime and banner still work.' : 'Not allowed yet. Allow them so reminders show even when you are on another tab.'}</small></div>${perm === 'default' ? '<button class="btn sm" type="button" data-pl="perm">Allow</button>' : ''}</div>
   <label class="srow" style="cursor:pointer"><div><b>Start-up tune</b><small>A welcome tune as soon as Bloom opens. If your browser blocks sound until you touch the page, it plays on your first tap or key press.</small></div><input type="checkbox" data-pl="tune" ${S.settings.tune !== false ? 'checked' : ''}></label>
-  <label class="srow" style="cursor:pointer"><div><b>Keep ringing until I answer</b><small>The reminder sound repeats until you press OK or Snooze. Turn off for a single chime.</small></div><input type="checkbox" data-pl="ringloop" ${S.settings.ringloop !== false ? 'checked' : ''}></label>
+  <label class="srow" style="cursor:pointer"><div><b>Ring for a whole minute</b><small>The reminder sound repeats for one minute, then stops. With Snooze on, it rings again after the time you chose, until you answer. Turn off for a single chime.</small></div><input type="checkbox" data-pl="ringloop" ${S.settings.ringloop !== false ? 'checked' : ''}></label>
   <div class="tools" style="margin:6px 0 12px"><button class="btn sm" type="button" data-pl="tryTune">Play tune</button><button class="btn sm" type="button" data-pl="tryChime">Play reminder sound</button></div>
   <h4 style="margin:14px 0 6px">Reminder tunes</h4>
   <p class="sub" style="margin:0 0 6px">Give each reminder its own tune (pick it in the reminder form) so you know what it is for by ear. Built in: ${Object.values(TUNES).map(x => x.name).join(', ')}. You can also add your own sound.</p>
@@ -6573,15 +6599,15 @@ function remindCard() {
   <label class="btn sm" style="cursor:pointer;display:inline-flex;margin-top:6px">Add my own tune<input type="file" accept="audio/*" data-pl="tunefile" hidden></label> <small class="muted">mp3, m4a, wav or ogg, up to 4 MB, up to 3 tunes. Stored on this device only, so add it again on another device.</small>
   <h4 style="margin:14px 0 2px">Remind me in a few minutes</h4>
   <p class="sub" style="margin:0 0 6px">A one-time reminder stays on this device. One with "repeat every" is saved to your account and appears on your other devices too.</p>
-  <form class="evform" data-pl="tmadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Drink water" value="Drink water" aria-label="What to remind"><input name="min" type="number" min="1" max="720" value="3" style="width:90px" aria-label="Minutes"><span class="muted" style="align-self:center">minutes</span><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min (optional)</span><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button><button class="btn primary" type="submit">Start</button></form>
+  <form class="evform" data-pl="tmadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Drink water" value="Drink water" aria-label="What to remind"><input name="min" type="number" min="1" max="720" value="3" style="width:90px" aria-label="Minutes"><span class="muted" style="align-self:center">minutes</span><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min (optional)</span><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button><button class="btn primary" type="submit">Start</button>${snFields(0)}</form>
   ${tm.length ? `<ul class="evul">${tm.map(x => `<li class="evli"><div class="evtxt"><b>${esc(x.title)}</b><small class="muted">next at ${new Date(x.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${x.every ? ' · repeats every ' + x.every + ' min' : ''}${x.sync ? ' · synced to your other devices' : ' · this device only'}</small></div><button type="button" class="iconbtn" data-pl="tmdel" data-id="${x.id}" aria-label="Cancel">${ico('close', 'sm')}</button></li>`).join('')}</ul>` : ''}
   <h4 style="margin:16px 0 6px">Habit reminders</h4>
-  <p class="sub" style="margin:0 0 6px">Set these inside each habit (Edit habit, Remind me). They ring with the same repeating tune and offer Mark done, Snooze, Stop sound and Stop for today.</p>
+  <p class="sub" style="margin:0 0 6px">Set these inside each habit (Edit habit, Remind me). They ring for a minute, and offer Mark done, Stop sound and Stop for today, plus Snooze if you switched it on.</p>
   ${S.habits.filter(h => !h.sample).length ? `<ul class="evul">${S.habits.filter(h => !h.sample).sort((a, b) => a.order - b.order).map(h => `<li class="evli">${h.rem ? `<label class="switch" title="On or off"><input type="checkbox" data-pl="hremtog" data-id="${h.id}" ${h.rem.on ? 'checked' : ''}></label>` : '<span style="width:38px"></span>'}<div class="evtxt"><b>${esc(h.icon + ' ' + h.name)}</b><small class="muted">${h.rem ? remText(h.rem) : 'No reminder'}</small></div><button type="button" class="btn sm" data-pl="habedit" data-id="${h.id}">${h.rem ? 'Edit' : 'Add reminder'}</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">Add a habit first, then give it a reminder.</p>'}
   ${mailRow()}
   <h4 style="margin:16px 0 6px">Daily reminders</h4>
   <form class="evform" data-pl="remadd" autocomplete="off"><input name="title" maxlength="80" placeholder="e.g. Take a walk" aria-label="What to remind" required><input type="time" name="time" value="18:00" aria-label="Time" required><input name="every" type="number" min="1" max="720" placeholder="repeat every" style="width:120px" aria-label="Repeat every this many minutes, optional"><span class="muted" style="align-self:center">min</span><span class="muted" style="align-self:center">until</span><input type="time" name="until" value="22:00" aria-label="Repeat until"><label class="f evtl">Starts (optional)<input type="date" name="from"></label><label class="f evtl">Ends (optional)<input type="date" name="to"></label><select name="tune" aria-label="Tune">${tuneOpts('chime')}</select><button class="btn sm" type="button" data-pl="tunetry">Hear</button>
-   <div class="dchips" role="group" aria-label="Days">${DAYS7.map((n, i) => `<label><input type="checkbox" name="d${i}" checked><span>${n[0]}<small>${n.slice(1)}</small></span></label>`).join('')}</div><button class="btn primary" type="submit">Add</button></form>
+   <div class="dchips" role="group" aria-label="Days">${DAYS7.map((n, i) => `<label><input type="checkbox" name="d${i}" checked><span>${n[0]}<small>${n.slice(1)}</small></span></label>`).join('')}</div>${snFields(0)}<button class="btn primary" type="submit">Add</button></form>
   ${rem.length ? `<ul class="evul">${rem.map(li).join('')}</ul>` : '<p class="muted" style="margin:10px 0 0">No daily reminders yet.</p>'}</div>`;
 }
 
@@ -6595,7 +6621,8 @@ function remFormVis() {
 }
 function remFromForm() {
   const on = document.getElementById('f-rem-on'); if (!on) return null;
-  return { on: on.checked, mode: document.getElementById('f-rem-mode').value, time: document.getElementById('f-rem-time').value || '18:00', tune: document.getElementById('f-rem-tune').value || 'chime', every: Math.max(1, Math.min(720, Math.floor(Number(document.getElementById('f-rem-every').value) || 60))), from: document.getElementById('f-rem-from').value || '09:00', until: document.getElementById('f-rem-until').value || '21:00' };
+  const sb = document.getElementById('f-rem-sn');
+  return { sn: sb && sb.querySelector('[name=snon]').checked ? snMin(sb.querySelector('[name=snmin]').value) : 0, on: on.checked, mode: document.getElementById('f-rem-mode').value, time: document.getElementById('f-rem-time').value || '18:00', tune: document.getElementById('f-rem-tune').value || 'chime', every: Math.max(1, Math.min(720, Math.floor(Number(document.getElementById('f-rem-every').value) || 60))), from: document.getElementById('f-rem-from').value || '09:00', until: document.getElementById('f-rem-until').value || '21:00' };
 }
 document.addEventListener('change', e => { if (e.target && (e.target.id === 'f-rem-on' || e.target.id === 'f-rem-mode')) remFormVis(); });
 const remText = r => !r ? '' : r.mode === 'every' ? `every ${r.every} min, ${hhmm(r.from)} to ${hhmm(r.until)}` : `at ${hhmm(r.time)}`;
@@ -6612,20 +6639,42 @@ function habitRemTick(now, key, mins) {
     const fk = 'h-' + h.id + key; if (REMFIRED[fk + 'stop']) return;
     if (r.mode === 'every') {
       const [fh, fm] = (r.from || '09:00').split(':').map(Number), [uh, um] = (r.until || '21:00').split(':').map(Number), last = REMFIRED[fk] || 0;
-      if (mins >= fh * 60 + fm && mins <= uh * 60 + um && Date.now() - last >= (r.every || 60) * 60000 - 1000) { REMFIRED[fk] = Date.now(); changed = true; remFire(h.icon + ' ' + h.name, 'h-' + h.id, h.id, r.tune); }
-    } else { const [th, tm2] = (r.time || '18:00').split(':').map(Number), tgtm = th * 60 + tm2; if (mins >= tgtm && mins - tgtm <= 5 && !REMFIRED[fk]) { REMFIRED[fk] = 1; changed = true; remFire(h.icon + ' ' + h.name, 'h-' + h.id, h.id, r.tune); } }
+      if (mins >= fh * 60 + fm && mins <= uh * 60 + um && Date.now() - last >= (r.every || 60) * 60000 - 1000) { REMFIRED[fk] = Date.now(); changed = true; remFire(h.icon + ' ' + h.name, 'h-' + h.id, h.id, r.tune, r.sn); }
+    } else { const [th, tm2] = (r.time || '18:00').split(':').map(Number), tgtm = th * 60 + tm2; if (mins >= tgtm && mins - tgtm <= 5 && !REMFIRED[fk]) { REMFIRED[fk] = 1; changed = true; remFire(h.icon + ' ' + h.name, 'h-' + h.id, h.id, r.tune, r.sn); } }
   });
   return changed;
 }
 
 let REMFIRED = {};
 try { REMFIRED = JSON.parse(localStorage.getItem('tally.remfired') || '{}'); } catch (e) { REMFIRED = {}; }
-function remFire(title, id, hid, tune) {
+const snzDrop = id => tmSet(tmGet().filter(x => x.id !== 'snz-' + id));
+function snzSet(item, minutes) {
+  snzDrop(item.dataset.id);
+  tmSet([...tmGet(), { id: 'snz-' + item.dataset.id, rid: item.dataset.id, hid: item.dataset.hid || undefined, tune: item.dataset.tune, title: item.dataset.title, sn: minutes, at: Date.now() + minutes * 60000 }]);
+}
+function remDismiss(item) { snzDrop(item.dataset.id); item.remove(); ringCheck(); }
+/* after its minute each reminder falls silent; with snooze on it comes back, otherwise never */
+setInterval(() => {
+  let quiet = false;
+  document.querySelectorAll('#remnow .remitem:not([data-over])').forEach(it => {
+    if (Date.now() < Number(it.dataset.until)) return;
+    it.dataset.over = '1'; quiet = true; const sn = Number(it.dataset.sn), note = it.querySelector('.rnote');
+    if (sn > 0) { snzSet(it, sn); note.textContent = 'Rings again at ' + new Date(Date.now() + sn * 60000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+    else note.textContent = 'Missed';
+  });
+  if (quiet) { ringStop(); ringCheck(); }
+}, 1000);
+function remFire(title, id, hid, tune, sn) {
   let b = document.getElementById('remnow');
   if (!b) { b = document.createElement('div'); b.id = 'remnow'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
-  if ([...b.querySelectorAll('.remitem')].some(x => x.dataset.id === id)) return;
+  /* ringing again: the old card makes way for a fresh one */
+  const old = [...b.querySelectorAll('.remitem')].find(x => x.dataset.id === id);
+  if (old) { if (!old.dataset.over) return; old.remove(); }
+  snzDrop(id); sn = Number(sn) > 0 ? snMin(sn) : 0;
   const item = document.createElement('div'); item.className = 'remitem'; item.dataset.id = id;
-  item.innerHTML = hid ? `<span class="evx">!</span><b></b><div class="rbtns"><button class="btn sm primary" type="button" data-pl="hdone">Mark done</button><button class="btn sm" type="button" data-pl="snooze">Snooze 5 min</button><button class="btn sm" type="button" data-pl="okrem">Stop sound</button><button class="btn sm" type="button" data-pl="hstop">Stop for today</button></div>` : `<span class="evx">!</span><b></b><button class="btn sm" type="button" data-pl="snooze">Snooze 5 min</button><button class="btn sm primary" type="button" data-pl="okrem">OK</button>`;
+  const snBtn = sn ? `<button class="btn sm" type="button" data-pl="snooze">Snooze ${sn} min</button>` : '';
+  item.innerHTML = `<span class="evx">!</span><b></b><small class="rnote muted"></small><div class="rbtns">${hid ? `<button class="btn sm primary" type="button" data-pl="hdone">Mark done</button>${snBtn}<button class="btn sm" type="button" data-pl="okrem">Stop sound</button><button class="btn sm" type="button" data-pl="hstop">Stop for today</button>` : `${snBtn}<button class="btn sm primary" type="button" data-pl="okrem">OK</button>`}</div>`;
+  item.dataset.sn = sn; item.dataset.until = Date.now() + 60000;
   if (hid) item.dataset.hid = hid;
   item.querySelector('b').textContent = title; item.dataset.title = title; item.dataset.tune = tune || 'chime'; b.appendChild(item); if (S.settings.ringloop === false) playTone(item.dataset.tune); else ringCheck();
   try { if ('Notification' in window && Notification.permission === 'granted') { const o = { body: 'Bloom reminder', tag: 'tally-' + id, icon: 'bloom-192.png', requireInteraction: true }; if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, o)).catch(() => new Notification(title, o)); else new Notification(title, o); } } catch (e) { /* ignore */ }
@@ -6640,26 +6689,26 @@ function remTick() {
     const [h, m] = r.time.split(':').map(Number), tgt = h * 60 + m, fk = r.id + key;
     if (r.every) {
       const [uh, um] = (r.until || '22:00').split(':').map(Number), end = uh * 60 + um, last = REMFIRED[fk] || 0;
-      if (mins >= tgt && mins <= end && Date.now() - last >= r.every * 60000 - 1000) { REMFIRED[fk] = Date.now(); changed = true; remFire(r.title, r.id, undefined, r.tune); }
-    } else if (mins >= tgt && mins - tgt <= 5 && !REMFIRED[fk]) { REMFIRED[fk] = 1; changed = true; remFire(r.title, r.id, undefined, r.tune); }
+      if (mins >= tgt && mins <= end && Date.now() - last >= r.every * 60000 - 1000) { REMFIRED[fk] = Date.now(); changed = true; remFire(r.title, r.id, undefined, r.tune, r.sn); }
+    } else if (mins >= tgt && mins - tgt <= 5 && !REMFIRED[fk]) { REMFIRED[fk] = 1; changed = true; remFire(r.title, r.id, undefined, r.tune, r.sn); }
   });
   if (changed) { Object.keys(REMFIRED).forEach(k => { if (!k.includes(key)) delete REMFIRED[k]; }); try { localStorage.setItem('tally.remfired', JSON.stringify(REMFIRED)); } catch (e) { /* ignore */ } }
   (S.settings.events || []).forEach(ev => {
     if (!ev.time || ev.date !== key || !/^\d{2}:\d{2}$/.test(ev.time)) return;
     const [eh, em] = ev.time.split(':').map(Number), et = eh * 60 + em, ek = 'e-' + ev.id + key;
-    if (mins >= et && mins - et <= 5 && !REMFIRED[ek]) { REMFIRED[ek] = 1; try { localStorage.setItem('tally.remfired', JSON.stringify(REMFIRED)); } catch (e) { /* ignore */ } remFire(ev.title, 'ev-' + ev.id, undefined, ev.tune); }
+    if (mins >= et && mins - et <= 5 && !REMFIRED[ek]) { REMFIRED[ek] = 1; try { localStorage.setItem('tally.remfired', JSON.stringify(REMFIRED)); } catch (e) { /* ignore */ } remFire(ev.title, 'ev-' + ev.id, undefined, ev.tune, ev.sn); }
   });
   tmrList().forEach(x => {
     if (!(x.every > 0) || Date.now() < x.first) return;
     const ev = x.every * 60000, k = Math.floor((Date.now() - x.first) / ev);
     if (TMK[x.id] === k) return;
     TMK[x.id] = k; try { localStorage.setItem('tally.tmk', JSON.stringify(TMK)); } catch (e) { /* ignore */ }
-    if (Date.now() - (x.first + k * ev) <= 5 * 60000) remFire(x.title, 't-' + x.id, undefined, x.tune);
+    if (Date.now() - (x.first + k * ev) <= 5 * 60000) remFire(x.title, 't-' + x.id, undefined, x.tune, x.sn);
   });
   const tm = tmGet(), due = tm.filter(x => x.at <= Date.now());
   if (due.length) {
     tmSet(tm.filter(x => x.at > Date.now()).concat(due.filter(x => x.every).map(x => { const ev = x.every * 60000; return { ...x, at: x.at + Math.ceil((Date.now() + 1 - x.at) / ev) * ev }; })));
-    due.forEach(x => { const hh = x.hid && S.habits.find(h => h.id === x.hid); if (x.hid && (!hh || habitDone(hh, todayStr()))) return; remFire(x.title, x.id, x.hid, x.tune); }); if (UI.view === 'prefs') render();
+    due.forEach(x => { const hh = x.hid && S.habits.find(h => h.id === x.hid); if (x.hid && (!hh || habitDone(hh, todayStr()))) return; remFire(x.title, x.rid || x.id, x.hid, x.tune, x.sn); }); if (UI.view === 'prefs') render();
   }
 }
 setInterval(remTick, 5000); setTimeout(remTick, 1500);
@@ -6669,9 +6718,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) remT
 document.addEventListener('submit', e => {
   const f = e.target.closest && e.target.closest('form[data-pl]'); if (!f) return; e.preventDefault();
   const fd = new FormData(f), k = f.dataset.pl;
-  if (k === 'evadd') { const title = String(fd.get('title') || '').trim(), date = String(fd.get('date') || ''); if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; const tm = /^\d{2}:\d{2}$/.test(String(fd.get('time') || '')) ? String(fd.get('time')) : ''; evSave([...(S.settings.events || []), { id: uid(), title: title.slice(0, 80), date, note: String(fd.get('note') || '').trim().slice(0, 120), time: tm, tune: String(fd.get('tune') || 'chime'), cd: !!fd.get('cd') }]); if (tm && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); toast(`Marked ${fmtShort(date)}.`); }
-  else if (k === 'remadd') { const title = String(fd.get('title') || '').trim(); if (!title) return; const days = DAYS7.map((_, i) => fd.get('d' + i) ? i : -1).filter(i => i >= 0); if (!days.length) { toast('Pick at least one day.'); return; } const from = String(fd.get('from') || ''), to = String(fd.get('to') || ''); if (to && (to < (from || realToday()))) { toast('The end date has to be on or after the start date.'); return; } if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => render()); S.settings.rem = [...remList(), { id: uid(), title: title.slice(0, 80), time: String(fd.get('time') || '18:00'), days: days.length === 7 ? [] : days, on: true, from, to, tune: String(fd.get('tune') || 'chime'), ...(Number(fd.get('every')) > 0 ? { every: Math.min(720, Math.floor(Number(fd.get('every')))), until: String(fd.get('until') || '22:00') } : {}) }]; touchS(); commit({ noAch: true }); acx(); }
-  else if (k === 'tmadd') { const min = Math.max(1, Math.min(720, Number(fd.get('min')) || 3)), title = String(fd.get('title') || 'Reminder').trim() || 'Reminder'; const ev = Number(fd.get('every')) > 0 ? Math.min(720, Math.floor(Number(fd.get('every')))) : 0; const tn = String(fd.get('tune') || 'chime'); if (ev) { S.settings.tmr = [...tmrList(), { id: uid(), title, tune: tn, first: Date.now() + min * 60000, every: ev }]; touchS(); commit({ noAch: true }); } else tmSet([...tmGet(), { id: uid(), title, tune: tn, at: Date.now() + min * 60000 }]); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); acx(); toast(`I will remind you in ${min} ${min === 1 ? 'minute' : 'minutes'}${ev ? ', then every ' + ev + ' min' : ''}, while Bloom is open.`); render(); }
+  if (k === 'evadd') { const title = String(fd.get('title') || '').trim(), date = String(fd.get('date') || ''); if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; const tm = /^\d{2}:\d{2}$/.test(String(fd.get('time') || '')) ? String(fd.get('time')) : ''; evSave([...(S.settings.events || []), { id: uid(), title: title.slice(0, 80), date, note: String(fd.get('note') || '').trim().slice(0, 120), time: tm, sn: snRead(fd), tune: String(fd.get('tune') || 'chime'), cd: !!fd.get('cd') }]); if (tm && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); toast(`Marked ${fmtShort(date)}.`); }
+  else if (k === 'remadd') { const title = String(fd.get('title') || '').trim(); if (!title) return; const days = DAYS7.map((_, i) => fd.get('d' + i) ? i : -1).filter(i => i >= 0); if (!days.length) { toast('Pick at least one day.'); return; } const from = String(fd.get('from') || ''), to = String(fd.get('to') || ''); if (to && (to < (from || realToday()))) { toast('The end date has to be on or after the start date.'); return; } if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => render()); S.settings.rem = [...remList(), { id: uid(), sn: snRead(fd), title: title.slice(0, 80), time: String(fd.get('time') || '18:00'), days: days.length === 7 ? [] : days, on: true, from, to, tune: String(fd.get('tune') || 'chime'), ...(Number(fd.get('every')) > 0 ? { every: Math.min(720, Math.floor(Number(fd.get('every')))), until: String(fd.get('until') || '22:00') } : {}) }]; touchS(); commit({ noAch: true }); acx(); }
+  else if (k === 'tmadd') { const min = Math.max(1, Math.min(720, Number(fd.get('min')) || 3)), title = String(fd.get('title') || 'Reminder').trim() || 'Reminder'; const ev = Number(fd.get('every')) > 0 ? Math.min(720, Math.floor(Number(fd.get('every')))) : 0; const tn = String(fd.get('tune') || 'chime'); if (ev) { S.settings.tmr = [...tmrList(), { id: uid(), sn: snRead(fd), title, tune: tn, first: Date.now() + min * 60000, every: ev }]; touchS(); commit({ noAch: true }); } else tmSet([...tmGet(), { id: uid(), sn: snRead(fd), title, tune: tn, at: Date.now() + min * 60000 }]); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); acx(); toast(`I will remind you in ${min} ${min === 1 ? 'minute' : 'minutes'}${ev ? ', then every ' + ev + ' min' : ''}, while Bloom is open.`); render(); }
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-pl]'); if (!b || b.tagName === 'FORM') return; const k = b.dataset.pl;
@@ -6681,14 +6730,14 @@ document.addEventListener('click', e => {
   else if (k === 'perm') { if ('Notification' in window) Notification.requestPermission().then(() => render()); }
   else if (k === 'tryTune') { acx(); setTimeout(() => { if (!playTune()) toast('Your browser is blocking sound. Tap anywhere on the page and try again.'); }, 60); }
   else if (k === 'tryChime') { acx(); setTimeout(() => { if (!playChime()) toast('Your browser is blocking sound. Tap anywhere on the page and try again.'); }, 60); }
-  else if (k === 'hdone') { const it = b.closest('.remitem'); if (it) { markHabitDone(it.dataset.hid); it.remove(); ringCheck(); } }
-  else if (k === 'hstop') { const it = b.closest('.remitem'); if (it) { REMFIRED['h-' + it.dataset.hid + todayStr() + 'stop'] = 1; try { localStorage.setItem('tally.remfired', JSON.stringify(REMFIRED)); } catch (e) { /* ignore */ } it.remove(); ringCheck(); toast('No more reminders for this habit today.'); } }
+  else if (k === 'hdone') { const it = b.closest('.remitem'); if (it) { markHabitDone(it.dataset.hid); remDismiss(it); } }
+  else if (k === 'hstop') { const it = b.closest('.remitem'); if (it) { REMFIRED['h-' + it.dataset.hid + todayStr() + 'stop'] = 1; try { localStorage.setItem('tally.remfired', JSON.stringify(REMFIRED)); } catch (e) { /* ignore */ } remDismiss(it); toast('No more reminders for this habit today.'); } }
   else if (k === 'habedit') { openHabitForm(b.dataset.id); }
   else if (k === 'tunetry') { const s = (b.closest('form') || document).querySelector('select[name=tune],#f-rem-tune'); acx(); setTimeout(() => { if (!playTone(s ? s.value : 'chime')) toast('Your browser is blocking sound. Tap anywhere on the page and try again.'); }, 60); }
   else if (k === 'tunetry2') { acx(); setTimeout(() => playTone(b.dataset.id), 60); }
   else if (k === 'tunedel') delCust(b.dataset.id)
-  else if (k === 'okrem') { const it = b.closest('.remitem'); if (it) it.remove(); ringCheck(); }
-  else if (k === 'snooze') { const it = b.closest('.remitem'); if (it) { tmSet([...tmGet(), { id: it.dataset.hid ? 'h-' + it.dataset.hid : uid(), hid: it.dataset.hid || undefined, tune: it.dataset.tune, title: it.dataset.title, at: Date.now() + 5 * 60000 }]); it.remove(); ringCheck(); toast('Snoozed for 5 minutes.'); } }
+  else if (k === 'okrem') { const it = b.closest('.remitem'); if (it) remDismiss(it); }
+  else if (k === 'snooze') { const it = b.closest('.remitem'), m = it && Number(it.dataset.sn); if (m) { snzSet(it, m); it.remove(); ringCheck(); toast(`Snoozed for ${plural(m, 'minute')}.`); } }
 });
 document.addEventListener('change', e => {
   const b = e.target.closest && e.target.closest('[data-pl]'); if (!b) return; const k = b.dataset.pl;
@@ -6697,6 +6746,14 @@ document.addEventListener('change', e => {
   else if (k === 'ringloop') { S.settings.ringloop = b.checked; touchS(); commit({ noAch: true }); ringCheck(); }
   else if (k === 'tunefile') { const f = e.target.files && e.target.files[0]; e.target.value = ''; saveCust(f); }
   else if (k === 'tune') { S.settings.tune = b.checked; touchS(); commit({ noAch: true }); }
+});
+
+document.addEventListener('change', e => {
+  const box = e.target.closest && e.target.closest('[data-snz]'); if (!box) return;
+  const list = box.dataset.snz === 'rem' ? remList() : S.settings.events || [], x = list.find(y => y.id === box.dataset.id); if (!x) return;
+  x.sn = box.querySelector('[name=snon]').checked ? snMin(box.querySelector('[name=snmin]').value) : 0;
+  if (!x.sn) snzDrop(box.dataset.snz === 'rem' ? x.id : 'ev-' + x.id);
+  touchS(); commit({ noAch: true }); toast(x.sn ? `Snooze is on: ${plural(x.sn, 'minute')}.` : 'Snooze is off.');
 });
 
 document.addEventListener('change', e => {
@@ -11528,8 +11585,35 @@ function pmFinish(natural) {
   if (wasFocus && spent >= 1) { toast(`${plural(spent, 'minute')} of focus done. Time for a break.`); confetti(); }
   if ((wasFocus && pmCfg().autoBreak) || (!wasFocus && pmCfg().autoFocus && natural)) pmStart(); else { pmKeep(); pmPaint(); }
 }
+/* the break is over: a rising swoosh, three hits, then a bright climbing chorus with bells */
+function pmBreakTune() {
+  const ctx = pmAudioReady(); if (!ctx) return false;
+  const t0 = ctx.currentTime + .05, out = ctx.createGain(), comp = ctx.createDynamicsCompressor(), echo = ctx.createDelay(1), back = ctx.createGain();
+  out.gain.value = .55; echo.delayTime.value = .23; back.gain.value = .28;
+  out.connect(comp).connect(ctx.destination); out.connect(echo); echo.connect(back).connect(echo); echo.connect(comp);
+  const voice = (freq, at, len, vol, type = 'sine', opt = {}) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), t = t0 + at;
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t + len); if (opt.cents) o.detune.value = opt.cents;
+    f.type = 'lowpass'; f.frequency.setValueAtTime(opt.cut || 9000, t); if (opt.open) f.frequency.exponentialRampToValueAtTime(opt.open, t + len * .6);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (opt.attack || .012)); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + len + .05);
+  };
+  const chord = (notes, at, len, vol) => notes.forEach(n => [-9, 9].forEach(cents => voice(n, at, len, vol, 'sawtooth', { cents, cut: 900, open: 6000 })));
+  const kick = at => voice(160, at, .28, .9, 'sine', { to: 42, attack: .004 });
+  const bell = (n, at, vol) => { voice(n, at, .9, vol); voice(n * 2.76, at, .35, vol * .3); };
+  /* swoosh up */
+  voice(110, 0, 1.1, .16, 'sawtooth', { to: 880, cut: 300, open: 7000, attack: .8 });
+  /* three hits */
+  [1.1, 1.38, 1.66].forEach((at, i) => { kick(at); chord([[329.6, 415.3, 493.9], [370, 466.2, 554.4], [415.3, 523.3, 622.3]][i], at, .22, .09); bell([987.8, 1108.7, 1244.5][i], at, .22); });
+  /* the chorus: A, B, then home to E an octave up */
+  [[[220, 440, 554.4, 659.3], 2.15], [[246.9, 493.9, 622.3, 740], 3.05], [[329.6, 659.3, 830.6, 987.8], 3.95]].forEach(([n, at], i) => { kick(at); kick(at + .45); chord(n, at, i === 2 ? 2.6 : .85, i === 2 ? .075 : .065); voice(n[0] / 2, at, i === 2 ? 2.4 : .8, .35, 'triangle'); });
+  [659.3, 830.6, 987.8, 1318.5, 987.8, 1318.5, 1661.2, 1975.5].forEach((n, i) => bell(n, 2.15 + i * .2, .2));
+  [1318.5, 1661.2, 1975.5, 2637].forEach((n, i) => bell(n, 4.05 + i * .11, .22));
+  setTimeout(() => { try { out.disconnect(); echo.disconnect(); comp.disconnect(); } catch (e) { /* done */ } }, 9000);
+  return true;
+}
 function pmChime(wasFocus) {
-  try { playNotes(wasFocus ? [[659.25, .3], [783.99, .3], [1046.5, .7]] : [[1046.5, .3], [783.99, .3], [659.25, .6]], .12); } catch (e) { /* sound blocked */ }
+  try { if (!wasFocus) pmBreakTune(); else playNotes(wasFocus ? [[659.25, .3], [783.99, .3], [1046.5, .7]] : [[1046.5, .3], [783.99, .3], [659.25, .6]], .12); } catch (e) { /* sound blocked */ }
   try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(wasFocus ? 'Focus block done' : 'Break is over', { body: wasFocus ? 'Take a short break.' : 'Ready for the next block?', icon: 'bloom-192.png' }); } catch (e) { /* not allowed */ }
 }
 async function pmWake(on) {
@@ -11865,6 +11949,7 @@ function pmPanel() {
       ${check('autoBreak', 'Start breaks by themselves')}${check('autoFocus', 'Start the next focus by itself')}
       ${check('autohide', 'Fade the controls away while the timer runs')}
       <label class="pm-check">Add focus minutes to a habit <select data-pmset="habit"><option value="">None</option>${habits.map(h => `<option value="${h.id}"${c.habit === h.id ? ' selected' : ''}>${esc(h.name)}</option>`).join('')}</select></label>
+      <button type="button" class="pm-pill" data-pm="trytune">▶ Hear the break-over tune</button>
       <p class="pm-note">Keys: Space starts and pauses, → ends the block, Esc leaves Zen.</p>`;
   }
 }
@@ -11957,6 +12042,7 @@ document.addEventListener('click', e => {
   else if (k === 'corner') { s.cfg.corner = (s.cfg.corner + 1) % 4; pmSave(); pmPaint(); }
   else if (k === 'swapnow') pmSwap();
   else if (k === 'nextcam') pmNext();
+  else if (k === 'trytune') { if (!pmBreakTune()) toast('This browser cannot play sound.'); }
   else if (k === 'full') { const r = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (r.requestFullscreen) r.requestFullscreen().catch(() => toast('Full screen is not available here.')); }
   else if (k === 'sound') { pmVidSavePos(); s.cfg.sound = !s.cfg.sound; pmSave(); pmSoundBtn(); pmFeed(true); }
   else if (k === 'feed') { PM.swapAt = Date.now(); pmVidSavePos(); s.cfg.feed = b.dataset.v; PM.alt = ''; pmSave(); pmPanel(); pmFeed(); pmSync(); }
@@ -12137,6 +12223,8 @@ body:has(#pomo.watch:not([hidden])) :is(#mutab,#mupanel){display:none!important}
 body:has(#pomo.zen:not([hidden])) :is(#mutab,#mupanel,#toasts .toast:not(:last-child)){display:none!important}
 html.pmon #mutab,html.pmon #mupanel{z-index:66}
 html.pmon.pmon #mutab{top:auto;bottom:10px;left:auto;right:10px;transform:none;border-radius:30px}
+.snz{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}.snz label{display:inline-flex;align-items:center;gap:5px;margin:0}.snz input[type=number]{width:64px;padding:4px 6px;min-height:30px}.snz input[type=checkbox]{width:16px;height:16px}
+.snzli{flex-wrap:wrap}#remnow .rnote:empty{display:none}
 /* --- video bar and saved links --- */
 .pm-vbar{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;width:min(780px,94vw);padding:8px 12px;border-radius:16px;background:rgb(10 10 16/.55);border:1px solid rgb(255 255 255/.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity .6s}
 .pm-vbar[hidden]{display:none}.pm-vrow{display:flex;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
@@ -12214,7 +12302,9 @@ html.pmon.pmon #mutab{top:auto;bottom:10px;left:auto;right:10px;transform:none;b
 /* ============ Menu order (Today, Habits, Links, then A to Z) and the A to Z slider ============ */
 {
   const first = ['today', 'habits', 'links', 'pomo'], rank = v => { const i = first.indexOf(v[0]); return i < 0 ? first.length : i; };
-  VIEWS.sort((a, b) => rank(a) - rank(b) || a[1].localeCompare(b[1]));
+  /* Music leads the pages that start with M */
+  const name = v => (v[1] === 'Music' ? 'M' : v[1]);
+  VIEWS.sort((a, b) => rank(a) - rank(b) || name(a).localeCompare(name(b)));
 }
 (() => {
   const bar = document.createElement('div'), pop = document.createElement('div'); let down = false, last = '', tm = 0;
@@ -12708,7 +12798,7 @@ function bsPaint() {
   const on = res.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
 function bsOpen() {
-  if (document.getElementById('ob') || $('#dlg').open) return;
+  if (document.getElementById('ob') || document.getElementById('games') || $('#dlg').open) return;
   bsBuild(); const box = document.getElementById('bsearch'); box.hidden = false; BS.i = 0;
   const q = document.getElementById('bs-q'); q.value = ''; bsPaint(); q.focus();
 }
@@ -13159,6 +13249,376 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'rd-vol') { rdPrefs().vol = Number(e.target.value); rdAudio.volume = rdPrefs().vol / 100; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'rd-vol') rdSave(); });
+</script>
+<style>
+/* --- games (opened from Settings only) --- */
+#games{position:fixed;inset:0;z-index:180;overflow-y:auto;background:var(--surface-solid,var(--bg,#f6f6fb));color:var(--ink);padding:14px 14px 40px;font-family:var(--body)}
+html:has(#games){overflow:hidden}
+body:has(#games) :is(#vfab,#festbar,#festfx,#mutab,#vtag,#vgear,#rdmini,#vxtop,#vxbar,#pm-mini){display:none!important}
+.gm-in{max-width:560px;margin:0 auto;display:grid;gap:12px;justify-items:center}
+.gm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}.gm-head h2{margin:0;font-size:20px}
+.gm-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.gm-row .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.gm-say{margin:0;font-weight:700;text-align:center;min-height:1.4em}
+.gm-board{display:grid;width:min(100%,480px,72vh);user-select:none;touch-action:manipulation}
+#games .gm-board button{font:inherit;color:inherit;cursor:pointer;display:grid;place-items:center;padding:0;min-width:0;border:0;background:transparent}
+.gm-ttt{grid-template-columns:repeat(3,1fr);gap:8px}#games .gm-ttt button{aspect-ratio:1;border-radius:14px;background:var(--surface2,#ececf4);font:700 clamp(40px,14vw,76px)/1 var(--display)}
+.gm-four{grid-template-columns:repeat(7,1fr);gap:5px;background:#1d4fd7;padding:8px;border-radius:16px}#games .gm-four button{aspect-ratio:1;border-radius:50%;background:#0c1d55}
+#games .gm-four button.p0{background:#ff4d5e}#games .gm-four button.p1{background:#ffd23f}
+.gm-rev{grid-template-columns:repeat(8,1fr);gap:2px;background:#0b5d3b;padding:4px;border-radius:12px}#games .gm-rev button{aspect-ratio:1;background:#12855a;border-radius:3px}
+.gm-rev i{width:78%;aspect-ratio:1;border-radius:50%;display:block}.gm-rev .p0 i{background:#111}.gm-rev .p1 i{background:#fff}.gm-rev .can i{width:28%;background:rgb(255 255 255/.45)}
+.gm-chess{grid-template-columns:repeat(8,1fr);border:3px solid #6b4a2f;border-radius:6px;overflow:hidden}
+#games .gm-chess button{aspect-ratio:1;background:#f0d9b5;font-size:clamp(28px,9.5vw,48px);line-height:1}#games .gm-chess button.dk{background:#b58863}
+#games .gm-chess button.sel{background:#f6f06a}#games .gm-chess button.can{box-shadow:inset 0 0 0 4px rgb(30 140 60/.65)}#games .gm-chess button.last{filter:brightness(1.18) saturate(1.3)}
+.gm-chess .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 3px rgb(0 0 0/.6)}.gm-chess .k{color:#141414}
+.gm-dots{grid-template-columns:repeat(4,14px 1fr) 14px;grid-template-rows:repeat(4,14px 1fr) 14px;aspect-ratio:1}
+.gm-dots .dot{border-radius:50%;background:var(--ink)}#games .gm-dots .ln{background:var(--line,#ccc);border-radius:6px;margin:2px}#games .gm-dots .ln.on{background:var(--accent)}#games .gm-dots .ln:not(.on):hover{background:var(--ink3)}
+.gm-dots .box{display:grid;place-items:center;font:700 22px var(--display);border-radius:8px;margin:3px}.gm-dots .box.p0{background:rgb(255 77 94/.3)}.gm-dots .box.p1{background:rgb(61 139 255/.3)}
+.gm-sud{grid-template-columns:repeat(9,1fr);border:2.5px solid var(--ink);border-radius:6px;overflow:hidden}
+#games .gm-sud button{aspect-ratio:1;border:1px solid var(--line,#ccc);border-width:0 1px 1px 0;font:600 clamp(16px,5vw,26px)/1 var(--body);background:var(--surface,#fff)}
+#games .gm-sud button:nth-child(3n):not(:nth-child(9n)){border-right:2.5px solid var(--ink)}#games .gm-sud button:nth-child(n+19):nth-child(-n+27),#games .gm-sud button:nth-child(n+46):nth-child(-n+54){border-bottom:2.5px solid var(--ink)}
+#games .gm-sud button.same{background:var(--accent-soft)}#games .gm-sud button.sel{background:var(--accent);color:var(--accent-ink)}#games .gm-sud button.mine{color:var(--accent)}#games .gm-sud button.sel.mine{color:var(--accent-ink)}#games .gm-sud button.bad{color:#d4333f;background:rgb(212 51 63/.14)}
+.gm-sud small{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font:500 clamp(7px,2vw,11px)/1 var(--body);opacity:.75;align-items:center;justify-items:center}
+.gm-pad .btn{min-width:42px;font-size:17px}
+.gm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gm-code{font:700 26px var(--mono,monospace);letter-spacing:.25em}
+</style>
+<script>
+'use strict';
+/* ============ Games: Sudoku, and five two-player games. Reached only from Settings.
+   Two players can share this device, play the computer, or join each other online with a room code. ============ */
+const GM = { id: '', mode: 'cpu', s: null, sel: -1, me: 0, peer: null, link: null, code: '', note: '', timer: 0, last: null };
+const gmRnd = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- the rules. Every game has: init, moves, play, result, score, view, tap ---------- */
+const TTT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+const FOUR_LINES = (() => { const out = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) [[0, 1], [1, 0], [1, 1], [1, -1]].forEach(([dr, dc]) => { const l = [0, 1, 2, 3].map(i => [r + dr * i, c + dc * i]); if (l.every(([y, x]) => y >= 0 && y < 6 && x >= 0 && x < 7)) out.push(l.map(([y, x]) => y * 7 + x)); }); return out; })();
+const REV_W = [120, -20, 20, 5, 5, 20, -20, 120, -20, -40, -5, -5, -5, -5, -40, -20, 20, -5, 15, 3, 3, 15, -5, 20, 5, -5, 3, 3, 3, 3, -5, 5];
+const revWeight = i => REV_W[i < 32 ? i : 63 - i];
+function revFlips(b, i, p) {
+  if (b[i] !== -1) return [];
+  const out = [], r = i >> 3, c = i & 7;
+  for (let dr = -1; dr < 2; dr++) for (let dc = -1; dc < 2; dc++) {
+    if (!dr && !dc) continue; const run = []; let y = r + dr, x = c + dc;
+    while (y >= 0 && y < 8 && x >= 0 && x < 8 && b[y * 8 + x] === 1 - p) { run.push(y * 8 + x); y += dr; x += dc; }
+    if (run.length && y >= 0 && y < 8 && x >= 0 && x < 8 && b[y * 8 + x] === p) out.push(...run);
+  }
+  return out;
+}
+/* dots and boxes on a 4 x 4 sheet: 20 flat lines, then 20 upright ones */
+const BOX_SIDES = Array.from({ length: 16 }, (_, i) => { const r = i >> 2, c = i & 3; return [r * 4 + c, (r + 1) * 4 + c, 20 + r * 5 + c, 20 + r * 5 + c + 1]; });
+
+/* chess: 64 letters, capitals are white. Square 0 is a8 */
+const CH_PIECE = { p: '\u265F', n: '\u265E', b: '\u265D', r: '\u265C', q: '\u265B', k: '\u265A' };
+const CH_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+const chSide = ch => ch === '.' ? -1 : ch === ch.toUpperCase() ? 0 : 1;
+const CH_STEP = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], k: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+const on8 = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+function chAttacked(b, sq, by) {
+  const r = sq >> 3, c = sq & 7, is = (y, x, k) => on8(y, x) && b[y * 8 + x] === (by ? k : k.toUpperCase());
+  const pr = by ? r - 1 : r + 1;
+  if (is(pr, c - 1, 'p') || is(pr, c + 1, 'p')) return true;
+  if (CH_STEP.n.some(([dr, dc]) => is(r + dr, c + dc, 'n')) || CH_STEP.k.some(([dr, dc]) => is(r + dr, c + dc, 'k'))) return true;
+  return [['b', 'b'], ['r', 'r']].some(([dirs, kind]) => CH_STEP[dirs].some(([dr, dc]) => { let y = r + dr, x = c + dc; while (on8(y, x)) { const ch = b[y * 8 + x]; if (ch !== '.') return chSide(ch) === by && (ch.toLowerCase() === kind || ch.toLowerCase() === 'q'); y += dr; x += dc; } return false; }));
+}
+const chInCheck = (b, p) => chAttacked(b, b.indexOf(p ? 'k' : 'K'), 1 - p);
+function chPseudo(s) {
+  const out = [], b = s.b, p = s.turn;
+  for (let f = 0; f < 64; f++) {
+    const ch = b[f]; if (chSide(ch) !== p) continue; const k = ch.toLowerCase(), r = f >> 3, c = f & 7;
+    const add = t => out.push({ f, t });
+    if (k === 'p') {
+      const d = p ? 1 : -1, y = r + d;
+      if (on8(y, c) && b[y * 8 + c] === '.') { add(y * 8 + c); if (r === (p ? 1 : 6) && b[(r + 2 * d) * 8 + c] === '.') add((r + 2 * d) * 8 + c); }
+      [c - 1, c + 1].forEach(x => { if (on8(y, x) && (chSide(b[y * 8 + x]) === 1 - p || y * 8 + x === s.ep)) add(y * 8 + x); });
+    } else if (k === 'n' || k === 'k') {
+      CH_STEP[k].forEach(([dr, dc]) => { const y = r + dr, x = c + dc; if (on8(y, x) && chSide(b[y * 8 + x]) !== p) add(y * 8 + x); });
+      if (k === 'k') {
+        const home = p ? 4 : 60, K = p ? 'k' : 'K', Q = p ? 'q' : 'Q', R = p ? 'r' : 'R';
+        if (f === home && !chAttacked(b, home, 1 - p)) {
+          if (s.c.includes(K) && b[home + 1] === '.' && b[home + 2] === '.' && b[home + 3] === R && !chAttacked(b, home + 1, 1 - p)) add(home + 2);
+          if (s.c.includes(Q) && b[home - 1] === '.' && b[home - 2] === '.' && b[home - 3] === '.' && b[home - 4] === R && !chAttacked(b, home - 1, 1 - p)) add(home - 2);
+        }
+      }
+    } else {
+      const dirs = k === 'b' ? CH_STEP.b : k === 'r' ? CH_STEP.r : [...CH_STEP.b, ...CH_STEP.r];
+      dirs.forEach(([dr, dc]) => { let y = r + dr, x = c + dc; while (on8(y, x)) { const side = chSide(b[y * 8 + x]); if (side === p) break; add(y * 8 + x); if (side !== -1) break; y += dr; x += dc; } });
+    }
+  }
+  return out;
+}
+function chPlay(s, m) {
+  const b = s.b.slice(), ch = b[m.f], k = ch.toLowerCase(), taken = b[m.t]; let ep = -1;
+  b[m.t] = ch; b[m.f] = '.';
+  if (k === 'p') {
+    if (m.t === s.ep) b[m.t + (s.turn ? -8 : 8)] = '.';
+    if (Math.abs(m.t - m.f) === 16) ep = (m.t + m.f) / 2;
+    if (m.t < 8 || m.t > 55) b[m.t] = s.turn ? 'q' : 'Q';
+  }
+  if (k === 'k' && Math.abs(m.t - m.f) === 2) { const from = m.t > m.f ? m.f + 3 : m.f - 4, to = (m.f + m.t) / 2; b[to] = b[from]; b[from] = '.'; }
+  let c = s.c;
+  [[60, 'KQ'], [4, 'kq'], [63, 'K'], [56, 'Q'], [7, 'k'], [0, 'q']].forEach(([sq, lost]) => { if (m.f === sq || m.t === sq) [...lost].forEach(x => { c = c.replace(x, ''); }); });
+  return { b, turn: 1 - s.turn, c, ep, half: k === 'p' || taken !== '.' ? 0 : s.half + 1 };
+}
+const chMoves = s => chPseudo(s).filter(m => !chInCheck(chPlay(s, m).b, s.turn));
+
+const GAMES = {
+  sudoku: { name: 'Sudoku', icon: '\u{1F522}', solo: true },
+  chess: {
+    name: 'Chess', icon: '\u265E', names: ['White', 'Black'], depth: 3,
+    init: () => ({ b: [...('rnbqkbnr' + 'pppppppp' + '.'.repeat(32) + 'PPPPPPPP' + 'RNBQKBNR')], turn: 0, c: 'KQkq', ep: -1, half: 0 }),
+    moves: chMoves, play: chPlay,
+    result(s) {
+      if (!chMoves(s).length) return chInCheck(s.b, s.turn) ? { win: 1 - s.turn } : { draw: true };
+      const left = s.b.filter(x => x !== '.' && x.toLowerCase() !== 'k').map(x => x.toLowerCase());
+      return s.half >= 100 || !left.length || (left.length === 1 && 'nb'.includes(left[0])) ? { draw: true } : null;
+    },
+    score(s, p) { let v = 0; s.b.forEach((ch, i) => { if (ch === '.') return; const k = ch.toLowerCase(), side = chSide(ch), mid = 7 - Math.abs((i & 7) - 3.5) - Math.abs((i >> 3) - 3.5); let x = CH_VAL[k] + (k === 'n' || k === 'b' || k === 'p' ? mid * 6 : 0); if (k === 'p') x += (side ? (i >> 3) - 1 : 6 - (i >> 3)) * 5; v += side === p ? x : -x; }); return v; },
+    order: (s, ms) => ms.sort((a, b) => (s.b[b.t] !== '.' ? CH_VAL[s.b[b.t].toLowerCase()] : 0) - (s.b[a.t] !== '.' ? CH_VAL[s.b[a.t].toLowerCase()] : 0)),
+    view(s, sel, flip) {
+      const can = sel >= 0 ? chMoves(s).filter(m => m.f === sel).map(m => m.t) : [];
+      return `<div class="gm-board gm-chess">${Array.from({ length: 64 }, (_, n) => { const i = flip ? 63 - n : n, ch = s.b[i]; return `<button type="button" data-gc="${i}" class="${((i >> 3) + (i & 7)) % 2 ? 'dk ' : ''}${i === sel ? 'sel ' : ''}${can.includes(i) ? 'can ' : ''}${GM.last && (GM.last.f === i || GM.last.t === i) ? 'last' : ''}" aria-label="${'abcdefgh'[i & 7]}${8 - (i >> 3)} ${ch === '.' ? 'empty' : ch}">${ch === '.' ? '' : `<span class="${chSide(ch) ? 'k' : 'w'}">${CH_PIECE[ch.toLowerCase()]}\uFE0E</span>`}</button>`; }).join('')}</div>`;
+    },
+    tap(s, sel, i) { const m = sel >= 0 && chMoves(s).find(x => x.f === sel && x.t === i); if (m) return { move: m }; return { sel: chSide(s.b[i]) === s.turn ? i : -1 }; },
+    status: s => chInCheck(s.b, s.turn) ? 'Check! ' : ''
+  },
+  four: {
+    name: 'Four in a Row', icon: '\u{1F534}', names: ['Red', 'Yellow'], depth: 5,
+    init: () => ({ b: Array(42).fill(-1), turn: 0 }),
+    moves: s => [3, 2, 4, 1, 5, 0, 6].filter(c => s.b[c] === -1),
+    play(s, c) { const b = s.b.slice(); for (let r = 5; r >= 0; r--) if (b[r * 7 + c] === -1) { b[r * 7 + c] = s.turn; break; } return { b, turn: 1 - s.turn }; },
+    result(s) { for (const l of FOUR_LINES) { const v = s.b[l[0]]; if (v !== -1 && l.every(i => s.b[i] === v)) return { win: v }; } return s.b.includes(-1) ? null : { draw: true }; },
+    score(s, p) { let v = 0; for (const l of FOUR_LINES) { let a = 0, o = 0; l.forEach(i => { if (s.b[i] === p) a++; else if (s.b[i] !== -1) o++; }); if (!o) v += [0, 1, 6, 40, 0][a]; if (!a) v -= [0, 1, 6, 50, 0][o]; } return v; },
+    view: s => `<div class="gm-board gm-four">${s.b.map((v, i) => `<button type="button" data-gc="${i}" class="${v < 0 ? '' : 'p' + v}" aria-label="Column ${i % 7 + 1}${v < 0 ? '' : ', taken'}"></button>`).join('')}</div>`,
+    tap(s, sel, i) { const c = i % 7; return s.b[c] === -1 ? { move: c } : {}; }
+  },
+  ttt: {
+    name: 'Tic-tac-toe', icon: '\u274C', names: ['X', 'O'], depth: 9,
+    init: () => ({ b: Array(9).fill(-1), turn: 0 }),
+    moves: s => s.b.map((v, i) => v < 0 ? i : -1).filter(i => i >= 0),
+    play(s, i) { const b = s.b.slice(); b[i] = s.turn; return { b, turn: 1 - s.turn }; },
+    result(s) { for (const l of TTT_LINES) { const v = s.b[l[0]]; if (v !== -1 && l.every(i => s.b[i] === v)) return { win: v }; } return s.b.includes(-1) ? null : { draw: true }; },
+    score: () => 0,
+    view: s => `<div class="gm-board gm-ttt">${s.b.map((v, i) => `<button type="button" data-gc="${i}" aria-label="Square ${i + 1}">${v < 0 ? '' : v ? '\u25EF' : '\u2715'}</button>`).join('')}</div>`,
+    tap: (s, sel, i) => s.b[i] < 0 ? { move: i } : {}
+  },
+  reversi: {
+    name: 'Reversi', icon: '\u26AB', names: ['Black', 'White'], depth: 4,
+    init: () => { const b = Array(64).fill(-1); b[27] = b[36] = 1; b[28] = b[35] = 0; return { b, turn: 0 }; },
+    moves(s) { const out = []; for (let i = 0; i < 64; i++) if (revFlips(s.b, i, s.turn).length) out.push(i); return out; },
+    play(s, i) {
+      const b = s.b.slice(); revFlips(s.b, i, s.turn).forEach(j => { b[j] = s.turn; }); b[i] = s.turn;
+      /* a player with no move is skipped */
+      let turn = 1 - s.turn; if (!this.moves({ b, turn }).length) turn = s.turn;
+      return { b, turn };
+    },
+    result(s) { if (this.moves(s).length) return null; const a = s.b.filter(v => v === 0).length, z = s.b.filter(v => v === 1).length; return a === z ? { draw: true } : { win: a > z ? 0 : 1 }; },
+    score(s, p) { let v = 0; s.b.forEach((x, i) => { if (x >= 0) v += (x === p ? 1 : -1) * revWeight(i); }); return v + 8 * this.moves({ b: s.b, turn: p }).length - 8 * this.moves({ b: s.b, turn: 1 - p }).length; },
+    view(s) { const can = this.moves(s); return `<div class="gm-board gm-rev">${s.b.map((v, i) => `<button type="button" data-gc="${i}" class="${v >= 0 ? 'p' + v : can.includes(i) ? 'can' : ''}" aria-label="Square ${i + 1}">${v >= 0 || can.includes(i) ? '<i></i>' : ''}</button>`).join('')}</div>`; },
+    tap(s, sel, i) { return revFlips(s.b, i, s.turn).length ? { move: i } : {}; },
+    status: s => `Black ${s.b.filter(v => v === 0).length}, White ${s.b.filter(v => v === 1).length}. `
+  },
+  dots: {
+    name: 'Dots and Boxes', icon: '\u25AB\uFE0F', names: ['Red', 'Blue'], depth: 3,
+    init: () => ({ l: Array(40).fill(0), own: Array(16).fill(-1), turn: 0 }),
+    moves(s) { const free = s.l.map((v, i) => v ? -1 : i).filter(i => i >= 0); return free.sort(() => Math.random() - .5); },
+    play(s, i) {
+      const l = s.l.slice(), own = s.own.slice(); l[i] = 1; let got = 0;
+      BOX_SIDES.forEach((sides, b) => { if (own[b] < 0 && sides.includes(i) && sides.every(x => l[x])) { own[b] = s.turn; got++; } });
+      return { l, own, turn: got ? s.turn : 1 - s.turn };
+    },
+    result(s) { if (s.own.includes(-1)) return null; const a = s.own.filter(v => v === 0).length; return a === 8 ? { draw: true } : { win: a > 8 ? 0 : 1 }; },
+    score(s, p) {
+      let v = 0, ready = 0; s.own.forEach(o => { if (o >= 0) v += o === p ? 10 : -10; });
+      BOX_SIDES.forEach((sides, b) => { if (s.own[b] < 0 && sides.filter(x => s.l[x]).length === 3) ready++; });
+      return v + (s.turn === p ? 8 : -8) * ready;
+    },
+    view(s) {
+      let h = '';
+      for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+        if (y % 2 === 0 && x % 2 === 0) h += '<span class="dot"></span>';
+        else if (y % 2 === 0 || x % 2 === 0) { const i = y % 2 === 0 ? (y / 2) * 4 + (x - 1) / 2 : 20 + ((y - 1) / 2) * 5 + x / 2; h += `<button type="button" class="ln${s.l[i] ? ' on' : ''}" data-gc="${i}" aria-label="Line ${i + 1}"></button>`; }
+        else { const o = s.own[((y - 1) / 2) * 4 + (x - 1) / 2]; h += `<span class="box${o < 0 ? '' : ' p' + o}">${o < 0 ? '' : ['R', 'B'][o]}</span>`; }
+      }
+      return `<div class="gm-board gm-dots">${h}</div>`;
+    },
+    tap: (s, sel, i) => s.l[i] ? {} : { move: i },
+    status: s => `Red ${s.own.filter(v => v === 0).length}, Blue ${s.own.filter(v => v === 1).length}. `
+  }
+};
+
+/* ---------- the computer opponent: look ahead, assume the best reply ---------- */
+function gmSearch(g, s, depth, a, b) {
+  const end = g.result(s);
+  if (end) return end.draw ? 0 : (end.win === s.turn ? 1 : -1) * (100000 + depth);
+  if (depth <= 0) return g.score(s, s.turn);
+  let best = -Infinity; const ms = g.order ? g.order(s, g.moves(s)) : g.moves(s);
+  for (const m of ms) {
+    const n = g.play(s, m), v = n.turn === s.turn ? gmSearch(g, n, depth - 1, a, b) : -gmSearch(g, n, depth - 1, -b, -a);
+    if (v > best) best = v; if (v > a) a = v; if (a >= b) break;
+  }
+  return best;
+}
+function gmBest(g, s) {
+  let best = -Infinity, picks = [];
+  for (const m of g.moves(s)) {
+    const n = g.play(s, m), v = n.turn === s.turn ? gmSearch(g, n, g.depth - 1, best - 1, Infinity) : -gmSearch(g, n, g.depth - 1, -Infinity, -(best - 1));
+    if (v > best) { best = v; picks = [m]; } else if (v === best) picks.push(m);
+  }
+  return gmRnd(picks);
+}
+
+/* ---------- sudoku ---------- */
+const SU = { g: null, sel: -1, notes: false };
+const suOk = (b, i, v) => { const r = (i / 9) | 0, c = i % 9; for (let k = 0; k < 9; k++) if (b[r * 9 + k] === v || b[k * 9 + c] === v || b[(r - r % 3 + ((k / 3) | 0)) * 9 + c - c % 3 + k % 3] === v) return false; return true; };
+/* counts solutions, stopping at "limit"; the emptiest-choice square goes first, which keeps it quick */
+function suCount(b, limit, random) {
+  let best = -1, opts = null;
+  for (let i = 0; i < 81; i++) if (!b[i]) { const o = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(v => suOk(b, i, v)); if (!opts || o.length < opts.length) { best = i; opts = o; if (o.length < 2) break; } }
+  if (best < 0) return 1;
+  if (random) opts.sort(() => Math.random() - .5);
+  let n = 0;
+  for (const v of opts) { b[best] = v; n += suCount(b, limit - n, random); if (n >= limit) { if (!random) b[best] = 0; return n; } b[best] = 0; }
+  return n;
+}
+function suMake(level) {
+  const full = Array(81).fill(0); suCount(full, 1, true);
+  const puzzle = full.slice(), keep = { Easy: 41, Medium: 33, Hard: 27 }[level]; let filled = 81;
+  for (const i of [...Array(81).keys()].sort(() => Math.random() - .5)) {
+    if (filled <= keep) break; const v = puzzle[i]; puzzle[i] = 0;
+    if (suCount(puzzle.slice(), 2, false) !== 1) puzzle[i] = v; else filled--;
+  }
+  return { level, full, given: puzzle.map(v => !!v), b: puzzle, notes: Array.from({ length: 81 }, () => []), secs: 0, done: false };
+}
+const suSave = () => { try { localStorage.setItem('bloom.sudoku', JSON.stringify(SU.g)); } catch (e) { /* ignore */ } };
+const suLoad = () => { try { return JSON.parse(localStorage.getItem('bloom.sudoku') || 'null'); } catch (e) { return null; } };
+function suPut(v) {
+  const g = SU.g, i = SU.sel; if (!g || g.done || i < 0 || g.given[i]) return;
+  if (v && SU.notes) { const n = g.notes[i], at = n.indexOf(v); if (at < 0) n.push(v); else n.splice(at, 1); g.b[i] = 0; }
+  else { g.b[i] = v; g.notes[i] = []; }
+  if (g.b.every((x, k) => x === g.full[k])) { g.done = true; toast('Solved! Well done.'); if (typeof confetti === 'function') confetti(); }
+  suSave(); gmPaint();
+}
+const suTime = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+
+/* ---------- playing online: the two devices talk directly, a free public service only introduces them ---------- */
+function gmNet() { try { if (GM.link) GM.link.close(); if (GM.peer) GM.peer.destroy(); } catch (e) { /* ignore */ } GM.link = GM.peer = null; GM.code = ''; GM.note = ''; }
+async function gmLib() { if (!window.Peer) await rdScript('https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'); }
+const gmSend = msg => { if (GM.link && GM.link.open) GM.link.send(msg); };
+function gmWire(link) {
+  GM.link = link;
+  link.on('data', d => {
+    if (!d || typeof d !== 'object') return;
+    if (d.t === 'start' && GM.me === 1 && GAMES[d.game] && !GAMES[d.game].solo) { GM.id = d.game; gmReset(); GM.note = ''; }
+    else if (d.t === 'new') gmReset();
+    else if (d.t === 'move') {
+      const g = GAMES[GM.id]; if (!g || !GM.s || GM.s.turn === GM.me || g.result(GM.s)) return;
+      /* only a move the rules allow is accepted from the other side */
+      const m = g.moves(GM.s).find(x => JSON.stringify(x) === JSON.stringify(d.m)); if (m === undefined) return;
+      gmApply(m);
+    }
+    gmPaint();
+  });
+  link.on('close', () => { if (GM.link === link) { GM.link = null; GM.note = 'Your friend left the game.'; gmPaint(); } });
+}
+async function gmHost() {
+  gmNet(); GM.me = 0; GM.note = 'Opening a room\u2026'; gmReset(); gmPaint();
+  try { await gmLib(); } catch (e) { GM.note = 'Online play could not be loaded. Check the internet.'; gmPaint(); return; }
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
+  const peer = GM.peer = new Peer('bloomgame-' + code);
+  peer.on('open', () => { if (GM.peer !== peer) return; GM.code = code; GM.note = 'Send this code to your friend. They choose Join and type it in.'; gmPaint(); });
+  peer.on('connection', link => {
+    if (GM.peer !== peer) return; if (GM.link && GM.link.open) { link.close(); return; }
+    gmWire(link); link.on('open', () => { gmReset(); gmSend({ t: 'start', game: GM.id }); GM.note = 'Your friend joined. You go first.'; gmPaint(); });
+  });
+  peer.on('error', () => { if (GM.peer === peer) { GM.note = 'The online service did not answer. Try again.'; gmPaint(); } });
+}
+async function gmJoin(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 6) { toast('Type the 6-letter code.'); return; }
+  gmNet(); GM.me = 1; GM.note = 'Joining\u2026'; gmPaint();
+  try { await gmLib(); } catch (e) { GM.note = 'Online play could not be loaded. Check the internet.'; gmPaint(); return; }
+  const peer = GM.peer = new Peer();
+  peer.on('open', () => { if (GM.peer !== peer) return; const link = peer.connect('bloomgame-' + code, { reliable: true }); gmWire(link); link.on('open', () => { GM.code = code; GM.note = 'Connected.'; gmPaint(); }); });
+  peer.on('error', () => { if (GM.peer === peer) { GM.note = 'No room with that code. Check it and try again.'; gmPaint(); } });
+}
+
+/* ---------- the screen ---------- */
+function gamesCard() { return `<div class="card"><h3>Games</h3><p class="sub">Take a break. Five games can be played against the computer, with someone beside you, or with a friend online.</p><div class="gm-list">${Object.entries(GAMES).map(([k, g]) => `<button class="btn" type="button" data-gm="open" data-v="${k}">${g.icon} ${g.name}</button>`).join('')}</div></div>`; }
+const gmReset = () => { const g = GAMES[GM.id]; if (g && !g.solo) { GM.s = g.init(); GM.sel = -1; GM.last = null; } };
+function gmOpen(id) {
+  gmNet(); GM.id = id; GM.mode = 'cpu'; GM.me = 0;
+  if (!document.getElementById('games')) document.body.insertAdjacentHTML('beforeend', '<section id="games" role="dialog" aria-modal="true" aria-label="Games"></section>');
+  if (id === 'sudoku') { SU.g = suLoad() || suMake('Easy'); SU.sel = -1; suSave(); } else gmReset();
+  gmPaint();
+}
+function gmClose() { gmNet(); clearTimeout(GM.timer); const el = document.getElementById('games'); if (el) el.remove(); }
+function gmApply(m) { const g = GAMES[GM.id]; GM.s = g.play(GM.s, m); GM.sel = -1; GM.last = m; }
+function gmThink() {
+  clearTimeout(GM.timer); const g = GAMES[GM.id];
+  if (GM.mode !== 'cpu' || !g || g.solo || GM.s.turn !== 1 || g.result(GM.s)) return;
+  GM.timer = setTimeout(() => { if (!document.getElementById('games') || GM.mode !== 'cpu' || GM.s.turn !== 1) return; gmApply(gmBest(g, GM.s)); gmPaint(); }, 350);
+}
+function gmPaint() {
+  const el = document.getElementById('games'); if (!el) return;
+  const g = GAMES[GM.id], head = `<div class="gm-head"><h2>${g.icon} ${g.name}</h2><button class="btn" type="button" data-gm="close">Close</button></div>
+    <div class="gm-row">${Object.entries(GAMES).filter(([k]) => GM.mode !== 'net' || (k !== 'sudoku' && GM.me === 0) || k === GM.id).map(([k, x]) => `<button class="btn sm" type="button" data-gm="switch" data-v="${k}" aria-pressed="${k === GM.id}">${x.name}</button>`).join('')}</div>`;
+  if (g.solo) {
+    const s = SU.g, sv = SU.sel >= 0 ? s.b[SU.sel] : 0;
+    el.innerHTML = `<div class="gm-in">${head}<div class="gm-row">${['Easy', 'Medium', 'Hard'].map(l => `<button class="btn sm" type="button" data-gm="sunew" data-v="${l}" aria-pressed="${s.level === l}">New ${l}</button>`).join('')}</div>
+      <p class="gm-say">${s.done ? 'Solved in ' + suTime(s.secs) + ' \u{1F389}' : `<span id="su-time">${suTime(s.secs)}</span>`}</p>
+      <div class="gm-board gm-sud">${s.b.map((v, i) => `<button type="button" data-su="${i}" class="${s.given[i] ? '' : 'mine '}${sv && v === sv ? 'same ' : ''}${i === SU.sel ? 'sel ' : ''}${v && !s.given[i] && v !== s.full[i] ? 'bad' : ''}" aria-label="Row ${((i / 9) | 0) + 1} column ${i % 9 + 1} ${v || 'empty'}">${v || (s.notes[i].length ? `<small>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<span>${s.notes[i].includes(n) ? n : ''}</span>`).join('')}</small>` : '')}</button>`).join('')}</div>
+      <div class="gm-row gm-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="btn" type="button" data-gm="num" data-v="${n}">${n}</button>`).join('')}</div>
+      <div class="gm-row"><button class="btn sm" type="button" data-gm="notes" aria-pressed="${SU.notes}">\u270E Notes</button><button class="btn sm" type="button" data-gm="num" data-v="0">Erase</button><button class="btn sm" type="button" data-gm="hint">Hint</button></div></div>`;
+    return;
+  }
+  const end = g.result(GM.s), net = GM.mode === 'net', waiting = net && !(GM.link && GM.link.open);
+  const who = p => GM.mode === 'cpu' ? (p ? 'Computer' : 'You') : net ? (p === GM.me ? 'You' : 'Your friend') : g.names[p];
+  const say = waiting ? '' : (g.status ? g.status(GM.s) : '') + (end ? (end.draw ? 'A draw.' : `${who(end.win)} ${who(end.win) === 'You' ? 'win' : 'wins'}!`) : `${who(GM.s.turn) === 'You' ? 'Your' : who(GM.s.turn) + '\u2019s'} turn${GM.mode === 'two' ? '' : ` (${g.names[GM.s.turn]})`}`);
+  el.innerHTML = `<div class="gm-in">${head}<div class="gm-row">${[['cpu', 'Against computer'], ['two', '2 players, this device'], ['net', 'Online with a friend']].map(([k, n]) => `<button class="btn sm" type="button" data-gm="mode" data-v="${k}" aria-pressed="${GM.mode === k}">${n}</button>`).join('')}</div>
+    ${net ? `<div class="gm-row">${waiting ? `<button class="btn primary" type="button" data-gm="host">Create a room</button><form class="gm-row" data-gm="join"><input name="code" maxlength="6" placeholder="Code" aria-label="Room code" autocomplete="off" style="width:110px;text-transform:uppercase"><button class="btn" type="submit">Join</button></form>` : ''}</div>${GM.code && waiting ? `<div class="gm-code">${GM.code}</div>` : ''}<p class="muted" style="margin:0;text-align:center;font-size:12.5px">${esc(GM.note || 'One of you creates a room, the other joins with its code. Your devices connect directly, so each can see the other\u2019s internet address: play only with people you know.')}</p>` : ''}
+    <p class="gm-say" role="status">${esc(say)}</p>
+    ${g.view(GM.s, GM.sel, net && GM.me === 1)}
+    ${waiting ? '' : `<div class="gm-row"><button class="btn" type="button" data-gm="again">New game</button></div>`}</div>`;
+  gmThink();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-gm],[data-gc],[data-su]'); if (!t || t.tagName === 'FORM') return;
+  const k = t.dataset.gm, v = t.dataset.v;
+  if (k === 'open') { gmOpen(v); return; }
+  if (!document.getElementById('games') || !t.closest('#games')) return;
+  if (t.dataset.su !== undefined) { SU.sel = Number(t.dataset.su); gmPaint(); return; }
+  if (t.dataset.gc !== undefined) {
+    const g = GAMES[GM.id], net = GM.mode === 'net';
+    if (g.result(GM.s) || (GM.mode === 'cpu' && GM.s.turn === 1) || (net && (GM.s.turn !== GM.me || !(GM.link && GM.link.open)))) return;
+    const r = g.tap(GM.s, GM.sel, Number(t.dataset.gc));
+    if (r.move !== undefined) { gmApply(r.move); if (net) gmSend({ t: 'move', m: r.move }); } else GM.sel = r.sel === undefined ? -1 : r.sel;
+    gmPaint(); return;
+  }
+  if (k === 'close') gmClose();
+  else if (k === 'switch') {
+    if (GM.mode === 'net' && GM.link && GM.link.open) { GM.id = v; gmReset(); gmSend({ t: 'start', game: v }); gmPaint(); }
+    else { const mode = v === 'sudoku' ? 'cpu' : GM.mode; gmOpen(v); GM.mode = mode; gmPaint(); }
+  }
+  else if (k === 'mode') { gmNet(); GM.mode = v; GM.me = 0; gmReset(); gmPaint(); }
+  else if (k === 'again') { gmReset(); if (GM.mode === 'net') gmSend({ t: 'new' }); gmPaint(); }
+  else if (k === 'host') gmHost();
+  else if (k === 'sunew') { SU.g = suMake(v); SU.sel = -1; suSave(); gmPaint(); }
+  else if (k === 'num') suPut(Number(v));
+  else if (k === 'notes') { SU.notes = !SU.notes; gmPaint(); }
+  else if (k === 'hint') { const s = SU.g; let i = SU.sel; if (i < 0 || s.b[i] === s.full[i]) i = s.b.findIndex((x, n) => x !== s.full[n]); if (i >= 0 && !s.done) { SU.sel = i; const was = SU.notes; SU.notes = false; suPut(s.full[i]); SU.notes = was; gmPaint(); } }
+});
+document.addEventListener('submit', e => { const f = e.target; if (!f.dataset || f.dataset.gm !== 'join') return; e.preventDefault(); gmJoin(new FormData(f).get('code')); });
+/* while a game is open the keyboard belongs to it, so letters do not jump between pages behind */
+window.addEventListener('keydown', e => {
+  if (!document.getElementById('games')) return;
+  e.stopPropagation();
+  if (e.key === 'Escape') { gmClose(); return; }
+  if (GM.id !== 'sudoku' || e.ctrlKey || e.metaKey) return;
+  if (/^[1-9]$/.test(e.key)) suPut(Number(e.key));
+  else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') suPut(0);
+  else if (/^Arrow/.test(e.key)) { e.preventDefault(); const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key]; SU.sel = SU.sel < 0 ? 0 : (SU.sel + d + 81) % 81; gmPaint(); }
+}, true);
+setInterval(() => { if (document.getElementById('games') && GM.id === 'sudoku' && SU.g && !SU.g.done && !document.hidden) { SU.g.secs++; const el = document.getElementById('su-time'); if (el) el.textContent = suTime(SU.g.secs); if (SU.g.secs % 10 === 0) suSave(); } }, 1000);
 </script>
 <script>
 'use strict';
