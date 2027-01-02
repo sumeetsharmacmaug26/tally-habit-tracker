@@ -209,6 +209,12 @@ details.more summary{cursor:pointer;color:var(--ink2);font-weight:600;padding:8p
 .cal button.day:hover{border-color:var(--ink)}
 .cal button.day .n{font:600 12px var(--mono);color:var(--ink2)}
 .cal button.day .r{font:600 11px var(--mono);align-self:flex-end}
+.cal button.day{min-height:78px;min-width:0;width:100%}
+.cal .dnote{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50%);z-index:1;display:grid;gap:1px;min-width:0;text-align:center;font:700 10.5px/1.15 var(--body);color:var(--ink);pointer-events:none}
+.cal .dnote span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.cal .dnote.two span{-webkit-line-clamp:1}
+.cal .dnote .dnev{font-weight:800}.cal .dnote .dnfe{color:color-mix(in srgb,var(--accent) 65%,var(--ink))}.cal .dnote small{font-size:9px;opacity:.7}
+.cal button.day.hasph .dnote,.cal button.day.hasph .dnote span{color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.85)}
 .cal button.day.off{opacity:.38}
 .cal button.day.today{outline:2px solid var(--accent);outline-offset:1px}
 .cal button.day.fut{background:transparent;border-style:dashed}
@@ -579,7 +585,7 @@ html[data-skin] :is(#toasts>*,.tip){color:var(--ink);border:1px solid var(--line
 
 .cal button.day{position:relative}
 .pcross{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none;color:var(--ink);opacity:.72;overflow:visible}
-.pcross path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.pcross path.s{stroke-width:1.2;opacity:.5}
+.pcross path{vector-effect:non-scaling-stroke;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.pcross path.s{stroke-width:1.2;opacity:.5}
 .evform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.evform input:not([type=checkbox]){flex:1 1 150px;min-width:0}
 .bdbanner{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 18px;border-radius:16px;border:2px solid #ff4f93;background:linear-gradient(120deg,rgba(255,79,147,.22),rgba(155,93,229,.18)),var(--surface);color:var(--ink);animation:bdpulse 1.4s ease-in-out 4}
 .bdbanner .cake{font-size:34px;line-height:1}.bdbanner div{flex:1;min-width:0}.bdbanner .muted{color:var(--ink2)}.bdbanner b{display:block;font-size:17px;overflow-wrap:anywhere}
@@ -1230,9 +1236,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 58;
+const BLOOM_VERSION = 59;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [59, 'Sample data for newcomers now covers Links, To-do, Notes, Sketch, Dominos, Bucket list, dates, Maintenance, Fitness and Pomodoro. Travel destinations and Wishes switch above the scrapbook, Down and Up arrows move between pages, festival and important date names inside the calendar, and search finds your links, destinations and games.'],
   [58, 'Bucket list: a full-size page you can swipe, 100 templates, AI designs, a tidy menu, and lists that save as you type.'],
   [57, 'The Bucket list is now a scrapbook: a big page for every place, with photos, tickets, stamps, doodles, connections and six styles.'],
   [56, 'New in Games: Starwing rocket shooter, a rebuilt 3D Snake, and Chain Reaction and Scribble with online rooms.'],
@@ -1431,11 +1438,11 @@ function normCond(c) {
 }
 function normTodo(x) {
   const D = /^\d{4}-\d{2}-\d{2}$/;
-  return { id: String((x && x.id) || uid()), date: D.test(x && x.date) ? x.date : todayStr(), text: String((x && x.text) || '').replace(/\s+/g, ' ').trim().slice(0, 200), done: !!(x && x.done), on: D.test(x && x.on) ? x.on : '', u: Number(x && x.u) || 0 };
+  return { id: String((x && x.id) || uid()), date: D.test(x && x.date) ? x.date : todayStr(), text: String((x && x.text) || '').replace(/\s+/g, ' ').trim().slice(0, 200), done: !!(x && x.done), on: D.test(x && x.on) ? x.on : '', u: Number(x && x.u) || 0, ...(x && x.sample ? { sample: true } : {}) };
 }
 function normNote(x) {
   const folder = x && x.kind === 'folder', board = x && x.kind === 'board';
-  return { id: String((x && x.id) || uid()), kind: folder ? 'folder' : board ? 'board' : 'note', folder: folder ? '' : String((x && x.folder) || ''), title: String((x && x.title) || '').slice(0, 120), html: folder ? '' : String((x && x.html) || '').slice(0, board ? 2500000 : 900000), col: folder ? String((x && x.col) || '').slice(0, 9) : '', pin: !!(x && x.pin), arch: !!(x && x.arch), c: Number(x && x.c) || Date.now(), u: Number(x && x.u) || 0 };
+  return { id: String((x && x.id) || uid()), kind: folder ? 'folder' : board ? 'board' : 'note', folder: folder ? '' : String((x && x.folder) || ''), title: String((x && x.title) || '').slice(0, 120), html: folder ? '' : String((x && x.html) || '').slice(0, board ? 2500000 : 900000), col: folder ? String((x && x.col) || '').slice(0, 9) : '', pin: !!(x && x.pin), arch: !!(x && x.arch), c: Number(x && x.c) || Date.now(), u: Number(x && x.u) || 0, ...(x && x.sample ? { sample: true } : {}) };
 }
 function normalize(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
@@ -1630,8 +1637,8 @@ async function flush() {
 const touchH = h => { h.u = Date.now(); dirty.add('h-' + h.id); };
 const touchJ = d => { if (S.journal[d]) { S.journal[d].u = Date.now(); dirty.add('j-' + d); } };
 const touchF = d => { if (S.food[d]) { S.food[d].u = Date.now(); dirty.add('f-' + d); } };
-const touchN = x => { x.u = Date.now(); dirty.add('n-' + x.id); };
-const touchT = x => { x.u = Date.now(); dirty.add('t-' + x.id); };
+const touchN = x => { delete x.sample; x.u = Date.now(); dirty.add('n-' + x.id); };
+const touchT = x => { delete x.sample; x.u = Date.now(); dirty.add('t-' + x.id); };
 const touchK = x => { x.u = Date.now(); dirty.add('k-' + x.id); };
 const touchC = c => { c.u = Date.now(); dirty.add('c-' + c.id); };
 const touchM = m => { m.u = Date.now(); dirty.add('m-' + m.id); };
@@ -1646,6 +1653,15 @@ function mergeRemote(docs) {
     if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest; else if (k.startsWith('k-')) rem.k[k.slice(2)] = rest; else if (k.startsWith('t-')) rem.t[k.slice(2)] = rest; else if (k.startsWith('n-')) rem.n[k.slice(2)] = rest;
   }
   const tomb = Object.assign({}, rem.settings && rem.settings.tomb, S.settings.tomb);
+  /* signing in to an account that has its own data: the examples on this device step aside */
+  if (rem.settings && !hasSampleSettings(rem.settings)) {
+    if (hasSampleSettings(S.settings)) {
+      dropSampleSettings(S.settings);
+      SAMPLE_LISTS.forEach(k => { const theirs = rem.settings[k]; if (Array.isArray(theirs)) S.settings[k] = theirs.concat((S.settings[k] || []).filter(x => !theirs.some(y => y.id === x.id))); });
+      ['fit', 'pomo'].forEach(k => { if (rem.settings[k]) S.settings[k] = rem.settings[k]; });
+    }
+    S.todos = (S.todos || []).filter(x => !x.sample); S.notes = (S.notes || []).filter(x => !x.sample);
+  }
   if (rem.settings) {
     if ((rem.settings.u || 0) >= (S.settings.u || 0)) { S.settings = Object.assign(DEFAULT_SETTINGS(), rem.settings); S.settings.tomb = tomb; }
     else { S.settings.tomb = tomb; dirty.add('settings'); }
@@ -1832,12 +1848,71 @@ function seedDemo() {
   const hd = normCond({ name: 'Headache', kind: 'symptom', icon: '🤕', color: 8, sample: true, u: Date.now(), note: 'Sample entries. Add your own condition and clear this one.' });
   for (let i = N - 70; i < N; i++) { const d = addDays(start, i); if (d > t || R() < .2) continue; const sl = (metrics[0].log[d] || 7), p = sl < 6.2 ? .55 : .12; if (R() < p) hd.log[d] = { s: 1 + Math.floor(R() * 3), n: R() < .4 ? 'Short sleep, screen time' : '' }; else hd.log[d] = { s: 0, n: '' }; }
   S.food = food; S.cond = [hd]; Object.keys(food).forEach(d => dirty.add('f-' + d)); dirty.add('c-' + hd.id);
-  S.habits = hs; S.journal = jr; S.metrics = metrics; S.settings.sampleLoaded = true; touchS();
+  S.habits = hs; S.journal = jr; S.metrics = metrics; S.settings.sampleLoaded = true;
+  seedExtras(); dirty.add('settings');
   metrics.forEach(m => dirty.add('m-' + m.id));
   hs.forEach(h => dirty.add('h-' + h.id)); Object.keys(jr).forEach(d => dirty.add('j-' + d));
   memo.clear();
 }
+/* examples for the pages added after the first sample data: Links, To-do, Notes, Sketch, Dominos, Bucket list, dates, Maintenance, Fitness and Pomodoro */
+const SAMPLE_LISTS = ['links', 'dominos', 'bucket', 'events', 'bdays', 'maint'];
+const hasSampleSettings = st => SAMPLE_LISTS.some(k => (st[k] || []).some(x => x.sample)) || !!(st.fit && st.fit.sample) || !!(st.pomo && ((st.pomo.tasks || []).some(x => x.sample) || Object.values(st.pomo.log || {}).some(x => x.sample)));
+const anySample = () => S.habits.some(h => h.sample) || Object.values(S.journal).some(e => e.sample) || (S.todos || []).some(x => x.sample) || (S.notes || []).some(x => x.sample) || hasSampleSettings(S.settings);
+function dropSampleSettings(st) {
+  SAMPLE_LISTS.forEach(k => { if (Array.isArray(st[k])) st[k] = st[k].filter(x => !x.sample); });
+  if (st.fit && st.fit.sample) delete st.fit;
+  if (st.pomo) { st.pomo.tasks = (st.pomo.tasks || []).filter(x => !x.sample); Object.keys(st.pomo.log || {}).forEach(d => { if (st.pomo.log[d].sample) delete st.pomo.log[d]; }); }
+}
+function seedExtras() {
+  const t = todayStr(), day = n => addDays(t, n), now = Date.now(), st = S.settings;
+  /* only fill a list that is still empty */
+  const fill = (k, list) => { if (!(st[k] || []).length) st[k] = list.map(x => Object.assign({ id: uid(), sample: true }, x)); };
+  fill('links', [
+    { url: 'https://meet.google.com/', name: 'Team meeting', desc: 'Daily stand-up room' },
+    { url: 'https://github.com/', name: 'GitHub', desc: 'My code' },
+    { url: 'https://www.wikipedia.org/', name: 'Wikipedia', desc: 'Look things up' },
+    { url: 'https://www.irctc.co.in/', name: 'IRCTC', desc: 'Train tickets' }
+  ]);
+  fill('dominos', [{ name: 'Learn to cook five dishes', items: ['Dal', 'Poha', 'Paneer', 'Biryani', 'Kheer'].map((n, i) => ({ n, note: i === 0 ? 'Got the tadka right.' : '', done: i < 2 ? day(-12 + i * 5) : '' })) }]);
+  fill('bucket', [
+    { kind: 'travel', title: 'Ladakh', note: 'Pangong lake and a sky full of stars', when: 'June', pic: '', done: '', page: { theme: '', items: [], n: 0, info: { mustSee: ['Pangong Lake', 'Nubra Valley', 'Thiksey Monastery'], food: ['Thukpa', 'Momos', 'Butter tea'], stops: ['Leh', 'Nubra', 'Pangong'] } } },
+    { kind: 'travel', title: 'Goa', note: 'Slow mornings by the sea', when: 'December', pic: '', done: '', page: { theme: '', items: [], n: 0, info: { mustSee: ['Palolem beach', 'Fort Aguada', 'Old Goa'], food: ['Fish curry', 'Bebinca', 'Poi bread'], stops: ['Panjim', 'Old Goa', 'Palolem'] } } },
+    { kind: 'wish', title: 'Learn to swim', note: 'So the sea is not only for looking at', when: 'This summer', pic: '', done: '' },
+    { kind: 'wish', title: 'Run a 10 km race', note: '', when: '', pic: '', done: '' }
+  ]);
+  fill('events', [
+    { title: 'Project demo', date: day(6), note: 'Slides ready a day before', time: '', tune: 'chime', cd: true },
+    { title: 'Exam', date: day(19), note: '', time: '', tune: 'chime', cd: true }
+  ]);
+  fill('bdays', [{ name: 'Aarav', date: '2000' + day(11).slice(4), noYear: true }, { name: 'Meera', date: '2000' + day(34).slice(4), noYear: true }]);
+  fill('maint', [
+    { icon: '\u{1F697}', name: 'Car service', every: 6, unit: 'months', last: day(-160), due: day(22), note: 'Oil and filter', log: [{ d: day(-160) }], cal: false },
+    { icon: '\u{1F4A7}', name: 'Water purifier filter', every: 6, unit: 'months', last: '', due: day(48), note: '', log: [], cal: false }
+  ]);
+  if (!st.fit || !st.fit.profile) st.fit = { sample: true, profile: { sex: 'm', age: 25, height: 170, weight: 70, target: 66, waist: 82, sleep: 7, activity: 1.375, days: 3, minutes: 45, goal: 'fit', level: 'beginner', place: 'bw', diet: 'veg', cond: [], allergy: [] }, log: {}, weights: [-21, -14, -7, 0].map((n, i) => ({ d: day(n), kg: [71.4, 70.9, 70.5, 70][i] })) };
+  const pm = st.pomo || (st.pomo = {});
+  if (!(pm.tasks || []).length) pm.tasks = [['Revise chapter 3', 3, 1], ['Reply to emails', 1, 0]].map(([name, est, spent]) => ({ id: uid(), name, est, spent, done: false, on: spent > 0, sample: true }));
+  if (!Object.keys(pm.log || {}).length) { pm.log = {}; [6, 5, 4, 2, 1].forEach((n, i) => { const done = 2 + (i % 3); pm.log[day(-n)] = { sample: true, min: done * 25, done, list: Array.from({ length: done }, (_, j) => ({ at: parse(day(-n)).getTime() + (10 + j) * 36e5, min: 25, what: 'Revise chapter 3' })) }; }); }
+  if (!(S.todos || []).length) {
+    S.todos = [[0, 'Try ticking this off', false], [0, 'Buy vegetables', false], [0, 'Book train tickets', false], [-1, 'Call home', true]].map(([n, text, done]) => Object.assign(normTodo({ id: uid(), date: day(n), text, done, on: done ? day(n) : '', u: now }), { sample: true }));
+    S.todos.forEach(x => dirty.add('t-' + x.id));
+  }
+  if (!(S.notes || []).length) {
+    const folder = normNote({ id: uid(), kind: 'folder', title: 'Examples', c: now, u: now });
+    const note = (title, html, pin) => normNote({ id: uid(), kind: 'note', folder: folder.id, title, html, pin, c: now, u: now });
+    const box = (x, tx, f) => ({ id: uid(), t: 'rect', x, y: 120, w: 170, h: 80, s: '#1e1e1e', f, sw: 2, d: 'solid', r: 1, o: 100, cr: 1, seed: x + 7, tx, fs: 24, ff: 'hand' });
+    const arrow = x => ({ id: uid(), t: 'arrow', x, y: 160, p: [0, 0, 60, 0], s: '#1e1e1e', f: 'transparent', sw: 2, d: 'solid', r: 1, o: 100, ah: 1, seed: x });
+    const sketch = normNote({ id: uid(), kind: 'board', title: 'Example: how an idea moves', c: now, u: now, html: JSON.stringify({ v: 1, els: [box(40, 'Idea', '#ffec99'), arrow(220), box(290, 'Try it', '#a5d8ff'), arrow(470), box(540, 'Done!', '#b2f2bb')], view: { x: 40, y: 60, z: 1 }, bg: 'cream', grid: true }) });
+    S.notes = [folder, note('Welcome to Notes', '<p>This is a sample note. Edit it, or clear all the sample data when you are ready.</p><ul><li>Pin a note to keep it on Today</li><li>Group notes in folders</li></ul>', false), note('Packing list', '<ul><li>ID card</li><li>Charger</li><li>Water bottle</li></ul>', false), sketch];
+    S.notes.forEach(x => { x.sample = true; dirty.add('n-' + x.id); });
+  }
+}
 function clearSample() {
+  (S.todos || []).filter(x => x.sample).forEach(x => tombstone('t-' + x.id)); S.todos = (S.todos || []).filter(x => !x.sample);
+  /* a sample folder the user has put their own note in is theirs now */
+  const keep = new Set((S.notes || []).filter(x => !x.sample && x.folder).map(x => x.folder));
+  (S.notes || []).filter(x => x.sample && !keep.has(x.id)).forEach(x => tombstone('n-' + x.id)); S.notes = (S.notes || []).filter(x => !x.sample || keep.has(x.id));
+  dropSampleSettings(S.settings);
   S.habits.filter(h => h.sample).forEach(h => tombstone('h-' + h.id));
   S.habits = S.habits.filter(h => !h.sample);
   (S.metrics || []).filter(m => m.sample).forEach(m => tombstone('m-' + m.id)); S.metrics = (S.metrics || []).filter(m => !m.sample);
@@ -2159,7 +2234,7 @@ function viewToday() {
   let groups = '';
   TODS.forEach(([k, n]) => { const rows = listed.filter(h => h.tod === k); if (rows.length) groups += `<div class="group">${n}</div>${rows.map(h => rowHTML(h, d)).join('')}`; });
   const empty = !S.habits.length ? `<div class="empty"><h3 style="margin-bottom:6px">Nothing to track yet</h3><p>Add your first habit, or start from a template.</p><button class="btn primary" type="button" data-act="new">${ico('plus', 'sm')}Add a habit</button></div><div class="group">Templates</div>${tmplGrid()}` : '';
-  const sample = S.habits.some(h => h.sample) ? `<div class="banner"><span>You are looking at sample data so every chart has something to show. Check things off to try it, then clear it when you are ready.</span><button class="btn sm" type="button" data-act="clearsample">Clear sample data</button></div>` : '';
+  const sample = anySample() ? `<div class="banner"><span>You are looking at sample data so every chart has something to show. Check things off to try it, then clear it when you are ready.</span><button class="btn sm" type="button" data-act="clearsample">Clear sample data</button></div>` : '';
   const pctN = st.s ? Math.round((st.ppct || 0) * 100) : 0;
   return `${sample}${backupBanner()}
   <div class="pagehead"><div class="datenav"><h2>${isT ? greeting() : esc(fmtLong(d))}</h2>${isT ? rollChip() : ''}</div>
@@ -2332,6 +2407,13 @@ function heatmapSVG(hs, weeks = 53) {
 }
 
 /* ---------- calendar ---------- */
+/* what is special about a day: your important dates, birthdays, then festivals */
+const dayNames = d => [...evOn(d).map(e => ['dnev', e.title]), ...bdOn(d).map(b => ['dnbd', b.name + '\u2019s birthday']), ...festOn(d).map(f => ['dnfe', f.name.replace(/ \(.*\)$| \/ .*$/, '')])];
+function dayNote(d) {
+  const all = dayNames(d); if (!all.length) return '';
+  const show = all.length > 2 ? all.slice(0, 1) : all;
+  return `<span class="dnote${all.length > 1 ? ' two' : ''}">${show.map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join('')}${all.length > show.length ? `<small>+${all.length - show.length} more</small>` : ''}</span>`;
+}
 function viewCalendar() {
   const [Y, M] = UI.calMonth.split('-').map(Number), t = todayStr();
   const hs = filterHabits(UI.calHabit), first = `${Y}-${pad(M)}-01`, dim = new Date(Y, M, 0).getDate();
@@ -2343,7 +2425,7 @@ function viewCalendar() {
     const d = `${Y}-${pad(M)}-${pad(n)}`, info = dayInfo(hs, d), fut = d > t;
     if (!fut && info.s) { days++; schedN += info.s; doneN += info.dn; if (info.dn) active++; if (info.dn === info.s) perfect++; if (!best || info.pct > best.pct) best = { d, pct: info.pct }; }
     const bg = info.s && !fut ? `background:color-mix(in srgb,var(--h3) ${Math.round((info.p || 0) * 70)}%,var(--surface))` : '';
-    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''} ${S.journal[d] && S.journal[d].photo ? 'hasph' : ''}" ${S.journal[d] && S.journal[d].photo ? `data-ph="${d}"` : ''} style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}" data-tip="${esc((bdOn(d).length ? '🎂 ' + bdOn(d).map(b => b.name).join(', ') + '\n' : '') + (evOn(d).length ? '✕ ' + evOn(d).map(e => e.title).join(', ') + '\n' : '') + (info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d)))}"><span class="n">${n}</span><span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span>${evMark(d)}${bdOn(d).length ? '<span class="bcake" aria-hidden="true">🎂</span>' : ''}</button>`;
+    cells += `<button type="button" class="day ${d === t ? 'today' : ''} ${fut ? 'fut' : ''} ${d < earliest ? 'off' : ''} ${S.journal[d] && S.journal[d].photo ? 'hasph' : ''}" ${S.journal[d] && S.journal[d].photo ? `data-ph="${d}"` : ''} style="${bg}" data-act="caldate" data-d="${d}" aria-label="${esc(fmtLong(d))}${info.s ? ', ' + info.dn + ' of ' + info.s + ' done' : ''}${esc(dayNames(d).map(x => ', ' + x[1]).join(''))}" data-tip="${esc((festOn(d).length ? festOn(d).map(f => f.emoji + ' ' + f.name).join(', ') + '\n' : '') + (bdOn(d).length ? '🎂 ' + bdOn(d).map(b => b.name).join(', ') + '\n' : '') + (evOn(d).length ? '✕ ' + evOn(d).map(e => e.title).join(', ') + '\n' : '') + (info.s ? `${fmtFull(d)}\n${info.dn} of ${info.s} done` : fmtFull(d)))}"><span class="n">${n}</span>${dayNote(d)}<span class="r">${info.s && !fut ? `${info.dn}/${info.s}` : ''}</span>${evMark(d)}${bdOn(d).length ? '<span class="bcake" aria-hidden="true">🎂</span>' : ''}</button>`;
   }
   const head = Array.from({ length: 7 }, (_, i) => `<div class="dh">${DOW3[(S.settings.weekStart + i) % 7]}</div>`).join('');
   const prev = new Date(Y, M - 2, 1), next = new Date(Y, M, 1);
@@ -2531,7 +2613,7 @@ function viewAwards() {
 const swTog = (id, on, label) => `<button class="sw" type="button" id="${id}" role="switch" aria-pressed="${on}" aria-label="${label}"></button>`;
 function viewPrefs() {
   const st = S.settings, nEntries = Object.keys(S.journal).length, logs = S.habits.reduce((n, h) => n + Object.keys(h.log).length, 0);
-  const sample = S.habits.some(h => h.sample) || Object.values(S.journal).some(e => e.sample);
+  const sample = anySample();
   const sk = skinById(curSkin()), look = sk ? (sk.place || sk.name).replace(/ ✦ moving| \(photo\)/g, '') : ({ light: 'Light', dark: 'Dark' })[st.theme] || 'Auto';
   const rems = remList().filter(r => r.on !== false).length + S.habits.filter(h => h.rem && h.rem.on && !h.sample).length, lock = lockCard();
   return `<div class="pagehead"><div><h1>Settings</h1><p>Tap a section to open it. Everything saves as you go.</p></div></div>
@@ -2559,7 +2641,7 @@ function viewPrefs() {
   ${prefFold('data', '💾', 'Your data', 'Export, import, erase', `<div class="card"><h3>Your data</h3><p class="sub"><span id="stat-line">${plural(S.habits.length, 'habit')}, ${plural(logs, 'logged day')}, ${plural(nEntries, 'journal entry', 'journal entries')}.</span> ${typeof DRIVE !== 'undefined' && DRIVE.on ? 'Synced with your Google Drive, with a copy on this device.' : (IS_ARTIFACT && (PERSIST.status === 'synced' || PERSIST.status === 'syncing')) ? 'Stored in your Claude account, with a copy on this device.' : 'Stored on this device. Export a backup now and then.'}</p>
     <div class="tools"><button class="btn" type="button" data-act="export" data-v="json">${ico('download', 'sm')}Export JSON</button><button class="btn" type="button" data-act="export" data-v="csv">${ico('download', 'sm')}Export CSV</button><button class="btn" type="button" data-act="import">${ico('upload', 'sm')}Import</button></div>
     <div style="height:14px"></div>
-    ${sample ? `<div class="srow"><div><b>Sample data</b><small>The example habits and journal entries that came with Bloom.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
+    ${sample ? `<div class="srow"><div><b>Sample data</b><small>The examples that came with Bloom: habits, journal, to-dos, notes, links, trips, dates and more.</small></div><button class="btn sm" type="button" data-act="clearsample">Clear sample</button></div>` : ''}
     <div class="srow"><div><b>Erase everything</b><small>Deletes all habits, logs and journal entries.</small></div><button class="btn sm danger" type="button" data-act="reset">${ico('trash', 'sm')}Erase</button></div></div>`)}
   ${prefFold('backup', '🛟', 'Backups', '', backupCard())}
   ${prefFold('lock', '🔒', 'Journal lock', lock.includes('Lock is on') ? 'On' : 'Off', lock)}
@@ -2569,7 +2651,7 @@ function viewPrefs() {
   ${prefFold('quick', '⚡', 'Quick actions', 'Jump straight to a task', `<div class="card"><h3>Quick actions</h3><p class="sub">Jump straight to a task. Long-press the installed Bloom icon on your phone or tablet to get the same list, or save any of these as a home-screen shortcut.</p>
     <div class="qa">${QUICK.map(q => `<button class="btn" type="button" data-act="qa" data-v="${q[0]}">${ico(q[2], 'sm')}${esc(q[1])}</button>`).join('')}</div>
     <p class="sub" style="margin-top:10px">Links: <code>${esc(location.origin + location.pathname)}?a=note</code> (also <code>today, task, journal, diary, photo, habit</code>)</p></div>`)}
-  ${prefFold('keys', '⌨️', 'Keyboard shortcuts', '', `<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>`)}
+  ${prefFold('keys', '⌨️', 'Keyboard shortcuts', '', `<div class="card"><h3>Keyboard shortcuts</h3><div class="srow"><span>Previous or next day</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div><div class="srow"><span>Next or previous page</span><span><span class="kbd">↓</span> <span class="kbd">↑</span></span></div><div class="srow"><span>Search anything</span><span class="kbd">/</span></div><div class="srow"><span>Jump to today</span><span class="kbd">T</span></div><div class="srow"><span>New habit</span><span class="kbd">N</span></div><div class="srow"><span>Switch screen</span><span><span class="kbd">1</span> to <span class="kbd">9</span>, <span class="kbd">0</span></span></div></div>`)}
   ${prefFold('score', 'ℹ️', 'How scoring works', 'Streaks, completion, XP', `<div class="card"><h3>How scoring works</h3><div class="muted" style="display:grid;gap:8px;font-size:14px"><span><b style="color:var(--ink)">Streaks</b> count back through scheduled days. A rest day or a day a habit is not scheduled never breaks one. Weekly habits count weeks that met their target.</span><span><b style="color:var(--ink)">Completion rate</b> is done check-ins divided by scheduled check-ins. Habits you have already hit for the week stop counting against you.</span><span><b style="color:var(--ink)">Today</b> never breaks a streak until the day ends.</span></div></div>`)}
   </div>`;
 }
@@ -6518,7 +6600,7 @@ function leftTxt(date) {
 /* a hand-drawn circle round the day, with a pin: something is happening */
 function evMark(d) {
   if (!evOn(d).length) return '';
-  return `<svg class="pcross" viewBox="0 0 40 40" aria-hidden="true"><path d="M22 3 C34 4 39 12 37 22 C35 33 27 38 18 37 C8 36 2 29 3 19 C4 9 12 3 26 5"/></svg><span class="evpin" aria-hidden="true">📌</span>`;
+  return `<svg class="pcross" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path d="M22 3 C34 4 39 12 37 22 C35 33 27 38 18 37 C8 36 2 29 3 19 C4 9 12 3 26 5"/></svg><span class="evpin" aria-hidden="true">📌</span>`;
 }
 function countdownCard(d) {
   const t = todayStr(), on = evOn(d), up = evList().filter(e => e.date >= t && e.cd !== false).slice(0, 4);
@@ -6545,7 +6627,7 @@ const bdIn = (b, y) => { const md = b.date.slice(5); return `${y}-${md === '02-2
 const bdOn = d => bdList().filter(b => bdIn(b, Number(d.slice(0, 4))) === d);
 const bdNext = b => { const t = todayStr(), y = Number(t.slice(0, 4)), x = bdIn(b, y); return x >= t ? x : bdIn(b, y + 1); };
 const bdAge = (b, d) => b.noYear ? 0 : Math.max(0, Number(d.slice(0, 4)) - Number(b.date.slice(0, 4)));
-const bdayDue = () => { try { return bdOn(todayStr()).length > 0 && localStorage.getItem('tally.bdtune') !== todayStr(); } catch (e) { return false; } };
+const bdayDue = () => { try { return bdOn(todayStr()).some(b => !b.sample) && localStorage.getItem('tally.bdtune') !== todayStr(); } catch (e) { return false; } };
 /* plays once a day; returns false while the browser is still blocking sound, so a later try can succeed */
 function bdayRing() {
   if (!bdayDue() || !playTone('birthday')) return false;
@@ -6869,7 +6951,7 @@ function calDesired() {
     const r = h.rem, every = r.mode === 'every', hm = every ? r.from : r.time, days = h.sched && h.sched.mode === 'days' ? h.sched.days : null;
     out.push(calTimed(calId('h', h.id), (h.icon || '') + ' ' + h.name, every ? `Bloom repeats this every ${r.every} min, ${r.from} to ${r.until}.` : 'Habit reminder from Bloom.', hm, calDaysRule(days, true), h.start, h.endOn));
   });
-  (S.settings.events || []).forEach(ev => { if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) return; out.push({ id: calId('e', ev.id), summary: '📌 ' + ev.title, description: ev.note || 'Important date from Bloom.', start: { date: ev.date }, end: { date: addDays(ev.date, 1) }, reminders: { useDefault: false, overrides: calWays(900, 9540) } }); });
+  (S.settings.events || []).filter(ev => !ev.sample).forEach(ev => { if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) return; out.push({ id: calId('e', ev.id), summary: '📌 ' + ev.title, description: ev.note || 'Important date from Bloom.', start: { date: ev.date }, end: { date: addDays(ev.date, 1) }, reminders: { useDefault: false, overrides: calWays(900, 9540) } }); });
   return out;
 }
 function calToken(prompt) {
@@ -9238,7 +9320,7 @@ const VAI = { seq: 0, busy: false };
 const vaiOn = () => { try { return localStorage.getItem('bloom.ai.voice') !== 'off'; } catch (e) { return true; } };
 function vaiSystem() {
   const t = todayStr(), hs = liveHabits().map(h => `"${h.name}" (${h.type === 'check' ? 'yes/no' : 'amount in ' + (h.unit || (h.type === 'time' ? 'min' : 'times')) + ', daily target ' + tgt(h)})`).join('; ');
-  const todos = (S.todos || []).filter(x => !x.done).slice(-40).map(x => `"${x.text}"`).join('; ');
+  const todos = (S.todos || []).filter(x => !x.done && !x.sample).slice(-40).map(x => `"${x.text}"`).join('; ');
   const conds = [...new Set([...(S.cond || []).map(c => c.name), ...CTEMPL.map(c => c.name)])].join(', ');
   return `You turn what a person said into updates for their habit and diary app. The speech may be English, Hindi, Marathi or mixed, and may contain recognition mistakes: work out what was meant. Today is ${t}. The day being edited is ${UI.sel}.
 Their habits: ${hs || 'none'}.
@@ -9415,7 +9497,7 @@ document.addEventListener('submit', e => {
   if (k === 'lkform') {
     const url = exUrl(g('url')); if (!url) { toast('That does not look like a link. Copy it again.'); return; }
     const list = exList('links'), old = list.find(x => x.id === UI.lkEdit), data = { url, name: g('name') || exHost(url), desc: g('desc') };
-    if (old) Object.assign(old, data); else list.push(Object.assign({ id: uid() }, data));
+    if (old) { Object.assign(old, data); delete old.sample; } else list.push(Object.assign({ id: uid() }, data));
     UI.lkEdit = ''; exSave(); toast(old ? 'Link updated.' : 'Button added.');
   } else if (k === 'dmform') {
     const n = Math.min(100, Math.max(1, Math.round(Number(g('count'))) || 10));
@@ -9452,17 +9534,18 @@ document.addEventListener('change', async e => {
   if (k === 'dmname' || k === 'dmlabel') {
     const s = exRead('dominos').find(x => x.id === t.dataset.id); if (!s) return;
     if (k === 'dmname') s.name = t.value.trim() || s.name; else s.items[+t.dataset.i].n = t.value.trim();
+    delete s.sample;
     touchS(); lsSave(); scheduleFlush(); return;   /* no redraw, so the next box keeps the cursor */
   }
   const file = t.files && t.files[0]; if (!file) return;
   try {
     const pic = await exThumb(file);
     if (k === 'bknew') { BKPIC = pic; const l = document.getElementById('bk-pl'); if (l) l.textContent = 'Photo ready'; }
-    else { const x = exRead('bucket').find(y => y.id === t.dataset.id); if (x) { x.pic = pic; exSave(); } }
+    else { const x = exRead('bucket').find(y => y.id === t.dataset.id); if (x) { x.pic = pic; delete x.sample; exSave(); } }
   } catch (err) { toast('Could not read that photo. Try a JPG or PNG.'); }
 });
 document.addEventListener('input', e => {
-  const n = e.target; if (n.dataset && n.dataset.exch === 'dmnote') { const set = exRead('dominos').find(x => x.id === n.dataset.id), it = set && set.items[+n.dataset.i]; if (it) { it.note = n.value; touchS(); lsSave(); } return; }
+  const n = e.target; if (n.dataset && n.dataset.exch === 'dmnote') { const set = exRead('dominos').find(x => x.id === n.dataset.id), it = set && set.items[+n.dataset.i]; if (it) { it.note = n.value; delete set.sample; touchS(); lsSave(); } return; }
   if (e.target.id !== 'ex-lkq') return; UI.lkq = e.target.value; const q = UI.lkq.toLowerCase();
   document.querySelectorAll('.lkcard').forEach(c => { c.hidden = !c.dataset.hay.includes(q); });
 });
@@ -11002,7 +11085,7 @@ document.addEventListener('submit', e => {
   let due = g('due');
   if (!due) { due = last ? mxStep(last, every, unit, 1) : todayStr(); for (let k = 2; due < todayStr() && k < 2000; k++) due = mxStep(last, every, unit, k); }
   const old = mxAll().find(i => i.id === mxUi.edit), data = { icon: g('icon') || '🔧', name, every, unit, last, due, note: g('note') };
-  mxSave(old ? mxAll().map(i => i === old ? Object.assign({}, old, data) : i) : mxAll().concat(Object.assign({ id: uid(), log: [] }, data)));
+  mxSave(old ? mxAll().map(i => i === old ? Object.assign({}, old, data, { sample: false, cal: true }) : i) : mxAll().concat(Object.assign({ id: uid(), log: [] }, data)));
   mxUi.edit = ''; mxUi.pre = null; render(); toast(old ? 'Saved.' : `Added. First due ${fmtShort(due)}.`);
 });
 
@@ -11236,7 +11319,8 @@ document.addEventListener('submit', e => {
     e.preventDefault(); const fd = new FormData(e.target), num = k => Number(fd.get(k)) || 0;
     const p = { sex: fd.get('sex') === 'f' ? 'f' : 'm', age: num('age'), height: num('height'), weight: num('weight'), target: num('target'), waist: num('waist'), sleep: num('sleep'), activity: num('activity') || 1.375, days: num('days') || 3, minutes: num('minutes') || 45, goal: String(fd.get('goal')), level: String(fd.get('level')), place: String(fd.get('place')), diet: String(fd.get('diet')), cond: fd.getAll('cond'), allergy: fd.getAll('allergy') };
     if (!(p.age >= 13 && p.height >= 120 && p.weight >= 30)) { toast('Please fill in age, height and weight.'); return; }
-    const f = ftStore(); f.profile = p; f.log = f.log || {}; f.weights = f.weights || []; if (!f.weights.length) f.weights.push({ d: todayStr(), kg: p.weight });
+    const f = ftStore(); if (f.sample) { delete f.sample; f.log = {}; f.weights = []; }
+    f.profile = p; f.log = f.log || {}; f.weights = f.weights || []; if (!f.weights.length) f.weights.push({ d: todayStr(), kg: p.weight });
     ftUi.edit = false; ftUi.tab = 'today'; ftSave(); window.scrollTo(0, 0); toast('Your plan is ready.');
   } else if (e.target.id === 'ft-weigh') {
     e.preventDefault(); const kg = Number(new FormData(e.target).get('kg')); if (!(kg >= 30 && kg <= 250)) return;
@@ -12469,7 +12553,7 @@ html.vx .krow .num:nth-of-type(1)::before{content:"kcal"}
 html.vx .krow>.num:nth-child(3)::before{content:"kcal"}html.vx .krow>.num:nth-child(4)::before{content:"protein"}html.vx .krow>.num:nth-child(5)::before{content:"carbs"}html.vx .krow>.num:nth-child(6)::before{content:"fat"}
 /* calendar: seven columns that always fit */
 html.vx .cal{gap:3px;grid-template-columns:repeat(7,minmax(0,1fr))}
-html.vx .cal .day{min-width:0;min-height:48px;padding:3px}html.vx .cal .day .r{display:none}
+html.vx .cal .day{min-width:0;min-height:66px;padding:3px}html.vx .cal .dnote{font-size:8px}html.vx .cal .dnote small{font-size:7.5px}html.vx .cal .day .r{display:none}
 html.vx .cal .dh{font-size:10.500px}
 html.vx :is(.rtable){display:block;overflow-x:auto}
 html.vx svg{max-width:100%}
@@ -12682,7 +12766,7 @@ const BS_PAGES = {
   music: ['\u{1F3B5}', 'song, songs, youtube music, player, playlist, playlists, lyrics, listen, audio, track, shuffle, radio, radio globe, radio garden, fm, station, stations, live radio, world radio, globe'],
   maint: ['\u{1F527}', 'maintenance, repair, service, servicing, chores, chore, car service, ac filter, bill, bills, renewal, repeat reminder'],
   dominos: ['\u{1F9E9}', 'domino, steps, small steps, breakdown, big task, project, chain'],
-  bucket: ['\u{1F30F}', 'bucket list, wishlist, wish, travel, trips, trip, places to visit, dreams, dream, someday'],
+  bucket: ['\u{1F30F}', 'bucket list, wishlist, wish, travel, trips, trip, places to visit, dreams, dream, someday, scrapbook, travel book, destination, destinations'],
   about: ['\u2139\uFE0F', 'version, what is new, changelog, updates, credits, owner'],
   prefs: ['\u2699\uFE0F', 'settings, setting, preferences, options, configure, configuration, setup, customize, customise']
 };
@@ -12708,7 +12792,7 @@ const BS_ACTIONS = [
   ['dark', '\u{1F317}', 'Dark or light mode', 'dark mode, light mode, night mode, day mode, brightness, name, week start, daily goal, new day starts, confetti, interface style, macos, classic', bsFold('prefs')],
   ['profile', '\u{1F642}', 'Profile picture and tour', 'profile, avatar, display picture, dp, account photo, guided tour', bsFold('profile')],
   ['tour', '\u{1F9ED}', 'Take the guided tour', 'tour, help, how to use, tutorial, guide, demo, walkthrough, instructions', () => tourStart()],
-  ['reminders', '\u23F0', 'Reminders and sound', 'reminder, alarm, alarms, notification, notifications, alert, alerts, ringtone, tune, email reminder', bsFold('rem')],
+  ['reminders', '\u23F0', 'Reminders and sound', 'reminder, alarm, alarms, notification, notifications, alert, alerts, ringtone, tune, email reminder, snooze, break over tune', bsFold('rem')],
   ['ai', '\u2728', 'AI helper (Gemini)', 'ai, gemini, artificial intelligence, assistant, chatbot, api key, coach, buddy', bsFold('ai')],
   ['drive', '\u2601\uFE0F', 'Google Drive sync', 'drive, google drive, sync, cloud, sign in, login, other device', bsFold('drive')],
   ['gcal', '\u{1F5D3}\uFE0F', 'Google Calendar', 'google calendar, gcal, connect calendar, calendar sync', bsFold('cal')],
@@ -12721,11 +12805,11 @@ const BS_ACTIONS = [
   ['lock', '\u{1F512}', 'Journal lock', 'lock, pin, password, privacy, private, secure, security, hide journal', bsFold('lock')],
   ['install', '\u{1F4F2}', 'Install as an app', 'install, app, home screen, phone app, desktop app, offline', bsFold('install')],
   ['quick', '\u26A1', 'Quick actions', 'quick action, shortcut links, home screen shortcuts', bsFold('quick')],
-  ['keys', '\u2328\uFE0F', 'Keyboard shortcuts', 'keyboard, keys, hotkeys, shortcut keys', bsFold('keys')],
+  ['keys', '\u2328\uFE0F', 'Keyboard shortcuts', 'keyboard, keys, hotkeys, shortcut keys, arrow keys, down arrow, next page', bsFold('keys')],
   ['score', '\u{1F9EE}', 'How scoring works', 'score, scoring, points, streak rules, completion rate, how xp works', bsFold('score')],
   ['reorder', '\u2195\uFE0F', 'Reorder the side panel', 'order, rearrange, arrange, sort menu, move up, move down, slide, drag, top of the list, priority, sidebar order, left pane order', bsFold('features')],
   ['nextcam', '\u{1F3A5}', 'Next camera', 'change camera, skip camera, another camera, switch camera', () => { go('pomo'); setTimeout(pmNext, 120); }],
-  ['blackwall', '\u{1F311}', 'Black and night wallpapers', 'black theme, black wallpaper, amoled, dark wallpaper, night wallpaper, night photos, pure black', bsFold('themes')],
+  ['blackwall', '\u{1F311}', 'Black and night wallpapers', 'black theme, black wallpaper, amoled, dark wallpaper, night wallpaper, night photos, pure black, wallpaper by time of day', bsFold('themes')],
   ['watch', '\u{1F441}\uFE0F', 'Watch view (timer in the corner)', 'watch camera, only camera, hide timer, corner timer, observe, enjoy view, break view, picture only', () => { go('pomo'); setTimeout(() => { const r = document.getElementById('pomo'); if (!r.classList.contains('watch')) document.querySelector('#pomo [data-pm="watch"]').click(); }, 80); }],
   ['quality', '\u{1F4F6}', 'Video quality', 'quality, resolution, lag, lagging, buffering, smooth, slow network, data saver, 360p, 480p, 720p, 1080p, hd', () => { go('pomo'); setTimeout(() => document.getElementById('pm-quality').focus(), 80); }],
   ['autocam', '\u{1F501}', 'Change cameras automatically', 'auto camera, automatic camera, rotate cameras, shuffle cameras, slideshow, next camera', bsPomo('scene')],
@@ -12739,16 +12823,32 @@ const BS_ACTIONS = [
   ['pset', '\u{1F39B}\uFE0F', 'Timer setup', 'focus length, break length, long break, auto start, pomodoro settings, minutes', bsPomo('set')],
   ['share', '\u{1F5BC}\uFE0F', 'Progress card', 'share, share progress, progress image, screenshot, poster, brag', () => { UI.sel = todayStr(); go('today'); setTimeout(() => { const b = document.querySelector('[data-act="sharecard"]'); if (b) b.click(); }, 80); }],
   ['full', '\u26F6', 'Full screen', 'fullscreen, full screen, maximise, maximize, presentation', () => macFull()],
+  ['games', '\u{1F3B2}', 'Games', 'game, play, fun, break, chess, sudoku, snake, scribble, multiplayer, online, play with friends', bsFold('games')],
+  ['travelbook', '\u{1F9ED}', 'Travel destinations', 'travel, destination, destinations, places, trip, scrapbook, travel book, ticket, stamp, map, route, templates, design with ai', () => { UI.bkTab = 'travel'; go('bucket'); }],
+  ['wishes', '\u{1F31F}', 'Wishlist', 'wishlist, wish list, wishes, wish, bucket list, dream, someday', () => { UI.bkTab = 'wish'; go('bucket'); }],
+  ['globe', '\u{1F4FB}', 'Radio Globe', 'radio, globe, live radio, stations, world radio, fm, spin the earth', () => { try { localStorage.setItem('bloom.musicmode', 'radio'); } catch (x) { /* ignore */ } go('music'); }],
+  ['festivals', '\u{1FA94}', 'Festivals', 'festival, festivals, holiday, holidays, diwali, holi, christmas, celebrate, panchang', () => { go('calendar'); setTimeout(() => { const h = [...document.querySelectorAll('#main h3')].find(x => x.textContent === 'Festivals'); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); }],
+  ['important', '\u{1F4CC}', 'Important dates', 'important date, mark date, exam, deadline, countdown, circle, pin', () => { go('calendar'); setTimeout(() => { const e = document.getElementById('evcard'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); }],
+  ['birthdays', '\u{1F382}', 'Birthdays', 'birthday, birthdays, bday, anniversary', () => { go('calendar'); setTimeout(() => { const e = document.getElementById('bdcard'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); }],
   ['wall', '\u{1F304}', 'See the wallpaper only', 'wallpaper view, minimise, minimize, hide everything, scenic view', () => scenicToggle(true)]
 ];
+const BS_GAMES = {
+  sudoku: 'number puzzle, numbers', chess: 'board game', four: 'four in a row, connect 4, connect four', ttt: 'tic tac toe, noughts and crosses, x and o, xo',
+  reversi: 'othello, board game', dots: 'dots and boxes, boxes', boing: 'bouncing ball, ball, platform, adventure', chain: 'chain reaction, atoms, online room, friends',
+  scribble: 'draw and guess, guessing, skribbl, online room, friends', rocket: 'starwing, space shooter, rocket, shoot', snake: '3d snake'
+};
 function bsEntries() {
   const out = VIEWS.map(([k, n]) => ({ id: k, title: n, icon: (BS_PAGES[k] || ['\u{1F4C4}'])[0], kw: (BS_PAGES[k] || [0, ''])[1], sub: featOn(k) ? 'Page' : 'Page \u00B7 not in your side panel', run: () => { if (k === 'today') UI.sel = todayStr(); go(k); } }));
   BS_ACTIONS.forEach(([id, icon, title, kw, run]) => out.push({ id, icon, title, kw, sub: 'Feature', run }));
+  Object.entries(GAMES).forEach(([k, g]) => out.push({ id: 'game:' + k, icon: g.icon, title: g.name, kw: 'game, play game, ' + (BS_GAMES[k] || ''), sub: 'Game', run: () => gmOpen(k) }));
   return out;
 }
 /* your own things by name */
 function bsMine() {
   const out = [];
+  exRead('links').forEach(l => out.push({ id: 'lk:' + l.id, icon: '\u{1F517}', title: l.name, kw: [l.desc || '', exHost(l.url).replace(/\.[a-z]+$/, '')].join(', '), sub: 'Your link \u00B7 ' + exHost(l.url), run: () => window.open(l.url, '_blank', 'noopener') }));
+  pmLinks().forEach(l => out.push({ id: 'yt:' + l.id, icon: '\u25B6\uFE0F', title: pmLinkName(l), kw: 'saved video link, youtube', sub: 'Saved video link', run: () => { const s = pmStore(); s.cfg.own = l.url; s.cfg.feed = 'own'; PM.alt = ''; pmSave(); if (UI.view === 'pomo') { pmFeed(); pmSync(); } else go('pomo'); } }));
+  exRead('bucket').forEach(x => out.push({ id: 'bk:' + x.id, icon: x.kind === 'travel' ? '\u{1F9ED}' : '\u{1F31F}', title: x.title, kw: x.note || '', sub: x.kind === 'travel' ? 'Travel destination' : 'Your wish', run: () => { UI.bkTab = x.kind; TB.id = x.id; TB.menu = ''; go('bucket'); } }));
   PM_FEEDS.filter(f => f.g === 'world').forEach(f => out.push({ id: 'cam:' + f.k, icon: '\u{1F30D}', title: f.n, kw: f.r + ' live camera', sub: 'Live camera', run: () => { pmStore().cfg.feed = f.k; PM.alt = ''; pmSave(); if (UI.view === 'pomo') { pmFeed(); pmSync(); } else go('pomo'); } }));
   S.habits.forEach(h => out.push({ id: 'h:' + h.id, icon: h.icon, title: h.name, kw: '', sub: 'Your habit', run: () => openDetail(h.id) }));
   (S.notes || []).forEach(n => { if (n.title) out.push({ id: 'n:' + n.id, icon: '\u{1F4DD}', title: n.title, kw: '', sub: 'Your note', run: () => go('notes') }); });
@@ -14523,6 +14623,11 @@ html.vx body:has(.tb-page) #main{padding-top:calc(60px + env(safe-area-inset-top
 html.vx .tb-page{height:calc(100dvh - 146px);min-height:360px}
 @media (max-width:820px){.tb-page{height:calc(100dvh - 150px)}.tb-page.tb-full{height:auto}.tb-nav{top:auto;bottom:10px;transform:none}}
 @media (prefers-reduced-motion:reduce){.tb-turn{transition:none}}
+/* Travel destinations / Wishes, above the page; the page gives up that much height */
+.tb-switch{display:flex;justify-content:flex-start;margin:0 0 10px}.tb-switch .seg{background:var(--surface-solid,var(--surface));border:1px solid var(--line)}
+.tb-switch+.tb-page:not(.tb-full){height:calc(100vh - 78px);height:calc(100dvh - 78px)}
+@media (max-width:820px){.tb-switch+.tb-page:not(.tb-full){height:calc(100dvh - 204px)}}
+html.vx .tb-switch+.tb-page:not(.tb-full){height:calc(100dvh - 200px);min-height:320px}
 </style>
 <script>
 'use strict';
@@ -14532,7 +14637,7 @@ const tbItems = () => tbPage().items;
 const tbEntry = () => exRead('bucket').find(x => x.id === TB.id);
 const tbPage = () => { const x = tbEntry(); if (!x.page) x.page = { theme: '', items: [], n: 0 }; return x.page; };
 const tbKeep = () => { touchS(); scheduleFlush(); try { localStorage.setItem('tally.v1', JSON.stringify(S)); } catch (e) { toast('This device is out of storage. Remove a few photos from your pages.'); } };
-const tbSnap = () => { TB.undo.push(JSON.stringify(tbItems())); if (TB.undo.length > 30) TB.undo.shift(); };
+const tbSnap = () => { delete tbEntry().sample; TB.undo.push(JSON.stringify(tbItems())); if (TB.undo.length > 30) TB.undo.shift(); };
 const tbNum = (v, a, b, d = 0) => { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
 const tbSrc = u => exPicOk(u) || /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^"<>\s]+$/.test(u || '') ? u : '';
 const tbCol = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
@@ -14820,7 +14925,7 @@ async function tbMake(useAI) {
     }
     if (!tbEntry() || TB.id !== id) return;
     const now = tbPage().info || {}; ['todo', 'pack', 'heads'].forEach(k => { if (now[k]) info[k] = now[k]; });
-    tbPage().info = info; tbSnap(); tbGenerate(tbPage().n || 0); tbKeep(); tbPaint(); tbStatus('');
+    const was = tbEntry().sample; tbPage().info = info; tbSnap(); if (was && !useAI) tbEntry().sample = true; tbGenerate(tbPage().n || 0); tbKeep(); tbPaint(); tbStatus('');
   } catch (e) { tbStatus(''); toast(e instanceof SyntaxError ? 'Gemini answered in a way I could not read. Try again.' : e.message || 'That did not work.'); }
   finally { TB.busy = ''; tbStatus(''); }
 }
@@ -14857,7 +14962,7 @@ function tbSheet(x) {
     <div class="tb-pal">${Object.keys(TB_ART).map(k => `<button type="button" data-tb="art" data-v="${k}" aria-label="${k}" title="${k}"><svg viewBox="-55 -55 110 110">${tbArt(k, 100, '#33261a', '#ffb4a2')}</svg></button>`).join('')}</div>
     <h4>Lists</h4><div class="tb-row">${btn('data-tb="list" data-v="todo"', esc(tbHead('todo')))}${btn('data-tb="list" data-v="pack"', esc(tbHead('pack')))}</div>
     <h4>This page</h4><div class="tb-row"><button type="button" class="btn sm" data-ex="bkdone" data-id="${esc(x.id)}">${x.done ? 'Not yet' : travel ? '\u2713 Visited' : '\u2713 Done'}</button>${travel ? `<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.title)}">Map</a>` : ''}<button type="button" class="btn sm" data-ex="bkdel" data-id="${esc(x.id)}">Delete page</button></div>
-    <h4>Your pages</h4>${tbTabs()}<div class="tb-row">${tbShelf().map(e => btn(`data-tb="open" data-v="${esc(e.id)}"`, esc(e.title), e.id === TB.id)).join('')}</div>${tbForm(tbTab() === 'travel')}
+    <h4>Your pages</h4>${TB.full ? tbTabs() : ''}<div class="tb-row">${tbShelf().map(e => btn(`data-tb="open" data-v="${esc(e.id)}"`, esc(e.title), e.id === TB.id)).join('')}</div>${tbForm(tbTab() === 'travel')}
     <p class="tb-credit">Swipe the empty part of the page, or use the arrows, to turn it. Drag things to move them; the blue dot turns and resizes. Tap a list to add to it; double-tap anything else to change it.${credits.length ? ' Photos: Wikimedia Commons (' + esc(credits.join(', ')) + ').' : ''}${p.info && p.info.ai ? ' Suggestions by Gemini; check them before you travel.' : ''}</p></aside>`;
 }
 function viewBook() {
@@ -14866,7 +14971,7 @@ function viewBook() {
   const x = tbEntry();
   if (!x) return exHead('Bucket list', travel ? 'Your travel book. Every place gets its own page.' : 'Your book of things to do at least once.', tbTabs()) + tbForm(travel) + `<div class="empty">Your book is empty. Add ${travel ? 'a place you want to go' : 'a wish'} and its page is made for you.</div>`;
   const names = { pen: '\u270F\uFE0F Pen', marker: '\u{1F58D}\uFE0F Highlighter', trail: '\u22EF Dotted trail', link: '\u{1F517} Connect', erase: '\u{1F9FD} Erase' };
-  return `<div class="tb-page${TB.full ? ' tb-full' : ''}" id="tb-box"><svg id="tb-svg" class="tb-svg ${['pen', 'marker', 'trail'].includes(TB.tool) ? 'draw' : TB.tool === 'erase' ? 'erase' : ''}" role="img" aria-label="Scrapbook page for ${esc(x.title)}"></svg>
+  return `<div class="tb-switch">${tbTabs()}</div><div class="tb-page${TB.full ? ' tb-full' : ''}" id="tb-box"><svg id="tb-svg" class="tb-svg ${['pen', 'marker', 'trail'].includes(TB.tool) ? 'draw' : TB.tool === 'erase' ? 'erase' : ''}" role="img" aria-label="Scrapbook page for ${esc(x.title)}"></svg>
     <span class="tb-fab tb-where">${esc(x.title)} \u00B7 ${all.indexOf(x) + 1}/${all.length}</span><button type="button" class="tb-fab tb-menu-btn" data-tb="menu" data-v="${TB.menu ? '' : 'main'}" aria-expanded="${!!TB.menu}">\u2630 Menu</button>
     ${all.length > 1 ? '<button type="button" class="tb-fab tb-nav tb-prev" data-tb="go" data-v="-1" aria-label="Previous destination">\u2039</button><button type="button" class="tb-fab tb-nav tb-next" data-tb="go" data-v="1" aria-label="Next destination">\u203A</button>' : ''}
     <span class="tb-fab tb-tip" id="tb-status" role="status" hidden></span>
@@ -15092,13 +15197,13 @@ document.addEventListener('click', async e => {
     case 'timerstart': startTimer(id); break;
     case 'timerstop': stopTimer(); break;
     case 'clearsample': {
-      if (await confirmDlg('Clear sample data?', 'This removes the example habits and journal entries. Anything you added yourself stays.', 'Clear sample', true)) { clearSample(); commit(); toast('Sample data cleared. Time to add your own habits.'); }
+      if (await confirmDlg('Clear sample data?', 'This removes the examples that came with Bloom on every page. Anything you added yourself stays.', 'Clear sample', true)) { clearSample(); commit(); toast('Sample data cleared. Time to add your own habits.'); }
       break;
     }
     case 'reset': {
       if (await confirmDlg('Erase everything?', 'All habits, logs and journal entries will be deleted. Export a backup first if you might want them back.', 'Erase everything', true)) {
         S.habits.forEach(h => tombstone('h-' + h.id)); Object.keys(S.journal).forEach(k => tombstone('j-' + k));
-        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id)); (S.notes || []).forEach(x => tombstone('n-' + x.id)); S.notes = []; S.todos = []; S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.cfood = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; delete S.settings.links; delete S.settings.dominos; delete S.settings.bucket; delete S.settings.sleep; delete S.settings.sleepBed; touchS(); commit(); toast('Everything erased.');
+        (S.metrics || []).forEach(m => tombstone('m-' + m.id)); Object.keys(S.food || {}).forEach(d => tombstone('f-' + d)); (S.cond || []).forEach(x => tombstone('c-' + x.id)); (S.cfood || []).forEach(x => tombstone('k-' + x.id)); (S.todos || []).forEach(x => tombstone('t-' + x.id)); (S.notes || []).forEach(x => tombstone('n-' + x.id)); S.notes = []; S.todos = []; S.habits = []; S.journal = {}; S.metrics = []; S.food = {}; S.cond = []; S.cfood = []; S.settings.sampleLoaded = true; S.settings.unlocked = {}; S.settings.achInit = false; S.settings.timer = null; delete S.settings.links; delete S.settings.dominos; delete S.settings.bucket; delete S.settings.sleep; delete S.settings.sleepBed; dropSampleSettings(S.settings); touchS(); commit(); toast('Everything erased.');
       }
       break;
     }
@@ -15171,6 +15276,22 @@ document.addEventListener('keydown', e => {
     const b = document.querySelector(`.nav button[data-v="${to}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   else if (/^[0-9]$/.test(e.key)) { const to = navViews()[(Number(e.key) + 9) % 10]; if (to) go(to[0]); }
+});
+
+/* Down and Up, with nothing selected, go to the next or previous page in the menu instead of scrolling */
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  const t = e.target;
+  if (t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="listbox"],[role="slider"]')) return;
+  if ($('#dlg').open || TR || MAC.open || document.documentElement.classList.contains('scenic')) return;
+  if (['ob', 'games', 'vpanel', 'vxmore'].some(id => { const el = document.getElementById(id); return el && el.getClientRects().length; })) return;
+  if ((UI.view === 'pomo' && PM.panel) || (UI.view === 'bucket' && (TB.menu || TB.sel)) || (UI.view === 'board' && (BD.sel.size || BD.edit))) return;
+  const list = navViews(), at = list.findIndex(v => v[0] === UI.view); if (at < 0) return;
+  e.preventDefault(); if (e.repeat) return;
+  const to = list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length][0];
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  if (to === 'today') UI.sel = todayStr(); go(to);
+  const b = document.querySelector(`.nav button[data-v="${to}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 });
 
 /* live timers + midnight rollover */
