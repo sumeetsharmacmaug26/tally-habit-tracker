@@ -1236,9 +1236,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 61;
+const BLOOM_VERSION = 62;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [62, 'Reminders ring again and again for one minute, even when Bloom is in a background tab, and the clock sits beside the search bar.'],
   [61, 'A clock beside your habits with ten digital and analog styles, and a heart to save your favourite wallpapers and themes for good.'],
   [60, 'Signing in with Google Drive now shows only your Drive data: the sample data on that device is removed.'],
   [59, 'Sample data for newcomers now covers Links, To-do, Notes, Sketch, Dominos, Bucket list, dates, Maintenance, Fitness and Pomodoro. Travel destinations and Wishes switch above the scrapbook, Down and Up arrows move between pages, festival and important date names inside the calendar, and search finds your links, destinations and games.'],
@@ -2048,7 +2049,7 @@ const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidde
 const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['todos', 'To-do'], ['notes', 'Notes'], ['board', 'Sketch'], ['canvas', 'Canvas'], ['diary', 'Diary'], ['photos', 'Photos'], ['news', 'News'], ['blogs', 'Blogs'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
 /* what the person chose to see. Hidden things are listed, so anything new in Bloom shows up by default */
 const FEAT_LOCKED = ['today', 'prefs'];
-const TODAY_PARTS = [['ring', 'Progress ring and streaks'], ['week', 'Week strip'], ['habits', 'Habit checklist'], ['clock', 'Clock beside your habits'], ['buddy', 'Bloom buddy'], ['festival', 'Festival greeting'], ['bday', 'Birthday wishes'], ['sticky', 'Sticky notes'], ['countdown', 'Important date countdown'], ['news', 'News headlines'], ['food', 'What did you eat?'], ['health', 'Health'], ['photo', 'Photo of the day'], ['journal', 'How was today?'], ['todos', 'To-do'], ['sleep', 'Sleep'], ['quote', 'Daily quote']];
+const TODAY_PARTS = [['ring', 'Progress ring and streaks'], ['week', 'Week strip'], ['habits', 'Habit checklist'], ['clock', 'Clock'], ['buddy', 'Bloom buddy'], ['festival', 'Festival greeting'], ['bday', 'Birthday wishes'], ['sticky', 'Sticky notes'], ['countdown', 'Important date countdown'], ['news', 'News headlines'], ['food', 'What did you eat?'], ['health', 'Health'], ['photo', 'Photo of the day'], ['journal', 'How was today?'], ['todos', 'To-do'], ['sleep', 'Sleep'], ['quote', 'Daily quote']];
 const featHide = () => Object.assign({ pages: [], today: [] }, S.settings.hide);
 const featOn = k => FEAT_LOCKED.includes(k) || !featHide().pages.includes(k);
 const shows = k => !featHide().today.includes(k);
@@ -2265,11 +2266,9 @@ function viewToday() {
   ${shows('countdown') ? countdownCard(d) : ''}
   ${shows('news') && isT && typeof newsCard === 'function' ? newsCard() : ''}
   ${fut ? `<div class="banner">This day has not happened yet. You can still plan ahead, but logs are best saved on the day.</div>` : ''}
-  <div class="habsec"><div class="habgrid"><div class="habmain">
   ${shows('habits') ? `${empty}${groups}` : ''}
   ${shows('habits') && S.habits.length && !listed.length ? `<div class="empty" style="margin-top:14px">Nothing is scheduled for ${esc(fmtShort(d))}. Enjoy the break, or log a bonus habit below.</div>` : ''}
   ${shows('habits') && bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
-  </div>${typeof clockCard === 'function' ? clockCard() : ''}</div></div>
   ${fut || !shows('food') ? '' : foodCard(d)}${fut || !shows('health') ? '' : healthCard(d)}
   ${fut || !shows('photo') ? '' : photoCard(d)}
   ${fut || !shows('journal') ? '' : journalCard(d, j, isT)}${fut || !shows('todos') ? '' : todoCard(d)}${fut || !shows('sleep') ? '' : sleepCard(d)}
@@ -6511,11 +6510,12 @@ document.addEventListener('keydown', e => { const t = e.target; if ((e.key === '
 /* ---------- sound ---------- */
 let AC = null;
 function acx() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch (e) { return null; } }
-function playNotes(notes, vol = 0.09, type = 'sine') {
+/* returns the time the notes end, on the audio clock, or false when the browser is blocking sound */
+function playNotes(notes, vol = 0.09, type = 'sine', at = 0, out = null) {
   const a = acx(); if (!a || a.state !== 'running') return false;
-  let t = a.currentTime + 0.02;
-  notes.forEach(([f, d]) => { if (f > 0) { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05); } t += d * 0.8; });
-  return true;
+  let t = at || a.currentTime + 0.02;
+  notes.forEach(([f, d]) => { if (f > 0) { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(out || a.destination); o.start(t); o.stop(t + d + 0.05); } t += d * 0.8; });
+  return t;
 }
 const playTune = () => playNotes([[523.25, 0.28], [659.25, 0.28], [783.99, 0.28], [1046.5, 0.6]], 0.08);
 /* reminder tunes: each sounds different so you know what it is about without looking */
@@ -6589,15 +6589,29 @@ const snFields = (sn, attr = '') => `<span class="snz" ${attr}><label><input typ
 const snRead = fd => fd.get('snon') ? snMin(fd.get('snmin')) : 0;
 
 /* ---------- ringing: at most a minute, then silence until the snooze (if any) comes round ---------- */
-let RING = false, RTM = [];
-function ringStop() { RTM.forEach(clearTimeout); RTM = []; RING = false; if (CA) CA.pause(); }
-function ringCycle() {
+let RING = false, RTM = [], RGAIN = null, RAUD = null;
+function ringHush() {
   RTM.forEach(clearTimeout); RTM = [];
+  if (RGAIN) { RGAIN.disconnect(); RGAIN = null; }
+  if (RAUD) { RAUD.pause(); RAUD = null; }
+}
+function ringStop() { ringHush(); RING = false; if (CA) CA.pause(); }
+/* The whole minute is booked on the audio clock in one go. Repeating with page timers does not work:
+   browsers slow those to about once a minute in a tab left in the background, so it chimed only once. */
+function ringCycle() {
+  ringHush();
   const items = [...document.querySelectorAll('#remnow .remitem')].filter(i => Date.now() < Number(i.dataset.until));
-  if (!items.length || S.settings.ringloop === false) { ringStop(); return; }
-  acx(); let off = 0;
-  [...new Set(items.map(i => i.dataset.tune || 'chime'))].forEach(id => { const o = off; RTM.push(setTimeout(() => playTone(id), o)); off += tuneLen(id) + 500; });
-  RTM.push(setTimeout(ringCycle, Math.max(2600, off + 700)));
+  if (!items.length || S.settings.ringloop === false) { RING = false; return; }
+  const left = Math.max(...items.map(i => Number(i.dataset.until) - Date.now())), ids = [...new Set(items.map(i => i.dataset.tune || 'chime'))];
+  const own = ids.find(id => CUST[id]), built = ids.filter(id => !CUST[id]);
+  if (own) { RAUD = new Audio(CUST[own].url); RAUD.loop = true; RAUD.play().catch(() => { /* blocked until you tap the page */ }); RTM.push(setTimeout(ringHush, left)); }
+  if (!built.length) return;
+  const a = acx();
+  if (!a || a.state !== 'running') { RTM.push(setTimeout(ringCycle, 1000)); return; }   /* waiting for the first tap on the page */
+  RGAIN = a.createGain(); RGAIN.connect(a.destination);
+  const end = a.currentTime + left / 1000; let t = a.currentTime + 0.05;
+  RGAIN.gain.setValueAtTime(1, end); RGAIN.gain.linearRampToValueAtTime(0, end + 0.15);
+  for (let n = 0; t < end && n < 200; n++) { const x = TUNES[built[n % built.length]] || TUNES.chime; t = playNotes(x.n, x.v, x.w, t, RGAIN) + 1; }
 }
 function ringCheck() {
   const on = [...document.querySelectorAll('#remnow .remitem')].some(i => Date.now() < Number(i.dataset.until)) && S.settings.ringloop !== false;
@@ -7149,7 +7163,7 @@ function secRail() {
   if (UI.view !== 'notes' && UI.view !== 'board' && UI.view !== 'canvas' && UI.view !== 'prefs' && main) {
     const seen = new Set();
     [...main.children].flatMap(el => el.matches('.habsec') ? [...el.querySelector('.habmain').children] : el.matches('.masonry,.grid') ? [...el.children] : [el]).forEach(el => {
-      if (el.matches('.banner,.pagehead,.todayhead,.quote,.empty,.muted,.tools')) return;
+      if (el.matches('.banner,.pagehead,.todayhead,.quote,.empty,.muted,.tools,.topline')) return;
       if (!el.matches('.group,.hgrid') && el.offsetHeight < 40) return;
       const s = secFor(el); if (!s || seen.has(s[1])) return; seen.add(s[1]); items.push([el, s[0], s[1]]);
     });
@@ -12600,6 +12614,7 @@ body:has(#ob) :is(#festbar,#festfx,#vfab,#mutab,#vtag,#vgear),body:has(#bsearch:
 .ordover{outline:2px dashed var(--accent);outline-offset:-2px}
 /* --- search --- */
 .sbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 16px;padding:12px 18px;border-radius:40px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:var(--ink2);font-size:14px;text-align:left;box-shadow:0 8px 24px rgb(20 20 60/.08)}
+.topline{display:flex;align-items:center;gap:10px;margin:0 0 16px;position:relative;z-index:20}.topline .sbar{flex:1;min-width:0;width:auto;margin:0}
 .sbar:hover{border-color:var(--accent)}.sbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbar svg{width:18px;height:18px;flex:none}
 #bsearch{position:fixed;inset:0;z-index:190;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 16px;background:rgb(10 12 28/.34);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:bsfade .25s ease-out;font-family:var(--body);color:#fff}
 #bsearch[hidden]{display:none}
@@ -12949,7 +12964,7 @@ document.addEventListener('click', e => {
 
 /* ---------- joining it all on ---------- */
 {
-  const today = viewToday; viewToday = function () { return `<button type="button" class="sbar" data-bsopen="1">${BS_ICON}<span>Search anything in Bloom</span><span class="kbd" style="flex:none">/</span></button>` + today.apply(this, arguments); };
+  const today = viewToday; viewToday = function () { return `<div class="topline"><button type="button" class="sbar" data-bsopen="1">${BS_ICON}<span>Search anything in Bloom</span><span class="kbd" style="flex:none">/</span></button>${typeof clockLine === 'function' ? clockLine() : ''}</div>` + today.apply(this, arguments); };
   const draw = render; render = function (...a) { const r = draw.apply(this, a); try { bxApply(); featApply(); } catch (e) { console.error(e); } return r; };
 }
 </script>
@@ -15171,6 +15186,11 @@ document.addEventListener('keydown', e => {
 .clkd.lcd{background:#b8c7a3;border:3px solid #6f7d5e;border-radius:10px;padding:4px 10px;color:#1c2616;text-shadow:2px 2px 0 rgb(0 0 0/.14)}
 .clkd.flip{gap:5px;align-items:center}.clkd.flip b{background:linear-gradient(#2b2d36 49.5%,#0d0e12 50%,#22232b 51%);color:#f4f4f6;border-radius:9px;padding:6px 8px;font-size:38px;box-shadow:0 4px 10px rgb(0 0 0/.35)}
 .clkd.stack{display:grid;justify-items:center;gap:0}.clkd.stack b{font:800 52px/.95 var(--mono)}.clkd.stack b+b{color:var(--accent)}
+/* the small clock on the search bar's line */
+.clkline{flex:none;display:flex;align-items:center;gap:4px}
+.clkline .clkgo{width:auto;min-width:58px;padding:0}.clkline .clka{width:58px;height:58px}
+.clkline .clkd{min-height:0;zoom:.55}.clkline .clkd.stack{zoom:.4}
+.clkline .clkdrop summary{padding:4px 8px;background:var(--surface)}
 /* --- saved favourite wallpapers and themes --- */
 #favbtn{position:fixed;z-index:46;right:98px;bottom:66px;width:38px;height:38px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(15 17 28/.6);color:#fff;font:400 19px/1 var(--body);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #favbtn[aria-pressed=true]{color:#ff5c8a}#favbtn[hidden]{display:none}
@@ -15209,7 +15229,13 @@ function clockCard() {
   return `<aside class="clkcard" aria-label="Clock"><button type="button" class="clkgo" data-clkgo="1" title="Open important days" aria-label="Clock. Open your important days on the calendar"><span data-clk="${id}">${clockFace(id)}</span></button>
     <div class="clkbar"><span>${esc(DOW3[now.getDay()])}, ${esc(fmtShort(todayStr()))}</span><details class="clkdrop"><summary aria-label="Choose a clock style">Style ▾</summary><div class="clkmenu">${CLOCKS.map(clockPick).join('')}</div></details></div></aside>`;
 }
-const clockPrefCard = () => `<div class="card"><h3>Clock</h3><p class="sub">Shown beside your habits. Tap it there to open your important days.</p><div class="clkgrid">${CLOCKS.map(clockPick).join('')}</div></div>`;
+function clockLine() {
+  if (!shows('clock')) return '';
+  const id = clockStyle();
+  return `<div class="clkline"><button type="button" class="clkgo" data-clkgo="1" title="Open important days" aria-label="Clock. Open your important days on the calendar"><span data-clk="${id}">${clockFace(id)}</span></button>
+    <details class="clkdrop"><summary aria-label="Choose a clock style">▾</summary><div class="clkmenu">${CLOCKS.map(clockPick).join('')}</div></details></div>`;
+}
+const clockPrefCard = () => `<div class="card"><h3>Clock</h3><p class="sub">Shown beside the search bar on Today, and on the Habits page. Tap it to open your important days.</p><div class="clkgrid">${CLOCKS.map(clockPick).join('')}</div></div>`;
 setInterval(() => { if (document.hidden) return; document.querySelectorAll('[data-clk]').forEach(el => { if (!el.offsetParent) return; const h = clockFace(el.dataset.clk); if (el._h !== h) { el._h = h; el.innerHTML = h; } }); }, 1000);
 
 /* ---------- favourites: kept in settings, so they are saved for good and follow you through Drive sync ---------- */
