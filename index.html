@@ -1236,9 +1236,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 59;
+const BLOOM_VERSION = 60;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [60, 'Signing in with Google Drive now shows only your Drive data: the sample data on that device is removed.'],
   [59, 'Sample data for newcomers now covers Links, To-do, Notes, Sketch, Dominos, Bucket list, dates, Maintenance, Fitness and Pomodoro. Travel destinations and Wishes switch above the scrapbook, Down and Up arrows move between pages, festival and important date names inside the calendar, and search finds your links, destinations and games.'],
   [58, 'Bucket list: a full-size page you can swipe, 100 templates, AI designs, a tidy menu, and lists that save as you type.'],
   [57, 'The Bucket list is now a scrapbook: a big page for every place, with photos, tickets, stamps, doodles, connections and six styles.'],
@@ -1645,7 +1646,7 @@ const touchM = m => { m.u = Date.now(); dirty.add('m-' + m.id); };
 const touchS = () => { S.settings.u = Date.now(); dirty.add('settings'); };
 function tombstone(k) { S.settings.tomb[k] = Date.now(); touchS(); dirty.add(k); }
 
-function mergeRemote(docs) {
+function mergeRemote(docs, first) {
   const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {}, k: {}, t: {}, n: {} };
   for (const d of docs) {
     const k = d && d._k; if (!k) continue;
@@ -1653,16 +1654,14 @@ function mergeRemote(docs) {
     if (k === 'settings') rem.settings = rest; else if (k.startsWith('h-')) rem.h[k.slice(2)] = rest; else if (k.startsWith('j-')) rem.j[k.slice(2)] = rest; else if (k.startsWith('m-')) rem.m[k.slice(2)] = rest; else if (k.startsWith('f-')) rem.f[k.slice(2)] = rest; else if (k.startsWith('c-')) rem.c[k.slice(2)] = rest; else if (k.startsWith('k-')) rem.k[k.slice(2)] = rest; else if (k.startsWith('t-')) rem.t[k.slice(2)] = rest; else if (k.startsWith('n-')) rem.n[k.slice(2)] = rest;
   }
   const tomb = Object.assign({}, rem.settings && rem.settings.tomb, S.settings.tomb);
-  /* signing in to an account that has its own data: the examples on this device step aside */
-  if (rem.settings && !hasSampleSettings(rem.settings)) {
-    if (hasSampleSettings(S.settings)) {
-      dropSampleSettings(S.settings);
-      SAMPLE_LISTS.forEach(k => { const theirs = rem.settings[k]; if (Array.isArray(theirs)) S.settings[k] = theirs.concat((S.settings[k] || []).filter(x => !theirs.some(y => y.id === x.id))); });
-      ['fit', 'pomo'].forEach(k => { if (rem.settings[k]) S.settings[k] = rem.settings[k]; });
-    }
-    S.todos = (S.todos || []).filter(x => !x.sample); S.notes = (S.notes || []).filter(x => !x.sample);
-  }
-  if (rem.settings) {
+  /* the account already has saved data: examples on this device that it does not hold are removed */
+  if (rem.settings) dropSamplesNotIn(rem);
+  if (rem.settings && first) {
+    /* first sync on this device: what is saved in the account wins; things you added here yourself are kept beside it */
+    const mine = S.settings; S.settings = Object.assign(DEFAULT_SETTINGS(), mine, rem.settings); S.settings.tomb = tomb;
+    Object.keys(mine).forEach(k => { const theirs = rem.settings[k]; if (Array.isArray(mine[k]) && Array.isArray(theirs)) S.settings[k] = theirs.concat(mine[k].filter(x => x && x.id && !theirs.some(y => y.id === x.id))); });
+    dirty.add('settings');
+  } else if (rem.settings) {
     if ((rem.settings.u || 0) >= (S.settings.u || 0)) { S.settings = Object.assign(DEFAULT_SETTINGS(), rem.settings); S.settings.tomb = tomb; }
     else { S.settings.tomb = tomb; dirty.add('settings'); }
   } else { S.settings.tomb = tomb; dirty.add('settings'); }
@@ -1905,6 +1904,19 @@ function seedExtras() {
     const sketch = normNote({ id: uid(), kind: 'board', title: 'Example: how an idea moves', c: now, u: now, html: JSON.stringify({ v: 1, els: [box(40, 'Idea', '#ffec99'), arrow(220), box(290, 'Try it', '#a5d8ff'), arrow(470), box(540, 'Done!', '#b2f2bb')], view: { x: 40, y: 60, z: 1 }, bg: 'cream', grid: true }) });
     S.notes = [folder, note('Welcome to Notes', '<p>This is a sample note. Edit it, or clear all the sample data when you are ready.</p><ul><li>Pin a note to keep it on Today</li><li>Group notes in folders</li></ul>', false), note('Packing list', '<ul><li>ID card</li><li>Charger</li><li>Water bottle</li></ul>', false), sketch];
     S.notes.forEach(x => { x.sample = true; dirty.add('n-' + x.id); });
+  }
+}
+function dropSamplesNotIn(rem) {
+  const own = (list, theirs) => (list || []).filter(x => !x.sample || theirs[x.id]);
+  S.habits = own(S.habits, rem.h); S.metrics = own(S.metrics, rem.m); S.cond = own(S.cond, rem.c); S.todos = own(S.todos, rem.t); S.notes = own(S.notes, rem.n);
+  [[S.journal, rem.j], [S.food || {}, rem.f]].forEach(([mine, theirs]) => Object.keys(mine).forEach(d => { if (mine[d].sample && !(theirs[d] && theirs[d].sample)) delete mine[d]; }));
+  const st = S.settings, r = rem.settings, byId = list => Object.fromEntries((list || []).map(x => [x.id, x]));
+  SAMPLE_LISTS.forEach(k => { if (Array.isArray(st[k])) st[k] = own(st[k], byId(r[k])); });
+  if (st.fit && st.fit.sample && !(r.fit && r.fit.sample)) delete st.fit;
+  if (st.pomo) {
+    const theirs = r.pomo || {}, log = theirs.log || {};
+    st.pomo.tasks = own(st.pomo.tasks, byId(theirs.tasks));
+    Object.keys(st.pomo.log || {}).forEach(d => { if (st.pomo.log[d].sample && !(log[d] && log[d].sample)) delete st.pomo.log[d]; });
   }
 }
 function clearSample() {
@@ -2825,7 +2837,7 @@ async function driveSync() {
     let changed = false, needPush = DRIVE.pending || !id;
     if (remote) {
       const j = JSON.parse(remote), before = new Set(dirty), pre = JSON.stringify(S);
-      mergeRemote(payloadDocs(j)); S = normalize(S);
+      mergeRemote(payloadDocs(j), !bkCfg().driveLast); S = normalize(S);
       changed = pre !== JSON.stringify(S);
       if ([...dirty].some(k => !before.has(k))) needPush = true;
       if (changed) { memo.clear(); lsSave(); }
