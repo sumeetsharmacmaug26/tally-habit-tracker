@@ -1236,9 +1236,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 62;
+const BLOOM_VERSION = 63;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [63, 'A large clock under the Bloom logo that you can drag anywhere and resize, with an option to float it on every page.'],
   [62, 'Reminders ring again and again for one minute, even when Bloom is in a background tab, and the clock sits beside the search bar.'],
   [61, 'A clock beside your habits with ten digital and analog styles, and a heart to save your favourite wallpapers and themes for good.'],
   [60, 'Signing in with Google Drive now shows only your Drive data: the sample data on that device is removed.'],
@@ -2294,12 +2295,12 @@ function viewHabits() {
     <div class="tools"><button class="btn sm" type="button" data-act="detail" data-id="${h.id}">${ico('insights', 'sm')}Stats</button><button class="btn sm" type="button" data-act="edit" data-id="${h.id}">${ico('edit', 'sm')}Edit</button>${h.end ? `<button class="btn sm" type="button" data-act="restore" data-id="${h.id}">${ico('restore', 'sm')}Restore</button>` : `<button class="btn sm ghost" type="button" data-act="archive" data-id="${h.id}">${ico('archive', 'sm')}Archive</button>`}</div></article>`;
   }).join('');
   return `<div class="pagehead"><div><h1>Habits</h1><p>${plural(liveHabits().length, 'active habit')}${archN ? `, ${archN} archived` : ''}.</p></div><div class="tools"><button class="btn primary" type="button" data-act="new">${ico('plus', 'sm')}New habit</button></div></div>
-  <div class="habsec"><div class="habgrid"><div class="habmain"><div class="card" style="margin-bottom:16px"><div class="tools"><input type="search" id="hq" placeholder="Search habits" value="${esc(UI.hq)}" style="max-width:240px" aria-label="Search habits">
+  <div class="card" style="margin-bottom:16px"><div class="tools"><input type="search" id="hq" placeholder="Search habits" value="${esc(UI.hq)}" style="max-width:240px" aria-label="Search habits">
     <select id="hcat" style="width:auto" aria-label="Category"><option value="all">All categories</option>${CATS.map(c => `<option ${UI.hcat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
     <select id="hsort" style="width:auto" aria-label="Sort"><option value="manual" ${UI.hsort === 'manual' ? 'selected' : ''}>My order</option><option value="streak" ${UI.hsort === 'streak' ? 'selected' : ''}>Longest streak</option><option value="rate" ${UI.hsort === 'rate' ? 'selected' : ''}>30-day rate</option><option value="total" ${UI.hsort === 'total' ? 'selected' : ''}>Most completions</option><option value="name" ${UI.hsort === 'name' ? 'selected' : ''}>Name</option></select>
     <div class="seg"><button type="button" data-act="harch" data-v="0" aria-pressed="${!UI.harch}">Active</button><button type="button" data-act="harch" data-v="1" aria-pressed="${UI.harch}">Archived</button></div></div></div>
   ${list.length ? `<div class="hgrid">${cards}</div>` : `<div class="empty">${UI.harch ? 'No archived habits.' : 'No habits match. Try another filter, or add one.'}</div>`}
-  <div class="group">Start from a template</div>${tmplGrid()}</div>${typeof clockCard === 'function' ? clockCard() : ''}</div></div>`;
+  <div class="group">Start from a template</div>${tmplGrid()}`;
 }
 function cellColor(h, d) {
   if (d < h.start || (h.end && d > h.end)) return 'var(--h0)';
@@ -7162,7 +7163,7 @@ function secRail() {
   const main = document.getElementById('main'); let items = [];
   if (UI.view !== 'notes' && UI.view !== 'board' && UI.view !== 'canvas' && UI.view !== 'prefs' && main) {
     const seen = new Set();
-    [...main.children].flatMap(el => el.matches('.habsec') ? [...el.querySelector('.habmain').children] : el.matches('.masonry,.grid') ? [...el.children] : [el]).forEach(el => {
+    [...main.children].flatMap(el => el.matches('.masonry,.grid') ? [...el.children] : [el]).forEach(el => {
       if (el.matches('.banner,.pagehead,.todayhead,.quote,.empty,.muted,.tools,.topline')) return;
       if (!el.matches('.group,.hgrid') && el.offsetHeight < 40) return;
       const s = secFor(el); if (!s || seen.has(s[1])) return; seen.add(s[1]); items.push([el, s[0], s[1]]);
@@ -12964,7 +12965,7 @@ document.addEventListener('click', e => {
 
 /* ---------- joining it all on ---------- */
 {
-  const today = viewToday; viewToday = function () { return `<div class="topline"><button type="button" class="sbar" data-bsopen="1">${BS_ICON}<span>Search anything in Bloom</span><span class="kbd" style="flex:none">/</span></button>${typeof clockLine === 'function' ? clockLine() : ''}</div>` + today.apply(this, arguments); };
+  const today = viewToday; viewToday = function () { return `<div class="topline"><button type="button" class="sbar" data-bsopen="1">${BS_ICON}<span>Search anything in Bloom</span><span class="kbd" style="flex:none">/</span></button></div>` + today.apply(this, arguments); };
   const draw = render; render = function (...a) { const r = draw.apply(this, a); try { bxApply(); featApply(); } catch (e) { console.error(e); } return r; };
 }
 </script>
@@ -15156,16 +15157,25 @@ document.addEventListener('keydown', e => {
 });
 </script>
 <style>
-/* --- the clock beside your habits --- */
-.habsec{container-type:inline-size;position:relative;z-index:2}
-.habgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-.habmain{min-width:0}
-.clkcard{order:-1;justify-self:end;width:210px;max-width:100%;position:relative;z-index:5;display:grid;justify-items:center;gap:6px;padding:10px;border-radius:18px;background:var(--surface);border:1px solid var(--line);margin-top:12px}
-@container (min-width:620px){.habgrid{grid-template-columns:minmax(0,1fr) 210px}.clkcard{order:0;position:sticky;top:14px}}
-.clkgo{display:grid;justify-items:center;gap:4px;width:100%;background:none;border:0;padding:4px 0;color:var(--ink);cursor:pointer}
-.clkbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;font:600 12px var(--body);color:var(--ink2)}
-.clkdrop{position:relative}.clkdrop summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);white-space:nowrap}.clkdrop summary::-webkit-details-marker{display:none}
-.clkmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:236px;max-height:330px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--surface-solid,var(--surface));box-shadow:0 18px 40px rgb(0 0 0/.35)}
+/* --- the big clock: under the logo, or dragged anywhere --- */
+#bclock{display:grid;justify-items:center;gap:2px;color:var(--ink);user-select:none;-webkit-user-select:none}
+#bclock.dock{flex:none;position:relative;margin:-10px 0 8px}
+#bclock.slot{position:relative;margin:0 auto 16px;width:max-content}
+#bclock.float{position:fixed;z-index:47;padding:8px;border-radius:24px;background:color-mix(in srgb,var(--surface-solid,var(--bg)) 72%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 14px 34px rgb(0 0 0/.35)}
+#bclock .clkgo{display:grid;place-items:center;min-width:var(--clk,150px);min-height:calc(var(--clk,150px) * .5);background:none;border:0;padding:0;color:var(--ink);cursor:grab;touch-action:none}
+#bclock.dragging .clkgo{cursor:grabbing}
+#bclock .clka{width:var(--clk,156px);height:var(--clk,156px)}#bclock .clkd{zoom:var(--clkz,1);min-height:0}
+#bclock .clkmore,#bclock .clksize{position:absolute;right:-4px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface-solid,var(--surface));color:var(--ink);font:600 12px var(--body);padding:0;display:grid;place-items:center}
+#bclock .clkmore{top:-2px;cursor:pointer}
+#bclock .clksize{bottom:-2px;cursor:nwse-resize;touch-action:none}
+#bclock.float .clkmore,#bclock.float .clksize{right:2px}
+/* the handles stay out of the way until you reach for the clock (always shown on touch screens) */
+@media (hover:hover){#bclock .clkmore,#bclock .clksize{opacity:0;transition:opacity .15s}#bclock:hover .clkmore,#bclock:hover .clksize,#bclock:focus-within .clkmore,#bclock:focus-within .clksize{opacity:1}}
+#clkpop{position:fixed;z-index:200;width:252px;max-height:min(420px,calc(100vh - 16px));overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface-solid,var(--surface));color:var(--ink);box-shadow:0 18px 40px rgb(0 0 0/.4)}
+#clkpop>label,#clkpop>.btn{grid-column:1/-1}
+.clkfloat{display:flex;align-items:center;gap:8px;font:600 13px var(--body);cursor:pointer;padding:2px 2px 4px}
+html.scenic #bclock,html.drawfull #bclock,html.pmon #bclock,body:has(#games) #bclock,body:has(#ob) #bclock.float,body:has(.tb-page.tb-full) #bclock{display:none}
+@media print{#bclock,#clkpop{display:none}}
 .clkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .clkpick{display:grid;justify-items:center;align-content:space-between;gap:6px;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 11.5px var(--body);cursor:pointer;min-width:0}
 .clkpick[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
@@ -15186,11 +15196,6 @@ document.addEventListener('keydown', e => {
 .clkd.lcd{background:#b8c7a3;border:3px solid #6f7d5e;border-radius:10px;padding:4px 10px;color:#1c2616;text-shadow:2px 2px 0 rgb(0 0 0/.14)}
 .clkd.flip{gap:5px;align-items:center}.clkd.flip b{background:linear-gradient(#2b2d36 49.5%,#0d0e12 50%,#22232b 51%);color:#f4f4f6;border-radius:9px;padding:6px 8px;font-size:38px;box-shadow:0 4px 10px rgb(0 0 0/.35)}
 .clkd.stack{display:grid;justify-items:center;gap:0}.clkd.stack b{font:800 52px/.95 var(--mono)}.clkd.stack b+b{color:var(--accent)}
-/* the small clock on the search bar's line */
-.clkline{flex:none;display:flex;align-items:center;gap:4px}
-.clkline .clkgo{width:auto;min-width:58px;padding:0}.clkline .clka{width:58px;height:58px}
-.clkline .clkd{min-height:0;zoom:.55}.clkline .clkd.stack{zoom:.4}
-.clkline .clkdrop summary{padding:4px 8px;background:var(--surface)}
 /* --- saved favourite wallpapers and themes --- */
 #favbtn{position:fixed;z-index:46;right:98px;bottom:66px;width:38px;height:38px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(15 17 28/.6);color:#fff;font:400 19px/1 var(--body);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #favbtn[aria-pressed=true]{color:#ff5c8a}#favbtn[hidden]{display:none}
@@ -15223,19 +15228,100 @@ function clockFace(id, now = new Date()) {
   return `<svg class="clka ${look}" viewBox="-50 -50 100 100" aria-hidden="true"><circle class="face" r="48"/>${ticks}${nums}${line('hh', (H % 12) * 30 + m / 2, -5, 24)}${line('mh', m * 6 + sec / 10, -7, 35)}${line('sh', sec * 6, -10, 40)}<circle class="pin" r="2.6"/></svg>`;
 }
 const clockPick = ([id, n]) => `<button type="button" class="clkpick" data-clkset="${id}" aria-pressed="${clockStyle() === id}"><span data-clk="${id}">${clockFace(id)}</span><span>${n}</span></button>`;
-function clockCard() {
-  if (!shows('clock')) return '';
-  const id = clockStyle(), now = new Date();
-  return `<aside class="clkcard" aria-label="Clock"><button type="button" class="clkgo" data-clkgo="1" title="Open important days" aria-label="Clock. Open your important days on the calendar"><span data-clk="${id}">${clockFace(id)}</span></button>
-    <div class="clkbar"><span>${esc(DOW3[now.getDay()])}, ${esc(fmtShort(todayStr()))}</span><details class="clkdrop"><summary aria-label="Choose a clock style">Style ▾</summary><div class="clkmenu">${CLOCKS.map(clockPick).join('')}</div></details></div></aside>`;
+const clockFloatBox = () => `<label class="clkfloat"><input type="checkbox" data-clkfloat ${S.settings.clockFloat ? 'checked' : ''}> Float on every page</label>`;
+const clockPrefCard = () => `<div class="card"><h3>Clock</h3><p class="sub">A large clock under the Bloom logo. Drag it anywhere, and pull its ⤡ handle to resize it. Tap it to open your important days.</p>${clockFloatBox()}<div class="clkgrid" style="margin-top:10px">${CLOCKS.map(clockPick).join('')}</div></div>`;
+
+/* where the clock sits. Dragged: that spot, on the page where you dropped it, or on every page when floating is on.
+   Otherwise under the logo; where there is no sidebar (phones), at the top of Today. */
+const CLKPOS = 'bloom.clockpos', CLKSIZE = 'bloom.clocksize';
+const clockSize = () => { try { return Number(localStorage.getItem(CLKSIZE)) || 0; } catch (e) { return 0; } };
+/* your size, or a comfortable one for the screen; on the sidebar it cannot be wider than the sidebar */
+function clockScale(el) {
+  const dock = el.classList.contains('dock') && clockDock();
+  let px = clockSize() || (innerWidth <= 820 && el.classList.contains('float') ? 104 : innerHeight < 800 ? 124 : 156);
+  px = Math.round(Math.max(72, Math.min(px, dock ? dock.clientWidth - 34 : Math.min(420, innerWidth - 40, innerHeight - 40))));
+  el.style.setProperty('--clk', px + 'px'); el.style.setProperty('--clkz', (px / 140).toFixed(3));
 }
-function clockLine() {
-  if (!shows('clock')) return '';
-  const id = clockStyle();
-  return `<div class="clkline"><button type="button" class="clkgo" data-clkgo="1" title="Open important days" aria-label="Clock. Open your important days on the calendar"><span data-clk="${id}">${clockFace(id)}</span></button>
-    <details class="clkdrop"><summary aria-label="Choose a clock style">▾</summary><div class="clkmenu">${CLOCKS.map(clockPick).join('')}</div></details></div>`;
+let CLKEL = null, CLKDRAG = null, CLKMOVED = false;
+const clockPos = () => { try { const v = JSON.parse(localStorage.getItem(CLKPOS)); return v && isFinite(v.x) && isFinite(v.y) ? v : null; } catch (e) { return null; } };
+const clockSetPos = v => { try { if (v) localStorage.setItem(CLKPOS, JSON.stringify(v)); else localStorage.removeItem(CLKPOS); } catch (e) { /* storage unavailable */ } };
+function clockDock() { const r = document.querySelector('.rail'); if (!r) return null; const c = getComputedStyle(r); return c.display !== 'none' && c.flexDirection === 'column' ? r : null; }
+function clockClamp(el, x, y) {
+  el.style.left = Math.max(4, Math.min(x, innerWidth - el.offsetWidth - 4)) + 'px';
+  el.style.top = Math.max(4, Math.min(y, innerHeight - el.offsetHeight - 4)) + 'px';
 }
-const clockPrefCard = () => `<div class="card"><h3>Clock</h3><p class="sub">Shown beside the search bar on Today, and on the Habits page. Tap it to open your important days.</p><div class="clkgrid">${CLOCKS.map(clockPick).join('')}</div></div>`;
+function clockPlace() {
+  if (CLKDRAG && CLKDRAG.on) return;
+  if (!CLKEL) {
+    CLKEL = document.createElement('div'); CLKEL.id = 'bclock';
+    CLKEL.innerHTML = '<button type="button" class="clkgo" data-clkgo="1" title="Tap for important days, drag to move" aria-label="Clock. Open your important days on the calendar"><span></span></button><button type="button" class="clkmore" data-clkmore="1" aria-label="Clock options and styles" title="Clock options">▾</button><button type="button" class="clksize" data-clksize="1" aria-label="Resize the clock: drag, or use the arrow keys" title="Drag to resize">⤡</button>';
+    const size = CLKEL.querySelector('[data-clksize]');
+    size.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); e.stopPropagation(); clockPopClose(); CLKDRAG = { resize: true, on: true, x: e.clientX, y: e.clientY, from: parseFloat(CLKEL.style.getPropertyValue('--clk')) || 150 }; });
+    size.addEventListener('keydown', e => { const step = { ArrowRight: 10, ArrowDown: 10, ArrowLeft: -10, ArrowUp: -10 }[e.key]; if (!step) return; e.preventDefault(); e.stopPropagation(); clockResize((parseFloat(CLKEL.style.getPropertyValue('--clk')) || 150) + step); });
+    CLKEL.addEventListener('pointerdown', e => { if (e.button || e.target.closest('[data-clkmore],[data-clksize]')) return; e.preventDefault();   /* or the browser starts its own drag of whatever slides in underneath */ const r = CLKEL.getBoundingClientRect(); CLKDRAG = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, on: false }; CLKMOVED = false; });
+    /* the click that ends a drag must not open the calendar */
+    CLKEL.addEventListener('click', e => { if (CLKMOVED) { CLKMOVED = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    CLKEL.addEventListener('dragstart', e => e.preventDefault());
+  }
+  const el = CLKEL, view = UI.view;
+  if (!shows('clock') || view === 'pomo') { el.remove(); clockPopClose(); return; }
+  const span = el.querySelector('.clkgo span'), id = clockStyle();
+  if (span.dataset.clk !== id) { span.dataset.clk = id; span._h = clockFace(id); span.innerHTML = span._h; }
+  const dock = clockDock(), pos = clockPos(), float = (pos && (S.settings.clockFloat || pos.on === view)) || (S.settings.clockFloat && !dock);
+  const slot = !float && !dock && view === 'today' ? document.querySelector('#main .topline') : null;
+  el.className = float ? 'float' : dock ? 'dock' : 'slot';
+  el.style.left = el.style.top = '';
+  if (float) {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+    clockClamp(el, pos ? pos.x * innerWidth : innerWidth, pos ? pos.y * innerHeight : innerHeight - el.offsetHeight - 150);
+  } else if (dock) { const nav = dock.querySelector('.nav'); if (el.nextElementSibling !== nav) dock.insertBefore(el, nav); }
+  else if (slot) slot.after(el);
+  else el.remove();
+  if (el.isConnected) { clockScale(el); if (float) clockClamp(el, pos ? pos.x * innerWidth : innerWidth, pos ? pos.y * innerHeight : innerHeight - el.offsetHeight - 150); }
+}
+function clockResize(px) {
+  try { localStorage.setItem(CLKSIZE, Math.round(Math.max(72, Math.min(420, px)))); } catch (e) { /* storage unavailable */ }
+  clockScale(CLKEL);
+  if (CLKEL.classList.contains('float')) clockClamp(CLKEL, parseFloat(CLKEL.style.left) || 0, parseFloat(CLKEL.style.top) || 0);
+}
+addEventListener('pointermove', e => {
+  const d = CLKDRAG; if (!d) return;
+  if (d.resize) { e.preventDefault(); const dx = e.clientX - d.x, dy = e.clientY - d.y; clockResize(d.from + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); return; }
+  if (!d.on) {
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+    d.on = true; CLKMOVED = true; clockPopClose(); CLKEL.className = 'float dragging'; document.body.appendChild(CLKEL);
+  }
+  e.preventDefault(); clockClamp(CLKEL, e.clientX - d.dx, e.clientY - d.dy);
+});
+function clockDrop(e) {
+  const d = CLKDRAG; CLKDRAG = null; if (!d || !d.on || d.resize) return;
+  const dock = clockDock(), r = dock && dock.getBoundingClientRect();
+  /* dropped back on the sidebar: it goes home under the logo */
+  if (r && e.clientX >= r.left && e.clientX <= r.right) clockSetPos(null);
+  else {
+    const b = CLKEL.getBoundingClientRect(); clockSetPos({ x: b.left / innerWidth, y: b.top / innerHeight, on: UI.view });
+    if (!S.settings.clockFloat) toast('It stays here on this page. To have it on every page, tick Float on every page under ▾.');
+  }
+  clockPlace();
+}
+addEventListener('pointerup', clockDrop); addEventListener('pointercancel', clockDrop);
+addEventListener('resize', () => { clockPopClose(); clockPlace(); });
+
+function clockPopClose() { const p = document.getElementById('clkpop'); if (p) p.remove(); }
+function clockPopOpen(btn) {
+  const pop = document.createElement('div'); pop.id = 'clkpop';
+  pop.innerHTML = clockFloatBox() + (clockPos() ? '<button type="button" class="btn sm" data-clkhome="1">Put it back in its place</button>' : '') + (clockSize() ? '<button type="button" class="btn sm" data-clkreset="1">Usual size</button>' : '') + CLOCKS.map(clockPick).join('');
+  document.body.appendChild(pop);
+  const b = btn.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(b.left, innerWidth - pop.offsetWidth - 8)) + 'px';
+  pop.style.top = Math.max(8, Math.min(b.bottom + 6, innerHeight - pop.offsetHeight - 8)) + 'px';
+}
+document.addEventListener('change', e => {
+  if (!e.target.matches || !e.target.matches('[data-clkfloat]')) return;
+  S.settings.clockFloat = e.target.checked; touchS(); clockPopClose(); commit({ noAch: true }); clockPlace();
+  if (S.settings.clockFloat && !clockPos() && clockDock()) toast('Floating is on. Drag the clock anywhere and it stays there on every page.');
+});
+{ const draw = render; render = function () { const r = draw.apply(this, arguments); try { clockPlace(); } catch (e) { console.error(e); } return r; }; }
 setInterval(() => { if (document.hidden) return; document.querySelectorAll('[data-clk]').forEach(el => { if (!el.offsetParent) return; const h = clockFace(el.dataset.clk); if (el._h !== h) { el._h = h; el.innerHTML = h; } }); }, 1000);
 
 /* ---------- favourites: kept in settings, so they are saved for good and follow you through Drive sync ---------- */
@@ -15291,9 +15377,13 @@ function favPaint() {
 
 document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
-  document.querySelectorAll('.clkdrop[open]').forEach(d => { if (!d.contains(t)) d.open = false; });
+  const more = t.closest('[data-clkmore]');
+  if (more) { if (document.getElementById('clkpop')) clockPopClose(); else clockPopOpen(more); return; }
   const pick = t.closest('[data-clkset]');
-  if (pick) { S.settings.clock = pick.dataset.clkset; touchS(); commit({ noAch: true }); return; }
+  if (pick) { S.settings.clock = pick.dataset.clkset; touchS(); clockPopClose(); commit({ noAch: true }); clockPlace(); return; }
+  if (t.closest('[data-clkreset]')) { try { localStorage.removeItem(CLKSIZE); } catch (x) { /* ignore */ } clockPopClose(); clockPlace(); return; }
+  if (t.closest('[data-clkhome]')) { clockSetPos(null); clockPopClose(); clockPlace(); return; }
+  if (!t.closest('#clkpop')) clockPopClose();
   if (t.closest('[data-clkgo]')) { go('calendar'); setTimeout(() => { const el = document.getElementById('evcard'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); return; }
   const b = t.closest('[data-fav]'); if (!b) return;
   const k = b.dataset.fav, f = favList().find(x => x.id === b.dataset.id);
