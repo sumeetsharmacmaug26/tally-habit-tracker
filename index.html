@@ -1236,9 +1236,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 60;
+const BLOOM_VERSION = 61;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [61, 'A clock beside your habits with ten digital and analog styles, and a heart to save your favourite wallpapers and themes for good.'],
   [60, 'Signing in with Google Drive now shows only your Drive data: the sample data on that device is removed.'],
   [59, 'Sample data for newcomers now covers Links, To-do, Notes, Sketch, Dominos, Bucket list, dates, Maintenance, Fitness and Pomodoro. Travel destinations and Wishes switch above the scrapbook, Down and Up arrows move between pages, festival and important date names inside the calendar, and search finds your links, destinations and games.'],
   [58, 'Bucket list: a full-size page you can swipe, 100 templates, AI designs, a tidy menu, and lists that save as you type.'],
@@ -2047,7 +2048,7 @@ const ico = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidde
 const VIEWS = [['today', 'Today'], ['habits', 'Habits'], ['food', 'Food'], ['health', 'Health'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['todos', 'To-do'], ['notes', 'Notes'], ['board', 'Sketch'], ['canvas', 'Canvas'], ['diary', 'Diary'], ['photos', 'Photos'], ['news', 'News'], ['blogs', 'Blogs'], ['metrics', 'Measures'], ['insights', 'Insights'], ['report', 'Report'], ['awards', 'Awards'], ['prefs', 'Settings']];
 /* what the person chose to see. Hidden things are listed, so anything new in Bloom shows up by default */
 const FEAT_LOCKED = ['today', 'prefs'];
-const TODAY_PARTS = [['ring', 'Progress ring and streaks'], ['week', 'Week strip'], ['habits', 'Habit checklist'], ['buddy', 'Bloom buddy'], ['festival', 'Festival greeting'], ['bday', 'Birthday wishes'], ['sticky', 'Sticky notes'], ['countdown', 'Important date countdown'], ['news', 'News headlines'], ['food', 'What did you eat?'], ['health', 'Health'], ['photo', 'Photo of the day'], ['journal', 'How was today?'], ['todos', 'To-do'], ['sleep', 'Sleep'], ['quote', 'Daily quote']];
+const TODAY_PARTS = [['ring', 'Progress ring and streaks'], ['week', 'Week strip'], ['habits', 'Habit checklist'], ['clock', 'Clock beside your habits'], ['buddy', 'Bloom buddy'], ['festival', 'Festival greeting'], ['bday', 'Birthday wishes'], ['sticky', 'Sticky notes'], ['countdown', 'Important date countdown'], ['news', 'News headlines'], ['food', 'What did you eat?'], ['health', 'Health'], ['photo', 'Photo of the day'], ['journal', 'How was today?'], ['todos', 'To-do'], ['sleep', 'Sleep'], ['quote', 'Daily quote']];
 const featHide = () => Object.assign({ pages: [], today: [] }, S.settings.hide);
 const featOn = k => FEAT_LOCKED.includes(k) || !featHide().pages.includes(k);
 const shows = k => !featHide().today.includes(k);
@@ -2264,9 +2265,11 @@ function viewToday() {
   ${shows('countdown') ? countdownCard(d) : ''}
   ${shows('news') && isT && typeof newsCard === 'function' ? newsCard() : ''}
   ${fut ? `<div class="banner">This day has not happened yet. You can still plan ahead, but logs are best saved on the day.</div>` : ''}
+  <div class="habsec"><div class="habgrid"><div class="habmain">
   ${shows('habits') ? `${empty}${groups}` : ''}
   ${shows('habits') && S.habits.length && !listed.length ? `<div class="empty" style="margin-top:14px">Nothing is scheduled for ${esc(fmtShort(d))}. Enjoy the break, or log a bonus habit below.</div>` : ''}
   ${shows('habits') && bonus.length ? `<details class="more" style="margin-top:14px"><summary>Not scheduled this day (${bonus.length})</summary>${bonus.map(h => rowHTML(h, d)).join('')}</details>` : ''}
+  </div>${typeof clockCard === 'function' ? clockCard() : ''}</div></div>
   ${fut || !shows('food') ? '' : foodCard(d)}${fut || !shows('health') ? '' : healthCard(d)}
   ${fut || !shows('photo') ? '' : photoCard(d)}
   ${fut || !shows('journal') ? '' : journalCard(d, j, isT)}${fut || !shows('todos') ? '' : todoCard(d)}${fut || !shows('sleep') ? '' : sleepCard(d)}
@@ -2292,12 +2295,12 @@ function viewHabits() {
     <div class="tools"><button class="btn sm" type="button" data-act="detail" data-id="${h.id}">${ico('insights', 'sm')}Stats</button><button class="btn sm" type="button" data-act="edit" data-id="${h.id}">${ico('edit', 'sm')}Edit</button>${h.end ? `<button class="btn sm" type="button" data-act="restore" data-id="${h.id}">${ico('restore', 'sm')}Restore</button>` : `<button class="btn sm ghost" type="button" data-act="archive" data-id="${h.id}">${ico('archive', 'sm')}Archive</button>`}</div></article>`;
   }).join('');
   return `<div class="pagehead"><div><h1>Habits</h1><p>${plural(liveHabits().length, 'active habit')}${archN ? `, ${archN} archived` : ''}.</p></div><div class="tools"><button class="btn primary" type="button" data-act="new">${ico('plus', 'sm')}New habit</button></div></div>
-  <div class="card" style="margin-bottom:16px"><div class="tools"><input type="search" id="hq" placeholder="Search habits" value="${esc(UI.hq)}" style="max-width:240px" aria-label="Search habits">
+  <div class="habsec"><div class="habgrid"><div class="habmain"><div class="card" style="margin-bottom:16px"><div class="tools"><input type="search" id="hq" placeholder="Search habits" value="${esc(UI.hq)}" style="max-width:240px" aria-label="Search habits">
     <select id="hcat" style="width:auto" aria-label="Category"><option value="all">All categories</option>${CATS.map(c => `<option ${UI.hcat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
     <select id="hsort" style="width:auto" aria-label="Sort"><option value="manual" ${UI.hsort === 'manual' ? 'selected' : ''}>My order</option><option value="streak" ${UI.hsort === 'streak' ? 'selected' : ''}>Longest streak</option><option value="rate" ${UI.hsort === 'rate' ? 'selected' : ''}>30-day rate</option><option value="total" ${UI.hsort === 'total' ? 'selected' : ''}>Most completions</option><option value="name" ${UI.hsort === 'name' ? 'selected' : ''}>Name</option></select>
     <div class="seg"><button type="button" data-act="harch" data-v="0" aria-pressed="${!UI.harch}">Active</button><button type="button" data-act="harch" data-v="1" aria-pressed="${UI.harch}">Archived</button></div></div></div>
   ${list.length ? `<div class="hgrid">${cards}</div>` : `<div class="empty">${UI.harch ? 'No archived habits.' : 'No habits match. Try another filter, or add one.'}</div>`}
-  <div class="group">Start from a template</div>${tmplGrid()}`;
+  <div class="group">Start from a template</div>${tmplGrid()}</div>${typeof clockCard === 'function' ? clockCard() : ''}</div></div>`;
 }
 function cellColor(h, d) {
   if (d < h.start || (h.end && d > h.end)) return 'var(--h0)';
@@ -2642,6 +2645,7 @@ function viewPrefs() {
     <div class="srow"><div><b>Interface style</b><small>Classic is the original look. macOS gives a menu bar, sidebar and dock.</small></div>${uiSeg()}</div>
     <div class="srow"><div><b>Confetti</b><small>A small celebration when you finish a day.</small></div>${swTog('p-conf', st.confetti, 'Confetti')}</div></div>`)}
   ${prefFold('themes', '🎨', 'Themes', look, themeCard())}
+  ${typeof clockPrefCard === 'function' ? prefFold('clock', '🕰️', 'Clock', clockName(), clockPrefCard()) : ''}
   ${prefFold('profile', '🙂', 'Profile picture and tour', avatarOn() ? 'Shown' : '', profileCard())}
   <p class="pfgroup">Reminders and accounts</p>
   ${prefFold('rem', '⏰', 'Reminders and sound', rems ? plural(rems, 'reminder') + ' on' : 'Tunes, timers, notifications', remindCard())}
@@ -6392,7 +6396,7 @@ function frAuto() {
   FR.inNight = frNightTime(); FRQ = []; FRMSG = '';
   if (FR.inNight) { FR.dayOn = FR.on; FR.night = true; FR.on = true; }
   else { FR.night = false; FR.on = FR.dayOn; }
-  frSave(); applyTheme(); frRefresh(); if (FR.on) freshTick(true);
+  frSave(); applyTheme(); frRefresh(); if (FR.on && FR.every !== 'keep') freshTick(true);
 }
 setTimeout(frAuto, 1500); setInterval(frAuto, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) frAuto(); });
@@ -7144,7 +7148,7 @@ function secRail() {
   const main = document.getElementById('main'); let items = [];
   if (UI.view !== 'notes' && UI.view !== 'board' && UI.view !== 'canvas' && UI.view !== 'prefs' && main) {
     const seen = new Set();
-    [...main.children].flatMap(el => el.matches('.masonry,.grid') ? [...el.children] : [el]).forEach(el => {
+    [...main.children].flatMap(el => el.matches('.habsec') ? [...el.querySelector('.habmain').children] : el.matches('.masonry,.grid') ? [...el.children] : [el]).forEach(el => {
       if (el.matches('.banner,.pagehead,.todayhead,.quote,.empty,.muted,.tools')) return;
       if (!el.matches('.group,.hgrid') && el.offsetHeight < 40) return;
       const s = secFor(el); if (!s || seen.has(s[1])) return; seen.add(s[1]); items.push([el, s[0], s[1]]);
@@ -12829,7 +12833,7 @@ const BS_ACTIONS = [
   ['zen', '\u{1F9D8}', 'Zen mode (only the time)', 'zen, distraction free, minimal, calm, meditate, meditation, only clock, full focus', () => { go('pomo'); setTimeout(() => { if (!PM.zen) document.querySelector('#pomo [data-pm="zen"]').click(); }, 80); }],
   ['scene', '\u{1F30D}', 'Live cameras and scenes', 'camera, cameras, live cam, webcam, world, city view, times square, time square, new york, london, paris, tokyo, venice, scene, youtube link, video, saved links', bsPomo('scene')],
   ['sounds', '\u{1F327}\uFE0F', 'Focus sounds', 'ambient sound, sounds, rain, waves, fire, noise, brown noise, cafe, white noise, ticking, thunder, storm, stream, river, water sound, wind, snowstorm, birds, forest, crickets, night, frogs, bells, temple bell, singing bowl, chimes, om, heartbeat, typing', bsPomo('sounds')],
-  ['clockstyle', '\u23F1\uFE0F', 'Clock style', 'disc clock, flip clock, ring, big digits, timer style, timer look', bsPomo('timer')],
+  ['clockstyle', '\u23F1\uFE0F', 'Pomodoro clock style', 'disc clock, flip clock, ring, big digits, timer style, timer look', bsPomo('timer')],
   ['ptasks', '\u{1F3AF}', 'Focus tasks', 'pomodoro tasks, parking lot, distraction list, estimate blocks', bsPomo('tasks')],
   ['pstats', '\u{1F4CA}', 'Focus statistics', 'focus stats, minutes studied, study hours, garden, flowers', bsPomo('stats')],
   ['pset', '\u{1F39B}\uFE0F', 'Timer setup', 'focus length, break length, long break, auto start, pomodoro settings, minutes', bsPomo('set')],
@@ -12842,6 +12846,8 @@ const BS_ACTIONS = [
   ['festivals', '\u{1FA94}', 'Festivals', 'festival, festivals, holiday, holidays, diwali, holi, christmas, celebrate, panchang', () => { go('calendar'); setTimeout(() => { const h = [...document.querySelectorAll('#main h3')].find(x => x.textContent === 'Festivals'); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); }],
   ['important', '\u{1F4CC}', 'Important dates', 'important date, mark date, exam, deadline, countdown, circle, pin', () => { go('calendar'); setTimeout(() => { const e = document.getElementById('evcard'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); }],
   ['birthdays', '\u{1F382}', 'Birthdays', 'birthday, birthdays, bday, anniversary', () => { go('calendar'); setTimeout(() => { const e = document.getElementById('bdcard'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); }],
+  ['clock', '\u{1F570}\uFE0F', 'Clock', 'clock, watch, time, digital, analog, analogue, clock style, flip clock, roman, neon clock', bsFold('clock')],
+  ['favs', '\u2665', 'Saved favourite wallpapers', 'favourite, favourites, favorite, favorites, saved, like, heart, save wallpaper, save theme, my themes', bsFold('themes')],
   ['wall', '\u{1F304}', 'See the wallpaper only', 'wallpaper view, minimise, minimize, hide everything, scenic view', () => scenicToggle(true)]
 ];
 const BS_GAMES = {
@@ -15132,6 +15138,143 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Delete' || e.key === 'Backspace') && TB.sel) { e.preventDefault(); tbSnap(); tbRemove(TB.sel); TB.sel = ''; tbKeep(); render(); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); tbGo(e.key === 'ArrowRight' ? 1 : -1); }
   else if (e.key === 'Escape') { if (TB.menu) { TB.menu = ''; render(); } else if (TB.full) { TB.full = false; render(); } }
+});
+</script>
+<style>
+/* --- the clock beside your habits --- */
+.habsec{container-type:inline-size;position:relative;z-index:2}
+.habgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.habmain{min-width:0}
+.clkcard{order:-1;justify-self:end;width:210px;max-width:100%;position:relative;z-index:5;display:grid;justify-items:center;gap:6px;padding:10px;border-radius:18px;background:var(--surface);border:1px solid var(--line);margin-top:12px}
+@container (min-width:620px){.habgrid{grid-template-columns:minmax(0,1fr) 210px}.clkcard{order:0;position:sticky;top:14px}}
+.clkgo{display:grid;justify-items:center;gap:4px;width:100%;background:none;border:0;padding:4px 0;color:var(--ink);cursor:pointer}
+.clkbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;font:600 12px var(--body);color:var(--ink2)}
+.clkdrop{position:relative}.clkdrop summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);white-space:nowrap}.clkdrop summary::-webkit-details-marker{display:none}
+.clkmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:236px;max-height:330px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--surface-solid,var(--surface));box-shadow:0 18px 40px rgb(0 0 0/.35)}
+.clkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.clkpick{display:grid;justify-items:center;align-content:space-between;gap:6px;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 11.5px var(--body);cursor:pointer;min-width:0}
+.clkpick[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.clkpick>span:first-child{display:grid;place-items:center;min-height:74px;zoom:.5}
+.clka{width:150px;height:150px;display:block;overflow:visible}
+.clka .face{fill:var(--surface-solid,var(--surface));stroke:var(--ink3);stroke-width:1.5}
+.clka .tk{stroke:var(--ink2);stroke-width:.8}.clka .tk.b{stroke:var(--ink);stroke-width:2.2}
+.clka text{fill:var(--ink);font:700 9px var(--body);text-anchor:middle;dominant-baseline:central}
+.clka .hh{stroke:var(--ink);stroke-width:4.2;stroke-linecap:round}.clka .mh{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}.clka .sh{stroke:var(--accent);stroke-width:1.1;stroke-linecap:round}.clka .pin{fill:var(--accent)}
+.clka.roman text{font-family:Georgia,'Times New Roman',serif;font-size:8.5px}
+.clka.minimal .face{fill:none;stroke:none}
+.clka.swiss .face{fill:#fff;stroke:#222;stroke-width:3}.clka.swiss .tk,.clka.swiss .tk.b,.clka.swiss .hh,.clka.swiss .mh{stroke:#111;stroke-linecap:butt}.clka.swiss .hh{stroke-width:5.5}.clka.swiss .mh{stroke-width:3.6}.clka.swiss .sh{stroke:#e2231a}.clka.swiss .pin{fill:#e2231a}
+.clka.neon .face{fill:#07070f;stroke:#33f3ff;filter:drop-shadow(0 0 5px #33f3ff)}.clka.neon .tk,.clka.neon .tk.b{stroke:#ff4fd8}.clka.neon .hh,.clka.neon .mh{stroke:#fff;filter:drop-shadow(0 0 3px #33f3ff)}.clka.neon .sh{stroke:#ff4fd8}.clka.neon .pin{fill:#ff4fd8}
+.clkd{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap;min-height:64px;align-self:center}
+.clkd b{font:700 44px/1.2 var(--mono)}.clkd small{font:700 12px var(--mono);opacity:.75}
+.clkd.big b{font:800 50px/1.2 var(--display,var(--body));letter-spacing:-.02em}
+.clkd.neon{background:#0a0a14;border-radius:14px;padding:4px 12px;color:#7dfcff;text-shadow:0 0 6px #19e6ff,0 0 16px #19e6ff}.clkd.neon small{color:#ff8ae2;opacity:1}
+.clkd.lcd{background:#b8c7a3;border:3px solid #6f7d5e;border-radius:10px;padding:4px 10px;color:#1c2616;text-shadow:2px 2px 0 rgb(0 0 0/.14)}
+.clkd.flip{gap:5px;align-items:center}.clkd.flip b{background:linear-gradient(#2b2d36 49.5%,#0d0e12 50%,#22232b 51%);color:#f4f4f6;border-radius:9px;padding:6px 8px;font-size:38px;box-shadow:0 4px 10px rgb(0 0 0/.35)}
+.clkd.stack{display:grid;justify-items:center;gap:0}.clkd.stack b{font:800 52px/.95 var(--mono)}.clkd.stack b+b{color:var(--accent)}
+/* --- saved favourite wallpapers and themes --- */
+#favbtn{position:fixed;z-index:46;right:98px;bottom:66px;width:38px;height:38px;border-radius:50%;border:1px solid rgb(255 255 255/.4);background:rgb(15 17 28/.6);color:#fff;font:400 19px/1 var(--body);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#favbtn[aria-pressed=true]{color:#ff5c8a}#favbtn[hidden]{display:none}
+html.scenic #favbtn{right:34px;bottom:34px}
+@media (max-width:820px){#favbtn{right:auto;left:14px;bottom:calc(136px + env(safe-area-inset-bottom))}}
+body:has(.tb-page) #favbtn,body:has(main.boardmode) #favbtn,body:has(#games) #favbtn,body:has(#ob) #favbtn,html.drawfull #favbtn,html.pmon #favbtn,html.vx.vx #favbtn{display:none}
+.favtile{display:grid;gap:4px;min-width:0}.favtile .tcard{width:100%}.favacts{display:flex;gap:6px;justify-content:flex-end}
+@media print{#favbtn{display:none}}
+</style>
+<script>
+'use strict';
+/* ============ Bloom: the clock beside your habits, and saved favourite looks ============ */
+const CLOCKS = [['a-classic', 'Classic analog'], ['a-minimal', 'Minimal analog'], ['a-roman', 'Roman'], ['a-swiss', 'Railway'], ['a-neon', 'Neon analog'], ['d-big', 'Big digits'], ['d-flip', 'Flip cards'], ['d-neon', 'Neon digital'], ['d-lcd', 'Retro LCD'], ['d-stack', 'Stacked']];
+const clockStyle = () => CLOCKS.some(c => c[0] === S.settings.clock) ? S.settings.clock : 'a-classic';
+const clockName = () => CLOCKS.find(c => c[0] === clockStyle())[1];
+function clockFace(id, now = new Date()) {
+  const H = now.getHours(), m = now.getMinutes(), sec = now.getSeconds(), [type, look] = id.split('-');
+  if (type === 'd') {
+    const h = H % 12 || 12, ap = H < 12 ? 'AM' : 'PM';
+    if (look === 'flip') return `<span class="clkd flip"><b>${pad(h)}</b><b>${pad(m)}</b><small>${ap}</small></span>`;
+    if (look === 'stack') return `<span class="clkd stack"><b>${pad(h)}</b><b>${pad(m)}</b><small>${ap}</small></span>`;
+    return `<span class="clkd ${look}"><b>${h}:${pad(m)}</b><small>${ap}</small></span>`;
+  }
+  const at = (deg, r) => [+(Math.sin(deg * Math.PI / 180) * r).toFixed(2), +(-Math.cos(deg * Math.PI / 180) * r).toFixed(2)];
+  const line = (cls, deg, from, to) => { const a = at(deg, from), b = at(deg, to); return `<line class="${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; };
+  let ticks = '';
+  for (let i = 0; i < 60; i++) { const big = i % 5 === 0; if (!big && (look === 'minimal' || look === 'roman')) continue; ticks += line(big ? 'tk b' : 'tk', i * 6, big ? 41 : 44, 46); }
+  const names = look === 'roman' ? ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'] : look === 'classic' ? ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] : [];
+  const nums = names.map((n, i) => { const c = at(i * 30, 33); return `<text x="${c[0]}" y="${c[1]}">${n}</text>`; }).join('');
+  return `<svg class="clka ${look}" viewBox="-50 -50 100 100" aria-hidden="true"><circle class="face" r="48"/>${ticks}${nums}${line('hh', (H % 12) * 30 + m / 2, -5, 24)}${line('mh', m * 6 + sec / 10, -7, 35)}${line('sh', sec * 6, -10, 40)}<circle class="pin" r="2.6"/></svg>`;
+}
+const clockPick = ([id, n]) => `<button type="button" class="clkpick" data-clkset="${id}" aria-pressed="${clockStyle() === id}"><span data-clk="${id}">${clockFace(id)}</span><span>${n}</span></button>`;
+function clockCard() {
+  if (!shows('clock')) return '';
+  const id = clockStyle(), now = new Date();
+  return `<aside class="clkcard" aria-label="Clock"><button type="button" class="clkgo" data-clkgo="1" title="Open important days" aria-label="Clock. Open your important days on the calendar"><span data-clk="${id}">${clockFace(id)}</span></button>
+    <div class="clkbar"><span>${esc(DOW3[now.getDay()])}, ${esc(fmtShort(todayStr()))}</span><details class="clkdrop"><summary aria-label="Choose a clock style">Style ▾</summary><div class="clkmenu">${CLOCKS.map(clockPick).join('')}</div></details></div></aside>`;
+}
+const clockPrefCard = () => `<div class="card"><h3>Clock</h3><p class="sub">Shown beside your habits. Tap it there to open your important days.</p><div class="clkgrid">${CLOCKS.map(clockPick).join('')}</div></div>`;
+setInterval(() => { if (document.hidden) return; document.querySelectorAll('[data-clk]').forEach(el => { if (!el.offsetParent) return; const h = clockFace(el.dataset.clk); if (el._h !== h) { el._h = h; el.innerHTML = h; } }); }, 1000);
+
+/* ---------- favourites: kept in settings, so they are saved for good and follow you through Drive sync ---------- */
+const FAV_URL = /^https:\/\/(upload|thumb)\.wikimedia\.org\/[^"'()\\<>\s]+$/;
+const favList = () => (Array.isArray(S.settings.favs) ? S.settings.favs : []).filter(f => f && (f.kind === 'fresh' ? f.item && FAV_URL.test(f.item.url) : SKINS.some(k => k.id === f.id)));
+function favCurrent() {
+  const id = curSkin(); if (!id) return null;
+  if (id === 'fresh') { const c = FR.cur; return c ? { id: 'fresh:' + c.t, kind: 'fresh', name: c.name, item: Object.assign({}, c) } : null; }
+  const sk = skinById(id); return sk ? { id, kind: 'skin', name: sk.place || sk.name.replace(/ ✦ moving/, '') } : null;
+}
+const favHas = f => !!f && favList().some(x => x.id === f.id);
+function favWrite(list) { S.settings.favs = list; touchS(); commit({ noAch: true }); favPaint(); }
+function favSaveCurrent() {
+  const f = favCurrent(); if (!f) { toast('Pick a theme or wallpaper first.'); return; }
+  if (favHas(f)) { prefsOpen('themes'); return; }
+  favWrite([f, ...favList()]); toast(`Saved “${f.name}” to your favourites. Find it under Themes.`);
+}
+const favUrl = f => { if (f.kind === 'fresh') return f.item.url; const sk = skinById(f.id); return sk ? sk.img || (sk.wp ? wpUrl(f.id) : '') : ''; };
+function favUse(f) {
+  if (f.id === 'photo' && !wallPhoto()) { toast('Your own photo is kept only on the device where you added it.'); return; }
+  S.settings.autoSkin = 'off'; AUTOK.id = '';   /* otherwise it would be swapped out again */
+  if (f.kind !== 'fresh') { setSkin(f.id); return; }
+  Object.assign(FR, { on: true, dayOn: true, every: 'keep', slot: frSlot() }); FROPENED = true; FRMSG = '';
+  touchS(); frApply(Object.assign({}, f.item)); commit({ noAch: true }); favPaint();
+}
+async function favDownload(f) {
+  try {
+    const r = await fetch(favUrl(f)); if (!r.ok) throw new Error('http');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = (f.name.replace(/[^\w -]+/g, '').trim() || 'wallpaper') + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { toast('Could not download it just now. Try again when you are online.'); }
+}
+function favBlock() {
+  const list = favList(), cur = favCurrent();
+  const tile = f => {
+    const sk = f.kind === 'skin' ? skinById(f.id) : null, pic = f.kind === 'fresh' ? frThumb(f.item.url) : sk && sk.wp ? wpThumb(f.id) : '';
+    const paint = f.id === 'photo' ? (wallPhoto() ? `url("${wallPhoto()}") center/cover` : '#222632') : pic ? `url("${pic}") center/cover, #1c2433` : (sk.dyn ? dart(f.id, 320, 200, dHour()) : tart(f.id, 320, 200)) + ' center/100% 100%';
+    const on = !!cur && cur.id === f.id, colour = sk && (sk.dyn ? dynSkin(sk) : sk).mode === 'light' && !pic ? '#14202c' : '#fff';
+    return `<div class="favtile"><button type="button" class="tcard${on ? ' on' : ''}" data-fav="use" data-id="${esc(f.id)}" aria-pressed="${on}" style="${esc(`background:${paint};color:${colour}`)}"><span class="tname">${esc(f.name)}</span>${on ? `<span class="tchk">${ico('check', 'sm')}</span>` : ''}</button>
+      <div class="favacts">${favUrl(f) ? `<button type="button" class="btn sm" data-fav="dl" data-id="${esc(f.id)}" aria-label="Download ${esc(f.name)}" title="Keep a copy of the picture">⬇</button>` : ''}<button type="button" class="btn sm" data-fav="del" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)} from favourites" title="Remove">✕</button></div></div>`;
+  };
+  return `<h4 class="thead">♥ Saved favourites (${list.length})</h4>${cur && !favHas(cur) ? `<div class="tools" style="margin-bottom:8px"><button type="button" class="btn sm primary" data-fav="save">♥ Save “${esc(cur.name)}”</button></div>` : ''}
+    ${list.length ? `<div class="tgrid">${list.map(tile).join('')}</div>` : '<p class="muted" style="font-size:12.5px;margin:0 0 10px">Nothing saved yet. Tap ♥ while a wallpaper you like is showing and it stays here.</p>'}<h4 class="thead">All themes</h4>`;
+}
+{ const card = themeCard; themeCard = function () { return card.apply(this, arguments).replace('<div class="tgrid">', () => favBlock() + '<div class="tgrid">'); }; }
+function favPaint() {
+  let b = document.getElementById('favbtn');
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'favbtn'; b.dataset.fav = 'save'; document.body.appendChild(b); }
+  const f = favCurrent(), on = favHas(f);
+  b.hidden = !f; b.textContent = on ? '♥' : '♡'; b.setAttribute('aria-pressed', on);
+  b.title = on ? 'Saved. Tap to see your favourites' : 'Save this look to your favourites'; b.setAttribute('aria-label', b.title);
+}
+{ const dress = applyTheme; applyTheme = function () { const r = dress.apply(this, arguments); try { favPaint(); } catch (e) { console.error(e); } return r; }; }
+
+document.addEventListener('click', e => {
+  const t = e.target; if (!t.closest) return;
+  document.querySelectorAll('.clkdrop[open]').forEach(d => { if (!d.contains(t)) d.open = false; });
+  const pick = t.closest('[data-clkset]');
+  if (pick) { S.settings.clock = pick.dataset.clkset; touchS(); commit({ noAch: true }); return; }
+  if (t.closest('[data-clkgo]')) { go('calendar'); setTimeout(() => { const el = document.getElementById('evcard'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150); return; }
+  const b = t.closest('[data-fav]'); if (!b) return;
+  const k = b.dataset.fav, f = favList().find(x => x.id === b.dataset.id);
+  if (k === 'save') favSaveCurrent();
+  else if (k === 'use' && f) favUse(f);
+  else if (k === 'dl' && f) favDownload(f);
+  else if (k === 'del' && f) confirmDlg('Remove from favourites?', `“${f.name}” will no longer be saved.`, 'Remove', true).then(y => { if (y) favWrite(favList().filter(x => x.id !== f.id)); });
 });
 </script>
 <script>
