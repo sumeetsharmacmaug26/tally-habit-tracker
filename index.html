@@ -1236,9 +1236,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 66;
+const BLOOM_VERSION = 67;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [67, 'Australian cameras, camera sound that carries on outside Pomodoro, a tidier Scene tab, a much bigger snake garden, and a clock with no buttons until you right-click or hold it.'],
   [66, 'macOS style: a clear, glassy window so you can enjoy the wallpaper behind it.'],
   [65, 'The clock no longer floats. Keep it under the logo, or drag it to the top of Today and the cards move aside for it.'],
   [64, 'Fifty clock faces: 25 analog and 25 digital, in watch styles from racing chronograph and moon phase to synthwave and activity rings.'],
@@ -1653,6 +1654,15 @@ const touchS = () => { S.settings.u = Date.now(); dirty.add('settings'); };
 function tombstone(k) { S.settings.tomb[k] = Date.now(); touchS(); dirty.add(k); }
 
 function mergeRemote(docs, first) {
+  const clk = { clock: S.settings.clock, clockU: S.settings.clockU || 0 };
+  const far = (docs.find(d => d && d._k === 'settings') || {});
+  if ((far.clockU || 0) > clk.clockU) Object.assign(clk, { clock: far.clock, clockU: far.clockU });
+  mergeDocs(docs, first);
+  /* the most recently chosen clock wins, whichever side's other settings did */
+  if (clk.clockU && (S.settings.clockU !== clk.clockU || S.settings.clock !== clk.clock)) { Object.assign(S.settings, clk); }
+  if (clk.clockU && (far.clockU || 0) < clk.clockU) dirty.add('settings');
+}
+function mergeDocs(docs, first) {
   const rem = { settings: null, h: {}, j: {}, m: {}, f: {}, c: {}, k: {}, t: {}, n: {} };
   for (const d of docs) {
     const k = d && d._k; if (!k) continue;
@@ -11561,6 +11571,19 @@ const PM_FEEDS = [
   { k: 'kabuki', n: 'Kabukicho · crossing', g: 'street', v: 'ErHJBXTmm2Q' },
   { k: 'kabuki2', n: 'Kabukicho · city hall corner', g: 'street', v: 'vuP9iwdyyFM', ch: 'UChKERpE7Um0Uq1btm_a9g5A' },
   /* cameras around the world, each checked to play here in HD */
+  { k: 'w44', n: 'Sydney · Harbour', g: 'world', r: 'Australia', v: '5uZa3-RMFos', ch: 'UCLav_kTu9PmAEChvGyrPbhQ' },
+  { k: 'au01', n: 'Sydney · Harbour ultrawide', g: 'world', r: 'Australia', v: '6cUS2gDOb1M', ch: 'UCEiLAC3Y5MSoKgi5hXbBVfg' },
+  { k: 'au02', n: 'Sydney · city view', g: 'world', r: 'Australia', v: 'hJG4iFYSYHc', ch: 'UC3xZQUNYfFY7-i5uodTNvog' },
+  { k: 'au03', n: 'Newcastle · harbour', g: 'world', r: 'Australia', v: 'dypAtzvl24s', ch: 'UCTGhjtFloAPlbLy4_yrkoWg' },
+  { k: 'au04', n: 'Melbourne · busy corner', g: 'world', r: 'Australia', v: 'gEbrHdFRgpQ', ch: 'UC6Au7oIglvHInniXAQSW7iQ' },
+  { k: 'au05', n: 'Melbourne · from the apartments', g: 'world', r: 'Australia', v: 'l_8DrACHpwY', ch: 'UCLA3Uc4amh-v5eIS6M_r2ow' },
+  { k: 'au06', n: 'Melbourne · sky camera', g: 'world', r: 'Australia', v: 'rK9D3wQ2WEw', ch: 'UCcBVQcqindH9Qtue1IYbKwA' },
+  { k: 'au07', n: 'Melbourne · West Gate Bridge', g: 'world', r: 'Australia', v: '0-xvuP6Caio', ch: 'UCDUeT5mk4VV7n3XCOTHEs_g' },
+  { k: 'au08', n: 'Melbourne · South Yarra station', g: 'world', r: 'Australia', v: '7Lu9rWg7ngI', ch: 'UCDfzWJUphLWin6P9D4cUv0A' },
+  { k: 'au09', n: 'Sunshine · trains', g: 'world', r: 'Australia', v: 'pVAB3mAQz1E', ch: 'UCBLYEpaunYAgGekSv6YTN-A' },
+  { k: 'au10', n: 'Brisbane · skyline weather', g: 'world', r: 'Australia', v: '6pg1lv1JxyA', ch: 'UCwyuvrVtIg0xjH2qPufk3RQ' },
+  { k: 'au11', n: 'Adelaide · airport runway', g: 'world', r: 'Australia', v: 'H3W5vZbp0Yc', ch: 'UC2CJ8N0oqrg_qnDoe99ktWQ' },
+  { k: 'au12', n: 'Australian wildlife', g: 'world', r: 'Australia', v: 'DLIW0UiW6GY', ch: 'UC2fT5OsZ71PBA-jdq68DyWQ' },
   { k: 'w01', n: 'New York · Times Square North', g: 'world', r: 'Americas', v: 'ZxCeWQ3Lcig' },
   { k: 'w02', n: 'New York · Times Square South', g: 'world', r: 'Americas', v: 'h8DWphcqP6E' },
   { k: 'w03', n: 'New York · Brooklyn Bridge', g: 'world', r: 'Americas', v: 'tErYxn2UM5Y' },
@@ -11604,10 +11627,9 @@ const PM_FEEDS = [
   { k: 'w41', n: 'Japan · Mount Fuji from Oshino', g: 'world', r: 'Asia', v: 'PxzwnWh1dKk', ch: 'UCcuadYD11H2Eti8AEOP7Buw' },
   { k: 'w42', n: 'Tokyo · Shibuya Center Gai', g: 'world', r: 'Asia', v: 'd1JuNg7knNo', ch: 'UCfCxyg8waxuAPxa8WmBY49g' },
   { k: 'w43', n: 'Phuket · Patong street', g: 'world', r: 'Asia', v: '_nvG0c9keWI', ch: 'UCbXiHnFTVZmnp2IspH2OPTw' },
-  { k: 'w44', n: 'Sydney · Harbour', g: 'world', r: 'Oceania, nature and space', v: '5uZa3-RMFos', ch: 'UCLav_kTu9PmAEChvGyrPbhQ' },
-  { k: 'w45', n: 'Iceland · volcano watch', g: 'world', r: 'Oceania, nature and space', v: 'E_4y8jgvSRA', ch: 'UCaG0IHN1RMOZ4-U3wDXAkwA' },
-  { k: 'w46', n: 'California · Big Bear eagle nest', g: 'world', r: 'Oceania, nature and space', v: 'y-kJZZvi8Gg', ch: 'UCsFgbVuhRrPV5FqyN7kOD8g' },
-  { k: 'w47', n: 'Earth from space', g: 'world', r: 'Oceania, nature and space', v: 'fO9e9jnhYK8', ch: 'UCkvW_7kp9LJrztmgA4q4bJQ' },
+  { k: 'w45', n: 'Iceland · volcano watch', g: 'world', r: 'Nature and space', v: 'E_4y8jgvSRA', ch: 'UCaG0IHN1RMOZ4-U3wDXAkwA' },
+  { k: 'w46', n: 'California · Big Bear eagle nest', g: 'world', r: 'Nature and space', v: 'y-kJZZvi8Gg', ch: 'UCsFgbVuhRrPV5FqyN7kOD8g' },
+  { k: 'w47', n: 'Earth from space', g: 'world', r: 'Nature and space', v: 'fO9e9jnhYK8', ch: 'UCkvW_7kp9LJrztmgA4q4bJQ' },
   { k: 'w48', n: 'Japan · Zenkoji Temple, Nagano', g: 'world', r: 'Temples and shrines', v: 'HvJdPF46kak' },
   { k: 'w49', n: 'Tokyo · Sensoji Temple, Asakusa', g: 'world', r: 'Temples and shrines', v: 'NsFHt76uwh8' },
   { k: 'w50', n: 'Kyoto · Higashi Honganji Temple', g: 'world', r: 'Temples and shrines', v: 'Y1XxYLwpJy4' },
@@ -11858,7 +11880,7 @@ async function pmVidAttach(feed) {
   const p = new YT.Player(frame, { events: { onReady: () => {
     if (!frame.isConnected) return;
     PMV.p = p; PMV.on = true; PMV.seekable = pmSeekable(feed);
-    if (UI.view !== 'pomo') p.pauseVideo();
+    if (UI.view !== 'pomo' && !pmCfg().sound) p.pauseVideo();
     pmVidPaint();
   } } });
 }
@@ -12041,18 +12063,18 @@ function pmPanel() {
       <label class="pm-check"><input type="checkbox" data-pmset="tick" ${c.tick ? 'checked' : ''}> Soft ticking while focusing</label>`;
   } else if (tab === 'scene') {
     const group = (title, g, icon) => `<h4>${title}</h4><div class="pm-feeds">${PM_FEEDS.filter(f => f.g === g).map(f => `<button type="button" data-pm="feed" data-v="${f.k}" aria-pressed="${c.feed === f.k}">${icon} ${f.n}</button>`).join('')}</div>`;
-    body.innerHTML = `<p class="pm-note">Videos belong to their creators and can go offline: pick another if one is dark.</p>
+    body.innerHTML = `<h4>Your own YouTube video</h4>
+      ${PM_FEEDS.find(f => f.k === c.feed && f.ch) ? '<button type="button" class="pm-pill" data-pm="alt">Stream dark? Try its latest one</button>' : ''}
+      <form class="pm-add pm-own" data-pm="own"><input name="url" placeholder="Paste any YouTube link" aria-label="YouTube link" autocomplete="off" required><input name="title" maxlength="60" placeholder="Name it (optional)" aria-label="Name for this link" autocomplete="off"><button class="pm-pill">Save and play</button></form>
+      ${pmLinks().length ? `<h4>Saved links</h4><ul class="pm-links">${pmLinks().map(l => `<li class="${c.feed === 'own' && c.own === l.url ? 'on' : ''}"><button type="button" class="pm-tname" data-pm="lplay" data-id="${l.id}">▶ ${esc(pmLinkName(l))}</button><button type="button" data-pm="lname" data-id="${l.id}" aria-label="Rename">✎</button><button type="button" data-pm="lrm" data-id="${l.id}" aria-label="Remove saved link">✕</button></li>`).join('')}</ul>` : '<p class="pm-note">Links you save stay here for next time.</p>'}
+      <h4>The view</h4><label class="pm-slide"><span>Darken the view</span><input type="range" min="0" max="85" value="${c.dim}" data-pmset="dim" aria-label="Darken the view"></label>
+      <label class="pm-check"><input type="checkbox" data-pmset="bits" ${c.bits ? 'checked' : ''}> ❄ Falling snow</label>
       <div class="pm-auto"><label class="pm-check"><input type="checkbox" data-pmset="auto" ${c.auto ? 'checked' : ''}> Change cameras automatically</label>
         ${c.auto ? `<label class="pm-check">Every <select data-pmset="autoMin">${[1, 2, 5, 10, 15, 30].map(m => `<option value="${m}" ${c.autoMin === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label>
         <label class="pm-check">Choose from <select data-pmset="autoPool">${[['same', 'the same group'], ['live', 'all live cameras'], ['Temples and shrines', 'temples'], ['Snow', 'snow'], ['ride', 'train rides']].map(([v, n]) => `<option value="${v}" ${c.autoPool === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <button type="button" class="pm-pill" data-pm="swapnow">Next camera now</button>` : ''}</div>
       ${group('Train rides', 'ride', '🚃')}${group('Live now: trains', 'train', '🚄')}${group('Live now: streets', 'street', '🏮')}<h4>Around the world · ${PM_FEEDS.filter(f => f.g === 'world').length} live cameras</h4><input type="search" id="pm-camq" placeholder="Find a city or place" aria-label="Find a camera" autocomplete="off">${[...new Set(PM_FEEDS.filter(f => f.g === 'world').map(f => f.r))].map(r => `<div class="pm-region"><h4>${r}</h4><div class="pm-feeds">${PM_FEEDS.filter(f => f.r === r).map(f => `<button type="button" data-pm="feed" data-v="${f.k}" aria-pressed="${c.feed === f.k}">🌍 ${f.n}</button>`).join('')}</div></div>`).join('')}${group('Drawn by Bloom', 'calm', '🌙')}
-      <h4>Your own</h4>
-      ${PM_FEEDS.find(f => f.k === c.feed && f.ch) ? '<button type="button" class="pm-pill" data-pm="alt">Stream dark? Try its latest one</button>' : ''}
-      <form class="pm-add pm-own" data-pm="own"><input name="url" placeholder="Paste any YouTube link" aria-label="YouTube link" autocomplete="off" required><input name="title" maxlength="60" placeholder="Name it (optional)" aria-label="Name for this link" autocomplete="off"><button class="pm-pill">Save and play</button></form>
-      ${pmLinks().length ? `<h4>Saved links</h4><ul class="pm-links">${pmLinks().map(l => `<li class="${c.feed === 'own' && c.own === l.url ? 'on' : ''}"><button type="button" class="pm-tname" data-pm="lplay" data-id="${l.id}">▶ ${esc(pmLinkName(l))}</button><button type="button" data-pm="lname" data-id="${l.id}" aria-label="Rename">✎</button><button type="button" data-pm="lrm" data-id="${l.id}" aria-label="Remove saved link">✕</button></li>`).join('')}</ul>` : '<p class="pm-note">Links you save stay here for next time.</p>'}
-      <label class="pm-slide"><span>Darken the view</span><input type="range" min="0" max="85" value="${c.dim}" data-pmset="dim" aria-label="Darken the view"></label>
-      <label class="pm-check"><input type="checkbox" data-pmset="bits" ${c.bits ? 'checked' : ''}> Floating petals</label>`;
+      <p class="pm-note">Videos belong to their creators and can go offline: pick another if one is dark.</p>`;
   } else if (tab === 'stats') {
     const days = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6)), max = Math.max(c.goal, ...days.map(d => pmDay(d).min)), d = pmDay(t);
     const all = Object.values(s.log).reduce((a, x) => a + x.min, 0);
@@ -12121,12 +12143,21 @@ function pmPaint() {
 }
 function pmDim() { const s = document.querySelector('#pomo .pm-shade'); if (s) s.style.setProperty('--d', pmCfg().dim / 100); }
 function pmSoundBtn() { const b = document.getElementById('pm-snd'); if (b) { b.textContent = pmCfg().sound ? '🔊 Camera sound' : '🔇 Camera muted'; b.setAttribute('aria-pressed', pmCfg().sound); } }
+/* while the camera is heard from another page: a small button to get back, or to hush it */
+function pmCamPill(on) {
+  let el = document.getElementById('pm-cam');
+  if (!on) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement('div'); el.id = 'pm-cam';
+  el.innerHTML = '<button type="button" data-pm="open" title="Back to Pomodoro">\u{1F50A} Camera sound</button><button type="button" data-pm="camstop" aria-label="Stop the camera sound" title="Stop the sound">\u25A0</button>';
+  document.body.appendChild(el);
+}
 /* open or close the room as the page changes */
 function pmSync() {
   const on = UI.view === 'pomo'; pmBuild();
   const room = document.getElementById('pomo');
   if (on && room.hidden) {
-    room.hidden = false; document.documentElement.classList.add('pmon'); pmShown = '';
+    room.hidden = false; room.classList.remove('away'); pmCamPill(false); document.documentElement.classList.add('pmon'); pmShown = '';
     if (!PM.running && !PM.up && PM.left === PM.total && PM.total !== pmLen(PM.mode)) PM.total = PM.left = pmLen(PM.mode);
     document.getElementById('pm-intent').value = PM.intent || '';
     document.getElementById('pm-quality').value = pmCfg().quality; PM.swapAt = Date.now();
@@ -12135,7 +12166,9 @@ function pmSync() {
     if (document.getElementById('pm-sky')) pmSky();
   } else if (!on && !room.hidden) {
     room.hidden = true; room.classList.remove('watch'); document.documentElement.classList.remove('pmon'); cancelAnimationFrame(pmRaf); pmHush();
-    if (PMV.on) { const v = pmVidInfo(); PMV.wasPlaying = !v || v.playing || v.p.getPlayerState() === 3; pmVidSavePos(); PMV.p.pauseVideo(); }
+    /* camera sound that is on carries on while you use the rest of Bloom */
+    if (pmCfg().sound && document.querySelector('#pm-feed iframe')) { room.classList.add('away'); pmVidSavePos(); PMV.wasPlaying = false; pmCamPill(true); }
+    else if (PMV.on) { const v = pmVidInfo(); PMV.wasPlaying = !v || v.playing || v.p.getPlayerState() === 3; pmVidSavePos(); PMV.p.pauseVideo(); }
   }
   if (on) { const f = PM_FEEDS.find(x => x.k === pmCfg().feed) || PM_FEEDS[0]; document.getElementById('pm-place').textContent = (f.g === 'train' || f.g === 'street' || f.g === 'world' ? 'LIVE · ' : '') + f.n; document.getElementById('pomo').classList.toggle('live', f.g === 'train' || f.g === 'street' || f.g === 'world'); }
   pmPaint();
@@ -12151,6 +12184,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-pm]'); if (!b || b.tagName === 'FORM') return;
   const k = b.dataset.pm, s = pmStore(), task = s.tasks.find(x => x.id === b.dataset.id);
   if (k === 'open') go('pomo');
+  else if (k === 'camstop') { if (PMV.on) { PMV.p.pauseVideo(); PMV.wasPlaying = true; } else { PM.feedKey = ''; const box = document.getElementById('pm-feed'); if (box) box.innerHTML = ''; } document.getElementById('pomo').classList.remove('away'); pmCamPill(false); }
   else if (k === 'leave') go(PM.back && PM.back !== 'pomo' ? PM.back : 'today');
   else if (k === 'toggle') pmToggle();
   else if (k === 'reset') pmReset();
@@ -12315,7 +12349,11 @@ html.pmon :is(#vfab,.vfab,#vtag,#vgear,#azbar,#azpop,#scenic,#vxtop,#vxbar,#fest
 .pm-garden{display:flex;flex-wrap:wrap;gap:2px}.pm-garden svg{width:34px;height:44px}
 .pm-hist li span{font-size:11.500px;opacity:.7}.pm-hist li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}.pm-hist em{font-style:normal;font-size:12px}
 #pm-mini{position:fixed;left:14px;bottom:14px;z-index:55;font:700 14px var(--body);font-variant-numeric:tabular-nums;border:0;border-radius:30px;padding:9px 16px;background:#111426;color:#fff;box-shadow:0 8px 22px rgb(0 0 0/.4)}
-#pm-mini[hidden]{display:none}@media (max-width:820px){#pm-mini{bottom:86px}}
+#pm-mini[hidden]{display:none}
+#pomo.away[hidden]{display:block!important;visibility:hidden;pointer-events:none;z-index:-2}
+#pm-cam{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:56;display:flex;gap:2px;padding:3px;border-radius:30px;background:#111426;box-shadow:0 8px 22px rgb(0 0 0/.4)}
+#pm-cam button{border:0;background:transparent;color:#fff;font:700 13px var(--body);padding:8px 12px;border-radius:30px;cursor:pointer;white-space:nowrap}#pm-cam button:hover{background:rgb(255 255 255/.14)}
+@media (max-width:820px){#pm-cam{bottom:calc(86px + env(safe-area-inset-bottom))}}@media (max-width:820px){#pm-mini{bottom:86px}}
 html.pmon #mutab,html.pmon #mupanel{z-index:66}
 @media (max-width:860px){
   #pomo{overflow-y:auto;display:block}#pm-feed,#pomo .pm-shade{position:fixed}
@@ -14271,7 +14309,8 @@ document.addEventListener('pointermove', e => {
 </script>
 <style>
 .sf-cv{width:min(100%,440px,50vh);height:auto;border-radius:18px;touch-action:none;display:block;background:#05060f;cursor:crosshair}
-.gs-box{width:min(100%,560px);aspect-ratio:1;max-height:66vh;border-radius:18px;overflow:hidden;position:relative;touch-action:none;background:#3f8f2f}
+.gm-in:has(#gs-box){width:min(100%,980px);max-width:980px}
+.gs-box{width:100%;height:min(74vh,760px);min-height:300px;border-radius:18px;overflow:hidden;position:relative;touch-action:none;background:#3f8f2f}
 .gs-box canvas{display:block;width:100%;height:100%}
 .gs-hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:8px 14px;color:#fff;font:800 16px var(--body);text-shadow:0 2px 4px rgb(0 0 0/.7);pointer-events:none}
 .gs-msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;color:#fff;font:700 16px var(--body);background:rgb(8 30 10/.5);text-shadow:0 2px 6px rgb(0 0 0/.7);pointer-events:none}.gs-msg b{font-size:28px}.gs-msg[hidden]{display:none}
@@ -14466,14 +14505,19 @@ document.addEventListener('pointermove', e => { if (e.target.id !== 'sf-cv' || !
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#games [data-sf]'); if (!b || !SF.g) return; const k = b.dataset.sf; b.blur(); if (k === 'pause') { if (SF.g.started && !SF.g.over) SF.g.pause = !SF.g.pause; } else if (k === 'mute') { SF.mute = !SF.mute; b.textContent = SF.mute ? '\u{1F507} Sound off' : '\u{1F50A} Sound on'; } else SF.g = sfNew(); });
 
 /* ============ Garden Snake 3D ============ */
-const GS_N = 19, GS_DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const GS_N = 35, GS_MID = (GS_N - 1) / 2, GS_DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const GS = { g: null, three: null, raf: 0, last: 0, swipe: null };
 /* stone walls for three gardens, as [x, z, width, depth] */
 const GS_MAPS = [[[3, 4, 5, 1], [13, 12, 1, 5]], [[4, 4, 1, 5], [14, 10, 1, 5], [7, 14, 5, 1], [7, 4, 5, 1]], [[3, 9, 4, 1], [12, 9, 4, 1], [9, 2, 1, 4], [9, 13, 1, 4]]];
 const gsKey = (x, z) => x + ',' + z;
-function gsWalls(level) { const out = new Set(); GS_MAPS[level % 3].forEach(([x, z, w, d]) => { for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) out.add(gsKey(x + i, z + j)); }); return out; }
+function gsWalls(level) {
+  /* the stone layouts were drawn for a 19 by 19 garden; stretch them to fit this one */
+  const k = GS_N / 19, out = new Set();
+  GS_MAPS[level % 3].forEach(([x, z, w, d]) => { const W = w > 1 ? Math.round(w * k) : 1, D = d > 1 ? Math.round(d * k) : 1; for (let i = 0; i < W; i++) for (let j = 0; j < D; j++) out.add(gsKey(Math.round(x * k) + i, Math.round(z * k) + j)); });
+  return out;
+}
 function gsNew() {
-  const body = [[9, 11], [9, 12], [9, 13], [9, 14]];
+  const body = [0, 1, 2, 3].map(i => [GS_MID, GS_MID + 2 + i]);
   const g = { body, prev: body.map(p => p.slice()), grow: 0, dir: [0, -1], turns: [], score: 0, eaten: 0, level: 0, walls: gsWalls(0), food: null, bonus: null, t: 0, acc: 0, over: false, started: false, burst: [] };
   g.food = gsFree(g); return g;
 }
@@ -14494,7 +14538,7 @@ function gsMove(g) {
     g.score += 10; g.eaten++; g.grow += 2; g.burst.push({ x, z, col: 0xff3355 }); sfSnd([[660, .06], [990, .08]], .08, 'triangle');
     if (g.eaten % 8 === 0) { g.level++; const walls = gsWalls(g.level); g.body.forEach(p => walls.delete(gsKey(...p))); for (let i = 1; i <= 4; i++) walls.delete(gsKey(x + g.dir[0] * i, z + g.dir[1] * i)); g.walls = walls; g.bonus = null; g.rebuild = true; }
     g.food = null; g.food = gsFree(g);
-    if (!g.bonus && g.eaten % 4 === 0) { const p = gsFree(g); if (p) g.bonus = { x: p[0], z: p[1], left: 7 }; }
+    if (!g.bonus && g.eaten % 4 === 0) { const p = gsFree(g); if (p) g.bonus = { x: p[0], z: p[1], left: 12 }; }
   }
   if (g.bonus && x === g.bonus.x && z === g.bonus.z) { g.score += 50; g.burst.push({ x, z, col: 0xffd23f }); g.bonus = null; sfSnd([[784, .07], [1046, .07], [1318, .14]], .09, 'triangle'); }
 }
@@ -14528,17 +14572,17 @@ function gsScene() {
   const renderer = new T.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   const camera = new T.PerspectiveCamera(46, 1, .1, 100);
   scene.add(new T.HemisphereLight(0xffffff, 0x3f6a2a, .52));
-  const sun = new T.DirectionalLight(0xfff2d0, .68); sun.position.set(6, 16, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const sc = sun.shadow.camera; sc.left = sc.bottom = -16; sc.right = sc.top = 16; scene.add(sun); scene.add(sun.target); sun.target.position.set(9, 0, 9); sun.position.set(15, 18, 17);
+  const sun = new T.DirectionalLight(0xfff2d0, .68); sun.position.set(6, 16, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -GS_N * .8; sc.right = sc.top = GS_N * .8; scene.add(sun); scene.add(sun.target); sun.target.position.set(GS_MID, 0, GS_MID); sun.position.set(GS_MID + 10, 30, GS_MID + 14);
   const grass = gsTexture(T, 256, (x, s) => { x.fillStyle = '#5aa824'; x.fillRect(0, 0, s, s); for (let i = 0; i < 5200; i++) { x.strokeStyle = `hsl(${88 + Math.random() * 20} ${62 + Math.random() * 20}% ${32 + Math.random() * 30}%)`; x.lineWidth = 1.4; const px = Math.random() * s, py = Math.random() * s; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.random() * 6 - 3, py - 3 - Math.random() * 6); x.stroke(); } });
-  grass.repeat.set(9, 9);
+  grass.repeat.set(GS_N / 2, GS_N / 2);
   const ground = new T.Mesh(new T.PlaneGeometry(GS_N + 18, GS_N + 18), new T.MeshLambertMaterial({ map: grass })); ground.rotation.x = -Math.PI / 2; ground.position.set((GS_N - 1) / 2, 0, (GS_N - 1) / 2); ground.receiveShadow = true; scene.add(ground);
   const m = new T.Object3D(), col = new T.Color();
   const scatter = (geo, mat, n, place) => { const mesh = new T.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) { const [x, y, z, sx, sy, sz, hex] = place(i); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(Math.random() * 3, Math.random() * 6, Math.random() * 3); m.updateMatrix(); mesh.setMatrixAt(i, m.matrix); if (hex !== undefined) mesh.setColorAt(i, col.setHSL(hex[0], hex[1], hex[2])); } scene.add(mesh); return mesh; };
   /* the hedge all round */
   const edge = () => { const side = Math.random() * 4 | 0, along = -1.6 + Math.random() * (GS_N + 2.2), out = .9 + Math.random() * Math.random() * 3.2; return side === 0 ? [along, -out] : side === 1 ? [along, GS_N - 1 + out] : side === 2 ? [-out, along] : [GS_N - 1 + out, along]; };
-  const hedge = scatter(new T.IcosahedronGeometry(.6, 0), new T.MeshLambertMaterial({ color: 0xffffff }), 1500, () => { const [x, z] = edge(), s = .55 + Math.random() * .8; return [x, Math.random() * .5, z, s, s * .75, s, [.27 + Math.random() * .07, .55, .17 + Math.random() * .22]]; });
+  const hedge = scatter(new T.IcosahedronGeometry(.6, 0), new T.MeshLambertMaterial({ color: 0xffffff }), 2800, () => { const [x, z] = edge(), s = .55 + Math.random() * .8; return [x, Math.random() * .5, z, s, s * .75, s, [.27 + Math.random() * .07, .55, .17 + Math.random() * .22]]; });
   hedge.castShadow = true;
-  scatter(new T.ConeGeometry(.07, .3, 4), new T.MeshLambertMaterial({ color: 0xffffff }), 700, () => [Math.random() * (GS_N - 1), .08, Math.random() * (GS_N - 1), 1, .6 + Math.random() * .8, 1, [.25 + Math.random() * .06, .65, .34 + Math.random() * .18]]);
+  scatter(new T.ConeGeometry(.07, .3, 4), new T.MeshLambertMaterial({ color: 0xffffff }), 2200, () => [Math.random() * (GS_N - 1), .08, Math.random() * (GS_N - 1), 1, .6 + Math.random() * .8, 1, [.25 + Math.random() * .06, .65, .34 + Math.random() * .18]]);
   /* snake parts */
   const skin = new T.InstancedMesh(new T.SphereGeometry(.36, 18, 14), new T.MeshStandardMaterial({ roughness: .38, metalness: .05 }), 2400); skin.castShadow = true; skin.instanceMatrix.setUsage(T.DynamicDrawUsage); skin.frustumCulled = false; scene.add(skin);
   const head = new T.Group(), mat = (c, r = .35) => new T.MeshStandardMaterial({ color: c, roughness: r });
@@ -14554,7 +14598,7 @@ function gsScene() {
   const stone = gsTexture(T, 128, (x, s) => { x.fillStyle = '#6f7274'; x.fillRect(0, 0, s, s); for (let i = 0; i < 70; i++) { const v = 95 + Math.random() * 90; x.fillStyle = `rgb(${v},${v + 3},${v + 6})`; x.beginPath(); x.ellipse(Math.random() * s, Math.random() * s, 8 + Math.random() * 14, 6 + Math.random() * 9, Math.random() * 3, 0, 7); x.fill(); x.strokeStyle = 'rgba(40,40,40,.5)'; x.stroke(); } });
   const walls = new T.Group(); scene.add(walls);
   const bits = []; const bitGeo = new T.TetrahedronGeometry(.13);
-  return { T, scene, renderer, camera, skin, head, tongue, cherry, shroom, walls, stone, bits, bitGeo, look: new T.Vector3(9, 0, 11), m, col, mat };
+  return { T, scene, renderer, camera, skin, head, tongue, cherry, shroom, walls, stone, bits, bitGeo, look: new T.Vector3(GS_MID, 0, GS_MID + 2), m, col, mat };
 }
 function gsWallsBuild() {
   const X = GS.three, T = X.T; while (X.walls.children.length) X.walls.remove(X.walls.children[0]);
@@ -14578,10 +14622,10 @@ function gsRender(dt) {
   g.burst.splice(0).forEach(b => { for (let i = 0; i < 22; i++) { const p = new T.Mesh(X.bitGeo, new T.MeshBasicMaterial({ color: b.col })); p.position.set(b.x, .5, b.z); p.userData = { vx: Math.random() * 5 - 2.5, vy: 2 + Math.random() * 4, vz: Math.random() * 5 - 2.5, life: .8 }; X.scene.add(p); X.bits.push(p); } });
   for (let i = X.bits.length - 1; i >= 0; i--) { const p = X.bits[i], u = p.userData; u.life -= dt; u.vy -= 11 * dt; p.position.x += u.vx * dt; p.position.y += u.vy * dt; p.position.z += u.vz * dt; p.rotation.x += dt * 8; if (u.life <= 0) { X.scene.remove(p); p.material.dispose(); X.bits.splice(i, 1); } }
   /* the camera trails the head and never looks far past the hedge */
-  const clamp1 = v => Math.max(4, Math.min(GS_N - 5, v));
+  const clamp1 = v => Math.max(6, Math.min(GS_N - 7, v));
   X.look.x += (clamp1(hx) - X.look.x) * Math.min(1, dt * 3); X.look.z += (clamp1(hz) - X.look.z) * Math.min(1, dt * 3);
   const shake = g.over && g.t - g.overAt < .5 ? (Math.random() - .5) * .35 : 0;
-  X.camera.position.set(X.look.x + shake, 10.5, X.look.z + 8.4); X.camera.lookAt(X.look.x + shake, 0, X.look.z - .6);
+  X.camera.position.set(X.look.x + shake, 16, X.look.z + 12.5); X.camera.lookAt(X.look.x + shake, 0, X.look.z - .6);
   X.renderer.render(X.scene, X.camera);
 }
 function gsHud() {
@@ -15171,11 +15215,11 @@ document.addEventListener('keydown', e => {
 .clkgreet>#clkgap{margin:0}.topline>#clkgap{margin:0}.topline:has(>#bclock,>#clkgap){padding-top:14px}
 #bclock .clkgo{display:grid;place-items:center;min-width:var(--clk,150px);min-height:calc(var(--clk,150px) * .5);background:none;border:0;padding:0;color:var(--ink);cursor:grab;touch-action:none}
 #bclock .clka{width:var(--clk,156px);height:var(--clk,156px)}#bclock .clkd{zoom:var(--clkz,1);min-height:0}
-#bclock .clkmore,#bclock .clksize{position:absolute;right:-4px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface-solid,var(--surface));color:var(--ink);font:600 12px var(--body);padding:0;display:grid;place-items:center}
-#bclock .clkmore{top:-2px;cursor:pointer}
-#bclock .clksize{bottom:-2px;cursor:nwse-resize;touch-action:none}
-/* the handles stay out of the way until you reach for the clock (always shown on touch screens) */
-@media (hover:hover){#bclock .clkmore,#bclock .clksize{opacity:0;transition:opacity .15s}#bclock:hover .clkmore,#bclock:hover .clksize,#bclock:focus-within .clkmore,#bclock:focus-within .clksize{opacity:1}}
+#bclock .clksize,#bclock .clkdone{display:none;position:absolute;border:1px solid var(--line);background:var(--surface-solid,var(--surface));color:var(--ink);font:700 12px var(--body)}
+#bclock.sizing{outline:2px dashed var(--accent);outline-offset:4px;border-radius:18px}
+#bclock.sizing .clksize{display:grid;place-items:center;right:-10px;bottom:-10px;width:30px;height:30px;border-radius:50%;padding:0;cursor:nwse-resize;touch-action:none}
+#bclock.sizing .clkdone{display:block;left:-10px;bottom:-10px;border-radius:999px;padding:6px 12px;cursor:pointer}
+#bclock .clkgo{-webkit-touch-callout:none}
 #clkpop{position:fixed;z-index:200;width:252px;max-height:min(420px,calc(100vh - 16px));overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface-solid,var(--surface));color:var(--ink);box-shadow:0 18px 40px rgb(0 0 0/.4)}
 #clkpop>.btn{grid-column:1/-1}
 html.scenic #bclock,html.drawfull #bclock,html.pmon #bclock,body:has(#games) #bclock,body:has(.tb-page.tb-full) #bclock{display:none}
@@ -15334,7 +15378,7 @@ const clockPick = ([id, n]) => `<button type="button" class="clkpick" data-clkse
 const clockTab = () => UI.clkTab || clockStyle()[0];
 const clockGrid = t => CLOCKS.filter(c => c[0][0] === t).map(clockPick).join('');
 const clockTabs = () => `<div class="clktabs" role="tablist" aria-label="Kind of clock">${[['a', 'Analog'], ['d', 'Digital']].map(([k, n]) => `<button type="button" role="tab" data-clktab="${k}" aria-pressed="${clockTab() === k}">${n} ${CLOCKS.filter(c => c[0][0] === k).length}</button>`).join('')}</div>`;
-const clockPrefCard = () => `<div class="card"><h3>Clock</h3><p class="sub">Under the Bloom logo it shows on every page. Drag it into the top of Today to keep it there instead, and the cards move aside. Pull its ⤡ handle to resize it. Tap it to open your important days.</p>${clockTabs()}<div class="clkgrid" style="margin-top:10px">${clockGrid(clockTab())}</div></div>`;
+const clockPrefCard = () => `<div class="card"><h3>Clock</h3><p class="sub">Under the Bloom logo it shows on every page. Drag it into the top of Today to keep it there instead, and the cards move aside. Right-click it (or hold it on a phone) for styles and resizing. Tap it to open your important days.</p>${clockTabs()}<div class="clkgrid" style="margin-top:10px">${clockGrid(clockTab())}</div></div>`;
 
 /* Where the clock lives: under the logo (every page), or in a place at the top of Today. It is always part of the page,
    never floating over it, so whatever is there moves aside. A place is { zone, side }:
@@ -15343,7 +15387,7 @@ const CLKAT = 'bloom.clockat', CLKSIZE = 'bloom.clocksize';
 const clockSize = () => { try { return Number(localStorage.getItem(CLKSIZE)) || 0; } catch (e) { return 0; } };
 const clockAt = () => { try { const v = JSON.parse(localStorage.getItem(CLKAT)); return v && ['search', 'top', 'greet', 'below'].includes(v.zone) ? v : null; } catch (e) { return null; } };
 const clockSetAt = v => { try { if (v) localStorage.setItem(CLKAT, JSON.stringify(v)); else localStorage.removeItem(CLKAT); } catch (e) { /* storage unavailable */ } };
-let CLKEL = null, CLKGAP = null, CLKDRAG = null, CLKMOVED = false;
+let CLKEL = null, CLKGAP = null, CLKDRAG = null, CLKMOVED = false, CLKHOLD = 0, CLKSIZING = false;
 function clockDock() { const r = document.querySelector('.rail'); if (!r) return null; const c = getComputedStyle(r); return c.display !== 'none' && c.flexDirection === 'column' ? r : null; }
 /* your size, or a comfortable one, never so big that it crowds out what is beside it */
 function clockPx(zone) {
@@ -15352,7 +15396,7 @@ function clockPx(zone) {
   const usual = zone === 'search' ? 96 : innerHeight < 800 ? 124 : 156;
   return Math.round(Math.max(72, Math.min(clockSize() || usual, most)));
 }
-function clockScale(el, zone) { const px = clockPx(zone); el.style.setProperty('--clk', px + 'px'); el.style.setProperty('--clkz', (px / 140).toFixed(3)); }
+function clockScale(el, zone) { el.classList.toggle('sizing', CLKSIZING); const px = clockPx(zone); el.style.setProperty('--clk', px + 'px'); el.style.setProperty('--clkz', (px / 140).toFixed(3)); }
 
 /* put a node (the clock, or the gap that shows where it will land) in a place; false if that place is not on the page */
 function clockMount(node, place) {
@@ -15389,14 +15433,21 @@ function clockGlide(change) {
 function clockBuild() {
   if (CLKEL) return;
   CLKEL = document.createElement('div'); CLKEL.id = 'bclock';
-  CLKEL.innerHTML = '<button type="button" class="clkgo" data-clkgo="1" title="Tap for important days, drag to move" aria-label="Clock. Open your important days on the calendar"><span></span></button><button type="button" class="clkmore" data-clkmore="1" aria-label="Clock options and styles" title="Clock options">▾</button><button type="button" class="clksize" data-clksize="1" aria-label="Resize the clock: drag, or use the arrow keys" title="Drag to resize">⤡</button>';
+  CLKEL.innerHTML = '<button type="button" class="clkgo" data-clkgo="1" title="Tap for important days. Drag to move. Right-click or hold for styles and size." aria-label="Clock. Open your important days. Use the context menu for styles and size."><span></span></button><button type="button" class="clksize" data-clksize="1" aria-label="Resize the clock: drag, or use the arrow keys" title="Drag to resize">⤡</button><button type="button" class="clkdone" data-clkdone="1">Done</button>';
   const size = CLKEL.querySelector('[data-clksize]'), now = () => parseFloat(CLKEL.style.getPropertyValue('--clk')) || 150;
   size.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); e.stopPropagation(); clockPopClose(); CLKDRAG = { resize: true, on: true, x: e.clientX, y: e.clientY, from: now() }; });
   size.addEventListener('keydown', e => { const step = { ArrowRight: 10, ArrowDown: 10, ArrowLeft: -10, ArrowUp: -10 }[e.key]; if (!step) return; e.preventDefault(); e.stopPropagation(); clockResize(now() + step); });
   CLKEL.addEventListener('pointerdown', e => {
-    if (e.button || e.target.closest('[data-clkmore],[data-clksize]')) return;
+    if (e.button || e.target.closest('[data-clksize],[data-clkdone]')) return;
+    CLKMOVED = false; clearTimeout(CLKHOLD);
+    /* a finger held still asks for the options */
+    if (e.pointerType === 'touch') { const x = e.clientX, y = e.clientY; CLKHOLD = setTimeout(() => { if (CLKDRAG && !CLKDRAG.on) { CLKDRAG = null; CLKMOVED = true; clockPopOpen(x, y); } }, 550); }
     e.preventDefault();   /* or the browser starts its own drag of whatever slides in underneath */
-    const r = CLKEL.getBoundingClientRect(); CLKDRAG = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, on: false }; CLKMOVED = false;
+    const r = CLKEL.getBoundingClientRect(); CLKDRAG = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, on: false };
+  });
+  CLKEL.addEventListener('contextmenu', e => {
+    e.preventDefault(); clearTimeout(CLKHOLD); CLKDRAG = null;
+    const r = CLKEL.getBoundingClientRect(); if (!document.getElementById('clkpop')) clockPopOpen(e.clientX || r.left + r.width / 2, e.clientY || r.bottom);
   });
   /* the click that ends a drag must not open the calendar */
   CLKEL.addEventListener('click', e => { if (CLKMOVED) { CLKMOVED = false; e.stopPropagation(); e.preventDefault(); } }, true);
@@ -15461,13 +15512,14 @@ function clockLift() {
 addEventListener('pointermove', e => {
   const d = CLKDRAG; if (!d) return;
   if (d.resize) { e.preventDefault(); const dx = e.clientX - d.x, dy = e.clientY - d.y; clockResize(d.from + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); return; }
-  if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; d.on = true; CLKMOVED = true; clockLift(); }
+  if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return; clearTimeout(CLKHOLD); d.on = true; CLKMOVED = true; clockLift(); }
   e.preventDefault();
   CLKEL.style.left = Math.max(2, Math.min(e.clientX - d.dx, innerWidth - CLKEL.offsetWidth - 2)) + 'px';
   CLKEL.style.top = Math.max(2, Math.min(e.clientY - d.dy, innerHeight - CLKEL.offsetHeight - 2)) + 'px';
   clockShowGap(clockZone(e));
 });
 function clockDrop(e) {
+  clearTimeout(CLKHOLD);
   const d = CLKDRAG; CLKDRAG = null; if (!d || !d.on || d.resize) return;
   const place = e.type === 'pointercancel' ? null : d.place;
   if (place) clockSetAt(place.zone === 'side' ? null : place);
@@ -15476,15 +15528,17 @@ function clockDrop(e) {
 }
 addEventListener('pointerup', clockDrop); addEventListener('pointercancel', clockDrop);
 addEventListener('resize', () => { clockPopClose(); clockPlace(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { clockPopClose(); clockSizing(false); } });
 
 function clockPopClose() { const p = document.getElementById('clkpop'); if (p) p.remove(); }
-function clockPopOpen(btn) {
+function clockSizing(on) { CLKSIZING = on; if (CLKEL) CLKEL.classList.toggle('sizing', on); }
+function clockPopOpen(x, y) {
+  clockPopClose();
   const pop = document.createElement('div'); pop.id = 'clkpop';
-  pop.innerHTML = (clockAt() && clockDock() ? '<button type="button" class="btn sm" data-clkhome="1">Put it back under the logo</button>' : '') + (clockSize() ? '<button type="button" class="btn sm" data-clkreset="1">Usual size</button>' : '') + clockTabs() + clockGrid(clockTab());
+  pop.innerHTML = '<button type="button" class="btn sm" data-clkresize="1">Resize</button>' + (clockAt() && clockDock() ? '<button type="button" class="btn sm" data-clkhome="1">Put it back under the logo</button>' : '') + (clockSize() ? '<button type="button" class="btn sm" data-clkreset="1">Usual size</button>' : '') + clockTabs() + clockGrid(clockTab());
   document.body.appendChild(pop);
-  const b = btn.getBoundingClientRect();
-  pop.style.left = Math.max(8, Math.min(b.left, innerWidth - pop.offsetWidth - 8)) + 'px';
-  pop.style.top = Math.max(8, Math.min(b.bottom + 6, innerHeight - pop.offsetHeight - 8)) + 'px';
+  pop.style.left = Math.max(8, Math.min(x, innerWidth - pop.offsetWidth - 8)) + 'px';
+  pop.style.top = Math.max(8, Math.min(y + 4, innerHeight - pop.offsetHeight - 8)) + 'px';
 }
 { const draw = render; render = function () { const r = draw.apply(this, arguments); try { clockPlace(); } catch (e) { console.error(e); } return r; }; }
 setInterval(() => { if (document.hidden) return; document.querySelectorAll('[data-clk]').forEach(el => { if (!el.offsetParent) return; const h = clockFace(el.dataset.clk), key = h.replace(/ck\d+/g, ''); if (el._h !== key) { el._h = key; el.innerHTML = h; } }); }, 1000);
@@ -15542,8 +15596,8 @@ function favPaint() {
 
 document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
-  const more = t.closest('[data-clkmore]');
-  if (more) { if (document.getElementById('clkpop')) clockPopClose(); else clockPopOpen(more); return; }
+  if (t.closest('[data-clkresize]')) { clockPopClose(); clockSizing(true); const h = CLKEL && CLKEL.querySelector('[data-clksize]'); if (h) h.focus(); return; }
+  if (CLKSIZING && (t.closest('[data-clkdone]') || !t.closest('#bclock'))) clockSizing(false);
   const tab = t.closest('[data-clktab]');
   if (tab) {
     UI.clkTab = tab.dataset.clktab; const box = tab.closest('#clkpop');
@@ -15551,7 +15605,7 @@ document.addEventListener('click', e => {
     return;
   }
   const pick = t.closest('[data-clkset]');
-  if (pick) { S.settings.clock = pick.dataset.clkset; touchS(); clockPopClose(); commit({ noAch: true }); clockPlace(); return; }
+  if (pick) { S.settings.clock = pick.dataset.clkset; S.settings.clockU = Date.now(); touchS(); clockPopClose(); commit({ noAch: true }); clockPlace(); return; }
   if (t.closest('[data-clkreset]')) { try { localStorage.removeItem(CLKSIZE); } catch (x) { /* ignore */ } clockPopClose(); clockPlace(); return; }
   if (t.closest('[data-clkhome]')) { clockSetAt(null); clockPopClose(); clockGlide(clockPlace); return; }
   if (!t.closest('#clkpop')) clockPopClose();
