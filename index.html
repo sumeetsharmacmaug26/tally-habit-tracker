@@ -1236,9 +1236,10 @@ html.drawfull #vgear{display:none}
 </style>
 <script>
 /* Bloom version. EVERY change to this file must raise the number by 1, set the date and add a line below. */
-const BLOOM_VERSION = 65;
+const BLOOM_VERSION = 66;
 const BLOOM_UPDATED = '2027-01-02';
 const BLOOM_CHANGES = [
+  [66, 'macOS style: a clear, glassy window so you can enjoy the wallpaper behind it.'],
   [65, 'The clock no longer floats. Keep it under the logo, or drag it to the top of Today and the cards move aside for it.'],
   [64, 'Fifty clock faces: 25 analog and 25 digital, in watch styles from racing chronograph and moon phase to synthwave and activity rings.'],
   [63, 'A large clock under the Bloom logo that you can drag anywhere and resize, with an option to float it on every page.'],
@@ -15563,6 +15564,25 @@ document.addEventListener('click', e => {
   else if (k === 'del' && f) confirmDlg('Remove from favourites?', `“${f.name}” will no longer be saved.`, 'Remove', true).then(y => { if (y) favWrite(favList().filter(x => x.id !== f.id)); });
 });
 </script>
+<style>
+/* --- macOS glass: over a wallpaper the window itself is clear, so the picture stays sharp; only the panels are frosted. Classic is untouched --- */
+html.mac[data-skin]{--glass:blur(7px) saturate(150%)}
+/* the photograph as it is, without the extra darkening the window used to need */
+html.mac[data-skin] body::before{background-image:var(--wallraw);background-size:cover,100% 100%}
+html.mac[data-skin] .app{background:color-mix(in srgb,var(--surface-solid) 12%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.mac[data-skin] :is(.rail,#menubar){background:color-mix(in srgb,var(--surface-solid) 30%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+html.mac[data-skin] .secrail.has{background:color-mix(in srgb,var(--surface-solid) 20%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+/* cards still follow Settings, Themes, Panel transparency */
+html.mac[data-skin] :is(.card,.tile,.hcard,.sbar,.banner,.evcard,#buddy){background-color:color-mix(in srgb,var(--surface) 62%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 0 0 .5px rgb(255 255 255/.18),0 6px 18px rgb(0 0 0/.14)}
+/* words that sit straight on the picture keep a soft shadow so they can be read */
+html.mac[data-skin][data-theme=dark] :is(main,.rail,.secrail,#menubar){text-shadow:0 1px 3px rgb(0 0 0/.65)}
+html.mac[data-skin][data-theme=light] :is(main,.rail,.secrail,#menubar){text-shadow:0 0 4px rgb(255 255 255/.85)}
+html.mac[data-skin] :is(input,textarea,select,.btn){text-shadow:none}
+html.mac[data-skin] :is(main .seg,.secrail button){background-color:color-mix(in srgb,var(--surface-solid) 45%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+html.mac[data-skin] .todayhead .ringwrap{border-radius:50%;background:color-mix(in srgb,var(--surface-solid) 40%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+/* the gear and version badge sat on top of the menu bar's clock */
+@media (min-width:821px){html.mac #vgear,html.mac #vtag{top:calc(var(--mb) + 6px)}}
+</style>
 <script>
 'use strict';
 /* ============ Bloom app: events, shortcuts, boot ============ */
